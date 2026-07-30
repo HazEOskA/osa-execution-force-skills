@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8643:8643"
+    env_file:
+      - .env
+    volumes:
+      - osa-data:/data
+    environment:
+      OSA_DATABASE_URL: sqlite:////data/osa_execution_force.db
+    restart: unless-stopped
+
+volumes:
+  osa-data:
