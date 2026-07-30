@@ -1,0 +1,12 @@
+version: 2
+order: [GREEN, YELLOW, RED, BLACK]
+default: BLACK
+rules:
+  GREEN: autonomous_execution
+  YELLOW: logged_execution_with_gate
+  RED: explicit_osa_approval
+  BLACK: hard_deny
+production:
+  preview_required: true
+  rollback_required: true
+  approval_binding_required: [action, environment, commit_sha, operation_hash, actor_id, expiry, nonce]
