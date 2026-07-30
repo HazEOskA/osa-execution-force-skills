@@ -1,38 +1,35 @@
 # OSA Execution Force
 
-Production-oriented FastAPI control plane for mission contracts, registry validation, permission resolution,
-approval replay protection, append-only evidence, professional scorecards and idempotent rollback records.
+Canonical FastAPI backend for the OSA Execution Force custom GPT. This repository—not generated deployment snapshots—is the source of truth.
 
-## Source of truth
+## Verified capabilities
 
-This repository is the canonical implementation. Generated deployment snapshots and secondary audit reports are not.
+- strict YAML registry compiler using `yaml.safe_load`;
+- duplicate and unknown skill/tool reference rejection;
+- effective permission resolver: `max(skill, tool, environment, action, data_sensitivity)`;
+- `BLACK` hard deny;
+- Bearer API-key protection with constant-time comparison;
+- HMAC approvals bound to action, environment, commit SHA, operation hash, actor, expiry and nonce;
+- single-use approval replay rejection;
+- append-only evidence enforced by API shape and SQLAlchemy events;
+- scorecard promotion only from `VERIFIED + PASS` evidence;
+- idempotent typed rollback records without arbitrary shell execution;
+- Docker and GitHub Actions CI.
 
-## Core guarantees
-
-- strict skill → tool referential validation using `yaml.safe_load`;
-- startup fails when the registry is invalid;
-- effective permission is the maximum of skill, tool, environment, action and data sensitivity;
-- `BLACK` is always denied;
-- protected routes require a constant-time Bearer API key comparison;
-- approvals are HMAC-signed, bound to action/environment/commit/operation hash, expiring and single-use;
-- evidence is append-only at API and ORM levels;
-- verified score increases only from `VERIFIED + PASS` evidence;
-- rollback records are idempotent and never execute destructive shell commands.
-
-## Structure
+## Repository map
 
 ```text
-app/core.py        settings, SQLAlchemy models, registry compiler, permissions, approvals, evidence, scorecard, rollback
-app/main.py        FastAPI routes and startup fail-fast validation
-app/cli.py         machine-readable registry validation command
-registry/          canonical skill and tool contracts
-policies/          autonomy and approval policy
-migrations/        forward-only SQL source
-tests/             API and security regression tests
-.github/workflows/ GitHub Actions CI
+app/main.py                FastAPI application, SQLAlchemy models, registry compiler, permission resolver,
+                           auth, approvals, evidence ledger, scorecard and rollback services
+app/cli.py                 machine-readable registry validation command
+registry/                  canonical skill and tool contracts
+policies/                  autonomy and approval policy
+migrations/                forward-only SQL source
+tests/test_backend.py      API, registry, permission, approval, evidence and rollback regression tests
+.github/workflows/ci.yml   registry validation, compile check, pytest coverage and Docker build
 ```
 
-## Local run
+## Run
 
 ```powershell
 Set-Location D:\OsaTechGPT\repos\osa-execution-force-skills
@@ -42,16 +39,16 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8643
 ```
 
-## Validation
+## Validate
 
 ```powershell
+.\.venv\Scripts\python.exe -m app.cli validate-registry
 .\.venv\Scripts\python.exe -m compileall -q app tests
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
 OpenAPI: `http://127.0.0.1:8643/openapi.json`
 
-## Deployment
+## Deployment contract
 
-The container starts with registry validation before serving traffic. Set real secrets in the deployment provider;
-never commit `.env`.
+The container validates the registry during build and again during FastAPI startup. Production must provide real values for `OSA_ACTIONS_API_KEY`, `OSA_APPROVAL_SIGNING_SECRET` and `OSA_DATABASE_URL`; `.env` is never committed.
