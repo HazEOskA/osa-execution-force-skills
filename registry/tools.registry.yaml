@@ -1,0 +1,39 @@
+version: 1
+default: deny
+tools:
+  - id: git.status
+    permission: GREEN
+    description: Read repository state.
+  - id: git.diff
+    permission: GREEN
+    description: Read repository diff.
+  - id: tests.run
+    permission: GREEN
+    description: Run bounded automated tests.
+  - id: repository.write
+    permission: YELLOW
+    description: Modify files inside the locked repository.
+  - id: shell.run
+    permission: YELLOW
+    description: Run allowlisted commands without shell string interpolation.
+  - id: database.migrate
+    permission: RED
+    description: Apply forward-only database migrations.
+  - id: deploy.preview
+    permission: YELLOW
+    description: Deploy a preview environment.
+  - id: deploy.production
+    permission: RED
+    description: Deploy production after bound approval.
+  - id: rollback.execute
+    permission: RED
+    description: Execute an approved typed rollback.
+  - id: metrics.read
+    permission: GREEN
+    description: Read operational metrics.
+  - id: health.check
+    permission: GREEN
+    description: Run health checks.
+  - id: evidence.append
+    permission: GREEN
+    description: Append immutable evidence.
