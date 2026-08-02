@@ -33,6 +33,10 @@ jobs:
         run: |
           python scripts/run_acceptance.py
           python -m pytest tests/acceptance -q
+      - name: Clean-room i E2E instalatora
+        run: |
+          python scripts/run_clean_room.py
+          python -m pytest tests/e2e -q
       - name: Migracja od pustej bazy
         env:
           OSA_DATABASE_URL: sqlite:////tmp/osa-ci.db

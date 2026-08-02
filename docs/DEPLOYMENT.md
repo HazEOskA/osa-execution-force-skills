@@ -23,4 +23,6 @@ Development może używać SQLite na wolumenie. Nie jest to konfiguracja produkc
 
 GitHub Actions wykonuje registry, lint, format, mypy, compileall, testy, coverage ≥95%, test językowy, macierz 80 kontroli, migrację, Docker build, Trivy, smoke, health, scorecard oraz upload raportów.
 
+Lokalny clean-room zakończył się PASS dla 14 kroków: wheel, nowy venv offline, registry, migracja, start, health, lista, instalacja, walidacja, aktualizacja, usunięcie, restore, cache offline i restart. Raporty: `reports/CLEAN_ROOM.md` oraz `reports/clean-room.json`.
+
 Aktualny zewnętrzny wynik deploymentu: **UNKNOWN** — brak dostępnego runu/artefaktu w konektorze. Sama obecność workflow nie jest dowodem wdrożenia.

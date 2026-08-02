@@ -13,3 +13,5 @@ Rollback jest rekordem typowanym i idempotentnym. Wykonanie wymaga approval z ak
 Migracje są forward-only. Downgrade zgłasza błąd. Recovery polega na odtworzeniu backupu PostgreSQL do osobnej instancji, uruchomieniu `alembic upgrade head`, sprawdzeniu triggera append-only i dopiero wtedy przełączeniu ruchu.
 
 Nie wolno usuwać ani modyfikować Evidence podczas recovery.
+
+Walidacja clean-room potwierdziła restore instalacji z kontrolowanego kosza, ponowną instalację z cache offline oraz restart backendu na tej samej bazie. Nie zastępuje to backup/restore PostgreSQL w docelowym środowisku produkcyjnym.
