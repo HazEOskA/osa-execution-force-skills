@@ -1,6 +1,6 @@
 # Macierz akceptacyjna 80/80
 
-Wygenerowano: 2026-08-02T21:24:49.918997+00:00
+Wygenerowano: 2026-08-02T22:05:14.390046+00:00
 Wynik: **80/80 PASS**, **0 FAIL**
 
 | ID | Kategoria | Nazwa | Wymaganie | Procedura | Oczekiwany wynik | Wynik faktyczny | Artefakt | Status |

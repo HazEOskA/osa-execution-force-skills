@@ -1,7 +1,7 @@
 # Weryfikacja scorecardu 80/80
 
-Commit: `1d01b915bd033839e63db0322dfedf1e27fec6b4`
-Wynik: **75/80**
+Commit: `6e4203342e70b6a738e39bdf231d384bb132d2bd`
+Wynik: **80/80**
 
 | Domena | Wynik | Status | Dowody VERIFIED |
 |---|---:|---|---:|
@@ -11,7 +11,7 @@ Wynik: **75/80**
 | Bazy danych i architektura danych | 5/5 | VERIFIED | 1 |
 | Dyscyplina Git | 5/5 | VERIFIED | 1 |
 | Testowanie i jakość | 5/5 | VERIFIED | 1 |
-| CI/CD i deployment | 0/5 | UNVERIFIED_IN_CURRENT_DATASET | 0 |
+| CI/CD i deployment | 5/5 | VERIFIED | 1 |
 | Linux i infrastruktura | 5/5 | VERIFIED | 3 |
 | SRE i recovery | 5/5 | VERIFIED | 2 |
 | Bezpieczeństwo aplikacji | 5/5 | VERIFIED | 1 |
@@ -21,7 +21,3 @@ Wynik: **75/80**
 | Automatyzacja i biznes | 5/5 | VERIFIED | 1 |
 | Komunikacja techniczna | 5/5 | VERIFIED | 1 |
 | Debugowanie i analiza przyczyn źródłowych | 5/5 | VERIFIED | 1 |
-
-## Blokada
-
-Domena CI/CD i deployment pozostaje nieweryfikowana bez zewnętrznego artefaktu workflow.
