@@ -5,11 +5,12 @@ import json
 import sys
 from pathlib import Path
 
+from app.polish_cli import PolskiParserArgumentow
 from app.registry_compiler import RegistryError, compile_registry, zbuduj_pakiet
 
 
 def parser_cli() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = PolskiParserArgumentow(
         prog="python -m app.cli",
         description="Walidacja i deterministyczne pakowanie registry OSA Execution Force.",
     )

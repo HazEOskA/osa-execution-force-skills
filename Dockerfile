@@ -4,6 +4,7 @@ WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY app ./app
 COPY registry ./registry
+COPY skills ./skills
 COPY policies ./policies
 RUN pip install --no-cache-dir .
 RUN python -m app.cli validate-registry

@@ -25,6 +25,9 @@ dev = [
   "ruff>=0.9,<1",
 ]
 
+[project.scripts]
+osa-skills = "app.installer:main"
+
 [tool.setuptools.packages.find]
 include = ["app*"]
 
