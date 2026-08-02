@@ -12,14 +12,27 @@ from pathlib import Path
 from typing import Any, Literal
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, Header, HTTPException, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field, HttpUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, create_engine, event, func, select
 from sqlalchemy.dialects.sqlite import JSON
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
+from app.distribution import (
+    BladDystrybucji,
+    PlanInstalacjiIn,
+    Runtime,
+    WeryfikacjaInstalacjiIn,
+    lista_skillsow,
+    plan_instalacji,
+    publiczny_manifest,
+    sprawdz_aktualizacje,
+    szczegoly_skilla,
+    zweryfikuj_instalacje,
+)
 from app.registry_compiler import RegistryError, compile_registry
+from app.registry_compiler import zbuduj_pakiet as zbuduj_pakiet_skilla
 
 __all__ = ["RegistryError", "compile_registry"]
 
@@ -378,15 +391,194 @@ def dashboard(db: Session = Depends(get_db)) -> dict[str, Any]:
     }
 
 
+@app.get(
+    "/api/v1/auth/status",
+    operation_id="getAuthStatus",
+    summary="Sprawdź stan uwierzytelnienia",
+)
+def auth_status(actor: str = Depends(require_api_key)) -> dict[str, Any]:
+    return {"uwierzytelniony": True, "aktor": actor, "metoda": "Bearer API key"}
+
+
 @app.get("/api/v1/registry/report", dependencies=protected, operation_id="getRegistryReport")
 def registry_report() -> dict[str, Any]:
     registry = compile_registry()
+    return registry.raport()
+
+
+def _registry_or_500():
+    try:
+        return compile_registry()
+    except RegistryError as exc:
+        raise HTTPException(status_code=500, detail=f"Registry jest niepoprawne: {exc}") from exc
+
+
+def _blad_dystrybucji(exc: BladDystrybucji) -> HTTPException:
+    code = 404 if str(exc).startswith("Nie znaleziono skilla") else 400
+    return HTTPException(status_code=code, detail=str(exc))
+
+
+@app.get(
+    "/api/v1/skills",
+    dependencies=protected,
+    operation_id="listSkills",
+    summary="Pobierz listę skillsów",
+)
+def list_skills() -> list[dict[str, Any]]:
+    return lista_skillsow(_registry_or_500())
+
+
+@app.get(
+    "/api/v1/skills/{skill_id}",
+    dependencies=protected,
+    operation_id="getSkill",
+    summary="Pobierz szczegóły skilla",
+)
+def get_skill(skill_id: str) -> dict[str, Any]:
+    try:
+        return szczegoly_skilla(_registry_or_500(), skill_id)
+    except BladDystrybucji as exc:
+        raise _blad_dystrybucji(exc) from exc
+
+
+@app.get(
+    "/api/v1/skills/{skill_id}/manifest",
+    dependencies=protected,
+    operation_id="getSkillManifest",
+    summary="Pobierz manifest skilla",
+)
+def get_skill_manifest(skill_id: str) -> dict[str, Any]:
+    try:
+        return publiczny_manifest(_registry_or_500(), skill_id)
+    except BladDystrybucji as exc:
+        raise _blad_dystrybucji(exc) from exc
+
+
+@app.get(
+    "/api/v1/skills/{skill_id}/versions",
+    dependencies=protected,
+    operation_id="getSkillVersions",
+    summary="Pobierz wersje skilla",
+)
+def get_skill_versions(skill_id: str) -> dict[str, Any]:
+    try:
+        manifest = publiczny_manifest(_registry_or_500(), skill_id)
+    except BladDystrybucji as exc:
+        raise _blad_dystrybucji(exc) from exc
     return {
-        "valid": True,
-        "skill_count": len(registry.skills),
-        "tool_count": len(registry.tools),
-        "unknown_tool_ids": [],
+        "skill_id": skill_id,
+        "wersje": [
+            {
+                "wersja": manifest["wersja"],
+                "status": manifest["status"],
+                "checksum_pakietu": manifest["checksum_pakietu"],
+                "data_aktualizacji": manifest["data_aktualizacji"],
+            }
+        ],
     }
+
+
+@app.get(
+    "/api/v1/skills/{skill_id}/download",
+    dependencies=protected,
+    operation_id="downloadSkill",
+    summary="Pobierz zweryfikowany pakiet skilla",
+)
+def download_skill(skill_id: str) -> Response:
+    registry = _registry_or_500()
+    try:
+        szczegoly_skilla(registry, skill_id)
+        package, archive_sha = zbuduj_pakiet_skilla(skill_id)
+    except BladDystrybucji as exc:
+        raise _blad_dystrybucji(exc) from exc
+    except (OSError, RegistryError) as exc:
+        raise HTTPException(status_code=500, detail=f"Nie można zbudować pakietu: {exc}") from exc
+    return Response(
+        content=package,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{skill_id}.zip"',
+            "X-Package-SHA256": archive_sha,
+            "ETag": f'"{archive_sha}"',
+        },
+    )
+
+
+@app.get(
+    "/api/v1/skills/{skill_id}/checksum",
+    dependencies=protected,
+    operation_id="getSkillChecksum",
+    summary="Pobierz checksumy skilla",
+)
+def get_skill_checksum(skill_id: str) -> dict[str, Any]:
+    registry = _registry_or_500()
+    try:
+        manifest = publiczny_manifest(registry, skill_id)
+        _, archive_sha = zbuduj_pakiet_skilla(skill_id)
+    except BladDystrybucji as exc:
+        raise _blad_dystrybucji(exc) from exc
+    except (OSError, RegistryError) as exc:
+        raise HTTPException(status_code=500, detail=f"Nie można obliczyć checksumu: {exc}") from exc
+    return {
+        "skill_id": skill_id,
+        "wersja": manifest["wersja"],
+        "checksum_pakietu": manifest["checksum_pakietu"],
+        "sha256_archiwum": archive_sha,
+    }
+
+
+@app.get(
+    "/api/v1/tools",
+    dependencies=protected,
+    operation_id="listTools",
+    summary="Pobierz listę narzędzi",
+)
+def list_tools() -> list[dict[str, Any]]:
+    registry = _registry_or_500()
+    return [registry.tools[tool_id] for tool_id in sorted(registry.tools)]
+
+
+@app.post(
+    "/api/v1/install/plan",
+    dependencies=protected,
+    operation_id="planSkillInstallation",
+    summary="Zaplanuj instalację skilla",
+)
+def install_plan(value: PlanInstalacjiIn) -> dict[str, Any]:
+    try:
+        return plan_instalacji(_registry_or_500(), value)
+    except BladDystrybucji as exc:
+        raise _blad_dystrybucji(exc) from exc
+
+
+@app.post(
+    "/api/v1/install/verify",
+    dependencies=protected,
+    operation_id="verifySkillInstallation",
+    summary="Zweryfikuj instalację skilla",
+)
+def install_verify(value: WeryfikacjaInstalacjiIn) -> dict[str, Any]:
+    try:
+        return zweryfikuj_instalacje(_registry_or_500(), value)
+    except BladDystrybucji as exc:
+        raise _blad_dystrybucji(exc) from exc
+
+
+@app.get(
+    "/api/v1/updates",
+    dependencies=protected,
+    operation_id="checkSkillUpdates",
+    summary="Sprawdź aktualizacje skillsów",
+)
+def updates(
+    skill_id: str | None = Query(default=None),
+    zainstalowana_wersja: str | None = Query(default=None),
+    runtime: Runtime | None = Query(default=None),
+) -> dict[str, Any]:
+    try:
+        return sprawdz_aktualizacje(_registry_or_500(), skill_id, zainstalowana_wersja, runtime)
+    except BladDystrybucji as exc:
+        raise _blad_dystrybucji(exc) from exc
 
 
 @app.post("/api/v1/permissions/resolve", dependencies=protected, operation_id="resolvePermission")

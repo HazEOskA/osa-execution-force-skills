@@ -3,37 +3,37 @@ default: deny
 tools:
   - id: git.status
     permission: GREEN
-    description: Read repository state.
+    description: Odczytaj stan repozytorium.
   - id: git.diff
     permission: GREEN
-    description: Read repository diff.
+    description: Odczytaj różnice w repozytorium.
   - id: tests.run
     permission: GREEN
-    description: Run bounded automated tests.
+    description: Uruchom ograniczone testy automatyczne.
   - id: repository.write
     permission: YELLOW
-    description: Modify files inside the locked repository.
+    description: Modyfikuj pliki wyłącznie w zablokowanym repozytorium.
   - id: shell.run
     permission: YELLOW
-    description: Run allowlisted commands without shell string interpolation.
+    description: Uruchom dozwolone komendy bez interpolacji ciągu shell.
   - id: database.migrate
     permission: RED
-    description: Apply forward-only database migrations.
+    description: Zastosuj migracje bazy danych wyłącznie do przodu.
   - id: deploy.preview
     permission: YELLOW
-    description: Deploy a preview environment.
+    description: Wdróż odwracalne środowisko podglądowe.
   - id: deploy.production
     permission: RED
-    description: Deploy production after bound approval.
+    description: Wdróż produkcję po związanym approval.
   - id: rollback.execute
     permission: RED
-    description: Execute an approved typed rollback.
+    description: Wykonaj zatwierdzony, typowany rollback.
   - id: metrics.read
     permission: GREEN
-    description: Read operational metrics.
+    description: Odczytaj metryki operacyjne.
   - id: health.check
     permission: GREEN
-    description: Run health checks.
+    description: Uruchom kontrole stanu usługi.
   - id: evidence.append
     permission: GREEN
-    description: Append immutable evidence.
+    description: Dopisz niezmienny dowód wykonania.

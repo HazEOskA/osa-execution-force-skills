@@ -1,5 +1,7 @@
 import hashlib
+import zipfile
 from collections.abc import Generator
+from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 
@@ -201,3 +203,93 @@ def test_approval_replay_and_rollback_idempotency(client, db, headers):
     assert completed.status_code == 200
     assert completed.json()["status"] == "COMPLETED"
     assert repeated.json()["duplicate"] is True
+
+
+def test_auth_catalog_manifest_versions_and_tools(client, headers):
+    assert client.get("/api/v1/auth/status").status_code == 401
+    auth = client.get("/api/v1/auth/status", headers=headers)
+    assert auth.status_code == 200
+    assert auth.json() == {
+        "uwierzytelniony": True,
+        "aktor": "osa",
+        "metoda": "Bearer API key",
+    }
+
+    response = client.get("/api/v1/skills", headers=headers)
+    assert response.status_code == 200
+    assert len(response.json()) == 27
+    assert all("katalog" not in skill for skill in response.json())
+
+    skill_id = "backend.platform-engineering"
+    details = client.get(f"/api/v1/skills/{skill_id}", headers=headers)
+    manifest = client.get(f"/api/v1/skills/{skill_id}/manifest", headers=headers)
+    versions = client.get(f"/api/v1/skills/{skill_id}/versions", headers=headers)
+    tools = client.get("/api/v1/tools", headers=headers)
+    assert details.status_code == 200
+    assert details.json()["id"] == skill_id
+    assert manifest.json()["schema_version"] == "1.0"
+    assert versions.json()["wersje"][0]["wersja"] == "1.0.0"
+    assert len(tools.json()) == 12
+    assert all("description" in tool for tool in tools.json())
+
+
+def test_download_checksum_missing_skill_and_traversal(client, headers):
+    skill_id = "backend.platform-engineering"
+    response = client.get(f"/api/v1/skills/{skill_id}/download", headers=headers)
+    checksum = client.get(f"/api/v1/skills/{skill_id}/checksum", headers=headers)
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/zip"
+    assert response.headers["x-package-sha256"] == hashlib.sha256(response.content).hexdigest()
+    assert checksum.json()["sha256_archiwum"] == response.headers["x-package-sha256"]
+    with zipfile.ZipFile(BytesIO(response.content)) as archive:
+        assert archive.namelist() == ["SKILL.md", "manifest.yaml"]
+
+    assert client.get("/api/v1/skills/brak.skill/download", headers=headers).status_code == 404
+    traversal = client.get("/api/v1/skills/%2e%2e%2fsekret/download", headers=headers)
+    assert traversal.status_code in {404, 422}
+    assert "/workspace/" not in traversal.text
+
+
+def test_install_plan_verify_and_updates(client, headers):
+    skill_id = "backend.platform-engineering"
+    details = client.get(f"/api/v1/skills/{skill_id}", headers=headers).json()
+    plan = client.post(
+        "/api/v1/install/plan",
+        headers=headers,
+        json={"skill_id": skill_id, "runtime": "codex"},
+    )
+    assert plan.status_code == 200
+    assert plan.json()["wynik"] == "PASS"
+    assert plan.json()["wymaga_approval"] is False
+    assert plan.json()["operacje"][-1]["skill_id"] == skill_id
+
+    verification = {
+        "skill_id": skill_id,
+        "runtime": "codex",
+        "wersja": details["wersja"],
+        "checksum_pakietu": details["checksum_pakietu"],
+    }
+    valid = client.post("/api/v1/install/verify", headers=headers, json=verification)
+    invalid = client.post(
+        "/api/v1/install/verify",
+        headers=headers,
+        json=verification | {"checksum_pakietu": "f" * 64},
+    )
+    assert valid.json()["zgodna"] is True
+    assert invalid.json()["zgodna"] is False
+    assert invalid.json()["powody"] == ["checksum_niezgodny"]
+
+    updates = client.get("/api/v1/updates", headers=headers)
+    current = client.get(
+        "/api/v1/updates",
+        headers=headers,
+        params={"skill_id": skill_id, "zainstalowana_wersja": "1.0.0", "runtime": "codex"},
+    )
+    outdated = client.get(
+        "/api/v1/updates",
+        headers=headers,
+        params={"skill_id": skill_id, "zainstalowana_wersja": "0.9.0"},
+    )
+    assert updates.json()["liczba"] == 27
+    assert current.json()["aktualizacja_dostepna"] is False
+    assert outdated.json()["aktualizacja_dostepna"] is True
