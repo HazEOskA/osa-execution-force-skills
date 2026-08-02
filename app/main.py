@@ -12,7 +12,11 @@ from pathlib import Path
 from typing import Any, Literal
 from uuid import uuid4
 
+import yaml
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response, status
+from fastapi.openapi.utils import get_openapi
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, HttpUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, create_engine, event, func, select
@@ -152,12 +156,12 @@ class Rollback(Base):
 
 @event.listens_for(Evidence, "before_update")
 def _deny_evidence_update(*_: object) -> None:
-    raise RuntimeError("Evidence ledger is append-only: UPDATE forbidden")
+    raise RuntimeError("Rejestr dowodów jest append-only: operacja UPDATE zabroniona")
 
 
 @event.listens_for(Evidence, "before_delete")
 def _deny_evidence_delete(*_: object) -> None:
-    raise RuntimeError("Evidence ledger is append-only: DELETE forbidden")
+    raise RuntimeError("Rejestr dowodów jest append-only: operacja DELETE zabroniona")
 
 
 class MissionIn(BaseModel):
@@ -247,15 +251,17 @@ def resolve_permission(value: PermissionIn) -> dict[str, Any]:
     return {
         "effective_permission": effective,
         "allowed": effective == "GREEN",
-        "reason": "BLACK hard deny" if effective == "BLACK" else "GREEN autonomous; YELLOW/RED gated",
+        "reason": "BLACK oznacza twardą odmowę"
+        if effective == "BLACK"
+        else "GREEN jest autonomiczne; YELLOW i RED wymagają bramki",
     }
 
 
 def require_api_key(authorization: str | None = Header(default=None)) -> str:
     if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing Bearer API key")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Brak Bearer API key")
     if not hmac.compare_digest(authorization[7:].strip(), get_settings().actions_api_key):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid API key")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Niepoprawny API key")
     return "osa"
 
 
@@ -288,20 +294,20 @@ def consume_approval(db: Session, value: ApprovalUse) -> Approval:
             ).digest()
         )
         if not hmac.compare_digest(signature, expected):
-            raise ValueError("Invalid approval signature")
+            raise ValueError("Niepoprawny podpis approval")
         payload = json.loads(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
     except (ValueError, json.JSONDecodeError) as exc:
-        raise ValueError("Malformed approval token") from exc
+        raise ValueError("Niepoprawny format tokenu approval") from exc
     for key in ("action", "environment", "commit_sha", "operation_hash", "actor_id"):
         if payload.get(key) != getattr(value, key):
-            raise ValueError("Approval binding mismatch")
+            raise ValueError("Niezgodne związanie approval")
     if payload.get("exp", 0) < int(utcnow().timestamp()):
-        raise ValueError("Approval expired")
+        raise ValueError("Approval wygasł")
     record = db.get(Approval, payload.get("approval_id"))
     if not record:
-        raise ValueError("Approval not found")
+        raise ValueError("Nie znaleziono approval")
     if record.consumed_at:
-        raise ValueError("Approval replay rejected")
+        raise ValueError("Odrzucono ponowne użycie approval")
     record.consumed_at = utcnow()
     db.commit()
     db.refresh(record)
@@ -335,6 +341,25 @@ SCORE_DOMAINS = {
     "debugging_root_cause": ["legacy.codebase-cartography", "audit.anti-shortcut", "incident.command"],
 }
 
+SCORE_DOMAIN_LABELS = {
+    "systems_architecture": "Architektura systemów",
+    "backend_engineering": "Inżynieria backendu",
+    "frontend_engineering": "Inżynieria frontendu",
+    "database_data_architecture": "Bazy danych i architektura danych",
+    "git_discipline": "Dyscyplina Git",
+    "testing_quality": "Testowanie i jakość",
+    "cicd_deployment": "CI/CD i deployment",
+    "linux_infrastructure": "Linux i infrastruktura",
+    "sre_recovery": "SRE i recovery",
+    "application_security": "Bezpieczeństwo aplikacji",
+    "ai_prompting": "AI i projektowanie promptów",
+    "agent_orchestration": "Orkiestracja agentów",
+    "product_engineering": "Inżynieria produktu",
+    "automation_business": "Automatyzacja i biznes",
+    "technical_communication": "Komunikacja techniczna",
+    "debugging_root_cause": "Debugowanie i analiza przyczyn źródłowych",
+}
+
 
 def scorecard(db: Session) -> dict[str, Any]:
     evidence = list(db.scalars(select(Evidence)).all())
@@ -348,9 +373,11 @@ def scorecard(db: Session) -> dict[str, Any]:
         domains.append(
             {
                 "id": domain_id,
+                "nazwa": SCORE_DOMAIN_LABELS[domain_id],
                 "score": score,
                 "max_score": 5,
                 "status": "VERIFIED" if score else "UNVERIFIED_IN_CURRENT_DATASET",
+                "status_label": "Zweryfikowany" if score else "Brak zweryfikowanych danych",
                 "verified_evidence_count": len(verified),
                 "total_evidence_count": len(matching),
             }
@@ -359,7 +386,7 @@ def scorecard(db: Session) -> dict[str, Any]:
         "generated_at": utcnow(),
         "points": sum(item["score"] for item in domains),
         "max_points": 80,
-        "scoring_rule": "Only VERIFIED + PASS evidence increases scores.",
+        "scoring_rule": "Punkty zwiększają wyłącznie dowody VERIFIED + PASS.",
         "domains": domains,
     }
 
@@ -371,20 +398,65 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="OSA Execution Force API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(
+    title="OSA Execution Force — API operatora",
+    description="Kanoniczne API dystrybucji skillsów, misji, dowodów i bezpiecznych operacji.",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+WEB_DIRECTORY = Path(__file__).parent / "web"
+app.mount("/assets", StaticFiles(directory=WEB_DIRECTORY), name="zasoby-panelu")
 protected = [Depends(require_api_key)]
 
 
-@app.get("/health", operation_id="getHealth")
+def polskie_openapi() -> dict[str, Any]:
+    if app.openapi_schema:
+        return app.openapi_schema
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes,
+    )
+    translations = {
+        "Successful Response": "Odpowiedź poprawna",
+        "Validation Error": "Błąd walidacji",
+    }
+    for path in schema.get("paths", {}).values():
+        for operation in path.values():
+            if not isinstance(operation, dict):
+                continue
+            for response in operation.get("responses", {}).values():
+                description = response.get("description")
+                if description in translations:
+                    response["description"] = translations[description]
+    app.openapi_schema = schema
+    return schema
+
+
+app.openapi = polskie_openapi
+
+
+@app.get("/panel", include_in_schema=False)
+def panel_operatora() -> FileResponse:
+    return FileResponse(WEB_DIRECTORY / "index.html")
+
+
+@app.get("/health", operation_id="getHealth", summary="Sprawdź stan usługi")
 def health() -> dict[str, Any]:
     return {"status": "ok", "service": "osa-execution-force", "version": "1.0.0", "timestamp": utcnow()}
 
 
-@app.get("/api/v1/dashboard", dependencies=protected, operation_id="getDashboard")
+@app.get(
+    "/api/v1/dashboard",
+    dependencies=protected,
+    operation_id="getDashboard",
+    summary="Pobierz przegląd systemu",
+)
 def dashboard(db: Session = Depends(get_db)) -> dict[str, Any]:
     return {
         "runtime": "OSA Execution Force 1.0.0",
-        "policy_state": "DEFAULT DENY / EVIDENCE FIRST",
+        "policy_state": "DOMYŚLNIE ODRZUĆ / NAJPIERW DOWODY",
         "missions": db.scalar(select(func.count()).select_from(Mission)) or 0,
         "evidence": db.scalar(select(func.count()).select_from(Evidence)) or 0,
         "rollbacks": db.scalar(select(func.count()).select_from(Rollback)) or 0,
@@ -400,7 +472,12 @@ def auth_status(actor: str = Depends(require_api_key)) -> dict[str, Any]:
     return {"uwierzytelniony": True, "aktor": actor, "metoda": "Bearer API key"}
 
 
-@app.get("/api/v1/registry/report", dependencies=protected, operation_id="getRegistryReport")
+@app.get(
+    "/api/v1/registry/report",
+    dependencies=protected,
+    operation_id="getRegistryReport",
+    summary="Pobierz raport registry",
+)
 def registry_report() -> dict[str, Any]:
     registry = compile_registry()
     return registry.raport()
@@ -581,19 +658,35 @@ def updates(
         raise _blad_dystrybucji(exc) from exc
 
 
-@app.post("/api/v1/permissions/resolve", dependencies=protected, operation_id="resolvePermission")
+@app.post(
+    "/api/v1/permissions/resolve",
+    dependencies=protected,
+    operation_id="resolvePermission",
+    summary="Rozstrzygnij efektywne uprawnienie",
+)
 def permission(value: PermissionIn) -> dict[str, Any]:
     return resolve_permission(value)
 
 
-@app.get("/api/v1/missions", dependencies=protected, operation_id="listMissions")
+@app.get(
+    "/api/v1/missions",
+    dependencies=protected,
+    operation_id="listMissions",
+    summary="Pobierz listę misji",
+)
 def list_missions(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
     return [
         mission_dict(item) for item in db.scalars(select(Mission).order_by(Mission.created_at.desc())).all()
     ]
 
 
-@app.post("/api/v1/missions", dependencies=protected, status_code=201, operation_id="createMission")
+@app.post(
+    "/api/v1/missions",
+    dependencies=protected,
+    status_code=201,
+    operation_id="createMission",
+    summary="Utwórz misję",
+)
 def create_mission(value: MissionIn, db: Session = Depends(get_db)) -> dict[str, Any]:
     unknown = sorted(set(value.skill_ids) - set(compile_registry().skills))
     if unknown:
@@ -605,11 +698,16 @@ def create_mission(value: MissionIn, db: Session = Depends(get_db)) -> dict[str,
     return mission_dict(item)
 
 
-@app.patch("/api/v1/missions/{mission_id}", dependencies=protected, operation_id="updateMission")
+@app.patch(
+    "/api/v1/missions/{mission_id}",
+    dependencies=protected,
+    operation_id="updateMission",
+    summary="Zaktualizuj misję",
+)
 def update_mission(mission_id: str, value: MissionPatch, db: Session = Depends(get_db)) -> dict[str, Any]:
     item = db.get(Mission, mission_id)
     if not item:
-        raise HTTPException(status_code=404, detail="Mission not found")
+        raise HTTPException(status_code=404, detail="Nie znaleziono misji")
     for key, current in value.model_dump(exclude_unset=True).items():
         setattr(item, key, current)
     db.commit()
@@ -617,7 +715,12 @@ def update_mission(mission_id: str, value: MissionPatch, db: Session = Depends(g
     return mission_dict(item)
 
 
-@app.get("/api/v1/evidence", dependencies=protected, operation_id="listEvidence")
+@app.get(
+    "/api/v1/evidence",
+    dependencies=protected,
+    operation_id="listEvidence",
+    summary="Pobierz listę dowodów",
+)
 def list_evidence(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
     return [
         evidence_dict(item)
@@ -625,15 +728,24 @@ def list_evidence(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
     ]
 
 
-@app.post("/api/v1/evidence", dependencies=protected, status_code=201, operation_id="appendEvidence")
+@app.post(
+    "/api/v1/evidence",
+    dependencies=protected,
+    status_code=201,
+    operation_id="appendEvidence",
+    summary="Dopisz niezmienny dowód",
+)
 def append_evidence(value: EvidenceIn, db: Session = Depends(get_db)) -> dict[str, Any]:
     if not db.get(Mission, value.mission_id):
-        raise HTTPException(status_code=404, detail="Mission not found")
+        raise HTTPException(status_code=404, detail="Nie znaleziono misji")
     if value.verification_status == "VERIFIED" and value.result == "PASS":
         if not any([value.artifact_url, value.commit_sha, value.command, value.stdout]):
-            raise HTTPException(status_code=400, detail="VERIFIED PASS requires reproducible proof")
+            raise HTTPException(status_code=400, detail="VERIFIED PASS wymaga odtwarzalnego dowodu")
         if value.command and (value.cwd is None or value.exit_code is None):
-            raise HTTPException(status_code=400, detail="Command evidence requires cwd and exit_code")
+            raise HTTPException(
+                status_code=400,
+                detail="Dowód komendy wymaga pól cwd oraz exit_code",
+            )
     payload = value.model_dump(mode="json", exclude_none=True)
     fingerprint = hashlib.sha256(
         json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
@@ -653,12 +765,22 @@ def append_evidence(value: EvidenceIn, db: Session = Depends(get_db)) -> dict[st
     return evidence_dict(item) | {"duplicate": False}
 
 
-@app.get("/api/v1/scorecard", dependencies=protected, operation_id="getScorecard")
+@app.get(
+    "/api/v1/scorecard",
+    dependencies=protected,
+    operation_id="getScorecard",
+    summary="Pobierz scorecard 80/80",
+)
 def get_scorecard(db: Session = Depends(get_db)) -> dict[str, Any]:
     return scorecard(db)
 
 
-@app.get("/api/v1/upgrade-gap", dependencies=protected, operation_id="getUpgradeGap")
+@app.get(
+    "/api/v1/upgrade-gap",
+    dependencies=protected,
+    operation_id="getUpgradeGap",
+    summary="Pobierz najbliższą lukę rozwojową",
+)
 def upgrade_gap(db: Session = Depends(get_db)) -> dict[str, Any]:
     card = scorecard(db)
     priority = {
@@ -679,21 +801,60 @@ def upgrade_gap(db: Session = Depends(get_db)) -> dict[str, Any]:
     return {
         "domain_id": domain["id"],
         "verified_score": domain["score"],
-        "reason": "Lowest verified score; missing evidence is not inability.",
+        "reason": "Najniższy zweryfikowany wynik; brak dowodu nie oznacza braku umiejętności.",
         "mission": {
             "timebox_minutes": 90,
             "difficulty": max(2, min(5, domain["score"] + 1)),
-            "required_outputs": ["bounded change", "tests", "commit SHA", "runtime proof", "rollback"],
+            "required_outputs": [
+                "ograniczona zmiana",
+                "testy",
+                "commit SHA",
+                "dowód runtime’u",
+                "rollback",
+            ],
         },
     }
 
 
-@app.post("/api/v1/approvals", dependencies=protected, operation_id="issueApproval")
+@app.post(
+    "/api/v1/approvals",
+    dependencies=protected,
+    operation_id="issueApproval",
+    summary="Wystaw jednorazowy approval",
+)
 def create_approval(value: ApprovalIn, db: Session = Depends(get_db)) -> dict[str, Any]:
     return {"token": issue_approval(db, value), "single_use": True}
 
 
-@app.post("/api/v1/approvals/consume", dependencies=protected, operation_id="consumeApproval")
+@app.get(
+    "/api/v1/approvals",
+    dependencies=protected,
+    operation_id="listApprovals",
+    summary="Pobierz listę approvali",
+)
+def list_approvals(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
+    records = db.scalars(select(Approval).order_by(Approval.expires_at.desc())).all()
+    return [
+        {
+            "id": item.id,
+            "action": item.action,
+            "environment": item.environment,
+            "commit_sha": item.commit_sha,
+            "actor_id": item.actor_id,
+            "expires_at": item.expires_at,
+            "consumed_at": item.consumed_at,
+            "status": "ZUŻYTY" if item.consumed_at else "AKTYWNY",
+        }
+        for item in records
+    ]
+
+
+@app.post(
+    "/api/v1/approvals/consume",
+    dependencies=protected,
+    operation_id="consumeApproval",
+    summary="Zużyj approval",
+)
 def use_approval(value: ApprovalUse, db: Session = Depends(get_db)) -> dict[str, Any]:
     try:
         record = consume_approval(db, value)
@@ -702,10 +863,16 @@ def use_approval(value: ApprovalUse, db: Session = Depends(get_db)) -> dict[str,
         raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
-@app.post("/api/v1/rollbacks/plan", dependencies=protected, status_code=201, operation_id="planRollback")
+@app.post(
+    "/api/v1/rollbacks/plan",
+    dependencies=protected,
+    status_code=201,
+    operation_id="planRollback",
+    summary="Zaplanuj rollback",
+)
 def plan_rollback(value: RollbackPlan, db: Session = Depends(get_db)) -> dict[str, Any]:
     if not db.get(Mission, value.mission_id):
-        raise HTTPException(status_code=404, detail="Mission not found")
+        raise HTTPException(status_code=404, detail="Nie znaleziono misji")
     duplicate = db.scalar(select(Rollback).where(Rollback.idempotency_key == value.idempotency_key))
     if duplicate:
         return {"id": duplicate.id, "status": duplicate.status, "duplicate": True}
@@ -716,11 +883,16 @@ def plan_rollback(value: RollbackPlan, db: Session = Depends(get_db)) -> dict[st
     return {"id": item.id, "status": item.status, "duplicate": False}
 
 
-@app.post("/api/v1/rollbacks/execute", dependencies=protected, operation_id="executeRollback")
+@app.post(
+    "/api/v1/rollbacks/execute",
+    dependencies=protected,
+    operation_id="executeRollback",
+    summary="Wykonaj zatwierdzony rollback",
+)
 def execute_rollback(value: RollbackRun, db: Session = Depends(get_db)) -> dict[str, Any]:
     item = db.get(Rollback, value.rollback_id)
     if not item:
-        raise HTTPException(status_code=404, detail="Rollback not found")
+        raise HTTPException(status_code=404, detail="Nie znaleziono rollbacku")
     if item.status == "COMPLETED":
         return {"id": item.id, "status": item.status, "duplicate": True}
     try:
@@ -742,3 +914,106 @@ def execute_rollback(value: RollbackRun, db: Session = Depends(get_db)) -> dict[
     db.commit()
     db.refresh(item)
     return {"id": item.id, "status": item.status, "duplicate": False}
+
+
+@app.get(
+    "/api/v1/rollbacks",
+    dependencies=protected,
+    operation_id="listRollbacks",
+    summary="Pobierz listę rollbacków",
+)
+def list_rollbacks(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
+    records = db.scalars(select(Rollback).order_by(Rollback.completed_at.desc())).all()
+    return [
+        {
+            "id": item.id,
+            "mission_id": item.mission_id,
+            "rollback_type": item.rollback_type,
+            "environment": item.environment,
+            "commit_sha": item.commit_sha,
+            "status": item.status,
+            "completed_at": item.completed_at,
+        }
+        for item in records
+    ]
+
+
+@app.get(
+    "/api/v1/security/status",
+    dependencies=protected,
+    operation_id="getSecurityStatus",
+    summary="Pobierz stan kontroli bezpieczeństwa",
+)
+def security_status() -> dict[str, Any]:
+    settings = get_settings()
+    policy = _yaml_policy(Path("policies/autonomy.yaml"))
+    return {
+        "srodowisko": settings.environment,
+        "kontrole": {
+            "Uwierzytelnienie Bearer": True,
+            "Porównanie w stałym czasie": True,
+            "Podpis HMAC approval": True,
+            "Jednorazowy approval": True,
+            "Dowody append-only": True,
+            "Deterministyczne pakiety": True,
+            "Dowolne komendy shell wyłączone": True,
+        },
+        "polityka": {
+            "wersja": policy.get("version"),
+            "domyslne_uprawnienie": policy.get("default"),
+            "kolejnosc": policy.get("order", []),
+            "zasady": {
+                "GREEN": "Wykonanie autonomiczne",
+                "YELLOW": "Wykonanie zapisane i chronione bramką",
+                "RED": "Wymagany jawny approval operatora",
+                "BLACK": "Twarda odmowa",
+            },
+        },
+    }
+
+
+def _yaml_policy(path: Path) -> dict[str, Any]:
+    try:
+        value = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, yaml.YAMLError) as exc:
+        raise HTTPException(status_code=500, detail=f"Nie można odczytać polityki: {exc}") from exc
+    if not isinstance(value, dict):
+        raise HTTPException(status_code=500, detail="Polityka bezpieczeństwa ma niepoprawny format")
+    return value
+
+
+@app.get(
+    "/api/v1/weekly-report",
+    dependencies=protected,
+    operation_id="getWeeklyReport",
+    summary="Pobierz raport tygodniowy",
+)
+def weekly_report(db: Session = Depends(get_db)) -> dict[str, Any]:
+    period_end = utcnow()
+    period_start = period_end - timedelta(days=7)
+    missions = (
+        db.scalar(select(func.count()).select_from(Mission).where(Mission.created_at >= period_start)) or 0
+    )
+    evidence = (
+        db.scalar(select(func.count()).select_from(Evidence).where(Evidence.created_at >= period_start)) or 0
+    )
+    verified_pass = (
+        db.scalar(
+            select(func.count())
+            .select_from(Evidence)
+            .where(
+                Evidence.created_at >= period_start,
+                Evidence.verification_status == "VERIFIED",
+                Evidence.result == "PASS",
+            )
+        )
+        or 0
+    )
+    return {
+        "okres_od": period_start,
+        "okres_do": period_end,
+        "misje": missions,
+        "dowody": evidence,
+        "zweryfikowane_pass": verified_pass,
+        "scorecard": scorecard(db),
+    }

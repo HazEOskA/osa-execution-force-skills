@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "osa-execution-force"
 version = "1.0.0"
-description = "Evidence-first FastAPI control plane for OSA Execution Force."
+description = "Panel sterowania FastAPI oparty na dowodach dla OSA Execution Force."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -30,6 +30,9 @@ osa-skills = "app.installer:main"
 
 [tool.setuptools.packages.find]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["web/*.html", "web/*.css", "web/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -163,7 +163,7 @@ def test_approval_replay_and_rollback_idempotency(client, db, headers):
     token = issue_approval(db, approval)
     use = ApprovalUse(token=token, **approval.model_dump(exclude={"ttl_seconds"}))
     consume_approval(db, use)
-    with pytest.raises(ValueError, match="replay"):
+    with pytest.raises(ValueError, match="ponowne użycie"):
         consume_approval(db, use)
 
     mission = Mission(title="Deploy", goal="Safe release", skill_ids=["release.production"])
@@ -293,3 +293,65 @@ def test_install_plan_verify_and_updates(client, headers):
     assert updates.json()["liczba"] == 27
     assert current.json()["aktualizacja_dostepna"] is False
     assert outdated.json()["aktualizacja_dostepna"] is True
+
+
+def test_panel_operational_reads_and_weekly_report(client, headers):
+    panel = client.get("/panel")
+    script = client.get("/assets/panel.js")
+    styles = client.get("/assets/panel.css")
+    assert panel.status_code == script.status_code == styles.status_code == 200
+    assert "Panel operatora" in panel.text
+    assert "Przegląd systemu" in script.text
+    assert "Raport tygodniowy" in script.text
+
+    approval_hash = hashlib.sha256(b"panel-approval").hexdigest()
+    approval = client.post(
+        "/api/v1/approvals",
+        headers=headers,
+        json={
+            "action": "release.preview",
+            "environment": "preview",
+            "commit_sha": "abcdef1234567",
+            "operation_hash": approval_hash,
+            "actor_id": "osa",
+        },
+    )
+    assert approval.status_code == 200
+    approvals = client.get("/api/v1/approvals", headers=headers)
+    assert approvals.status_code == 200
+    assert approvals.json()[0]["status"] == "AKTYWNY"
+    assert "operation_hash" not in approvals.json()[0]
+
+    mission = client.post(
+        "/api/v1/missions",
+        headers=headers,
+        json={
+            "title": "Walidacja panelu",
+            "goal": "Potwierdź dane operacyjne",
+            "skill_ids": ["frontend.system-engineering"],
+        },
+    )
+    plan = client.post(
+        "/api/v1/rollbacks/plan",
+        headers=headers,
+        json={
+            "mission_id": mission.json()["id"],
+            "rollback_type": "APPLICATION",
+            "target": "poprzednia-wersja",
+            "environment": "preview",
+            "commit_sha": "abcdef1234567",
+            "idempotency_key": "panel-rollback-0001",
+        },
+    )
+    assert plan.status_code == 201
+    rollbacks = client.get("/api/v1/rollbacks", headers=headers)
+    assert rollbacks.status_code == 200
+    assert "target" not in rollbacks.json()[0]
+
+    security = client.get("/api/v1/security/status", headers=headers)
+    weekly = client.get("/api/v1/weekly-report", headers=headers)
+    assert security.status_code == weekly.status_code == 200
+    assert all(security.json()["kontrole"].values())
+    assert "actions_api_key" not in security.text
+    assert weekly.json()["misje"] >= 1
+    assert weekly.json()["scorecard"]["max_points"] == 80
