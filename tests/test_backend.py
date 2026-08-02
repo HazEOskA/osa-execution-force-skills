@@ -100,7 +100,7 @@ def test_health_auth_registry_and_permissions(client, headers, tmp_path):
         "skills:\n  - id: broken.skill\n    permission: GREEN\n    tools: [missing.tool]\n",
         encoding="utf-8",
     )
-    with pytest.raises(RegistryError, match="unknown_tool_ids"):
+    with pytest.raises(RegistryError, match="Nieznane ID narzędzi"):
         compile_registry(tmp_path)
 
     assert client.get("/api/v1/registry/report", headers=headers).status_code == 200

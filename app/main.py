@@ -6,20 +6,22 @@ import hmac
 import json
 from collections.abc import Generator
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 from uuid import uuid4
 
-import yaml
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from pydantic import BaseModel, Field, HttpUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, create_engine, event, func, select
 from sqlalchemy.dialects.sqlite import JSON
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+
+from app.registry_compiler import RegistryError, compile_registry
+
+__all__ = ["RegistryError", "compile_registry"]
 
 Permission = Literal["GREEN", "YELLOW", "RED", "BLACK"]
 MissionStatus = Literal["PLANNED", "ACTIVE", "COMPLETED", "BLOCKED", "FAILED"]
@@ -224,57 +226,6 @@ class RollbackRun(BaseModel):
     actor_id: str
 
 
-class RegistryError(ValueError):
-    pass
-
-
-@dataclass(frozen=True)
-class Registry:
-    skills: dict[str, dict[str, Any]]
-    tools: dict[str, dict[str, Any]]
-
-
-def _yaml(path: Path) -> dict[str, Any]:
-    if not path.exists():
-        raise RegistryError(f"Missing registry file: {path}")
-    value = yaml.safe_load(path.read_text(encoding="utf-8"))
-    if not isinstance(value, dict):
-        raise RegistryError(f"Registry root must be an object: {path}")
-    return value
-
-
-def _index(records: Any, kind: str) -> dict[str, dict[str, Any]]:
-    if not isinstance(records, list) or not records:
-        raise RegistryError(f"{kind} must be a non-empty list")
-    result: dict[str, dict[str, Any]] = {}
-    duplicates: set[str] = set()
-    for item in records:
-        if not isinstance(item, dict) or not isinstance(item.get("id"), str):
-            raise RegistryError(f"Invalid {kind} record")
-        if item["id"] in result:
-            duplicates.add(item["id"])
-        if item.get("permission") not in PERMISSION_RANK:
-            raise RegistryError(f"Invalid permission on {item['id']}")
-        result[item["id"]] = item
-    if duplicates:
-        raise RegistryError(f"Duplicate {kind} IDs: {sorted(duplicates)}")
-    return result
-
-
-def compile_registry(directory: Path | None = None) -> Registry:
-    directory = directory or get_settings().registry_dir
-    skills = _index(_yaml(directory / "skills.registry.yaml").get("skills"), "skill")
-    tools = _index(_yaml(directory / "tools.registry.yaml").get("tools"), "tool")
-    unknown = sorted({tool for skill in skills.values() for tool in skill.get("tools", []) if tool not in tools})
-    if unknown:
-        raise RegistryError({"unknown_tool_ids": unknown})
-    for skill_id, skill in skills.items():
-        conflict = sorted(set(skill.get("forbidden", [])) & set(skill.get("rollback", [])))
-        if conflict:
-            raise RegistryError(f"{skill_id} forbidden/rollback conflict: {conflict}")
-    return Registry(skills, tools)
-
-
 def resolve_permission(value: PermissionIn) -> dict[str, Any]:
     effective = max(
         [value.skill, value.tool, value.environment, value.action, value.data_sensitivity],
@@ -302,9 +253,14 @@ def _b64(value: bytes) -> str:
 def issue_approval(db: Session, value: ApprovalIn) -> str:
     approval_id = new_id()
     expires = utcnow() + timedelta(seconds=value.ttl_seconds)
-    payload = value.model_dump(exclude={"ttl_seconds"}) | {"approval_id": approval_id, "exp": int(expires.timestamp())}
+    payload = value.model_dump(exclude={"ttl_seconds"}) | {
+        "approval_id": approval_id,
+        "exp": int(expires.timestamp()),
+    }
     encoded = _b64(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode())
-    signature = _b64(hmac.new(get_settings().approval_signing_secret.encode(), encoded.encode(), hashlib.sha256).digest())
+    signature = _b64(
+        hmac.new(get_settings().approval_signing_secret.encode(), encoded.encode(), hashlib.sha256).digest()
+    )
     db.add(Approval(id=approval_id, expires_at=expires, **value.model_dump(exclude={"ttl_seconds"})))
     db.commit()
     return f"{encoded}.{signature}"
@@ -313,7 +269,11 @@ def issue_approval(db: Session, value: ApprovalIn) -> str:
 def consume_approval(db: Session, value: ApprovalUse) -> Approval:
     try:
         encoded, signature = value.token.split(".", 1)
-        expected = _b64(hmac.new(get_settings().approval_signing_secret.encode(), encoded.encode(), hashlib.sha256).digest())
+        expected = _b64(
+            hmac.new(
+                get_settings().approval_signing_secret.encode(), encoded.encode(), hashlib.sha256
+            ).digest()
+        )
         if not hmac.compare_digest(signature, expected):
             raise ValueError("Invalid approval signature")
         payload = json.loads(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
@@ -368,10 +328,27 @@ def scorecard(db: Session) -> dict[str, Any]:
     domains = []
     for domain_id, skill_ids in SCORE_DOMAINS.items():
         matching = [item for item in evidence if set(item.skill_ids) & set(skill_ids)]
-        verified = [item for item in matching if item.verification_status == "VERIFIED" and item.result == "PASS"]
+        verified = [
+            item for item in matching if item.verification_status == "VERIFIED" and item.result == "PASS"
+        ]
         score = max((item.demonstrated_level for item in verified), default=0)
-        domains.append({"id": domain_id, "score": score, "max_score": 5, "status": "VERIFIED" if score else "UNVERIFIED_IN_CURRENT_DATASET", "verified_evidence_count": len(verified), "total_evidence_count": len(matching)})
-    return {"generated_at": utcnow(), "points": sum(item["score"] for item in domains), "max_points": 80, "scoring_rule": "Only VERIFIED + PASS evidence increases scores.", "domains": domains}
+        domains.append(
+            {
+                "id": domain_id,
+                "score": score,
+                "max_score": 5,
+                "status": "VERIFIED" if score else "UNVERIFIED_IN_CURRENT_DATASET",
+                "verified_evidence_count": len(verified),
+                "total_evidence_count": len(matching),
+            }
+        )
+    return {
+        "generated_at": utcnow(),
+        "points": sum(item["score"] for item in domains),
+        "max_points": 80,
+        "scoring_rule": "Only VERIFIED + PASS evidence increases scores.",
+        "domains": domains,
+    }
 
 
 @asynccontextmanager
@@ -392,13 +369,24 @@ def health() -> dict[str, Any]:
 
 @app.get("/api/v1/dashboard", dependencies=protected, operation_id="getDashboard")
 def dashboard(db: Session = Depends(get_db)) -> dict[str, Any]:
-    return {"runtime": "OSA Execution Force 1.0.0", "policy_state": "DEFAULT DENY / EVIDENCE FIRST", "missions": db.scalar(select(func.count()).select_from(Mission)) or 0, "evidence": db.scalar(select(func.count()).select_from(Evidence)) or 0, "rollbacks": db.scalar(select(func.count()).select_from(Rollback)) or 0}
+    return {
+        "runtime": "OSA Execution Force 1.0.0",
+        "policy_state": "DEFAULT DENY / EVIDENCE FIRST",
+        "missions": db.scalar(select(func.count()).select_from(Mission)) or 0,
+        "evidence": db.scalar(select(func.count()).select_from(Evidence)) or 0,
+        "rollbacks": db.scalar(select(func.count()).select_from(Rollback)) or 0,
+    }
 
 
 @app.get("/api/v1/registry/report", dependencies=protected, operation_id="getRegistryReport")
 def registry_report() -> dict[str, Any]:
     registry = compile_registry()
-    return {"valid": True, "skill_count": len(registry.skills), "tool_count": len(registry.tools), "unknown_tool_ids": []}
+    return {
+        "valid": True,
+        "skill_count": len(registry.skills),
+        "tool_count": len(registry.tools),
+        "unknown_tool_ids": [],
+    }
 
 
 @app.post("/api/v1/permissions/resolve", dependencies=protected, operation_id="resolvePermission")
@@ -408,7 +396,9 @@ def permission(value: PermissionIn) -> dict[str, Any]:
 
 @app.get("/api/v1/missions", dependencies=protected, operation_id="listMissions")
 def list_missions(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
-    return [mission_dict(item) for item in db.scalars(select(Mission).order_by(Mission.created_at.desc())).all()]
+    return [
+        mission_dict(item) for item in db.scalars(select(Mission).order_by(Mission.created_at.desc())).all()
+    ]
 
 
 @app.post("/api/v1/missions", dependencies=protected, status_code=201, operation_id="createMission")
@@ -437,7 +427,10 @@ def update_mission(mission_id: str, value: MissionPatch, db: Session = Depends(g
 
 @app.get("/api/v1/evidence", dependencies=protected, operation_id="listEvidence")
 def list_evidence(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
-    return [evidence_dict(item) for item in db.scalars(select(Evidence).order_by(Evidence.created_at.desc())).all()]
+    return [
+        evidence_dict(item)
+        for item in db.scalars(select(Evidence).order_by(Evidence.created_at.desc())).all()
+    ]
 
 
 @app.post("/api/v1/evidence", dependencies=protected, status_code=201, operation_id="appendEvidence")
@@ -450,11 +443,18 @@ def append_evidence(value: EvidenceIn, db: Session = Depends(get_db)) -> dict[st
         if value.command and (value.cwd is None or value.exit_code is None):
             raise HTTPException(status_code=400, detail="Command evidence requires cwd and exit_code")
     payload = value.model_dump(mode="json", exclude_none=True)
-    fingerprint = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    fingerprint = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
     duplicate = db.scalar(select(Evidence).where(Evidence.fingerprint == fingerprint))
     if duplicate:
         return evidence_dict(duplicate) | {"duplicate": True}
-    item = Evidence(**value.model_dump(mode="json", exclude={"artifact_url"}), artifact_url=str(value.artifact_url) if value.artifact_url else None, fingerprint=fingerprint, verified_at=utcnow() if value.verification_status == "VERIFIED" else None)
+    item = Evidence(
+        **value.model_dump(mode="json", exclude={"artifact_url"}),
+        artifact_url=str(value.artifact_url) if value.artifact_url else None,
+        fingerprint=fingerprint,
+        verified_at=utcnow() if value.verification_status == "VERIFIED" else None,
+    )
     db.add(item)
     db.commit()
     db.refresh(item)
@@ -469,9 +469,31 @@ def get_scorecard(db: Session = Depends(get_db)) -> dict[str, Any]:
 @app.get("/api/v1/upgrade-gap", dependencies=protected, operation_id="getUpgradeGap")
 def upgrade_gap(db: Session = Depends(get_db)) -> dict[str, Any]:
     card = scorecard(db)
-    priority = {name: index for index, name in enumerate(["debugging_root_cause", "testing_quality", "git_discipline", "backend_engineering", "cicd_deployment", "sre_recovery", "application_security"])}
+    priority = {
+        name: index
+        for index, name in enumerate(
+            [
+                "debugging_root_cause",
+                "testing_quality",
+                "git_discipline",
+                "backend_engineering",
+                "cicd_deployment",
+                "sre_recovery",
+                "application_security",
+            ]
+        )
+    }
     domain = min(card["domains"], key=lambda item: (item["score"], priority.get(item["id"], 999)))
-    return {"domain_id": domain["id"], "verified_score": domain["score"], "reason": "Lowest verified score; missing evidence is not inability.", "mission": {"timebox_minutes": 90, "difficulty": max(2, min(5, domain["score"] + 1)), "required_outputs": ["bounded change", "tests", "commit SHA", "runtime proof", "rollback"]}}
+    return {
+        "domain_id": domain["id"],
+        "verified_score": domain["score"],
+        "reason": "Lowest verified score; missing evidence is not inability.",
+        "mission": {
+            "timebox_minutes": 90,
+            "difficulty": max(2, min(5, domain["score"] + 1)),
+            "required_outputs": ["bounded change", "tests", "commit SHA", "runtime proof", "rollback"],
+        },
+    }
 
 
 @app.post("/api/v1/approvals", dependencies=protected, operation_id="issueApproval")
@@ -510,7 +532,17 @@ def execute_rollback(value: RollbackRun, db: Session = Depends(get_db)) -> dict[
     if item.status == "COMPLETED":
         return {"id": item.id, "status": item.status, "duplicate": True}
     try:
-        consume_approval(db, ApprovalUse(token=value.approval_token, action="rollback.execute", environment=item.environment, commit_sha=item.commit_sha, operation_hash=value.operation_hash, actor_id=value.actor_id))
+        consume_approval(
+            db,
+            ApprovalUse(
+                token=value.approval_token,
+                action="rollback.execute",
+                environment=item.environment,
+                commit_sha=item.commit_sha,
+                operation_hash=value.operation_hash,
+                actor_id=value.actor_id,
+            ),
+        )
     except ValueError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     item.status = "COMPLETED"

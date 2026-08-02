@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: agents.sandbox-execution
+nazwa: "Wykonanie agentów w sandboxie"
+opis: "Uruchamia ograniczone operacje agentów w izolacji i zbiera ślad wykonania."
+wersja: "1.0.0"
+kategoria: "agenci"
+wlasciciel: "Bartosz Osiński / OsaTechGPT"
+status: aktywny
+jezyk: pl-PL
+runtime: [codex, claude-code, cursor, osa-runtime, cli]
+narzedzia: ["shell.run","tests.run","evidence.append"]
+uprawnienie: YELLOW
+systemy_operacyjne: [windows, linux, macos]
+zmienne_srodowiskowe: []
+wejscia:
+  - nazwa: repozytorium
+    typ: sciezka
+    wymagane: true
+    opis: "Ścieżka do zablokowanego repozytorium lub projektu."
+wyjscia:
+  - nazwa: raport_walidacji
+    typ: markdown
+    wymagane: true
+    opis: "Raport wykonania zawierający dowody i wynik walidacji."
+warunki_wstepne:
+  - "Potwierdzone repozytorium, branch, HEAD i zakres misji."
+kryteria_zakonczenia:
+  - "Wymagane sprawdzenia przechodzą, a wynik ma odtwarzalny dowód."
+dowody: [testy, commit_sha, log_uruchomienia, rollback]
+zabronione: []
+rollback: ["przywroc_poprzedni_commit"]
+zaleznosci: []
+testy_kontraktowe: [manifest_poprawny, checksum_poprawny, rollback_zdefiniowany]
+przyklady:
+  - "Uruchom skill na zablokowanym repozytorium i zapisz raport walidacji."
+checksum_pakietu: "6ea6b32334e1cfe15abef2ad41a3ca948528b49cc61c371bf528e460a18d9919"
+data_aktualizacji: "2026-08-02"

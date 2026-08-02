@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: documentation.operational-truth
+nazwa: "Dokumentacja prawdy operacyjnej"
+opis: "Utrzymuje dokumentację zgodną z aktualnym kodem, runtime’em i dowodami."
+wersja: "1.0.0"
+kategoria: "dokumentacja"
+wlasciciel: "Bartosz Osiński / OsaTechGPT"
+status: aktywny
+jezyk: pl-PL
+runtime: [codex, claude-code, cursor, osa-runtime, cli]
+narzedzia: ["repository.write","evidence.append"]
+uprawnienie: GREEN
+systemy_operacyjne: [windows, linux, macos]
+zmienne_srodowiskowe: []
+wejscia:
+  - nazwa: repozytorium
+    typ: sciezka
+    wymagane: true
+    opis: "Ścieżka do zablokowanego repozytorium lub projektu."
+wyjscia:
+  - nazwa: raport_walidacji
+    typ: markdown
+    wymagane: true
+    opis: "Raport wykonania zawierający dowody i wynik walidacji."
+warunki_wstepne:
+  - "Potwierdzone repozytorium, branch, HEAD i zakres misji."
+kryteria_zakonczenia:
+  - "Wymagane sprawdzenia przechodzą, a wynik ma odtwarzalny dowód."
+dowody: [testy, commit_sha, log_uruchomienia, rollback]
+zabronione: []
+rollback: ["przywroc_poprzedni_commit"]
+zaleznosci: []
+testy_kontraktowe: [manifest_poprawny, checksum_poprawny, rollback_zdefiniowany]
+przyklady:
+  - "Uruchom skill na zablokowanym repozytorium i zapisz raport walidacji."
+checksum_pakietu: "50c0b2c12f80e547e4bf9be6a4f0c502753e9ea8774eeec72fbeb5c8316899a4"
+data_aktualizacji: "2026-08-02"

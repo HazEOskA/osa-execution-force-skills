@@ -11,10 +11,7 @@ def test_initial_migration_creates_complete_schema_and_append_only_trigger(tmp_p
     connection.executescript(migration)
 
     tables = {
-        row[0]
-        for row in connection.execute(
-            "SELECT name FROM sqlite_master WHERE type = 'table'"
-        ).fetchall()
+        row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall()
     }
     assert {"missions", "evidence", "approvals", "rollbacks"}.issubset(tables)
 

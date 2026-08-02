@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: agents.orchestration
+nazwa: "Orkiestracja agentów"
+opis: "Koordynuje role agentów, zależności, dowody i kontrolowane scalanie wyników."
+wersja: "1.0.0"
+kategoria: "agenci"
+wlasciciel: "Bartosz Osiński / OsaTechGPT"
+status: aktywny
+jezyk: pl-PL
+runtime: [codex, claude-code, cursor, osa-runtime, cli]
+narzedzia: ["repository.write","tests.run","evidence.append"]
+uprawnienie: YELLOW
+systemy_operacyjne: [windows, linux, macos]
+zmienne_srodowiskowe: []
+wejscia:
+  - nazwa: repozytorium
+    typ: sciezka
+    wymagane: true
+    opis: "Ścieżka do zablokowanego repozytorium lub projektu."
+wyjscia:
+  - nazwa: raport_walidacji
+    typ: markdown
+    wymagane: true
+    opis: "Raport wykonania zawierający dowody i wynik walidacji."
+warunki_wstepne:
+  - "Potwierdzone repozytorium, branch, HEAD i zakres misji."
+kryteria_zakonczenia:
+  - "Wymagane sprawdzenia przechodzą, a wynik ma odtwarzalny dowód."
+dowody: [testy, commit_sha, log_uruchomienia, rollback]
+zabronione: []
+rollback: ["rollback.execute"]
+zaleznosci: []
+testy_kontraktowe: [manifest_poprawny, checksum_poprawny, rollback_zdefiniowany]
+przyklady:
+  - "Uruchom skill na zablokowanym repozytorium i zapisz raport walidacji."
+checksum_pakietu: "cd17e4b44b6d70025a894ed86ce188a3b3c2439b4bbf676696511bdd0f52de9a"
+data_aktualizacji: "2026-08-02"

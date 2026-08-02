@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: distributed-systems.design
+nazwa: "Projektowanie systemów rozproszonych"
+opis: "Projektuje odporne przepływy, komunikację i awarie w systemach rozproszonych."
+wersja: "1.0.0"
+kategoria: "architektura"
+wlasciciel: "Bartosz Osiński / OsaTechGPT"
+status: aktywny
+jezyk: pl-PL
+runtime: [codex, claude-code, cursor, osa-runtime, cli]
+narzedzia: ["metrics.read","health.check","evidence.append"]
+uprawnienie: GREEN
+systemy_operacyjne: [windows, linux, macos]
+zmienne_srodowiskowe: []
+wejscia:
+  - nazwa: repozytorium
+    typ: sciezka
+    wymagane: true
+    opis: "Ścieżka do zablokowanego repozytorium lub projektu."
+wyjscia:
+  - nazwa: raport_walidacji
+    typ: markdown
+    wymagane: true
+    opis: "Raport wykonania zawierający dowody i wynik walidacji."
+warunki_wstepne:
+  - "Potwierdzone repozytorium, branch, HEAD i zakres misji."
+kryteria_zakonczenia:
+  - "Wymagane sprawdzenia przechodzą, a wynik ma odtwarzalny dowód."
+dowody: [testy, commit_sha, log_uruchomienia, rollback]
+zabronione: []
+rollback: ["przywroc_poprzedni_commit"]
+zaleznosci: []
+testy_kontraktowe: [manifest_poprawny, checksum_poprawny, rollback_zdefiniowany]
+przyklady:
+  - "Uruchom skill na zablokowanym repozytorium i zapisz raport walidacji."
+checksum_pakietu: "d55b49c624503091bb729cc344c3b39bba0eeb3f80f7cbfaef0be7e665d46f69"
+data_aktualizacji: "2026-08-02"
