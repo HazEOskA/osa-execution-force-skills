@@ -19,7 +19,10 @@ Kanoniczna platforma skillsów OsaTechGPT: backend FastAPI, registry, przenośne
 - backend dystrybucji, checksumy, download, plan instalacji i aktualizacje;
 - instalator `osa-skills`, lockfile, cache offline i pięć adapterów runtime’ów;
 - polski panel operatora pod `/panel`;
-- Docker i GitHub Actions CI.
+- bezpieczne nagłówki, jawny CORS, rate limiting, correlation ID i limity requestu;
+- Alembic dla SQLite development i PostgreSQL production;
+- osobna, wykonawcza macierz 80 kontroli;
+- Docker i GitHub Actions CI z buildem, skanem, migracją i smoke.
 
 ## Mapa repozytorium
 
@@ -34,8 +37,10 @@ skills/                     27 przenośnych pakietów
 registry/                   kanoniczne kontrakty skillsów i narzędzi
 policies/                   polityka autonomii i approval
 migrations/                 forward-only źródła migracji
+scripts/                    generatory macierzy i zweryfikowanego scorecardu
+reports/                    raporty oraz stdout procedur dowodowych
 tests/                      testy backendu, registry, instalatora i migracji
-.github/workflows/ci.yml    walidacja registry, testy, coverage i build obrazu
+.github/workflows/ci.yml    pełne bramy jakości, obraz, scan, smoke i raporty
 ```
 
 ## Uruchomienie na Windows
@@ -45,7 +50,8 @@ Set-Location D:\OsaTechGPT\repos\osa-execution-force-skills
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 Copy-Item .env.example .env
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8643
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m app.start
 ```
 
 Panel: `http://127.0.0.1:8643/panel`  
@@ -58,7 +64,10 @@ OpenAPI: `http://127.0.0.1:8643/openapi.json`
 .\.venv\Scripts\python.exe -m compileall -q app tests
 .\.venv\Scripts\python.exe -m ruff check .
 .\.venv\Scripts\python.exe -m ruff format --check .
+.\.venv\Scripts\python.exe -m mypy app
 .\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing --cov-fail-under=95
+.\.venv\Scripts\python.exe scripts/run_acceptance.py
 ```
 
 ## Instalator
@@ -74,6 +83,8 @@ CLI komunikuje się po polsku. Instalator nie przyjmuje sekretu jako argumentu, 
 
 ## Kontrakt deploymentu
 
-Kontener sprawdza registry podczas buildu oraz podczas startu FastAPI. Produkcja musi otrzymać prawdziwe wartości `OSA_ACTIONS_API_KEY`, `OSA_APPROVAL_SIGNING_SECRET` i `OSA_DATABASE_URL`. Plik `.env` nie jest commitowany.
+Kontener sprawdza registry podczas buildu, wykonuje migrację i dopiero potem startuje FastAPI. Produkcja wymaga PostgreSQL oraz prawdziwych wartości `OSA_ACTIONS_API_KEY`, `OSA_APPROVAL_SIGNING_SECRET`, `OSA_DATABASE_URL` i `OSA_CORS_ORIGINS`. Plik `.env` nie jest commitowany.
 
-Aktualny scorecard i coverage muszą wynikać z rzeczywistych testów. Repozytorium nie seeduje wyniku 80/80.
+Repozytoryjna macierz akceptacyjna ma 80/80 PASS. Lokalny scorecard ma obecnie 75/80: domena CI/CD i deployment pozostaje zablokowana do czasu otrzymania artefaktu wykonania workflow. Repozytorium nie seeduje wyniku 80/80 i nie deklaruje deploymentu bez health checku.
+
+Pełne kontrakty operacyjne znajdują się w `docs/`, w szczególności w `DEPLOYMENT.md`, `EVIDENCE_LEDGER.md`, `RECOVERY.md` i `THREAT_MODEL.md`.
