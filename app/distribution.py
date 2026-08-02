@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -121,7 +121,7 @@ def plan_instalacji(registry: Registry, value: PlanInstalacjiIn) -> dict:
         ordered.append(skill_id)
 
     visit(value.skill_id)
-    operations = []
+    operations: list[dict[str, Any]] = []
     requires_approval = False
     for skill_id in ordered:
         manifest = registry.pakiety[skill_id].manifest

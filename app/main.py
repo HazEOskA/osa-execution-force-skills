@@ -14,13 +14,13 @@ from uuid import uuid4
 
 import yaml
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, Field, HttpUrl, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, create_engine, event, func, select
-from sqlalchemy.dialects.sqlite import JSON
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, create_engine, event, func, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from app.distribution import (
@@ -37,6 +37,7 @@ from app.distribution import (
 )
 from app.registry_compiler import RegistryError, compile_registry
 from app.registry_compiler import zbuduj_pakiet as zbuduj_pakiet_skilla
+from app.security import SecurityMiddleware
 
 __all__ = ["RegistryError", "compile_registry"]
 
@@ -52,6 +53,26 @@ class Settings(BaseSettings):
     actions_api_key: str = "development-only-actions-key-change-me"
     approval_signing_secret: str = "development-only-approval-secret-change-me"
     registry_dir: Path = Path("registry")
+    cors_origins: list[str] = ["http://127.0.0.1:8643", "http://localhost:8643"]
+    rate_limit_per_minute: int = Field(default=120, ge=1, le=100_000)
+    max_request_bytes: int = Field(default=2_097_152, ge=1_024, le=104_857_600)
+
+    @model_validator(mode="after")
+    def bezpieczna_produkcja(self) -> Settings:
+        if self.environment.lower() != "production":
+            return self
+        if not self.database_url.startswith(("postgresql://", "postgresql+psycopg://")):
+            raise ValueError("Produkcja wymaga bazy PostgreSQL")
+        placeholders = ("development-only", "replace-with")
+        for name, secret in {
+            "OSA_ACTIONS_API_KEY": self.actions_api_key,
+            "OSA_APPROVAL_SIGNING_SECRET": self.approval_signing_secret,
+        }.items():
+            if len(secret) < 32 or secret.startswith(placeholders):
+                raise ValueError(f"{name} musi być silnym sekretem przekazanym przez środowisko")
+        if not self.cors_origins:
+            raise ValueError("Produkcja wymaga jawnej listy OSA_CORS_ORIGINS")
+        return self
 
 
 @lru_cache
@@ -404,6 +425,19 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Correlation-ID"],
+)
+app.add_middleware(
+    SecurityMiddleware,
+    limit_na_minute=settings.rate_limit_per_minute,
+    maksymalny_request=settings.max_request_bytes,
+    produkcja=settings.environment.lower() == "production",
+)
 WEB_DIRECTORY = Path(__file__).parent / "web"
 app.mount("/assets", StaticFiles(directory=WEB_DIRECTORY), name="zasoby-panelu")
 protected = [Depends(require_api_key)]
@@ -434,7 +468,7 @@ def polskie_openapi() -> dict[str, Any]:
     return schema
 
 
-app.openapi = polskie_openapi
+app.openapi = polskie_openapi  # type: ignore[method-assign]
 
 
 @app.get("/panel", include_in_schema=False)

@@ -2,8 +2,12 @@ name: walidacja-backendu
 
 on:
   push:
-    branches: [main]
+    branches: [main, finish/osa-skills-80-of-80]
   pull_request:
+
+concurrency:
+  group: walidacja-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -19,6 +23,47 @@ jobs:
           cache: pip
       - run: python -m pip install -e ".[dev]"
       - run: python -m app.cli validate-registry
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: python -m mypy app
       - run: python -m compileall -q app tests
-      - run: python -m pytest -q --cov=app --cov-report=term-missing
+      - run: python -m pytest -q --cov=app --cov-report=term-missing --cov-fail-under=95
+      - run: python -m pytest tests/test_polish_language_lock.py -q
+      - name: Migracja od pustej bazy
+        env:
+          OSA_DATABASE_URL: sqlite:////tmp/osa-ci.db
+        run: python -m alembic upgrade head
       - run: docker build -t osa-execution-force:${{ github.sha }} .
+      - name: Skan obrazu
+        uses: aquasecurity/trivy-action@0.32.0
+        with:
+          image-ref: osa-execution-force:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+      - name: Smoke kontenera
+        run: |
+          docker run -d --name osa-smoke -p 8643:8643 \
+            -e OSA_DATABASE_URL=sqlite:////tmp/osa-smoke.db \
+            osa-execution-force:${{ github.sha }}
+          for proba in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8643/health > raport-health.json; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs osa-smoke
+          exit 1
+      - name: Raport kontenera
+        if: always()
+        run: docker inspect osa-smoke > raport-kontenera.json 2>/dev/null || true
+      - name: Publikacja raportów
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raporty-walidacji-${{ github.sha }}
+          path: |
+            raport-health.json
+            raport-kontenera.json
+          if-no-files-found: warn

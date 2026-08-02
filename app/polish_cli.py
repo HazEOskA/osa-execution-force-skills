@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from typing import NoReturn
 
 
 class PolskiParserArgumentow(argparse.ArgumentParser):
@@ -20,7 +21,7 @@ class PolskiParserArgumentow(argparse.ArgumentParser):
             .replace("show this help message and exit", "pokaż tę pomoc i zakończ")
         )
 
-    def error(self, message: str) -> None:
+    def error(self, message: str) -> NoReturn:
         translated = (
             message.replace("the following arguments are required:", "wymagane argumenty:")
             .replace("unrecognized arguments:", "nierozpoznane argumenty:")

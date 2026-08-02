@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: osa
+      POSTGRES_USER: osa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ustaw POSTGRES_PASSWORD}
+    volumes:
+      - osa-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U osa -d osa"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: .
+    ports:
+      - "8643:8643"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      OSA_ENVIRONMENT: production
+      OSA_DATABASE_URL: postgresql+psycopg://osa:${POSTGRES_PASSWORD}@postgres/osa
+      OSA_ACTIONS_API_KEY: ${OSA_ACTIONS_API_KEY:?Ustaw OSA_ACTIONS_API_KEY}
+      OSA_APPROVAL_SIGNING_SECRET: ${OSA_APPROVAL_SIGNING_SECRET:?Ustaw OSA_APPROVAL_SIGNING_SECRET}
+      OSA_CORS_ORIGINS: ${OSA_CORS_ORIGINS:?Ustaw OSA_CORS_ORIGINS jako JSON}
+      OSA_FORWARDED_ALLOW_IPS: ${OSA_FORWARDED_ALLOW_IPS:-127.0.0.1}
+    restart: unless-stopped
+
+volumes:
+  osa-postgres:

@@ -8,6 +8,7 @@ services:
     volumes:
       - osa-data:/data
     environment:
+      OSA_ENVIRONMENT: development
       OSA_DATABASE_URL: sqlite:////data/osa_execution_force.db
     restart: unless-stopped
 
