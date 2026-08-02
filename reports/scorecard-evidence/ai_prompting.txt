@@ -1,0 +1,4 @@
+$ python -c from app.registry_compiler import compile_registry;r=compile_registry();assert {'prompt.contract-engineering','model.reasoning-router'}<=set(r.pakiety);print('kontrakty promptów: PASS')
+exit_code=0
+
+kontrakty promptów: PASS

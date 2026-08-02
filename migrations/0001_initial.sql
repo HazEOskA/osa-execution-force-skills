@@ -75,15 +75,15 @@ CREATE TABLE rollbacks (
 CREATE INDEX ix_rollbacks_mission_id ON rollbacks(mission_id);
 CREATE UNIQUE INDEX ux_rollbacks_idempotency_key ON rollbacks(idempotency_key);
 
--- Database-level append-only enforcement for the evidence ledger.
+-- Ochrona append-only rejestru dowodów na poziomie bazy danych.
 CREATE TRIGGER evidence_no_update
 BEFORE UPDATE ON evidence
 BEGIN
-  SELECT RAISE(ABORT, 'Evidence ledger is append-only: UPDATE forbidden');
+  SELECT RAISE(ABORT, 'Rejestr dowodów jest append-only: operacja UPDATE zabroniona');
 END;
 
 CREATE TRIGGER evidence_no_delete
 BEFORE DELETE ON evidence
 BEGIN
-  SELECT RAISE(ABORT, 'Evidence ledger is append-only: DELETE forbidden');
+  SELECT RAISE(ABORT, 'Rejestr dowodów jest append-only: operacja DELETE zabroniona');
 END;

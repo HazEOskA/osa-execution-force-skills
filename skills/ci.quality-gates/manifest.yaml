@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: ci.quality-gates
+nazwa: "Bramy jakości CI"
+opis: "Buduje automatyczne bramy lint, testów, bezpieczeństwa i artefaktów."
+wersja: "1.0.0"
+kategoria: "ci-cd"
+wlasciciel: "Bartosz Osiński / OsaTechGPT"
+status: aktywny
+jezyk: pl-PL
+runtime: [codex, claude-code, cursor, osa-runtime, cli]
+narzedzia: ["tests.run","evidence.append"]
+uprawnienie: GREEN
+systemy_operacyjne: [windows, linux, macos]
+zmienne_srodowiskowe: []
+wejscia:
+  - nazwa: repozytorium
+    typ: sciezka
+    wymagane: true
+    opis: "Ścieżka do zablokowanego repozytorium lub projektu."
+wyjscia:
+  - nazwa: raport_walidacji
+    typ: markdown
+    wymagane: true
+    opis: "Raport wykonania zawierający dowody i wynik walidacji."
+warunki_wstepne:
+  - "Potwierdzone repozytorium, branch, HEAD i zakres misji."
+kryteria_zakonczenia:
+  - "Wymagane sprawdzenia przechodzą, a wynik ma odtwarzalny dowód."
+dowody: [testy, commit_sha, log_uruchomienia, rollback]
+zabronione: []
+rollback: ["przywroc_poprzedni_commit"]
+zaleznosci: []
+testy_kontraktowe: [manifest_poprawny, checksum_poprawny, rollback_zdefiniowany]
+przyklady:
+  - "Uruchom skill na zablokowanym repozytorium i zapisz raport walidacji."
+checksum_pakietu: "bda163d5355973133542cd78b12a2c4696ccf80b3c54e021b765661e5d1eac7f"
+data_aktualizacji: "2026-08-02"

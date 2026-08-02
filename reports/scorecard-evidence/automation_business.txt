@@ -1,0 +1,4 @@
+$ python -m pytest tests/test_cli_edges.py -q
+exit_code=0
+
+..........                                                               [100%]

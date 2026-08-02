@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>OSA Execution Force — panel operatora</title>
+    <link rel="stylesheet" href="/assets/panel.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">OSA</span>
+          <div>
+            <strong>Execution Force</strong>
+            <small>Panel operatora</small>
+          </div>
+        </div>
+        <nav id="navigation" aria-label="Główna nawigacja"></nav>
+        <div class="sidebar-status">
+          <span id="connection-dot" class="status-dot"></span>
+          <span id="connection-label">Brak połączenia</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">OSA Execution Force Skills</p>
+            <h1 id="page-title">Przegląd systemu</h1>
+          </div>
+          <button id="logout-button" class="button secondary" hidden>Rozłącz</button>
+        </header>
+
+        <section id="auth-panel" class="auth-panel">
+          <div class="auth-card">
+            <p class="eyebrow">Dostęp operatora</p>
+            <h2>Połącz z backendem</h2>
+            <p>Klucz pozostaje wyłącznie w pamięci tej karty przeglądarki.</p>
+            <form id="auth-form">
+              <label for="api-key">Bearer API key</label>
+              <input id="api-key" name="api-key" type="password" autocomplete="off" required />
+              <button class="button primary" type="submit">Połącz bezpiecznie</button>
+            </form>
+            <p id="auth-error" class="error" role="alert"></p>
+          </div>
+        </section>
+
+        <section id="content" class="content" aria-live="polite" hidden></section>
+      </main>
+    </div>
+    <script src="/assets/panel.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+$ python -m pytest --cov=app --cov-report=term --cov-fail-under=95 -q
+exit_code=0
+
+........................................................................ [ 82%]
+...............                                                          [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.13-final-0 _______________
+
+Name                       Stmts   Miss  Cover
+----------------------------------------------
+app/__init__.py                0      0   100%
+app/adapters.py              121      1    99%
+app/cli.py                    38      1    97%
+app/distribution.py          108      0   100%
+app/installer.py             394     37    91%
+app/main.py                  497      3    99%
+app/polish_cli.py             13      4    69%
+app/registry_compiler.py     276     25    91%
+app/security.py               79      5    94%
+app/start.py                  16      1    94%
+----------------------------------------------
+TOTAL                       1542     77    95%
+Required test coverage of 95% reached. Total coverage: 95.01%

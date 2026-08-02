@@ -1,0 +1,4 @@
+$ python -m pytest tests/test_edge_coverage.py::test_approval_odrzuca_format_podpis_binding_wygasniecie_i_brak -q
+exit_code=0
+
+.                                                                        [100%]

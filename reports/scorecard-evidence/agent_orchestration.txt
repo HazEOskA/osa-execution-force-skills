@@ -1,0 +1,4 @@
+$ python -c from app.registry_compiler import compile_registry;r=compile_registry();assert {'agents.orchestration','agents.sandbox-execution'}<=set(r.pakiety);print('orkiestracja agentów: PASS')
+exit_code=0
+
+orkiestracja agentów: PASS

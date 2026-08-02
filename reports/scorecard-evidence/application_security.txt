@@ -1,0 +1,4 @@
+$ python -m pytest tests/security -q
+exit_code=0
+
+...........                                                              [100%]
