@@ -296,7 +296,7 @@ def consume_approval(db: Session, value: ApprovalUse) -> Approval:
         if not hmac.compare_digest(signature, expected):
             raise ValueError("Niepoprawny podpis approval")
         payload = json.loads(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
-    except (ValueError, json.JSONDecodeError) as exc:
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
         raise ValueError("Niepoprawny format tokenu approval") from exc
     for key in ("action", "environment", "commit_sha", "operation_hash", "actor_id"):
         if payload.get(key) != getattr(value, key):
