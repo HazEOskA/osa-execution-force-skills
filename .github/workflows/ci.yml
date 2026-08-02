@@ -89,7 +89,7 @@ jobs:
           python scripts/verify_scorecard.py \
             --commit-sha "$GITHUB_SHA" \
             --ci-evidence reports/ci-evidence.json
-      - name: Publikacja raportów
+      - name: Publikacja raportÃ³w
         if: always()
         uses: actions/upload-artifact@v4
         with:
