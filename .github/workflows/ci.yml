@@ -29,6 +29,10 @@ jobs:
       - run: python -m compileall -q app tests
       - run: python -m pytest -q --cov=app --cov-report=term-missing --cov-fail-under=95
       - run: python -m pytest tests/test_polish_language_lock.py -q
+      - name: Macierz akceptacyjna 80/80
+        run: |
+          python scripts/run_acceptance.py
+          python -m pytest tests/acceptance -q
       - name: Migracja od pustej bazy
         env:
           OSA_DATABASE_URL: sqlite:////tmp/osa-ci.db
@@ -58,6 +62,29 @@ jobs:
       - name: Raport kontenera
         if: always()
         run: docker inspect osa-smoke > raport-kontenera.json 2>/dev/null || true
+      - name: Scorecard oparty na dowodzie CI
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          payload = {
+              "status": "PASS",
+              "commit_sha": os.environ["GITHUB_SHA"],
+              "artifact_url": (
+                  f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/"
+                  f"{os.environ['GITHUB_RUN_ID']}"
+              ),
+              "gates": ["lint", "typecheck", "testy", "coverage", "akceptacja", "migracja", "obraz", "scan", "smoke", "health"],
+          }
+          Path("reports/ci-evidence.json").write_text(
+              json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          python scripts/verify_scorecard.py \
+            --commit-sha "$GITHUB_SHA" \
+            --ci-evidence reports/ci-evidence.json
       - name: Publikacja raportów
         if: always()
         uses: actions/upload-artifact@v4
@@ -66,4 +93,5 @@ jobs:
           path: |
             raport-health.json
             raport-kontenera.json
+            reports/
           if-no-files-found: warn

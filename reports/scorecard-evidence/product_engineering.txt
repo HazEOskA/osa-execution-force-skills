@@ -1,0 +1,4 @@
+$ python -m pytest tests/test_backend.py::test_panel_operational_reads_and_weekly_report -q
+exit_code=0
+
+.                                                                        [100%]

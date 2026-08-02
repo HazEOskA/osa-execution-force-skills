@@ -1,0 +1,4 @@
+$ python -m pytest tests/test_polish_language_lock.py -q
+exit_code=0
+
+....                                                                     [100%]

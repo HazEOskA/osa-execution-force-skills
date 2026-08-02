@@ -1,0 +1,4 @@
+$ python -m pytest tests/integration tests/test_migration.py -q
+exit_code=0
+
+.........                                                                [100%]

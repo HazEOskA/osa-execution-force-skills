@@ -1,0 +1,280 @@
+{
+  "commit_sha": "1d01b915bd033839e63db0322dfedf1e27fec6b4",
+  "points": 75,
+  "max_points": 80,
+  "domains": [
+    {
+      "id": "systems_architecture",
+      "nazwa": "Architektura systemów",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 1,
+      "total_evidence_count": 1
+    },
+    {
+      "id": "backend_engineering",
+      "nazwa": "Inżynieria backendu",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 1,
+      "total_evidence_count": 1
+    },
+    {
+      "id": "frontend_engineering",
+      "nazwa": "Inżynieria frontendu",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 1,
+      "total_evidence_count": 1
+    },
+    {
+      "id": "database_data_architecture",
+      "nazwa": "Bazy danych i architektura danych",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 1,
+      "total_evidence_count": 1
+    },
+    {
+      "id": "git_discipline",
+      "nazwa": "Dyscyplina Git",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 1,
+      "total_evidence_count": 1
+    },
+    {
+      "id": "testing_quality",
+      "nazwa": "Testowanie i jakość",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 1,
+      "total_evidence_count": 1
+    },
+    {
+      "id": "cicd_deployment",
+      "nazwa": "CI/CD i deployment",
+      "score": 0,
+      "max_score": 5,
+      "status": "UNVERIFIED_IN_CURRENT_DATASET",
+      "status_label": "Brak zweryfikowanych danych",
+      "verified_evidence_count": 0,
+      "total_evidence_count": 0
+    },
+    {
+      "id": "linux_infrastructure",
+      "nazwa": "Linux i infrastruktura",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 3,
+      "total_evidence_count": 3
+    },
+    {
+      "id": "sre_recovery",
+      "nazwa": "SRE i recovery",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 2,
+      "total_evidence_count": 2
+    },
+    {
+      "id": "application_security",
+      "nazwa": "Bezpieczeństwo aplikacji",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 1,
+      "total_evidence_count": 1
+    },
+    {
+      "id": "ai_prompting",
+      "nazwa": "AI i projektowanie promptów",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 1,
+      "total_evidence_count": 1
+    },
+    {
+      "id": "agent_orchestration",
+      "nazwa": "Orkiestracja agentów",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 2,
+      "total_evidence_count": 2
+    },
+    {
+      "id": "product_engineering",
+      "nazwa": "Inżynieria produktu",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 1,
+      "total_evidence_count": 1
+    },
+    {
+      "id": "automation_business",
+      "nazwa": "Automatyzacja i biznes",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 1,
+      "total_evidence_count": 1
+    },
+    {
+      "id": "technical_communication",
+      "nazwa": "Komunikacja techniczna",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 1,
+      "total_evidence_count": 1
+    },
+    {
+      "id": "debugging_root_cause",
+      "nazwa": "Debugowanie i analiza przyczyn źródłowych",
+      "score": 5,
+      "max_score": 5,
+      "status": "VERIFIED",
+      "status_label": "Zweryfikowany",
+      "verified_evidence_count": 1,
+      "total_evidence_count": 1
+    }
+  ],
+  "records": [
+    {
+      "domain_id": "systems_architecture",
+      "mission_id": "5ed531fe-2018-41fc-b855-920fb90e2d68",
+      "evidence_id": "5b567a7f-4f8e-4bd7-92f4-30ca2f51f649",
+      "artifact": "reports/scorecard-evidence/systems_architecture.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "backend_engineering",
+      "mission_id": "98b55cdb-dfbb-4020-a388-0fb552bb17fe",
+      "evidence_id": "2bdf1f57-a6ee-4f4a-89b4-ca8498c7df2b",
+      "artifact": "reports/scorecard-evidence/backend_engineering.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "frontend_engineering",
+      "mission_id": "28ba2bb2-c86e-496c-bc10-298097ded19e",
+      "evidence_id": "9e133235-51e4-4029-a8a4-a21e38fa2cfe",
+      "artifact": "reports/scorecard-evidence/frontend_engineering.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "database_data_architecture",
+      "mission_id": "7c001321-9c2b-4be2-acfb-ed5d3b82de57",
+      "evidence_id": "18be8e4a-56b9-4600-935d-d59064d3a212",
+      "artifact": "reports/scorecard-evidence/database_data_architecture.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "git_discipline",
+      "mission_id": "cc86dce5-52ee-4c19-9417-498f6ec73b0c",
+      "evidence_id": "dc3e0252-fecf-40eb-bf3e-013c8aa0c3fe",
+      "artifact": "reports/scorecard-evidence/git_discipline.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "testing_quality",
+      "mission_id": "24eb072a-f7ea-45a2-a377-bb59192a110c",
+      "evidence_id": "07453ecc-31cc-4549-9947-dce071fc610b",
+      "artifact": "reports/scorecard-evidence/testing_quality.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "cicd_deployment",
+      "mission_id": "d5d276b9-1bf9-4059-8a8e-ebfddaddbfe0",
+      "status": "BLOCKED"
+    },
+    {
+      "domain_id": "linux_infrastructure",
+      "mission_id": "dc5d77c1-2344-444a-b036-67c6649db4f3",
+      "evidence_id": "151becfb-36de-4a12-b139-8e1cd555e3a3",
+      "artifact": "reports/scorecard-evidence/linux_infrastructure.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "sre_recovery",
+      "mission_id": "693f589c-9108-4a89-a283-1bbc687311f5",
+      "evidence_id": "5c2b66a7-1440-45cd-a817-0f85fcded18e",
+      "artifact": "reports/scorecard-evidence/sre_recovery.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "application_security",
+      "mission_id": "05a7286e-4285-466f-986e-5c27fa67ecc8",
+      "evidence_id": "322ea355-fce7-4388-8d5b-9f9a09bf89a4",
+      "artifact": "reports/scorecard-evidence/application_security.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "ai_prompting",
+      "mission_id": "482a098e-ed27-424c-b270-91c17536af16",
+      "evidence_id": "f432d137-d6c3-4a4a-b12e-57cb7b0b4334",
+      "artifact": "reports/scorecard-evidence/ai_prompting.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "agent_orchestration",
+      "mission_id": "08cec2b9-2348-4a57-8a48-e24a1c8b54de",
+      "evidence_id": "7c995428-612e-4cc3-93a3-fa0fd45d3e66",
+      "artifact": "reports/scorecard-evidence/agent_orchestration.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "product_engineering",
+      "mission_id": "6b5a82cb-c7d3-41ee-97b9-f66758ec3015",
+      "evidence_id": "e0728a90-629a-4e2e-84e0-f10447d0c199",
+      "artifact": "reports/scorecard-evidence/product_engineering.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "automation_business",
+      "mission_id": "5327b295-f619-4b7c-80fe-1eb0372e8aa5",
+      "evidence_id": "d835bbcd-644c-4656-af9b-5cef43298cae",
+      "artifact": "reports/scorecard-evidence/automation_business.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "technical_communication",
+      "mission_id": "a1447aa1-13f5-4762-be96-38483fe99925",
+      "evidence_id": "191147bb-d3f9-446b-bd96-1c1490c237c2",
+      "artifact": "reports/scorecard-evidence/technical_communication.txt",
+      "status": "VERIFIED"
+    },
+    {
+      "domain_id": "debugging_root_cause",
+      "mission_id": "a200fdd8-9c09-4f6e-a7e9-58a11ff8fd52",
+      "evidence_id": "b13829bd-f455-4d6f-9e11-40df2dda13c0",
+      "artifact": "reports/scorecard-evidence/debugging_root_cause.txt",
+      "status": "VERIFIED"
+    }
+  ],
+  "ci_evidence": null
+}

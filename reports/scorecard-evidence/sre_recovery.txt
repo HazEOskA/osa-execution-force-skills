@@ -1,0 +1,4 @@
+$ python -m pytest tests/test_installer.py::test_blad_drugiego_pakietu_cofa_pierwsza_instalacje -q
+exit_code=0
+
+.                                                                        [100%]

@@ -1,0 +1,4 @@
+$ python -m pytest tests/test_registry_compiler.py tests/test_installer.py -q
+exit_code=0
+
+.................................                                        [100%]

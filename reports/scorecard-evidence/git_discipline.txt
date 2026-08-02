@@ -1,0 +1,4 @@
+$ python -c import json,pathlib;d=json.loads(pathlib.Path('reports/github-remote.json').read_text());assert d['status']=='ahead' and d['behind_by']==0 and not d['force_push'];print(d['head'])
+exit_code=0
+
+1d01b915bd033839e63db0322dfedf1e27fec6b4

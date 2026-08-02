@@ -1,0 +1,16 @@
+$ python -m app.cli validate-registry
+exit_code=0
+
+{
+  "poprawny": true,
+  "liczba_skillsow": 27,
+  "liczba_narzedzi": 12,
+  "aktywne_skillsy": 27,
+  "wycofywane_skillsy": 0,
+  "nieznane_referencje": [],
+  "konflikty": [],
+  "ostrzezenia": [],
+  "checksum_registry": "cf428d202bcbebe1d95576b62578df2237d35128c9f0fd0ca5fe4aed5b511a5a",
+  "wersja_registry": "1",
+  "czas_wygenerowania": "2026-08-02T21:24:50.672973+00:00"
+}
