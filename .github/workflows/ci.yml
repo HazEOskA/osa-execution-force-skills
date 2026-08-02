@@ -43,7 +43,7 @@ jobs:
         run: python -m alembic upgrade head
       - run: docker build -t osa-execution-force:${{ github.sha }} .
       - name: Skan obrazu
-        uses: aquasecurity/trivy-action@0.32.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: osa-execution-force:${{ github.sha }}
           format: table
