@@ -3,6 +3,7 @@ name: walidacja-backendu
 on:
   push:
     branches: [main, finish/osa-skills-80-of-80]
+    tags: ["v*"]
   pull_request:
 
 concurrency:
