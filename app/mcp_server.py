@@ -50,8 +50,7 @@ def _source_commit_sha() -> str:
     name="osa_status",
     title="Stan OSA Execution Force",
     description=(
-        "Use this when you need to verify service health, source-of-truth identity "
-        "and registry counts."
+        "Use this when you need to verify service health, source-of-truth identity and registry counts."
     ),
     annotations=READ_ONLY_ANNOTATIONS,
 )
@@ -75,8 +74,7 @@ def osa_status() -> dict[str, Any]:
     name="osa_list_skills",
     title="Lista skillsów OSA",
     description=(
-        "Use this when you need the canonical list of verified skill packages "
-        "available in the registry."
+        "Use this when you need the canonical list of verified skill packages available in the registry."
     ),
     annotations=READ_ONLY_ANNOTATIONS,
 )
@@ -88,8 +86,7 @@ def osa_list_skills() -> list[dict[str, Any]]:
     name="osa_get_skill",
     title="Szczegóły skilla OSA",
     description=(
-        "Use this when you need the canonical manifest, version and checksum "
-        "information for one skill."
+        "Use this when you need the canonical manifest, version and checksum information for one skill."
     ),
     annotations=READ_ONLY_ANNOTATIONS,
 )
@@ -104,8 +101,7 @@ def osa_get_skill(skill_id: str) -> dict[str, Any]:
     name="osa_registry_report",
     title="Raport registry OSA",
     description=(
-        "Use this when you need the compiler report and validation state of the "
-        "canonical registry."
+        "Use this when you need the compiler report and validation state of the canonical registry."
     ),
     annotations=READ_ONLY_ANNOTATIONS,
 )
@@ -141,9 +137,7 @@ class BearerAuthMiddleware:
         token_provider: Callable[[], str] | None = None,
     ) -> None:
         self.app = app
-        self.token_provider = token_provider or (
-            lambda: os.environ.get("OSA_ACTIONS_API_KEY", "").strip()
-        )
+        self.token_provider = token_provider or (lambda: os.environ.get("OSA_ACTIONS_API_KEY", "").strip())
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -160,8 +154,7 @@ class BearerAuthMiddleware:
             return
 
         headers = {
-            key.decode("latin-1").lower(): value.decode("latin-1")
-            for key, value in scope.get("headers", [])
+            key.decode("latin-1").lower(): value.decode("latin-1") for key, value in scope.get("headers", [])
         }
         authorization = headers.get("authorization", "")
         if not authorization.startswith("Bearer "):
