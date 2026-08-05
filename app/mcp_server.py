@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hmac
 import os
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from typing import Any
 
 from mcp.server import MCPServer
@@ -49,7 +49,10 @@ def _source_commit_sha() -> str:
 @mcp.tool(
     name="osa_status",
     title="Stan OSA Execution Force",
-    description="Use this when you need to verify service health, source-of-truth identity and registry counts.",
+    description=(
+        "Use this when you need to verify service health, source-of-truth identity "
+        "and registry counts."
+    ),
     annotations=READ_ONLY_ANNOTATIONS,
 )
 def osa_status() -> dict[str, Any]:
@@ -71,7 +74,10 @@ def osa_status() -> dict[str, Any]:
 @mcp.tool(
     name="osa_list_skills",
     title="Lista skillsów OSA",
-    description="Use this when you need the canonical list of verified skill packages available in the registry.",
+    description=(
+        "Use this when you need the canonical list of verified skill packages "
+        "available in the registry."
+    ),
     annotations=READ_ONLY_ANNOTATIONS,
 )
 def osa_list_skills() -> list[dict[str, Any]]:
@@ -81,7 +87,10 @@ def osa_list_skills() -> list[dict[str, Any]]:
 @mcp.tool(
     name="osa_get_skill",
     title="Szczegóły skilla OSA",
-    description="Use this when you need the canonical manifest, version and checksum information for one skill.",
+    description=(
+        "Use this when you need the canonical manifest, version and checksum "
+        "information for one skill."
+    ),
     annotations=READ_ONLY_ANNOTATIONS,
 )
 def osa_get_skill(skill_id: str) -> dict[str, Any]:
@@ -94,7 +103,10 @@ def osa_get_skill(skill_id: str) -> dict[str, Any]:
 @mcp.tool(
     name="osa_registry_report",
     title="Raport registry OSA",
-    description="Use this when you need the compiler report and validation state of the canonical registry.",
+    description=(
+        "Use this when you need the compiler report and validation state of the "
+        "canonical registry."
+    ),
     annotations=READ_ONLY_ANNOTATIONS,
 )
 def osa_registry_report() -> dict[str, Any]:
