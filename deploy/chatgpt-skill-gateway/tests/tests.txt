@@ -1,0 +1,74 @@
+# Tests
+
+## Test 1 - Gateway loads canonical health evidence [sanity]
+Viewport: desktop
+Covers: frontend load, GET /api/health, source-of-truth identity, commit evidence
+Description: Verifies the gateway loads and visibly confirms the canonical repository, commit SHA and skill count.
+
+Steps:
+1. Navigate to the app
+2. Wait for the backend status card to finish loading
+3. Inspect the status card
+
+Expected: The page shows PASS, HazEOskA/osa-execution-force-skills, a commit SHA prefix and a positive skill count.
+
+## Test 2 - Backend intent resolves to a verified skill contract
+Viewport: desktop
+Covers: GET /api/resolve, GET /api/skills/:skillId, deterministic routing, SKILL.md retrieval, evidence hashes
+Description: Verifies a backend/API task selects the backend skill and loads its exact contract from GitHub.
+
+Steps:
+1. Enter "Zbuduj backend API i przetestuj endpoint FastAPI"
+2. Click "Rozstrzygnij skill"
+3. Wait for the result panel
+4. Inspect the selected skill and SKILL.md panel
+
+Expected: The selected skill is backend.platform-engineering and the result includes permission, tools, commit evidence and visible SKILL.md content.
+
+## Test 3 - Skill bridge intent selects capability broker
+Viewport: mobile
+Covers: mobile layout, routing aliases, tools.capability-broker selection, contract display
+Description: Verifies the exact user use case routes to the capability broker on a phone-sized viewport.
+
+Steps:
+1. Enter "Połącz ChatGPT z naszymi skillsami i backendem przez bezpieczny bridge"
+2. Tap "Rozstrzygnij skill"
+3. Wait for the result panel
+
+Expected: The selected skill is tools.capability-broker and the contract remains readable without horizontal page scrolling.
+
+## Test 4 - Unknown intent fails safely to mission command
+Viewport: desktop
+Covers: deterministic fallback, UNKNOWN handling, no invented skill ID
+Description: Verifies unrelated text does not produce a fabricated skill and instead uses the documented fallback.
+
+Steps:
+1. Enter "fioletowy parasol śpiewa pod wodą"
+2. Click "Rozstrzygnij skill"
+3. Wait for the result panel
+
+Expected: The selected skill is god-layer.mission-command and the status is FALLBACK_UNKNOWN.
+
+## Test 5 - Empty intent is rejected without a backend call
+Viewport: mobile
+Covers: client validation, negative guardrail, empty input handling
+Description: Verifies the interface blocks an empty routing request and gives a clear user-visible error.
+
+Steps:
+1. Leave the intent field empty
+2. Tap "Rozstrzygnij skill"
+
+Expected: A visible message says to enter an intent and no result panel is shown.
+
+## Test 6 - Full API self-check exercises the GPT Action surface
+Viewport: desktop
+Covers: GET /api/skills, GET /api/openapi.json, POST /api/resolve, public action schema, endpoint coverage
+Description: Verifies the operator can run a visible diagnostic covering every remaining public endpoint intended for GPT Actions.
+
+Steps:
+1. Navigate to the app
+2. Click "Pełny self-check API"
+3. Wait for the diagnostic panel
+4. Inspect the endpoint results
+
+Expected: The page shows API SELF-CHECK PASS, a positive skill count, the OpenAPI title and tools.capability-broker from the POST resolver.
