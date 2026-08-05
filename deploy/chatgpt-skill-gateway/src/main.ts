@@ -31,6 +31,17 @@ type ContractResult = {
   manifest: { content: string; sha256: string };
 };
 
+type SkillListResult = {
+  skills: Array<{ id: string }>;
+  evidence: { sourceCommitSha: string };
+};
+
+type OpenApiResult = {
+  openapi: string;
+  info: { title: string; version: string };
+  paths: Record<string, unknown>;
+};
+
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('Brak kontenera aplikacji');
 
@@ -43,8 +54,13 @@ app.innerHTML = `
           <h1 class="max-w-3xl font-serif text-3xl font-bold leading-tight sm:text-5xl">Kanoniczny router skillsów</h1>
           <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">Każde rozstrzygnięcie czyta aktualny <code>main</code>, przypina commit SHA i zwraca dokładny kontrakt z repozytorium.</p>
         </div>
-        <div id="health" class="rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-3 font-mono text-xs text-slate-400">Sprawdzam backend…</div>
+        <div class="flex min-w-[16rem] flex-col gap-2">
+          <div id="health" class="rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-3 font-mono text-xs text-slate-400">Sprawdzam backend…</div>
+          <button id="self-check-button" type="button" class="rounded-xl border border-emerald-400/40 bg-emerald-950/40 px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.12em] text-emerald-200 transition hover:border-emerald-300 hover:bg-emerald-900/50 disabled:cursor-not-allowed disabled:opacity-50">Pełny self-check API</button>
+        </div>
       </header>
+
+      <section id="diagnostic" class="mb-6 hidden rounded-xl border border-emerald-400/30 bg-emerald-950/30 p-4 font-mono text-xs text-emerald-100" aria-live="polite"></section>
 
       <form id="resolver-form" class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 shadow-2xl shadow-black/30 sm:p-6">
         <label for="intent" class="mb-3 block font-mono text-xs uppercase tracking-[0.2em] text-emerald-300">Intencja użytkownika</label>
@@ -62,13 +78,15 @@ app.innerHTML = `
 `;
 
 const healthElement = document.querySelector<HTMLDivElement>('#health');
+const diagnosticElement = document.querySelector<HTMLElement>('#diagnostic');
+const selfCheckButton = document.querySelector<HTMLButtonElement>('#self-check-button');
 const form = document.querySelector<HTMLFormElement>('#resolver-form');
 const intentInput = document.querySelector<HTMLTextAreaElement>('#intent');
 const resolveButton = document.querySelector<HTMLButtonElement>('#resolve-button');
 const resultElement = document.querySelector<HTMLElement>('#result');
 const errorElement = document.querySelector<HTMLElement>('#error');
 
-if (!healthElement || !form || !intentInput || !resolveButton || !resultElement || !errorElement) {
+if (!healthElement || !diagnosticElement || !selfCheckButton || !form || !intentInput || !resolveButton || !resultElement || !errorElement) {
   throw new Error('Niekompletny interfejs aplikacji');
 }
 
@@ -109,6 +127,42 @@ async function loadHealth(): Promise<void> {
     healthElement.innerHTML = '<span class="text-red-300">BACKEND UNKNOWN</span>';
   }
 }
+
+selfCheckButton.addEventListener('click', async () => {
+  clearError();
+  diagnosticElement.classList.add('hidden');
+  selfCheckButton.disabled = true;
+  selfCheckButton.textContent = 'Sprawdzam wszystkie endpointy…';
+  try {
+    const [skillsResponse, openApiResponse, postResolveResponse] = await Promise.all([
+      api.get('/api/skills'),
+      api.get('/api/openapi.json'),
+      api.post('/api/resolve', { intent: 'Połącz ChatGPT z naszymi skillsami i backendem przez bezpieczny bridge' }),
+    ]);
+    const skills = skillsResponse.data as SkillListResult;
+    const openApi = openApiResponse.data as OpenApiResult;
+    const resolved = postResolveResponse.data as ResolveResult;
+    const pathCount = Object.keys(openApi.paths ?? {}).length;
+    const passed = skills.skills.length > 0
+      && openApi.openapi === '3.1.0'
+      && pathCount >= 4
+      && resolved.selectedSkill.id === 'tools.capability-broker';
+    if (!passed) throw new Error('Self-check nie spełnił kontraktu');
+    diagnosticElement.innerHTML = `
+      <strong class="text-emerald-200">API SELF-CHECK PASS</strong><br>
+      <span>GET /api/skills: ${skills.skills.length} skills</span><br>
+      <span>GET /api/openapi.json: ${escapeHtml(openApi.info.title)} v${escapeHtml(openApi.info.version)}, ${pathCount} paths</span><br>
+      <span>POST /api/resolve: ${escapeHtml(resolved.selectedSkill.id)}</span><br>
+      <span>source SHA: ${escapeHtml(shortSha(skills.evidence.sourceCommitSha))}</span>
+    `;
+    diagnosticElement.classList.remove('hidden');
+  } catch {
+    showError('Pełny self-check API nie przeszedł. Status pozostaje UNKNOWN.');
+  } finally {
+    selfCheckButton.disabled = false;
+    selfCheckButton.textContent = 'Pełny self-check API';
+  }
+});
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
