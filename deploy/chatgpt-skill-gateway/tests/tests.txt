@@ -59,3 +59,16 @@ Steps:
 2. Tap "Rozstrzygnij skill"
 
 Expected: A visible message says to enter an intent and no result panel is shown.
+
+## Test 6 - Full API self-check exercises the GPT Action surface
+Viewport: desktop
+Covers: GET /api/skills, GET /api/openapi.json, POST /api/resolve, public action schema, endpoint coverage
+Description: Verifies the operator can run a visible diagnostic covering every remaining public endpoint intended for GPT Actions.
+
+Steps:
+1. Navigate to the app
+2. Click "Pełny self-check API"
+3. Wait for the diagnostic panel
+4. Inspect the endpoint results
+
+Expected: The page shows API SELF-CHECK PASS, a positive skill count, the OpenAPI title and tools.capability-broker from the POST resolver.
