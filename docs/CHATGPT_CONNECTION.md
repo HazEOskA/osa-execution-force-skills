@@ -15,6 +15,10 @@ Nie udostępnia `osa_execute`, nie wykonuje skilli i nie zmienia stanu. Brak wyk
 
 Jedynym źródłem prawdy jest repozytorium `HazEOskA/osa-execution-force-skills`. MCP nie przechowuje kopii definicji skilli. Przy deploymentcie ustaw `OSA_SOURCE_COMMIT_SHA` na dokładny SHA wdrażanego commita.
 
+## Kontrakt SDK
+
+Bridge jest przypięty do stabilnej linii `mcp>=2.0.0,<3`. Używa `MCPServer`, Streamable HTTP oraz typów z aliasu `mcp.types`. Zmiana głównej wersji SDK wymaga osobnego PR, ponownego testu deskryptorów narzędzi i smoke testu transportu.
+
 ## Uruchomienie lokalne
 
 ```powershell
