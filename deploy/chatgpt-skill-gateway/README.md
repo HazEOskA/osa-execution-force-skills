@@ -2,6 +2,17 @@
 
 Publiczny, tylko-do-odczytu gateway do używania kanonicznych skillsów OSA Execution Force przez ChatGPT/GPT Actions oraz interfejs operatora.
 
+## Production
+
+- aplikacja: `https://4dbddfe9bdfb86cfbe.v2.appdeploy.ai/`
+- OpenAPI dla GPT Action: `https://4dbddfe9bdfb86cfbe.v2.appdeploy.ai/api/openapi.json`
+- AppDeploy app ID: `4dbddfe9bdfb86cfbe`
+- E2E: `6/6 PASS`
+- publiczne endpointy: `6/6 COVERED` (`100%`)
+- frontend errors: `0`
+- backend errors: `0`
+- QA run group: `3e992cd5f2832fdb`
+
 ## Source of Truth
 
 Gateway nie przechowuje kopii skillsów. Przy każdym wywołaniu:
@@ -24,12 +35,13 @@ Gateway nie wykonuje skilli, nie zapisuje evidence i nie zmienia stanu. Warstwa 
 
 ## Mapowanie deploymentu AppDeploy
 
-Pliki w tym katalogu są kanoniczną zawartością niestandardową deploymentu:
+Pliki w tym katalogu są kanoniczną zawartością źródłową deploymentu:
 
-- `backend/index.ts` -> runtime `backend/index.ts`
-- `src/main.ts` -> runtime `src/main.ts`
-- `src/styles.css` -> runtime `src/styles.css`
-- `tests/tests.txt` -> runtime `tests/tests.txt`
+- `backend/index.ts` -> runtime `backend/osa-gateway.ts`;
+- runtime `backend/index.ts` jedynie re-eksportuje `handler` z `./osa-gateway`;
+- `src/main.ts` -> runtime `src/main.ts`;
+- `src/styles.css` -> runtime `src/styles.css`;
+- `tests/tests.txt` -> runtime `tests/tests.txt`.
 
 Runtime używa szablonu `html-static` z aplikacją `frontend+backend`. `package.json` dodaje zależność `yaml`. `index.html` ustawia tytuł `OSA Execution Force Skill Gateway` i pusty kontener `#app`.
 
@@ -45,10 +57,10 @@ Próg rozstrzygnięcia wynosi 5. Wynik poniżej progu zwraca `god-layer.mission-
 
 ## GPT Action
 
-Po deploymentcie importuj schemat z:
+Importuj schemat z:
 
 ```text
-https://<deployment-host>/api/openapi.json
+https://4dbddfe9bdfb86cfbe.v2.appdeploy.ai/api/openapi.json
 ```
 
 Instrukcja GPT musi wymuszać sekwencję:
@@ -59,3 +71,7 @@ Instrukcja GPT musi wymuszać sekwencję:
 4. raport: Root Cause, Files Changed, Implementation Summary, Validation Results, Remaining Risks, Rollback, Next Smallest Task.
 
 Brak dowodu oznacza `UNKNOWN`.
+
+## Rollback
+
+AppDeploy utrzymuje wersjonowane snapshoty. Rollback deploymentu nie zmienia `main` repozytorium ani kanonicznych pakietów skillsów. Branch i PR pozostają oddzielone od produkcyjnego runtime do czasu jawnego merge.
