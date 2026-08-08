@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "generated_on": "2026-08-08",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "feat/skill-runtime-v2",
+  "base_sha": "82b04c44224b7d24c7001527e32677c399add22b",
+  "implementation_sha": "9f56e7633cdcb4ec8646a4833f536e3c8aae211c",
+  "verdict": "PARTIAL",
+  "validation": {
+    "full_tests": {"total": 147, "pass": 147, "fail": 0, "error": 0, "skipped": 0},
+    "coverage_tests": {"total": 144, "coverage_percent": 95.70, "gate_percent": 95, "status": "PASS"},
+    "acceptance_v2": {"total": 144, "pass": 144, "fail": 0, "run_id": "abfbe936-86d4-43b6-897e-37eeb11a919a"},
+    "clean_room": {"steps": 14, "pass": 14, "fail": 0},
+    "router": {
+      "cases": 232,
+      "top1_accuracy": 1.0,
+      "topk_accuracy": 1.0,
+      "invocation_recall": 1.0,
+      "false_invocation_rate": 0.0,
+      "abstention_quality": 1.0,
+      "routing_determinism": 1.0,
+      "conflict_resolution_accuracy": 1.0
+    },
+    "behavioral_eval": {
+      "A_NO_SKILL": "NOT_RUN",
+      "B_OSA_V1": "NOT_RUN",
+      "C_COMPETITOR": "NOT_RUN",
+      "D_OSA_V2": "COMPLETED",
+      "selected_skills": ["testing.strategy", "audit.anti-shortcut"],
+      "transitions": ["NEXT_SKILL", "COMPLETE"],
+      "evidence_authorities": [
+        "MECHANICALLY_VERIFIED",
+        "MECHANICALLY_VERIFIED",
+        "INDEPENDENTLY_VERIFIED"
+      ]
+    }
+  },
+  "unknown": [
+    "behavioral integration of Codex, Claude Code, Cursor, OSA Runtime and CLI",
+    "comparative behavioral results for variants A/B/C",
+    "production typed rollback execution",
+    "generalization of the synthetic router corpus"
+  ]
+}
