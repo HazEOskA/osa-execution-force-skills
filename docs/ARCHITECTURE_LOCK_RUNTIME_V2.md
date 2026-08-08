@@ -347,3 +347,57 @@ a nie zostać zamaskowana.
 Zmiana któregokolwiek z powyższych kontraktów wymaga osobnej decyzji architektonicznej, testu
 kompatybilności i wpisu DRIFT. Implementacja nie może rozszerzać authority executora ani osłabiać
 completion/evidence tylko po to, aby test przeszedł.
+
+## 20. Final Touch addendum — durable resume
+
+`POST /api/v2/missions/{mission_id}/resume` jest jedyną ścieżką wznowienia trwałego snapshotu.
+Endpoint nie implementuje osobnej state machine: po atomowym storage claimie przekazuje odtworzony
+`MissionRunResult` z całym event/evidence ledgerem z powrotem do `MissionRuntime`.
+
+Każdy snapshot ma monotoniczne `mission_version`. Resume wymaga równocześnie:
+
+- dokładnego `expected_mission_version`;
+- dokładnego `expected_execution_id`;
+- poprawnego stanu `WAITING_FOR_USER` albo `WAITING_FOR_APPROVAL` zgodnego z rodzajem inputu;
+- unikalnego dla misji `idempotency_key` i kanonicznego request hash;
+- odpowiedzi związanej z istniejącym `question_id` albo engine-verified approvalu związanego z
+  oczekującym skillem, permission, operation hash i actor identity.
+
+Storage wykonuje warunkowy claim `WAITING_* -> RESUMING` oraz zwiększa wersję w jednej transakcji.
+Tylko zwycięzca claimu może wejść do executora. Identyczne powtórzenie ukończonego requestu zwraca
+zapisany rezultat bez ponownego wykonania; ten sam klucz z innym payloadem, stara wersja, stare
+execution ID, inny waiting state albo terminalna misja są odrzucane.
+
+Gwarancja na poziomie trwałej misji to **at-most-one accepted resume transition plus idempotent
+response replay**. Nie jest to ogólne exactly-once dla zewnętrznych side effects. Crash po claimie,
+a przed utrwaleniem rezultatu pozostawia jawny stan `RESUMING` wymagający recovery; Engine nie może
+bez dowodu powtórzyć potencjalnie rozpoczętego efektu.
+
+Odpowiedź użytkownika jest zapisywana jako `ARTIFACT_PRESENT`; approval po kryptograficznym bindingu
+i jednokrotnym zużyciu jako `MECHANICALLY_VERIFIED`. Żaden z tych inputów nie otrzymuje samoczynnie
+`INDEPENDENTLY_VERIFIED`. Nowe eventy kontynuują poprzedni `sequence`, `previous_hash` i execution ID.
+
+## 21. Final Touch addendum — trzeci native skill
+
+Jedynym skillem migrowanym w tym pass jest istniejący `git.source-of-truth`. Jest najsilniejszym
+testem generalizacji, ponieważ różni się od generatora strategii i audytora: ma permission `YELLOW`,
+wykonuje rzeczywiste read-only komendy Git w zablokowanym katalogu i zwraca obserwowalny snapshot
+top-level/branch/HEAD/status/origin. Built-in verifier wykonuje osobny replay tych samych odczytów i
+porównuje pełny snapshot; generyczny obiekt sukcesu nie spełnia postcondition.
+
+Skill nie modyfikuje repozytorium, nie wykonuje checkout/reset/fetch/pull/commit/push i nie promuje
+własnego evidence do poziomu independent. Brak ścieżki, brak repo Git albo rozbieżność replay daje
+`BLOCKED`/`FAILED`, nigdy PASS.
+
+## 22. Final Touch addendum — typed filesystem rollback
+
+Runtime może podłączyć istniejący `RuntimeAdapter.przywroc` wyłącznie dla jawnego typu
+`FILESYSTEM_SKILL_RESTORE`. Request wiąże rollback ID, idempotency key, runtime, skill ID,
+kontrolowany backup, katalog skillsów i oczekiwany fingerprint pre-state. Receipt zawiera target
+identity, pre-state, operację, post-state i niezależny replay checksumu.
+Jeżeli adapter rzuci wyjątek po zmianie stanu, porównanie pre/post oznacza receipt jako
+`partial_failure`; taki wynik nigdy nie przechodzi do `ROLLBACK_COMPLETED_VERIFIED`.
+
+To jest realny rollback instalacji paczki na filesystemie, ale nie jest dowodem rollbacku aplikacji,
+bazy, konfiguracji ani ruchu produkcyjnego. Te typy pozostają `ROLLBACK_EXECUTION=UNKNOWN` i są
+odrzucane fail-closed. Testy destrukcyjne mogą działać wyłącznie na disposable `tmp_path`.

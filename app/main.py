@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 from uuid import uuid4
 
 import yaml
@@ -32,7 +32,10 @@ from sqlalchemy import (
     event,
     func,
     select,
+    update,
 )
+from sqlalchemy.engine import CursorResult
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from app.distribution import (
@@ -54,9 +57,12 @@ from app.runtime_v2.contracts import (
     Budget,
     JsonValue,
     MissionContext,
+    MissionResumeCommand,
     MissionRunResult,
+    ResumeInputKind,
+    UserResponseInput,
 )
-from app.runtime_v2.engine import RuntimeV2, RuntimeV2Error
+from app.runtime_v2.engine import RuntimeV2, RuntimeV2Error, StateTransitionError
 from app.security import SecurityMiddleware
 
 __all__ = ["RegistryError", "compile_registry"]
@@ -199,14 +205,19 @@ class RuntimeMissionV2(Base):
     __tablename__ = "runtime_missions_v2"
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     execution_id: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    version: Mapped[int] = mapped_column(Integer, default=1)
     state: Mapped[str] = mapped_column(String(40), index=True)
     goal: Mapped[str] = mapped_column(Text)
     original_intent: Mapped[str] = mapped_column(Text)
     context: Mapped[dict[str, Any]] = mapped_column(JSON)
     resolution: Mapped[dict[str, Any]] = mapped_column(JSON)
     graph: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    transitions: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     completion_checks: Mapped[dict[str, bool]] = mapped_column(JSON, default=dict)
+    environment: Mapped[str] = mapped_column(String(40), default="development")
+    requested_operation: Mapped[str | None] = mapped_column(String(120), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
 class RuntimeExecutionEventV2(Base):
@@ -249,7 +260,30 @@ class RuntimeEvidenceV2(Base):
     verification_method: Mapped[str] = mapped_column(String(120))
     authority: Mapped[str] = mapped_column(String(40), index=True)
     source_evidence_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    verification_details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class RuntimeResumeRequestV2(Base):
+    __tablename__ = "runtime_resume_requests_v2"
+    __table_args__ = (
+        UniqueConstraint("mission_id", "idempotency_key", name="ux_runtime_v2_resume_idempotency"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    mission_id: Mapped[str] = mapped_column(
+        ForeignKey("runtime_missions_v2.id", ondelete="RESTRICT"), index=True
+    )
+    idempotency_key: Mapped[str] = mapped_column(String(128))
+    request_hash: Mapped[str] = mapped_column(String(64))
+    expected_mission_version: Mapped[int] = mapped_column(Integer)
+    expected_execution_id: Mapped[str] = mapped_column(String(64))
+    kind: Mapped[str] = mapped_column(String(32))
+    actor_id: Mapped[str] = mapped_column(String(128))
+    approval_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    status: Mapped[str] = mapped_column(String(32), index=True)
+    response: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 @event.listens_for(Evidence, "before_update")
@@ -391,6 +425,25 @@ class RunMissionV2In(ResolveSkillV2In):
     approvals: list[RuntimeApprovalV2In] = Field(default_factory=list)
 
 
+class RuntimeUserResponseV2In(BaseModel):
+    actor_id: str = Field(min_length=1, max_length=128)
+    answers: dict[str, JsonValue] = Field(min_length=1)
+
+
+class ResumeMissionV2In(BaseModel):
+    expected_mission_version: int = Field(ge=1)
+    expected_execution_id: str = Field(min_length=8, max_length=64)
+    idempotency_key: str = Field(min_length=8, max_length=128)
+    user_response: RuntimeUserResponseV2In | None = None
+    approval: RuntimeApprovalV2In | None = None
+
+    @model_validator(mode="after")
+    def exactly_one_input(self) -> ResumeMissionV2In:
+        if (self.user_response is None) == (self.approval is None):
+            raise ValueError("Resume wymaga dokładnie jednego user_response albo approval")
+        return self
+
+
 @lru_cache
 def get_runtime_v2() -> RuntimeV2:
     return RuntimeV2()
@@ -446,22 +499,33 @@ def _runtime_approvals(
                 permission=contract.permission,
                 operation_hash=supplied.operation_hash,
                 verified_by_engine=True,
+                actor_id=supplied.actor_id,
             )
         )
     return grants
 
 
-def _persist_runtime_result(db: Session, result: MissionRunResult) -> None:
+def _persist_runtime_result(
+    db: Session,
+    result: MissionRunResult,
+    *,
+    environment: str,
+    requested_operation: str | None,
+) -> None:
     record = RuntimeMissionV2(
         id=result.context.mission_id,
         execution_id=result.context.execution_id,
+        version=result.mission_version,
         state=result.state.value,
         goal=result.context.goal,
         original_intent=result.context.original_intent,
         context=result.context.model_dump(mode="json"),
         resolution=result.resolution.model_dump(mode="json"),
         graph=result.graph.model_dump(mode="json") if result.graph else None,
+        transitions=[item.model_dump(mode="json") for item in result.transitions],
         completion_checks=result.completion_checks,
+        environment=environment,
+        requested_operation=requested_operation,
     )
     db.add(record)
     db.flush()
@@ -502,9 +566,149 @@ def _persist_runtime_result(db: Session, result: MissionRunResult) -> None:
                 verification_method=evidence_item.verification_method,
                 authority=evidence_item.authority.value,
                 source_evidence_id=evidence_item.source_evidence_id,
+                verification_details=evidence_item.verification_details,
                 created_at=evidence_item.created_at,
             )
         )
+    db.commit()
+
+
+def _load_runtime_snapshot(db: Session, item: RuntimeMissionV2) -> MissionRunResult:
+    events = db.scalars(
+        select(RuntimeExecutionEventV2)
+        .where(RuntimeExecutionEventV2.mission_id == item.id)
+        .order_by(RuntimeExecutionEventV2.sequence)
+    ).all()
+    evidence = db.scalars(
+        select(RuntimeEvidenceV2)
+        .where(RuntimeEvidenceV2.mission_id == item.id)
+        .order_by(RuntimeEvidenceV2.created_at, RuntimeEvidenceV2.id)
+    ).all()
+    return MissionRunResult.model_validate(
+        {
+            "mission_version": item.version,
+            "state": item.state,
+            "context": item.context,
+            "resolution": item.resolution,
+            "graph": item.graph,
+            "transitions": item.transitions,
+            "completion_checks": item.completion_checks,
+            "events": [
+                {
+                    "event_id": event_item.id,
+                    "mission_id": event_item.mission_id,
+                    "execution_id": event_item.execution_id,
+                    "sequence": event_item.sequence,
+                    "event_type": event_item.event_type,
+                    "state": event_item.state,
+                    "payload": event_item.payload,
+                    "previous_hash": event_item.previous_hash,
+                    "event_hash": event_item.event_hash,
+                    "created_at": (
+                        event_item.created_at.replace(tzinfo=UTC)
+                        if event_item.created_at.tzinfo is None
+                        else event_item.created_at
+                    ),
+                }
+                for event_item in events
+            ],
+            "evidence": [
+                {
+                    "evidence_id": evidence_item.id,
+                    "execution_id": evidence_item.execution_id,
+                    "mission_id": evidence_item.mission_id,
+                    "skill_id": evidence_item.skill_id,
+                    "skill_version": evidence_item.skill_version,
+                    "contract_hash": evidence_item.contract_hash,
+                    "commit_sha": evidence_item.commit_sha,
+                    "check_id": evidence_item.check_id,
+                    "exact_assertion": evidence_item.exact_assertion,
+                    "artifact": evidence_item.artifact,
+                    "artifact_sha256": evidence_item.artifact_sha256,
+                    "command": evidence_item.command,
+                    "cwd": evidence_item.cwd,
+                    "exit_code": evidence_item.exit_code,
+                    "executor_identity": evidence_item.executor_identity,
+                    "verifier_identity": evidence_item.verifier_identity,
+                    "verification_method": evidence_item.verification_method,
+                    "authority": evidence_item.authority,
+                    "source_evidence_id": evidence_item.source_evidence_id,
+                    "verification_details": evidence_item.verification_details or {},
+                    "created_at": evidence_item.created_at,
+                }
+                for evidence_item in evidence
+            ],
+        }
+    )
+
+
+def _persist_runtime_resume_result(
+    db: Session,
+    item: RuntimeMissionV2,
+    result: MissionRunResult,
+    resume_record: RuntimeResumeRequestV2,
+    response: dict[str, Any],
+    *,
+    prior_event_ids: set[str],
+    prior_evidence_ids: set[str],
+) -> None:
+    if item.state != "RESUMING" or item.version != result.mission_version:
+        raise StateTransitionError("Resume storage claim no longer owns the mission snapshot")
+    item.state = result.state.value
+    item.context = result.context.model_dump(mode="json")
+    item.resolution = result.resolution.model_dump(mode="json")
+    item.graph = result.graph.model_dump(mode="json") if result.graph else None
+    item.transitions = [transition.model_dump(mode="json") for transition in result.transitions]
+    item.completion_checks = result.completion_checks
+    item.updated_at = utcnow()
+    for event_item in result.events:
+        if event_item.event_id in prior_event_ids:
+            continue
+        db.add(
+            RuntimeExecutionEventV2(
+                id=event_item.event_id,
+                mission_id=event_item.mission_id,
+                execution_id=event_item.execution_id,
+                sequence=event_item.sequence,
+                event_type=event_item.event_type,
+                state=event_item.state.value,
+                payload=event_item.payload,
+                previous_hash=event_item.previous_hash,
+                event_hash=event_item.event_hash,
+                created_at=event_item.created_at,
+            )
+        )
+    for evidence_item in result.evidence:
+        if evidence_item.evidence_id in prior_evidence_ids:
+            continue
+        db.add(
+            RuntimeEvidenceV2(
+                id=evidence_item.evidence_id,
+                mission_id=evidence_item.mission_id,
+                execution_id=evidence_item.execution_id,
+                skill_id=evidence_item.skill_id,
+                skill_version=evidence_item.skill_version,
+                contract_hash=evidence_item.contract_hash,
+                commit_sha=evidence_item.commit_sha,
+                check_id=evidence_item.check_id,
+                exact_assertion=evidence_item.exact_assertion,
+                artifact=evidence_item.artifact,
+                artifact_sha256=evidence_item.artifact_sha256,
+                command=evidence_item.command,
+                cwd=evidence_item.cwd,
+                exit_code=evidence_item.exit_code,
+                executor_identity=evidence_item.executor_identity,
+                verifier_identity=evidence_item.verifier_identity,
+                verification_method=evidence_item.verification_method,
+                authority=evidence_item.authority.value,
+                source_evidence_id=evidence_item.source_evidence_id,
+                verification_details=evidence_item.verification_details,
+                created_at=evidence_item.created_at,
+            )
+        )
+    resume_record.status = "COMPLETED"
+    resume_record.response = response
+    resume_record.completed_at = utcnow()
     db.commit()
 
 
@@ -550,7 +754,7 @@ def issue_approval(db: Session, value: ApprovalIn) -> str:
     return f"{encoded}.{signature}"
 
 
-def consume_approval(db: Session, value: ApprovalUse) -> Approval:
+def consume_approval(db: Session, value: ApprovalUse, *, commit: bool = True) -> Approval:
     try:
         encoded, signature = value.token.split(".", 1)
         expected = _b64(
@@ -571,11 +775,29 @@ def consume_approval(db: Session, value: ApprovalUse) -> Approval:
     record = db.get(Approval, payload.get("approval_id"))
     if not record:
         raise ValueError("Nie znaleziono approval")
-    if record.consumed_at:
+    if any(
+        getattr(record, key) != getattr(value, key)
+        for key in ("action", "environment", "commit_sha", "operation_hash", "actor_id")
+    ):
+        raise ValueError("Approval record nie zgadza się z podpisanym bindingiem")
+    consumed_at = utcnow()
+    consumed = cast(
+        CursorResult[Any],
+        db.execute(
+            update(Approval)
+            .where(Approval.id == record.id, Approval.consumed_at.is_(None))
+            .values(consumed_at=consumed_at)
+            .execution_options(synchronize_session=False)
+        ),
+    )
+    if consumed.rowcount != 1:
         raise ValueError("Odrzucono ponowne użycie approval")
-    record.consumed_at = utcnow()
-    db.commit()
-    db.refresh(record)
+    record.consumed_at = consumed_at
+    if commit:
+        db.commit()
+        db.refresh(record)
+    else:
+        db.flush()
     return record
 
 
@@ -987,8 +1209,213 @@ def run_mission_v2(value: RunMissionV2In, db: Session = Depends(get_db)) -> dict
         environment=value.environment,
         requested_operation=value.requested_operation,
     )
-    _persist_runtime_result(db, result)
+    _persist_runtime_result(
+        db,
+        result,
+        environment=value.environment,
+        requested_operation=value.requested_operation,
+    )
     return result.model_dump(mode="json")
+
+
+@app.post(
+    "/api/v2/missions/{mission_id}/resume",
+    operation_id="resumeMissionV2",
+    summary="Wznów trwałą misję Runtime v2 z optimistic concurrency",
+)
+def resume_mission_v2(
+    mission_id: str,
+    value: ResumeMissionV2In,
+    principal: str = Depends(require_api_key),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    item = db.get(RuntimeMissionV2, mission_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Nie znaleziono misji Runtime v2")
+    request_payload = value.model_dump(mode="json")
+    request_hash = hashlib.sha256(
+        json.dumps(request_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    existing = db.scalar(
+        select(RuntimeResumeRequestV2).where(
+            RuntimeResumeRequestV2.mission_id == mission_id,
+            RuntimeResumeRequestV2.idempotency_key == value.idempotency_key,
+        )
+    )
+    if existing:
+        if not hmac.compare_digest(existing.request_hash, request_hash):
+            raise HTTPException(status_code=409, detail="Idempotency key został użyty z innym payloadem")
+        if existing.status == "COMPLETED" and existing.response is not None:
+            replay = json.loads(json.dumps(existing.response))
+            replay["resume"]["duplicate"] = True
+            return replay
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "RESUME_NOT_REPLAYABLE", "status": existing.status},
+        )
+    if item.execution_id != value.expected_execution_id:
+        raise HTTPException(status_code=409, detail="Stale execution ID")
+    if item.version != value.expected_mission_version:
+        raise HTTPException(status_code=409, detail="Stale mission version")
+    if item.state not in {"WAITING_FOR_USER", "WAITING_FOR_APPROVAL"}:
+        raise HTTPException(status_code=409, detail=f"Mission state is not resumable: {item.state}")
+    if value.user_response and item.state != "WAITING_FOR_USER":
+        raise HTTPException(status_code=409, detail="Wrong waiting state for user response")
+    if value.approval and item.state != "WAITING_FOR_APPROVAL":
+        raise HTTPException(status_code=409, detail="Wrong waiting state for approval")
+    if value.user_response and value.user_response.actor_id != principal:
+        raise HTTPException(status_code=403, detail="User response actor is not bound to API principal")
+    if value.approval and value.approval.actor_id != principal:
+        raise HTTPException(status_code=403, detail="Approval actor is not bound to API principal")
+
+    runtime = _runtime_or_500()
+    snapshot = _load_runtime_snapshot(db, item)
+    try:
+        runtime.verify_snapshot_integrity(snapshot)
+    except RuntimeV2Error as exc:
+        raise HTTPException(status_code=409, detail=f"Persisted snapshot is invalid: {exc}") from exc
+
+    if value.user_response is not None:
+        actor_id = value.user_response.actor_id
+    else:
+        assert value.approval is not None
+        actor_id = value.approval.actor_id
+    resume_record = RuntimeResumeRequestV2(
+        mission_id=mission_id,
+        idempotency_key=value.idempotency_key,
+        request_hash=request_hash,
+        expected_mission_version=value.expected_mission_version,
+        expected_execution_id=value.expected_execution_id,
+        kind="USER_RESPONSE" if value.user_response else "APPROVAL",
+        actor_id=actor_id,
+        status="IN_PROGRESS",
+    )
+    db.add(resume_record)
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Concurrent idempotency claim lost") from exc
+
+    approval_grant: ApprovalGrant | None = None
+    if value.approval:
+        waiting_skill = runtime._waiting_approval_skill(snapshot)
+        if waiting_skill not in runtime.catalog.contracts:
+            db.rollback()
+            raise HTTPException(status_code=409, detail="Waiting skill is absent from Runtime catalog")
+        if snapshot.context.commit_sha is None:
+            db.rollback()
+            raise HTTPException(status_code=400, detail="Runtime approval wymaga commit_sha")
+        contract = runtime.catalog[waiting_skill]
+        supplied = value.approval
+        try:
+            consumed = consume_approval(
+                db,
+                ApprovalUse(
+                    token=supplied.token,
+                    action=f"skill.execute:{waiting_skill}",
+                    environment=item.environment,
+                    commit_sha=snapshot.context.commit_sha,
+                    operation_hash=supplied.operation_hash,
+                    actor_id=supplied.actor_id,
+                ),
+                commit=False,
+            )
+        except ValueError as exc:
+            db.rollback()
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        approval_grant = ApprovalGrant(
+            approval_id=consumed.id,
+            skill_id=waiting_skill,
+            permission=contract.permission,
+            operation_hash=supplied.operation_hash,
+            verified_by_engine=True,
+            actor_id=supplied.actor_id,
+        )
+        resume_record.approval_id = consumed.id
+
+    claim = cast(
+        CursorResult[Any],
+        db.execute(
+            update(RuntimeMissionV2)
+            .where(
+                RuntimeMissionV2.id == mission_id,
+                RuntimeMissionV2.execution_id == value.expected_execution_id,
+                RuntimeMissionV2.version == value.expected_mission_version,
+                RuntimeMissionV2.state == item.state,
+            )
+            .values(
+                state="RESUMING",
+                version=value.expected_mission_version + 1,
+                updated_at=utcnow(),
+            )
+            .execution_options(synchronize_session=False)
+        ),
+    )
+    if claim.rowcount != 1:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Optimistic resume claim lost")
+    item.state = "RESUMING"
+    item.version = value.expected_mission_version + 1
+    db.commit()
+    db.refresh(item)
+    db.refresh(resume_record)
+
+    command = MissionResumeCommand(
+        kind=ResumeInputKind.USER_RESPONSE if value.user_response else ResumeInputKind.APPROVAL,
+        expected_mission_version=value.expected_mission_version,
+        expected_execution_id=value.expected_execution_id,
+        idempotency_key=value.idempotency_key,
+        user_response=(
+            UserResponseInput.model_validate(value.user_response.model_dump())
+            if value.user_response
+            else None
+        ),
+        approval=approval_grant,
+    )
+    prior_event_ids = {event_item.event_id for event_item in snapshot.events}
+    prior_evidence_ids = {evidence_item.evidence_id for evidence_item in snapshot.evidence}
+    try:
+        result = runtime.resume(
+            snapshot,
+            command,
+            environment=item.environment,
+            requested_operation=item.requested_operation,
+        )
+    except RuntimeV2Error as exc:
+        resume_record.status = "FAILED"
+        resume_record.response = {
+            "error": str(exc),
+            "state": "RESUMING",
+            "recovery_required": True,
+        }
+        resume_record.completed_at = utcnow()
+        db.commit()
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "RESUME_FAILED_AFTER_ATOMIC_CLAIM",
+                "state": "RESUMING",
+                "recovery_required": True,
+            },
+        ) from exc
+    response = result.model_dump(mode="json") | {
+        "resume": {
+            "idempotency_key": value.idempotency_key,
+            "duplicate": False,
+            "guarantee": "AT_MOST_ONE_ACCEPTED_TRANSITION_WITH_IDEMPOTENT_RESPONSE_REPLAY",
+        }
+    }
+    _persist_runtime_resume_result(
+        db,
+        item,
+        result,
+        resume_record,
+        response,
+        prior_event_ids=prior_event_ids,
+        prior_evidence_ids=prior_evidence_ids,
+    )
+    return response
 
 
 @app.get(
@@ -1014,13 +1441,17 @@ def get_mission_v2(mission_id: str, db: Session = Depends(get_db)) -> dict[str, 
     return {
         "mission_id": item.id,
         "execution_id": item.execution_id,
+        "mission_version": item.version,
         "state": item.state,
         "goal": item.goal,
         "original_intent": item.original_intent,
         "context": item.context,
         "resolution": item.resolution,
         "graph": item.graph,
+        "transitions": item.transitions,
         "completion_checks": item.completion_checks,
+        "environment": item.environment,
+        "requested_operation": item.requested_operation,
         "events": [
             {
                 "event_id": event_item.id,
@@ -1054,6 +1485,7 @@ def get_mission_v2(mission_id: str, db: Session = Depends(get_db)) -> dict[str, 
                 "verification_method": evidence_item.verification_method,
                 "authority": evidence_item.authority,
                 "source_evidence_id": evidence_item.source_evidence_id,
+                "verification_details": evidence_item.verification_details,
                 "created_at": evidence_item.created_at,
             }
             for evidence_item in evidence

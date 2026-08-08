@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import platform
+import shlex
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +33,19 @@ def main() -> int:
                 payload = supplied[variant.value]
                 runners[variant] = lambda _scenario, payload=payload: payload
     harness = BehavioralEvalHarness(RuntimeV2())
-    records = harness.run(scenario, runners)
+    scenario_sha256 = hashlib.sha256(args.scenario.read_bytes()).hexdigest()
+    exact_command = shlex.join([sys.executable, *sys.argv])
+    records = harness.run(
+        scenario,
+        runners,
+        scenario_sha256=scenario_sha256,
+        exact_command=exact_command,
+        environment={
+            "cwd": str(Path.cwd()),
+            "python": platform.python_version(),
+            "platform": platform.platform(),
+        },
+    )
     harness.write_report(args.output, records)
     print(
         json.dumps(

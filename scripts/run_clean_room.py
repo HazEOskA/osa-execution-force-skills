@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import shutil
@@ -77,7 +78,11 @@ def stop_backend(process: subprocess.Popen, log) -> None:
     log.close()
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Uruchamia odtwarzalną walidację clean-room.")
+    parser.add_argument("--json-output", type=Path, default=REPORTS / "clean-room.json")
+    parser.add_argument("--markdown-output", type=Path, default=REPORTS / "CLEAN_ROOM.md")
+    args = parser.parse_args(argv)
     REPORTS.mkdir(exist_ok=True)
     steps: list[dict[str, object]] = []
     head = subprocess.run(
@@ -315,6 +320,8 @@ def main() -> int:
         backend_log = log_path.read_text(encoding="utf-8", errors="replace")
         if "Running upgrade 20260802_0001 -> 20260808_0002" not in backend_log:
             raise RuntimeError("Log clean-room nie potwierdził migracji Alembic")
+        if "Running upgrade 20260808_0002 -> 20260808_0003" not in backend_log:
+            raise RuntimeError("Log clean-room nie potwierdził migracji durable resume v2")
         steps.append({"krok": "migracja_przed_startem", "wynik": "PASS"})
 
     payload = {
@@ -324,9 +331,8 @@ def main() -> int:
         "liczba_krokow": len(steps),
         "kroki": steps,
     }
-    (REPORTS / "clean-room.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    args.json_output.parent.mkdir(parents=True, exist_ok=True)
+    args.json_output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     lines = [
         "# Walidacja clean-room",
         "",
@@ -339,7 +345,8 @@ def main() -> int:
         "|---|---:|",
         *[f"| {step['krok']} | {step['wynik']} |" for step in steps],
     ]
-    (REPORTS / "CLEAN_ROOM.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    args.markdown_output.parent.mkdir(parents=True, exist_ok=True)
+    args.markdown_output.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps({"status": "PASS", "kroki": len(steps)}))
     return 0
 

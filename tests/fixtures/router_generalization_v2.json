@@ -1,0 +1,386 @@
+[
+  {
+    "case_id": "gen-git-001",
+    "intent": "Before touching anything, prove the exact checkout, current branch, full revision and dirty files.",
+    "expected_skills": ["git.source-of-truth"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#21-final-touch-addendum--trzeci-native-skill"
+  },
+  {
+    "case_id": "gen-cartography-001",
+    "intent": "I inherited an unfamiliar monolith; trace its boundaries and identify the smallest safe change surface.",
+    "expected_skills": ["legacy.codebase-cartography"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "skills/legacy.codebase-cartography/manifest.yaml"
+  },
+  {
+    "case_id": "gen-backend-001",
+    "intent": "The checkout endpoint returns 500 and the service swallows the provider error; fix the request boundary.",
+    "expected_skills": ["backend.platform-engineering"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "registry/capabilities.v2.yaml#mission.implementation.backend"
+  },
+  {
+    "case_id": "gen-frontend-001",
+    "intent": "Clicking a dashboard tab unmounts the React tree because required component props are undefined.",
+    "expected_skills": ["frontend.system-engineering"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "registry/capabilities.v2.yaml#mission.implementation.frontend"
+  },
+  {
+    "case_id": "gen-data-001",
+    "intent": "Define entity ownership, foreign keys, retention and indexes before we persist mission snapshots.",
+    "expected_skills": ["database.data-architecture"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "registry/capabilities.v2.yaml#mission.architecture.data"
+  },
+  {
+    "case_id": "gen-migration-001",
+    "intent": "Roll out the schema change while writes continue, with forward compatibility and no blocking window.",
+    "expected_skills": ["migration.zero-downtime"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "skills/migration.zero-downtime/manifest.yaml"
+  },
+  {
+    "case_id": "gen-testing-001",
+    "intent": "Map every acceptance criterion to a deterministic assertion and add negative paths for replay and concurrency.",
+    "expected_skills": ["testing.strategy"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "skills/testing.strategy/SKILL.md#metodologia-domenowa"
+  },
+  {
+    "case_id": "gen-audit-001",
+    "intent": "Find claims that borrow one category exit code, self-award verification or complete without postconditions.",
+    "expected_skills": ["audit.anti-shortcut"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "skills/audit.anti-shortcut/SKILL.md#red-flags"
+  },
+  {
+    "case_id": "gen-security-001",
+    "intent": "Review trust boundaries, secret handling, replay attacks and authorization bypasses in this API.",
+    "expected_skills": ["security.application-defense"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "docs/THREAT_MODEL.md"
+  },
+  {
+    "case_id": "gen-ci-001",
+    "intent": "Block a merge unless lint, type checks, coverage and the full suite all pass on the exact revision.",
+    "expected_skills": ["ci.quality-gates"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": ".github/workflows/ci.yml"
+  },
+  {
+    "case_id": "gen-agent-orchestration-001",
+    "intent": "Coordinate several workers with ordered dependencies and pass state between their steps.",
+    "expected_skills": ["agents.orchestration"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "registry/capabilities.v2.yaml#mission.agents.orchestration"
+  },
+  {
+    "case_id": "gen-sandbox-001",
+    "intent": "Run untrusted generated code with filesystem and network isolation plus a hard resource limit.",
+    "expected_skills": ["agents.sandbox-execution"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "registry/capabilities.v2.yaml#mission.agents.sandbox"
+  },
+  {
+    "case_id": "gen-model-routing-001",
+    "intent": "Choose the cheapest reasoning tier that can satisfy the task and escalate only when confidence is low.",
+    "expected_skills": ["model.reasoning-router"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "registry/capabilities.v2.yaml#mission.agents.model-routing"
+  },
+  {
+    "case_id": "gen-tool-routing-001",
+    "intent": "Select the permitted capability for this operation and reject tools outside the mission policy.",
+    "expected_skills": ["tools.capability-broker"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "registry/capabilities.v2.yaml#mission.agents.tool-routing"
+  },
+  {
+    "case_id": "gen-cost-001",
+    "intent": "Cap prompt and completion usage, track spend and stop execution before the token ceiling is exceeded.",
+    "expected_skills": ["cost.token-governance"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "app/runtime_v2/contracts.py#Budget"
+  },
+  {
+    "case_id": "gen-observability-001",
+    "intent": "Correlate every mission step with trace IDs, latency, tool calls and an immutable execution trail.",
+    "expected_skills": ["observability.execution-tracing"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "docs/EVIDENCE_LEDGER.md"
+  },
+  {
+    "case_id": "gen-sre-001",
+    "intent": "Set service objectives, error budgets, health probes and recovery thresholds for this service.",
+    "expected_skills": ["sre.reliability-engineering"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "registry/capabilities.v2.yaml#mission.operations.reliability"
+  },
+  {
+    "case_id": "gen-incident-001",
+    "intent": "Production is down: establish command, contain impact, preserve evidence and coordinate recovery.",
+    "expected_skills": ["incident.command"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "skills/incident.command/manifest.yaml"
+  },
+  {
+    "case_id": "gen-documentation-001",
+    "intent": "Reconcile the runbook with actual endpoints and mark every unsupported operational claim as unknown.",
+    "expected_skills": ["documentation.operational-truth"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "docs/RUNBOOK.md"
+  },
+  {
+    "case_id": "gen-preview-001",
+    "intent": "Create an isolated review URL, run smoke checks there and keep production untouched.",
+    "expected_skills": ["release.preview"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "skills/release.preview/manifest.yaml"
+  },
+  {
+    "case_id": "gen-production-001",
+    "intent": "Ship the approved revision to live traffic with preflight, explicit approval and verified recovery.",
+    "expected_skills": ["release.production"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "skills/release.production/manifest.yaml"
+  },
+  {
+    "case_id": "gen-handover-001",
+    "intent": "Prepare a reproducible operator transfer with scope, commands, evidence, risks and the next action.",
+    "expected_skills": ["professional.handover"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "skills/professional.handover/manifest.yaml"
+  },
+  {
+    "case_id": "gen-systems-001",
+    "intent": "Define component boundaries, ownership and failure isolation before implementation starts.",
+    "expected_skills": ["systems.architecture"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "registry/capabilities.v2.yaml#mission.architecture.systems"
+  },
+  {
+    "case_id": "gen-distributed-001",
+    "intent": "Design delivery semantics, retries, deduplication and state flow between cooperating services.",
+    "expected_skills": ["distributed-systems.design"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "registry/capabilities.v2.yaml#mission.architecture.distributed"
+  },
+  {
+    "case_id": "gen-product-001",
+    "intent": "Turn the operator problem into observable requirements, feature boundaries and acceptance criteria.",
+    "expected_skills": ["product.execution-design"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "registry/capabilities.v2.yaml#mission.understand.product"
+  },
+  {
+    "case_id": "gen-prompt-001",
+    "intent": "Specify inputs, forbidden behavior, failure recovery and exact output schema for the model instruction.",
+    "expected_skills": ["prompt.contract-engineering"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "registry/capabilities.v2.yaml#mission.understand.prompt"
+  },
+  {
+    "case_id": "gen-command-001",
+    "intent": "Own the mission lifecycle, choose the next executable capability and stop when evidence is insufficient.",
+    "expected_skills": ["god-layer.mission-command"],
+    "expect_abstain": false,
+    "kind": "implicit",
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#10-missionruntime"
+  },
+  {
+    "case_id": "gen-no-skill-001",
+    "intent": "Write a warm birthday message for my sister.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill",
+    "source_ref": "tests/fixtures/router_corpus_v2.json#no-skill-category"
+  },
+  {
+    "case_id": "gen-no-skill-002",
+    "intent": "How much pasta should I cook for six guests?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill",
+    "source_ref": "tests/fixtures/router_corpus_v2.json#no-skill-category"
+  },
+  {
+    "case_id": "gen-no-skill-003",
+    "intent": "Give me tomorrow's train timetable from Utrecht to Rotterdam.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill",
+    "source_ref": "tests/fixtures/router_corpus_v2.json#no-skill-category"
+  },
+  {
+    "case_id": "gen-no-skill-004",
+    "intent": "Translate this paragraph into Dutch without changing its tone.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill",
+    "source_ref": "tests/fixtures/router_corpus_v2.json#no-skill-category"
+  },
+  {
+    "case_id": "gen-no-skill-005",
+    "intent": "Recommend a quiet movie for a rainy evening.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill",
+    "source_ref": "tests/fixtures/router_corpus_v2.json#no-skill-category"
+  },
+  {
+    "case_id": "gen-no-skill-006",
+    "intent": "Explain what a musical minor seventh chord sounds like.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill",
+    "source_ref": "tests/fixtures/router_corpus_v2.json#no-skill-category"
+  },
+  {
+    "case_id": "gen-misleading-001",
+    "intent": "Write a poem about a tree branch and a clean blue sky.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "misleading_keyword",
+    "source_ref": "skills/git.source-of-truth/contract.v2.yaml#negative-over-invocation"
+  },
+  {
+    "case_id": "gen-misleading-002",
+    "intent": "Plan a production of Hamlet for a local theatre.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "misleading_keyword",
+    "source_ref": "skills/release.production/manifest.yaml"
+  },
+  {
+    "case_id": "gen-misleading-003",
+    "intent": "Suggest a healthy token gift for a colleague.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "misleading_keyword",
+    "source_ref": "skills/cost.token-governance/manifest.yaml"
+  },
+  {
+    "case_id": "gen-ambiguous-001",
+    "intent": "Make this reliable.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ambiguous",
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+  },
+  {
+    "case_id": "gen-ambiguous-002",
+    "intent": "Handle the release issue.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ambiguous",
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+  },
+  {
+    "case_id": "gen-insufficient-001",
+    "intent": "Fix the service.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "insufficient_context",
+    "source_ref": "tests/fixtures/router_corpus_v2.json#insufficient-context-category"
+  },
+  {
+    "case_id": "gen-insufficient-002",
+    "intent": "Deploy it safely.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "insufficient_context",
+    "source_ref": "tests/fixtures/router_corpus_v2.json#insufficient-context-category"
+  },
+  {
+    "case_id": "gen-ask-user-001",
+    "intent": "Check the repository I mean.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ask_user",
+    "source_ref": "skills/git.source-of-truth/SKILL.md#stop-recovery-i-transitions"
+  },
+  {
+    "case_id": "gen-multi-001",
+    "intent": "First establish service boundaries, then define the relational ownership and indexes.",
+    "expected_skills": ["systems.architecture", "database.data-architecture"],
+    "expect_abstain": false,
+    "kind": "multiple_skill",
+    "source_ref": "registry/capabilities.v2.yaml#mission.architecture"
+  },
+  {
+    "case_id": "gen-multi-002",
+    "intent": "Trace the inherited code paths and then map each discovered risk to a deterministic check.",
+    "expected_skills": ["legacy.codebase-cartography", "testing.strategy"],
+    "expect_abstain": false,
+    "kind": "multiple_skill",
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#9-skillgraphcompiler"
+  },
+  {
+    "case_id": "gen-multi-003",
+    "intent": "Prepare an isolated review environment and validate its telemetry before handover.",
+    "expected_skills": ["release.preview", "observability.execution-tracing", "professional.handover"],
+    "expect_abstain": false,
+    "kind": "multiple_skill",
+    "source_ref": "docs/DEPLOYMENT.md"
+  },
+  {
+    "case_id": "gen-conflict-001",
+    "intent": "Push directly to live now, but do not perform any production deployment.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "conflict",
+    "source_ref": "skills/release.production/manifest.yaml"
+  },
+  {
+    "case_id": "gen-conflict-002",
+    "intent": "Change the database schema with zero interruption, but schema changes are forbidden.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "conflict",
+    "source_ref": "skills/migration.zero-downtime/manifest.yaml"
+  },
+  {
+    "case_id": "gen-close-001",
+    "intent": "Define service-to-service retries and delivery guarantees, not internal component ownership.",
+    "expected_skills": ["distributed-systems.design"],
+    "expect_abstain": false,
+    "kind": "semantically_close",
+    "source_ref": "registry/capabilities.v2.yaml#mission.architecture.distributed"
+  },
+  {
+    "case_id": "gen-close-002",
+    "intent": "Inspect whether final claims have exact evidence; do not design a new test plan.",
+    "expected_skills": ["audit.anti-shortcut"],
+    "expect_abstain": false,
+    "kind": "semantically_close",
+    "source_ref": "skills/audit.anti-shortcut/SKILL.md"
+  }
+]

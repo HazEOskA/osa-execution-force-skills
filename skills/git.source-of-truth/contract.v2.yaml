@@ -1,0 +1,84 @@
+schema_version: "2.0"
+skill_id: git.source-of-truth
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.source.git]
+positive_triggers:
+  - id: git-source-preflight
+    phrases:
+      - source of truth
+      - repository preflight
+      - repo preflight
+      - verify branch and head
+      - confirm exact repository
+      - historia repo
+      - potwierdź repozytorium branch i head
+    weight: 4.5
+  - id: git-state-signals
+    phrases: [dirty worktree, detached head, stan drzewa roboczego]
+    all_terms: [branch, head]
+    any_terms: [worktree]
+    weight: 3.0
+negative_triggers:
+  - id: git-education-only
+    phrases: [explain git, git tutorial, naucz mnie gita]
+    weight: 5.0
+prerequisites: []
+required_context: [goal, repository, branch, commit_sha]
+inputs:
+  - name: repository
+    type: string
+    required: true
+    description: Lokalna ścieżka istniejącego repozytorium Git.
+outputs:
+  - name: source_snapshot
+    type: object
+    required: true
+    description: Odtworzalny top-level, branch, HEAD, status i origin.
+allowed_tools: [git.status, git.diff, repository.write, evidence.append]
+permission: YELLOW
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: [legacy.codebase-cartography]
+invariants:
+  - id: read-only-git
+    description: Executor używa wyłącznie komend Git bez mutacji repozytorium.
+  - id: exact-source-binding
+    description: Branch i HEAD muszą zgadzać się z MissionContext, jeśli zostały zablokowane.
+stop_conditions:
+  - id: repository-missing
+    description: Brak lokalnej ścieżki repozytorium wymusza ASK_USER.
+    context_path: repository
+  - id: source-drift
+    description: Rozbieżność branch lub SHA zatrzymuje misję bez modyfikacji.
+failure_modes:
+  - code: REPOSITORY_UNAVAILABLE
+    description: Ścieżka nie jest istniejącym repozytorium Git.
+    transition: ABORT
+    recoverable: true
+  - code: SOURCE_DRIFT
+    description: Odczytany branch lub HEAD nie zgadza się z zablokowanym kontekstem.
+    transition: ABORT
+    recoverable: false
+  - code: REPLAY_MISMATCH
+    description: Niezależny read-only replay nie odtworzył snapshotu executora.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: git.source-of-truth.snapshot-verified
+    exact_assertion: Read-only replay Git potwierdza dokładny top-level, branch, HEAD, status i origin.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [source_snapshot]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [COMPLETE, ASK_USER, DEBUG, ABORT]
+completion_criteria:
+  - check_id: git.source-of-truth.snapshot-verified
+    exact_assertion: Read-only replay Git potwierdza dokładny top-level, branch, HEAD, status i origin.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_git_source_truth.py
+  - tests/runtime_v2/test_resume_v2.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers]

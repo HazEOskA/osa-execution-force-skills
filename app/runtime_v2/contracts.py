@@ -52,6 +52,7 @@ class MissionState(StrEnum):
     TRANSITIONING = "TRANSITIONING"
     WAITING_FOR_USER = "WAITING_FOR_USER"
     WAITING_FOR_APPROVAL = "WAITING_FOR_APPROVAL"
+    RESUMING = "RESUMING"
     ROLLING_BACK = "ROLLING_BACK"
     BLOCKED = "BLOCKED"
     FAILED = "FAILED"
@@ -245,6 +246,7 @@ class ApprovalGrant(StrictModel):
     permission: Permission
     operation_hash: str
     verified_by_engine: bool = False
+    actor_id: str | None = Field(default=None, min_length=1, max_length=128)
 
 
 class Budget(StrictModel):
@@ -358,6 +360,7 @@ class VerifiedEvidence(StrictModel):
     verification_method: str
     authority: EvidenceAuthority
     source_evidence_id: str | None = None
+    verification_details: dict[str, JsonValue] = Field(default_factory=dict)
     created_at: datetime = Field(default_factory=_now)
 
 
@@ -368,12 +371,29 @@ class Risk(StrictModel):
 
 
 class RollbackRequest(StrictModel):
+    rollback_id: str = Field(default_factory=_id)
+    idempotency_key: str = Field(default_factory=_id, min_length=8, max_length=128)
     rollback_type: str
     target: dict[str, JsonValue]
     reason: str = Field(min_length=3)
+    expected_pre_state_sha256: str | None = None
+
+    @field_validator("expected_pre_state_sha256")
+    @classmethod
+    def valid_pre_state_sha(cls, value: str | None) -> str | None:
+        if value is not None and not WZOR_SHA256.fullmatch(value):
+            raise ValueError("expected_pre_state_sha256 musi być SHA-256")
+        return value
 
 
 class RollbackExecutionReceipt(StrictModel):
+    rollback_id: str = Field(min_length=3)
+    idempotency_key: str = Field(min_length=8, max_length=128)
+    target_identity: str = Field(min_length=3)
+    pre_state: dict[str, JsonValue]
+    operation: str = Field(min_length=3)
+    post_state: dict[str, JsonValue]
+    request_fingerprint: str
     execution_performed: bool
     postcondition_verified: bool
     executor_identity: str = Field(min_length=3)
@@ -386,18 +406,26 @@ class RollbackExecutionReceipt(StrictModel):
     cwd: str | None = Field(default=None, min_length=1)
     exit_code: int | None = None
     failure_reason: str | None = Field(default=None, min_length=3)
+    partial_failure: bool = False
+    replayed: bool = False
 
-    @field_validator("artifact_sha256")
+    @field_validator("artifact_sha256", "request_fingerprint")
     @classmethod
     def valid_artifact_sha(cls, value: str | None) -> str | None:
         if value is not None and not WZOR_SHA256.fullmatch(value):
-            raise ValueError("rollback artifact_sha256 musi być SHA-256")
+            raise ValueError("rollback hash musi być SHA-256")
         return value
 
     @model_validator(mode="after")
     def verified_receipt_is_independent_and_complete(self) -> RollbackExecutionReceipt:
         if self.postcondition_verified and not self.execution_performed:
             raise ValueError("postcondition nie może być zweryfikowane bez wykonania operacji")
+        if self.replayed and self.execution_performed:
+            raise ValueError("replayed receipt nie może deklarować ponownego wykonania")
+        if self.partial_failure and not self.execution_performed:
+            raise ValueError("partial_failure wymaga rozpoczętej operacji")
+        if self.execution_performed and not self.postcondition_verified and not self.partial_failure:
+            raise ValueError("wykonany niezweryfikowany rollback musi oznaczyć partial_failure")
         if self.execution_performed and any(
             item is None for item in (self.command, self.cwd, self.exit_code)
         ):
@@ -418,6 +446,34 @@ class RollbackExecutionReceipt(StrictModel):
                 raise ValueError("zweryfikowany rollback wymaga exit_code=0")
         elif not self.failure_reason:
             raise ValueError("niezweryfikowany rollback wymaga failure_reason")
+        return self
+
+
+class ResumeInputKind(StrEnum):
+    USER_RESPONSE = "USER_RESPONSE"
+    APPROVAL = "APPROVAL"
+
+
+class UserResponseInput(StrictModel):
+    actor_id: str = Field(min_length=1, max_length=128)
+    answers: dict[str, JsonValue] = Field(min_length=1)
+
+
+class MissionResumeCommand(StrictModel):
+    kind: ResumeInputKind
+    expected_mission_version: int = Field(ge=1)
+    expected_execution_id: str = Field(min_length=8, max_length=64)
+    idempotency_key: str = Field(min_length=8, max_length=128)
+    user_response: UserResponseInput | None = None
+    approval: ApprovalGrant | None = None
+
+    @model_validator(mode="after")
+    def exactly_one_bound_input(self) -> MissionResumeCommand:
+        if self.kind == ResumeInputKind.USER_RESPONSE:
+            if self.user_response is None or self.approval is not None:
+                raise ValueError("USER_RESPONSE wymaga wyłącznie user_response")
+        elif self.approval is None or self.user_response is not None:
+            raise ValueError("APPROVAL wymaga wyłącznie engine-verified approval")
         return self
 
 
@@ -524,6 +580,7 @@ class ExecutionEvent(StrictModel):
 
 
 class MissionRunResult(StrictModel):
+    mission_version: int = Field(default=1, ge=1)
     state: MissionState
     context: MissionContext
     resolution: ResolveResult

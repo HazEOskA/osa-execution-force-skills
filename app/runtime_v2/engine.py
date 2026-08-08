@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 import unicodedata
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
@@ -30,12 +31,14 @@ from app.runtime_v2.contracts import (
     JsonValue,
     MissionContext,
     MissionMemoryPatch,
+    MissionResumeCommand,
     MissionRunResult,
     MissionState,
     Permission,
     Prerequisite,
     RankedCandidate,
     ResolveResult,
+    ResumeInputKind,
     RollbackExecutionReceipt,
     RollbackRequest,
     SkillContractV2,
@@ -64,6 +67,7 @@ AUTHORITY_RANK = {
     EvidenceAuthority.INDEPENDENTLY_VERIFIED: 3,
 }
 ZERO_HASH = "0" * 64
+DEFAULT_ROLLBACK_EXECUTOR = object()
 PATCH_PATHS = {
     "add_constraints",
     "add_requirements",
@@ -153,6 +157,46 @@ def _context_value(context: MissionContext, path: str) -> Any:
             return None
         current = current[part]
     return current
+
+
+def _git_read(cwd: Path, *arguments: str, allow_missing: bool = False) -> str | None:
+    completed = subprocess.run(
+        ["git", *arguments],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
+    )
+    if completed.returncode != 0:
+        if allow_missing:
+            return None
+        raise RuntimeV2Error(
+            f"Git read failed ({' '.join(arguments)}): {completed.stderr.strip() or completed.returncode}"
+        )
+    return completed.stdout.strip()
+
+
+def _git_source_snapshot(repository: str) -> dict[str, JsonValue]:
+    requested = Path(repository).expanduser().resolve()
+    if not requested.is_dir():
+        raise RuntimeV2Error(f"Repository path does not exist: {requested}")
+    top_level_raw = _git_read(requested, "rev-parse", "--show-toplevel")
+    if top_level_raw is None:
+        raise RuntimeV2Error("Git top-level is unavailable")
+    top_level = Path(top_level_raw).resolve()
+    head = _git_read(top_level, "rev-parse", "HEAD")
+    branch = _git_read(top_level, "branch", "--show-current") or "DETACHED"
+    status_raw = _git_read(top_level, "status", "--short") or ""
+    origin = _git_read(top_level, "remote", "get-url", "origin", allow_missing=True)
+    return {
+        "requested_path": str(requested),
+        "top_level": str(top_level),
+        "branch": branch,
+        "head_sha": head,
+        "status_short": cast(list[JsonValue], status_raw.splitlines() if status_raw else []),
+        "origin": origin,
+    }
 
 
 @dataclass(frozen=True)
@@ -732,6 +776,31 @@ class EvidenceVerifier:
                 and {"layers", "deterministic_checks", "negative_paths", "stop_rule"} <= set(checked_fields)
                 and cls._testing_strategy_postcondition({"test_strategy": plan}, context)
             )
+        if check_id == "git.source-of-truth.snapshot-verified":
+            snapshot = outputs.get("source_snapshot")
+            if not isinstance(snapshot, dict) or not context.repository:
+                return False
+            required = {
+                "requested_path",
+                "top_level",
+                "branch",
+                "head_sha",
+                "status_short",
+                "origin",
+            }
+            if not required <= set(snapshot):
+                return False
+            try:
+                replay = _git_source_snapshot(context.repository)
+            except (OSError, RuntimeV2Error, subprocess.SubprocessError):
+                return False
+            if snapshot != replay:
+                return False
+            if context.branch and snapshot.get("branch") != context.branch:
+                return False
+            if context.commit_sha and snapshot.get("head_sha") != context.commit_sha:
+                return False
+            return True
         return False
 
     def verify(
@@ -813,6 +882,50 @@ class EvidenceVerifier:
                 "verification_method": verification_method,
                 "authority": EvidenceAuthority.INDEPENDENTLY_VERIFIED,
             }
+        )
+
+    def record_resume_input(
+        self,
+        context: MissionContext,
+        command: MissionResumeCommand,
+        contract: SkillContractV2 | None,
+    ) -> VerifiedEvidence:
+        if command.kind == ResumeInputKind.USER_RESPONSE:
+            assert command.user_response is not None
+            payload = command.user_response.model_dump(mode="json")
+            authority = EvidenceAuthority.ARTIFACT_PRESENT
+            check_id = "runtime.resume.user-response"
+            assertion = "Odpowiedź użytkownika została związana z oczekującą misją i execution ID."
+            executor_identity = f"user:{command.user_response.actor_id}"
+            method = "mission_question_binding_and_canonical_sha256"
+        else:
+            assert command.approval is not None
+            if not command.approval.verified_by_engine or not command.approval.actor_id:
+                raise EvidenceError("Resume approval nie ma engine-verified identity binding")
+            payload = command.approval.model_dump(mode="json")
+            authority = EvidenceAuthority.MECHANICALLY_VERIFIED
+            check_id = "runtime.resume.approval-binding"
+            assertion = "Approval został kryptograficznie związany z misją, skillem i actor identity."
+            executor_identity = f"approval-actor:{command.approval.actor_id}"
+            method = "hmac_binding_and_single_use_consumption"
+        return VerifiedEvidence(
+            execution_id=context.execution_id,
+            mission_id=context.mission_id,
+            skill_id=contract.skill_id if contract else "runtime.mission-resume",
+            skill_version=contract.version if contract else "2.0.0",
+            contract_hash=contract.contract_hash if contract else _sha("runtime.mission-resume:v2"),
+            commit_sha=context.commit_sha,
+            check_id=check_id,
+            exact_assertion=assertion,
+            artifact=f"inline://{check_id}",
+            artifact_sha256=_sha(payload),
+            command=None,
+            cwd=None,
+            exit_code=None,
+            executor_identity=executor_identity,
+            verifier_identity="osa-engine:resume-input-verifier:v2",
+            verification_method=method,
+            authority=authority,
         )
 
 
@@ -978,6 +1091,106 @@ class AntiShortcutExecutor:
         )
 
 
+class GitSourceTruthExecutor:
+    identity = "osa-native:git.source-of-truth:v2"
+
+    def execute(self, context: dict[str, Any], contract: SkillContractV2) -> SkillResult:
+        repository = context.get("repository")
+        if not isinstance(repository, str) or not repository.strip():
+            from app.runtime_v2.contracts import Question
+
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                questions_for_user=[
+                    Question(
+                        id="git-repository-path",
+                        text="Podaj lokalną ścieżkę istniejącego repozytorium Git.",
+                        required_context_path="repository",
+                    )
+                ],
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason="Bez lokalnej ścieżki read-only Git snapshot byłby zgadywaniem.",
+                ),
+            )
+        try:
+            snapshot = _git_source_snapshot(repository)
+        except (OSError, RuntimeV2Error, subprocess.SubprocessError) as exc:
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                memory_patch=MissionMemoryPatch(
+                    add_blockers=[
+                        Blocker(
+                            id="git-source-unavailable",
+                            reason=f"Nie można odczytać źródła Git: {exc}",
+                            source_skill=contract.skill_id,
+                        )
+                    ]
+                ),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Read-only Git preflight nie przeszedł.",
+                ),
+            )
+        expected_branch = context.get("branch")
+        expected_sha = context.get("commit_sha")
+        mismatches = []
+        if expected_branch and snapshot["branch"] != expected_branch:
+            mismatches.append("branch")
+        if expected_sha and snapshot["head_sha"] != expected_sha:
+            mismatches.append("commit_sha")
+        if mismatches:
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                outputs={"source_snapshot": cast(JsonValue, snapshot)},
+                memory_patch=MissionMemoryPatch(
+                    add_blockers=[
+                        Blocker(
+                            id="git-source-drift",
+                            reason=f"DRIFT oczekiwanego source of truth: {sorted(mismatches)}",
+                            source_skill=contract.skill_id,
+                        )
+                    ]
+                ),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Repozytorium nie zgadza się z zablokowanym branch/SHA.",
+                ),
+            )
+        outputs: dict[str, JsonValue] = {"source_snapshot": cast(JsonValue, snapshot)}
+        assertion = next(
+            item.exact_assertion
+            for item in contract.evidence_requirements
+            if item.check_id == "git.source-of-truth.snapshot-verified"
+        )
+        return SkillResult(
+            status=SkillStatus.PASS,
+            outputs=outputs,
+            evidence=[
+                EvidenceSubmission(
+                    check_id="git.source-of-truth.snapshot-verified",
+                    exact_assertion=assertion,
+                    artifact="inline://outputs",
+                    artifact_sha256=_sha(outputs),
+                    command=(
+                        "git rev-parse --show-toplevel && git branch --show-current && "
+                        "git rev-parse HEAD && git status --short && git remote get-url origin"
+                    ),
+                    cwd=str(snapshot["top_level"]),
+                    exit_code=0,
+                )
+            ],
+            memory_patch=MissionMemoryPatch(
+                add_decisions=["Source of Truth Git potwierdzono read-only replayem."],
+                merge_known_facts={"git.source-of-truth.snapshot": cast(JsonValue, snapshot)},
+            ),
+            transition_intent=TransitionIntent(
+                kind=TransitionType.COMPLETE,
+                reason="Repository, branch i HEAD potwierdzono mechanicznie.",
+            ),
+        )
+
+
 ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
     MissionState.PLANNED: {MissionState.RESOLVING},
     MissionState.RESOLVING: {
@@ -1013,8 +1226,9 @@ ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
         MissionState.BLOCKED,
         MissionState.FAILED,
     },
-    MissionState.WAITING_FOR_USER: set(),
-    MissionState.WAITING_FOR_APPROVAL: set(),
+    MissionState.WAITING_FOR_USER: {MissionState.RESUMING},
+    MissionState.WAITING_FOR_APPROVAL: {MissionState.RESUMING},
+    MissionState.RESUMING: {MissionState.RESOLVING, MissionState.BLOCKED, MissionState.FAILED},
     MissionState.BLOCKED: set(),
     MissionState.FAILED: set(),
     MissionState.COMPLETED: set(),
@@ -1029,8 +1243,8 @@ class RuntimeV2:
         skills_directory: Path = Path("skills"),
         executors: ExecutorRegistry | None = None,
         rollback_executor: (
-            Callable[[RollbackRequest, MissionContext], RollbackExecutionReceipt] | None
-        ) = None,
+            Callable[[RollbackRequest, MissionContext], RollbackExecutionReceipt] | None | object
+        ) = DEFAULT_ROLLBACK_EXECUTOR,
     ) -> None:
         self.registry = registry or compile_registry()
         self.capabilities = CapabilityIndex.load(capability_path, set(self.registry.skills))
@@ -1043,7 +1257,15 @@ class RuntimeV2:
         if executors is None:
             self.executors.register("testing.strategy", TestingStrategyExecutor())
             self.executors.register("audit.anti-shortcut", AntiShortcutExecutor())
-        self.rollback_executor = rollback_executor
+            self.executors.register("git.source-of-truth", GitSourceTruthExecutor())
+        if rollback_executor is DEFAULT_ROLLBACK_EXECUTOR:
+            from app.runtime_v2.rollback import TypedRollbackExecutor
+
+            rollback_executor = TypedRollbackExecutor()
+        self.rollback_executor = cast(
+            Callable[[RollbackRequest, MissionContext], RollbackExecutionReceipt] | None,
+            rollback_executor,
+        )
 
     def resolve(
         self,
@@ -1060,11 +1282,14 @@ class RuntimeV2:
         environment: str = "development",
         requested_operation: str | None = None,
         max_steps: int = 20,
+        *,
+        initial_evidence: Iterable[VerifiedEvidence] | None = None,
+        resolution_task: str | None = None,
     ) -> MissionRunResult:
         state = MissionState.PLANNED
         events: list[ExecutionEvent] = []
         transitions: list[TransitionContract] = []
-        evidence: list[VerifiedEvidence] = []
+        evidence: list[VerifiedEvidence] = [item.model_copy(deep=True) for item in (initial_evidence or [])]
         completion_checks: dict[str, bool] = {}
 
         def move(new_state: MissionState, event_type: str, payload: dict[str, Any]) -> None:
@@ -1098,9 +1323,10 @@ class RuntimeV2:
                 )
             )
 
-        move(MissionState.RESOLVING, "MISSION_RESOLVING", {"intent": context.original_intent})
+        routing_task = resolution_task or context.original_intent
+        move(MissionState.RESOLVING, "MISSION_RESOLVING", {"intent": routing_task})
         resolution = self.resolve(
-            context.original_intent,
+            routing_task,
             context,
             environment,
             requested_operation,
@@ -1380,6 +1606,7 @@ class RuntimeV2:
                 TransitionType.ROLLBACK,
                 TransitionType.RETRY,
                 TransitionType.REPLAN,
+                TransitionType.ABORT,
             }:
                 move(
                     MissionState.BLOCKED,
@@ -1423,6 +1650,18 @@ class RuntimeV2:
                         {"skill_id": skill_id, "error_type": type(exc).__name__},
                     )
                     break
+                expected_request_fingerprint = _sha(result.rollback_request)
+                if (
+                    receipt.rollback_id != result.rollback_request.rollback_id
+                    or receipt.idempotency_key != result.rollback_request.idempotency_key
+                    or receipt.request_fingerprint != expected_request_fingerprint
+                ):
+                    move(
+                        MissionState.FAILED,
+                        "ROLLBACK_RECEIPT_BINDING_INVALID",
+                        {"skill_id": skill_id},
+                    )
+                    break
                 if not receipt.execution_performed:
                     move(
                         MissionState.FAILED,
@@ -1460,6 +1699,15 @@ class RuntimeV2:
                     verifier_identity=receipt.verifier_identity,
                     verification_method=receipt.verification_method,
                     authority=EvidenceAuthority.INDEPENDENTLY_VERIFIED,
+                    verification_details={
+                        "rollback_id": receipt.rollback_id,
+                        "idempotency_key_sha256": _sha(receipt.idempotency_key),
+                        "target_identity": receipt.target_identity,
+                        "pre_state": cast(JsonValue, receipt.pre_state),
+                        "operation": receipt.operation,
+                        "post_state": cast(JsonValue, receipt.post_state),
+                        "request_fingerprint": receipt.request_fingerprint,
+                    },
                 )
                 evidence.append(rollback_evidence)
                 context.evidence_refs.append(rollback_evidence.evidence_id)
@@ -1475,6 +1723,8 @@ class RuntimeV2:
                     break
                 continue
             if intent.kind == TransitionType.ABORT:
+                if skill_id not in context.failed_skills:
+                    context.failed_skills.append(skill_id)
                 move(MissionState.FAILED, "MISSION_ABORTED", {"skill_id": skill_id})
                 break
             if intent.kind == TransitionType.COMPLETE:
@@ -1515,6 +1765,242 @@ class RuntimeV2:
             events=events,
             completion_checks=completion_checks,
         )
+
+    def resume(
+        self,
+        snapshot: MissionRunResult,
+        command: MissionResumeCommand,
+        environment: str = "development",
+        requested_operation: str | None = None,
+        max_steps: int = 20,
+    ) -> MissionRunResult:
+        if command.expected_mission_version != snapshot.mission_version:
+            raise StateTransitionError("Stale mission version")
+        if command.expected_execution_id != snapshot.context.execution_id:
+            raise StateTransitionError("Stale execution ID")
+        if snapshot.state not in {
+            MissionState.WAITING_FOR_USER,
+            MissionState.WAITING_FOR_APPROVAL,
+        }:
+            raise StateTransitionError(f"Mission state is not resumable: {snapshot.state.value}")
+        self.verify_snapshot_integrity(snapshot)
+
+        context = snapshot.context.model_copy(deep=True)
+        contract: SkillContractV2 | None = None
+        resolution_task: str | None = None
+        if command.kind == ResumeInputKind.USER_RESPONSE:
+            if snapshot.state != MissionState.WAITING_FOR_USER:
+                raise StateTransitionError("USER_RESPONSE cannot resume approval wait")
+            assert command.user_response is not None
+            questions = {item.id: item for item in context.open_questions}
+            supplied_ids = set(command.user_response.answers)
+            if not supplied_ids or not supplied_ids <= set(questions):
+                raise StateTransitionError("Response references unknown mission question")
+            routing_fragments: list[str] = []
+            for question_id, answer in command.user_response.answers.items():
+                question = questions[question_id]
+                path = question.required_context_path
+                if path == "requirements":
+                    values = answer if isinstance(answer, list) else [answer]
+                    if not values or not all(isinstance(item, str) and item.strip() for item in values):
+                        raise StateTransitionError("requirements response must be non-empty strings")
+                    for value in cast(list[str], values):
+                        if value not in context.requirements:
+                            context.requirements.append(value)
+                elif path == "constraints":
+                    values = answer if isinstance(answer, list) else [answer]
+                    if not values or not all(isinstance(item, str) and item.strip() for item in values):
+                        raise StateTransitionError("constraints response must be non-empty strings")
+                    for value in cast(list[str], values):
+                        if value not in context.constraints:
+                            context.constraints.append(value)
+                elif path == "repository":
+                    if not isinstance(answer, str) or not answer.strip():
+                        raise StateTransitionError("repository response must be a non-empty path")
+                    context.repository = answer
+                elif path and path.startswith("known_facts."):
+                    fact_key = path.removeprefix("known_facts.")
+                    existing = context.known_facts.get(fact_key)
+                    if existing is not None and existing != answer:
+                        raise StateTransitionError(f"Response conflicts with known fact: {fact_key}")
+                    context.known_facts[fact_key] = answer
+                else:
+                    context.known_facts[f"mission.user-response.{question_id}"] = answer
+                routing_fragments.append(json.dumps(answer, ensure_ascii=False, sort_keys=True))
+            context.open_questions = [item for item in context.open_questions if item.id not in supplied_ids]
+            resolution_task = f"{context.original_intent}\nUser clarification: " + " | ".join(
+                routing_fragments
+            )
+            if context.current_skill:
+                contract = self.catalog[context.current_skill]
+        else:
+            if snapshot.state != MissionState.WAITING_FOR_APPROVAL:
+                raise StateTransitionError("APPROVAL cannot resume user wait")
+            assert command.approval is not None
+            waiting_skill = self._waiting_approval_skill(snapshot)
+            contract = self.catalog[waiting_skill]
+            approval = command.approval
+            if (
+                approval.skill_id != waiting_skill
+                or approval.permission != contract.permission
+                or not approval.verified_by_engine
+                or not approval.actor_id
+            ):
+                raise StateTransitionError("Approval is not bound to the waiting skill")
+            if approval.approval_id in {item.approval_id for item in context.approvals}:
+                raise StateTransitionError("Approval replay detected")
+            context.approvals.append(approval)
+
+        resume_evidence = self.evidence_verifier.record_resume_input(context, command, contract)
+        if resume_evidence.evidence_id not in context.evidence_refs:
+            context.evidence_refs.append(resume_evidence.evidence_id)
+        chained_events = [item.model_copy(deep=True) for item in snapshot.events]
+        self._append_chained_event(
+            chained_events,
+            context,
+            MissionState.RESUMING,
+            "MISSION_RESUME_CLAIMED",
+            {
+                "kind": command.kind.value,
+                "idempotency_key_sha256": _sha(command.idempotency_key),
+                "input_evidence_id": resume_evidence.evidence_id,
+                "previous_mission_version": snapshot.mission_version,
+            },
+        )
+        resumed = self.run(
+            context,
+            environment=environment,
+            requested_operation=requested_operation,
+            max_steps=max_steps,
+            initial_evidence=[*snapshot.evidence, resume_evidence],
+            resolution_task=resolution_task,
+        )
+        for event_item in resumed.events:
+            self._append_chained_event(
+                chained_events,
+                resumed.context,
+                event_item.state,
+                event_item.event_type,
+                event_item.payload,
+                created_at=event_item.created_at,
+                event_id=event_item.event_id,
+            )
+        result = resumed.model_copy(
+            update={
+                "mission_version": snapshot.mission_version + 1,
+                "events": chained_events,
+                "transitions": [
+                    *[item.model_copy(deep=True) for item in snapshot.transitions],
+                    *resumed.transitions,
+                ],
+            }
+        )
+        self.verify_snapshot_integrity(result)
+        return result
+
+    @staticmethod
+    def _waiting_approval_skill(snapshot: MissionRunResult) -> str:
+        for transition in reversed(snapshot.transitions):
+            if transition.kind == TransitionType.REQUIRE_APPROVAL and transition.selected_destination:
+                return transition.selected_destination
+        for event_item in reversed(snapshot.events):
+            skill_id = event_item.payload.get("skill_id")
+            if event_item.event_type in {"PERMISSION_GATE", "WAITING_FOR_APPROVAL"} and isinstance(
+                skill_id, str
+            ):
+                return skill_id
+        raise StateTransitionError("Waiting approval snapshot has no bound skill")
+
+    @staticmethod
+    def _append_chained_event(
+        events: list[ExecutionEvent],
+        context: MissionContext,
+        new_state: MissionState,
+        event_type: str,
+        payload: dict[str, JsonValue],
+        *,
+        created_at: datetime | None = None,
+        event_id: str | None = None,
+    ) -> None:
+        previous_state = events[-1].state if events else MissionState.PLANNED
+        if new_state not in ALLOWED_STATE_TRANSITIONS[previous_state]:
+            raise StateTransitionError(
+                f"Niedozwolony resumed state: {previous_state.value} -> {new_state.value}"
+            )
+        previous_hash = events[-1].event_hash if events else ZERO_HASH
+        created = created_at or datetime.now(UTC)
+        sequence = len(events) + 1
+        event_payload = {
+            "mission_id": context.mission_id,
+            "execution_id": context.execution_id,
+            "sequence": sequence,
+            "event_type": event_type,
+            "state": new_state.value,
+            "payload": payload,
+            "previous_hash": previous_hash,
+            "created_at": created.isoformat(),
+        }
+        values: dict[str, Any] = {
+            "mission_id": context.mission_id,
+            "execution_id": context.execution_id,
+            "sequence": sequence,
+            "event_type": event_type,
+            "state": new_state,
+            "payload": payload,
+            "previous_hash": previous_hash,
+            "event_hash": _sha(event_payload),
+            "created_at": created,
+        }
+        if event_id is not None:
+            values["event_id"] = event_id
+        events.append(ExecutionEvent(**values))
+
+    @staticmethod
+    def verify_snapshot_integrity(snapshot: MissionRunResult) -> None:
+        seen_events: set[str] = set()
+        previous_hash = ZERO_HASH
+        previous_state = MissionState.PLANNED
+        for sequence, event_item in enumerate(snapshot.events, 1):
+            if event_item.event_id in seen_events:
+                raise StateTransitionError("Duplicate execution event ID")
+            seen_events.add(event_item.event_id)
+            if (
+                event_item.sequence != sequence
+                or event_item.mission_id != snapshot.context.mission_id
+                or event_item.execution_id != snapshot.context.execution_id
+                or event_item.previous_hash != previous_hash
+            ):
+                raise StateTransitionError("Execution event chain identity/sequence mismatch")
+            if event_item.state not in ALLOWED_STATE_TRANSITIONS[previous_state]:
+                raise StateTransitionError("Execution event chain has impossible state transition")
+            payload = {
+                "mission_id": event_item.mission_id,
+                "execution_id": event_item.execution_id,
+                "sequence": event_item.sequence,
+                "event_type": event_item.event_type,
+                "state": event_item.state.value,
+                "payload": event_item.payload,
+                "previous_hash": event_item.previous_hash,
+                "created_at": event_item.created_at.isoformat(),
+            }
+            if event_item.event_hash != _sha(payload):
+                raise StateTransitionError("Execution event hash mismatch")
+            previous_hash = event_item.event_hash
+            previous_state = event_item.state
+        if snapshot.events and snapshot.events[-1].state != snapshot.state:
+            raise StateTransitionError("Snapshot state does not match event chain tail")
+        evidence_ids = [item.evidence_id for item in snapshot.evidence]
+        if len(evidence_ids) != len(set(evidence_ids)):
+            raise EvidenceError("Snapshot has duplicate evidence IDs")
+        known_evidence = set(evidence_ids)
+        for evidence_item in snapshot.evidence:
+            if (
+                evidence_item.mission_id != snapshot.context.mission_id
+                or evidence_item.execution_id != snapshot.context.execution_id
+            ):
+                raise EvidenceError("Evidence identity does not match snapshot")
+            if evidence_item.source_evidence_id and evidence_item.source_evidence_id not in known_evidence:
+                raise EvidenceError("Evidence source reference is missing")
 
     @staticmethod
     def _project_context(context: MissionContext, contract: SkillContractV2) -> dict[str, Any]:

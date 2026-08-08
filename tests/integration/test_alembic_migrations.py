@@ -141,6 +141,7 @@ def test_alembic_migruje_pusta_baze_i_jest_idempotentny(tmp_path):
         "runtime_missions_v2",
         "runtime_execution_events_v2",
         "runtime_evidence_v2",
+        "runtime_resume_requests_v2",
     }.issubset(tables)
     dodaj_misje_i_dowod(connection)
     connection.close()
@@ -148,7 +149,15 @@ def test_alembic_migruje_pusta_baze_i_jest_idempotentny(tmp_path):
     command.upgrade(config, "head")
     restarted = sqlite3.connect(database)
     assert restarted.execute("SELECT result FROM evidence").fetchone() == ("PASS",)
-    assert restarted.execute("SELECT version_num FROM alembic_version").fetchone() == ("20260808_0002",)
+    assert restarted.execute("SELECT version_num FROM alembic_version").fetchone() == ("20260808_0003",)
+    mission_columns = {
+        row[1] for row in restarted.execute("PRAGMA table_info(runtime_missions_v2)").fetchall()
+    }
+    assert {"version", "transitions", "environment", "requested_operation", "updated_at"} <= (mission_columns)
+    evidence_columns = {
+        row[1] for row in restarted.execute("PRAGMA table_info(runtime_evidence_v2)").fetchall()
+    }
+    assert "verification_details" in evidence_columns
     restarted.close()
 
 

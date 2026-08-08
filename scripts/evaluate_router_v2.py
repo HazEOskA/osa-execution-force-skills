@@ -34,6 +34,7 @@ def main() -> int:
         and metrics.abstention_quality >= 0.90
         and metrics.routing_determinism == 1.0
         and metrics.conflict_resolution_accuracy >= 0.80
+        and metrics.ambiguity_handling >= 0.90
     )
     return 0 if passed else 1
 

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 
 from app.runtime_v2.contracts import (
@@ -33,8 +35,29 @@ def _runtime_with(testing_executor, rollback_executor=None, audit_executor=None)
     return RuntimeV2(executors=executors, rollback_executor=rollback_executor)
 
 
-def _verified_rollback(_request, _context) -> RollbackExecutionReceipt:
+def _rollback_binding(request: RollbackRequest) -> dict:
+    request_fingerprint = hashlib.sha256(
+        json.dumps(
+            request.model_dump(mode="json"),
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
+    return {
+        "rollback_id": request.rollback_id,
+        "idempotency_key": request.idempotency_key,
+        "target_identity": "fixture:rollback-target",
+        "pre_state": {"value": "before"},
+        "operation": "fixture rollback",
+        "post_state": {"value": "after"},
+        "request_fingerprint": request_fingerprint,
+    }
+
+
+def _verified_rollback(request, _context) -> RollbackExecutionReceipt:
     return RollbackExecutionReceipt(
+        **_rollback_binding(request),
         execution_performed=True,
         postcondition_verified=True,
         executor_identity="test:rollback-executor",
@@ -377,7 +400,8 @@ def test_replan_debug_abort_and_rollback_paths(mission_context):
 
     runtime = _runtime_with(
         TransitionExecutor(kind=TransitionType.ROLLBACK),
-        lambda _request, _context: RollbackExecutionReceipt(
+        lambda request, _context: RollbackExecutionReceipt(
+            **_rollback_binding(request),
             execution_performed=False,
             postcondition_verified=False,
             executor_identity="test:rollback-executor",
@@ -394,7 +418,8 @@ def test_replan_debug_abort_and_rollback_paths(mission_context):
 
     runtime = _runtime_with(
         TransitionExecutor(kind=TransitionType.ROLLBACK),
-        lambda _request, _context: RollbackExecutionReceipt(
+        lambda request, _context: RollbackExecutionReceipt(
+            **_rollback_binding(request),
             execution_performed=True,
             postcondition_verified=False,
             executor_identity="test:rollback-executor",
@@ -402,6 +427,7 @@ def test_replan_debug_abort_and_rollback_paths(mission_context):
             cwd="/fixture",
             exit_code=1,
             failure_reason="postcondition failed",
+            partial_failure=True,
         ),
     )
     testing = runtime.catalog["testing.strategy"]

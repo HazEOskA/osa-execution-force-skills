@@ -8,11 +8,16 @@ from pydantic import ValidationError
 
 from app.registry_compiler import zbuduj_pakiet
 from app.runtime_v2.contracts import (
+    ApprovalGrant,
     ArtifactRef,
     EvidenceSubmission,
     MissionContext,
     MissionMemoryPatch,
+    MissionResumeCommand,
+    Permission,
+    ResumeInputKind,
     RollbackExecutionReceipt,
+    RollbackRequest,
     SkillContractV2,
     SkillResult,
     SkillStatus,
@@ -20,6 +25,7 @@ from app.runtime_v2.contracts import (
     TransitionIntent,
     TransitionType,
     TriggerRule,
+    UserResponseInput,
 )
 
 
@@ -81,8 +87,18 @@ def test_model_extra_forbid_i_transition_approval_blocked():
 
 
 def test_rollback_receipt_wymaga_operacji_pelnego_dowodu_i_niezaleznego_verifiera():
+    binding = {
+        "rollback_id": "rollback-fixture",
+        "idempotency_key": "rollback-fixture-key",
+        "target_identity": "fixture:target",
+        "pre_state": {"value": "before"},
+        "operation": "fixture rollback",
+        "post_state": {"value": "after"},
+        "request_fingerprint": "e" * 64,
+    }
     with pytest.raises(ValidationError, match="bez wykonania"):
         RollbackExecutionReceipt(
+            **binding,
             execution_performed=False,
             postcondition_verified=True,
             executor_identity="executor",
@@ -90,13 +106,16 @@ def test_rollback_receipt_wymaga_operacji_pelnego_dowodu_i_niezaleznego_verifier
         )
     with pytest.raises(ValidationError, match="command"):
         RollbackExecutionReceipt(
+            **binding,
             execution_performed=True,
             postcondition_verified=False,
             executor_identity="executor",
             failure_reason="missing execution fields",
+            partial_failure=True,
         )
     with pytest.raises(ValidationError, match="niezależny"):
         RollbackExecutionReceipt(
+            **binding,
             execution_performed=True,
             postcondition_verified=True,
             executor_identity="same-identity",
@@ -109,6 +128,111 @@ def test_rollback_receipt_wymaga_operacji_pelnego_dowodu_i_niezaleznego_verifier
             cwd="/fixture",
             exit_code=0,
         )
+
+
+def test_rollback_i_resume_contracty_odrzucaja_niejednoznaczne_semantyki():
+    with pytest.raises(ValidationError, match="expected_pre_state_sha256"):
+        RollbackRequest(
+            rollback_type="TEST",
+            target={},
+            reason="invalid pre-state hash",
+            expected_pre_state_sha256="bad",
+        )
+    binding = {
+        "rollback_id": "rollback-contract-edge",
+        "idempotency_key": "rollback-contract-edge-key",
+        "target_identity": "fixture:edge",
+        "pre_state": {"value": "before"},
+        "operation": "edge rollback",
+        "post_state": {"value": "after"},
+        "request_fingerprint": "d" * 64,
+        "executor_identity": "executor:edge",
+    }
+    with pytest.raises(ValidationError, match="rollback hash"):
+        RollbackExecutionReceipt(
+            **(binding | {"request_fingerprint": "bad"}),
+            execution_performed=False,
+            postcondition_verified=False,
+            failure_reason="invalid hash",
+        )
+    with pytest.raises(ValidationError, match="replayed"):
+        RollbackExecutionReceipt(
+            **binding,
+            execution_performed=True,
+            postcondition_verified=False,
+            partial_failure=True,
+            replayed=True,
+            command="rollback",
+            cwd="/fixture",
+            exit_code=1,
+            failure_reason="replayed mutation",
+        )
+    with pytest.raises(ValidationError, match="partial_failure"):
+        RollbackExecutionReceipt(
+            **binding,
+            execution_performed=False,
+            postcondition_verified=False,
+            partial_failure=True,
+            failure_reason="no operation",
+        )
+    with pytest.raises(ValidationError, match="musi oznaczyć partial_failure"):
+        RollbackExecutionReceipt(
+            **binding,
+            execution_performed=True,
+            postcondition_verified=False,
+            command="rollback",
+            cwd="/fixture",
+            exit_code=1,
+            failure_reason="unverified",
+        )
+    with pytest.raises(ValidationError, match="pełnego evidence"):
+        RollbackExecutionReceipt(
+            **binding,
+            execution_performed=True,
+            postcondition_verified=True,
+            command="rollback",
+            cwd="/fixture",
+            exit_code=0,
+        )
+    with pytest.raises(ValidationError, match="exit_code=0"):
+        RollbackExecutionReceipt(
+            **binding,
+            execution_performed=True,
+            postcondition_verified=True,
+            verifier_identity="verifier:edge",
+            verification_method="checksum replay",
+            exact_assertion="fixture restored",
+            artifact="fixture://edge",
+            artifact_sha256="a" * 64,
+            command="rollback",
+            cwd="/fixture",
+            exit_code=1,
+        )
+    with pytest.raises(ValidationError, match="failure_reason"):
+        RollbackExecutionReceipt(
+            **binding,
+            execution_performed=False,
+            postcondition_verified=False,
+        )
+
+    user_input = UserResponseInput(actor_id="osa", answers={"question": "answer"})
+    approval = ApprovalGrant(
+        approval_id="approval-edge",
+        skill_id="git.source-of-truth",
+        permission=Permission.YELLOW,
+        operation_hash="a" * 64,
+        verified_by_engine=True,
+        actor_id="osa",
+    )
+    common = {
+        "expected_mission_version": 1,
+        "expected_execution_id": "execution-edge",
+        "idempotency_key": "resume-contract-edge",
+    }
+    with pytest.raises(ValidationError, match="USER_RESPONSE"):
+        MissionResumeCommand(kind=ResumeInputKind.USER_RESPONSE, approval=approval, **common)
+    with pytest.raises(ValidationError, match="APPROVAL"):
+        MissionResumeCommand(kind=ResumeInputKind.APPROVAL, user_response=user_input, **common)
 
 
 def test_native_package_zawiera_skill_manifest_i_wykonywalny_contract_v2():

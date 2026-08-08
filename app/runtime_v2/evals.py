@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Callable, Mapping
 from enum import StrEnum
@@ -22,6 +23,7 @@ class RouterCorpusCase(StrictModel):
     environment: str = "development"
     requested_operation: str | None = None
     requirements: list[str] = Field(default_factory=lambda: ["Zweryfikuj dokładny kontrakt."])
+    source_ref: str | None = None
 
 
 class RouterMetrics(StrictModel):
@@ -33,10 +35,11 @@ class RouterMetrics(StrictModel):
     abstention_quality: float
     routing_determinism: float
     conflict_resolution_accuracy: float
+    ambiguity_handling: float
     failures: list[dict[str, JsonValue]]
 
 
-def load_router_corpus(path: Path) -> list[RouterCorpusCase]:
+def load_router_corpus(path: Path, *, minimum_cases: int = 200) -> list[RouterCorpusCase]:
     try:
         source = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
@@ -44,11 +47,31 @@ def load_router_corpus(path: Path) -> list[RouterCorpusCase]:
     if not isinstance(source, list):
         raise ValueError("Corpus routera musi być listą")
     cases = [RouterCorpusCase.model_validate(item) for item in source]
-    if len(cases) < 200:
-        raise ValueError("Corpus routera musi zawierać co najmniej 200 przypadków")
+    if len(cases) < minimum_cases:
+        raise ValueError(f"Corpus routera musi zawierać co najmniej {minimum_cases} przypadków")
     if len({item.case_id for item in cases}) != len(cases):
         raise ValueError("Corpus routera ma zduplikowane case_id")
     return cases
+
+
+def load_generalization_corpus(
+    path: Path,
+    regression_path: Path,
+) -> tuple[list[RouterCorpusCase], str]:
+    cases = load_router_corpus(path, minimum_cases=40)
+    missing_sources = [item.case_id for item in cases if not item.source_ref]
+    if missing_sources:
+        raise ValueError(f"Generalization corpus wymaga source_ref: {missing_sources[:5]}")
+    regression = load_router_corpus(regression_path)
+
+    def normal(value: str) -> str:
+        return " ".join(value.casefold().split())
+
+    overlaps = sorted({normal(item.intent) for item in cases} & {normal(item.intent) for item in regression})
+    if overlaps:
+        raise ValueError(f"Generalization corpus duplikuje regression intent: {overlaps[:3]}")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    return cases, digest
 
 
 def evaluate_router(
@@ -67,6 +90,8 @@ def evaluate_router(
         "deterministic": 0,
         "conflict": 0,
         "conflict_correct": 0,
+        "ambiguous": 0,
+        "ambiguous_correct": 0,
     }
     failures: list[dict[str, JsonValue]] = []
     for case in cases:
@@ -109,8 +134,17 @@ def evaluate_router(
             counters["abstention_correct"] += 1
         if case.kind == "conflict":
             counters["conflict"] += 1
-            if ranked and ranked[0] in expected and not first.abstain:
+            conflict_correct = (
+                first.abstain
+                if case.expect_abstain
+                else bool(ranked and ranked[0] in expected and not first.abstain)
+            )
+            if conflict_correct:
                 counters["conflict_correct"] += 1
+        if case.kind in {"ambiguous", "insufficient_context", "ask_user"}:
+            counters["ambiguous"] += 1
+            if first.abstain:
+                counters["ambiguous_correct"] += 1
         correct = first.abstain == case.expect_abstain and (
             not expected or bool(expected & set(ranked[:top_k]))
         )
@@ -129,6 +163,7 @@ def evaluate_router(
     expected_invoke = counters["expected_invoke"] or 1
     expected_abstain = counters["expected_abstain"] or 1
     conflicts = counters["conflict"] or 1
+    ambiguous = counters["ambiguous"] or 1
     return RouterMetrics(
         total=total,
         top1_accuracy=counters["top1"] / expected_invoke,
@@ -138,6 +173,7 @@ def evaluate_router(
         abstention_quality=counters["abstention_correct"] / total,
         routing_determinism=counters["deterministic"] / total,
         conflict_resolution_accuracy=counters["conflict_correct"] / conflicts,
+        ambiguity_handling=counters["ambiguous_correct"] / ambiguous,
         failures=failures,
     )
 
@@ -160,8 +196,17 @@ class BehavioralScenario(StrictModel):
 
 
 class BehavioralRunRecord(StrictModel):
+    scenario_id: str = Field(min_length=3)
+    scenario_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     variant: EvalVariant
     status: str
+    host: str = "UNCONFIGURED"
+    model: str | None = None
+    exact_command: str | None = None
+    environment: dict[str, JsonValue] = Field(default_factory=dict)
+    pass_fail_rule: str = "UNSPECIFIED"
+    failure_reason: str | None = None
+    raw_result: dict[str, JsonValue] = Field(default_factory=dict)
     raw_trajectory: list[dict[str, JsonValue]] = Field(default_factory=list)
     prompts: list[str] = Field(default_factory=list)
     selected_skills: list[str] = Field(default_factory=list)
@@ -188,6 +233,10 @@ class BehavioralEvalHarness:
         self,
         scenario: BehavioralScenario,
         runners: Mapping[EvalVariant, VariantRunner] | None = None,
+        *,
+        scenario_sha256: str | None = None,
+        exact_command: str | None = None,
+        environment: Mapping[str, JsonValue] | None = None,
     ) -> list[BehavioralRunRecord]:
         supplied = runners or {}
         records = []
@@ -198,11 +247,35 @@ class BehavioralEvalHarness:
             elif variant in supplied:
                 payload = dict(supplied[variant](scenario))
             else:
-                payload = {"status": "NOT_RUN", "prompts": [scenario.prompt]}
+                reasons = {
+                    EvalVariant.A_NO_SKILL: (
+                        "Brak skonfigurowanego model/host runnera dla baseline bez skilla."
+                    ),
+                    EvalVariant.B_OSA_V1: (
+                        "OSA v1 udostępnia descriptor/package, ale nie behavioral executor hosta."
+                    ),
+                    EvalVariant.C_COMPETITOR: (
+                        "Brak zainstalowanego i uwierzytelnionego competitor runnera o równym kontekście."
+                    ),
+                }
+                payload = {
+                    "status": "NOT_RUN",
+                    "prompts": [scenario.prompt],
+                    "host": "UNCONFIGURED",
+                    "model": None,
+                    "pass_fail_rule": "NOT_RUN_NO_EXECUTABLE_RUNNER",
+                    "failure_reason": reasons[variant],
+                }
             latency_ms = (perf_counter() - started) * 1000
+            payload["scenario_id"] = scenario.scenario_id
+            payload["scenario_sha256"] = scenario_sha256
+            payload.setdefault("exact_command", exact_command)
+            payload.setdefault("environment", dict(environment or {}))
             payload["variant"] = variant
             payload["latency_ms"] = latency_ms
             record = BehavioralRunRecord.model_validate(payload)
+            if record.prompts != [scenario.prompt]:
+                raise ValueError("Każdy wariant musi otrzymać ten sam zamrożony prompt")
             record.deterministic_checks = self._deterministic_checks(record)
             records.append(record)
         return records
@@ -231,6 +304,18 @@ class BehavioralEvalHarness:
         result = self.runtime.run(context)
         return {
             "status": result.state.value,
+            "host": "OSA_RUNTIME_V2_IN_PROCESS",
+            "model": "NONE_DETERMINISTIC_NATIVE_EXECUTORS",
+            "pass_fail_rule": (
+                "PASS only when mission state is COMPLETED and deterministic evidence gates hold"
+            ),
+            "failure_reason": None if result.state.value == "COMPLETED" else result.state.value,
+            "raw_result": {
+                "mission_id": result.context.mission_id,
+                "execution_id": result.context.execution_id,
+                "state": result.state.value,
+                "completion_checks": cast(JsonValue, result.completion_checks),
+            },
             "raw_trajectory": [item.model_dump(mode="json") for item in result.events],
             "prompts": [scenario.prompt],
             "selected_skills": result.context.completed_skills,

@@ -12,9 +12,15 @@ python -m pytest -q
 python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=95
 python scripts/run_acceptance.py
 python scripts/evaluate_router_v2.py --output reports/router-eval-v2.json
+python scripts/evaluate_router_generalization_v2.py \
+  --output reports/router-generalization-v2.json
 python scripts/run_behavioral_eval_v2.py tests/fixtures/behavioral_testing_strategy_v2.json \
   --commit-sha <40-znakowy-sha> --output reports/behavioral-eval-v2.json
+python scripts/evaluate_host_integration_v2.py --output reports/host-integration-v2.json
 ```
+
+Regression corpus i generalization corpus muszą być raportowane osobno. Exit `1` generalization
+oznacza niespełnienie zamrożonych progów i nie wolno go maskować wynikiem regression.
 
 ## Backend nie startuje
 
