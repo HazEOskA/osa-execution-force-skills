@@ -36,7 +36,7 @@ outputs:
     type: object
     required: true
     description: Odtworzalny top-level, branch, HEAD, status i origin.
-allowed_tools: [git.status, git.diff, repository.write, evidence.append]
+allowed_tools: [git.status, git.diff, evidence.append]
 permission: YELLOW
 dependencies: []
 conflicts: []

@@ -98,6 +98,7 @@ def test_git_source_truth_is_third_heterogeneous_native_vertical_slice(
     assert resolution.selected_starting_skills == ["git.source-of-truth"]
     assert resolution.capability_paths == ["mission.source.git"]
     assert resolution.effective_permission == Permission.YELLOW
+    assert "repository.write" not in runtime.catalog["git.source-of-truth"].allowed_tools
     graph = runtime.graph_compiler.compile(resolution.selected_starting_skills, context)
     assert graph.topological_order == ["git.source-of-truth"]
     assert graph.edges == []

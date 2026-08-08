@@ -47,7 +47,7 @@ skills:
     rollback: [rollback.execute]
   - id: git.source-of-truth
     permission: YELLOW
-    tools: [git.status, git.diff, repository.write, evidence.append]
+    tools: [git.status, git.diff, evidence.append]
     forbidden: []
     rollback: []
   - id: ci.quality-gates
