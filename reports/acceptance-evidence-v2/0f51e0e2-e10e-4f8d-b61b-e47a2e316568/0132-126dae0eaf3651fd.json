@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-126DAE0EAF3651FD",
+  "exact_assertion": "Testcase JUnit 'tests.test_edge_coverage::test_registry_error_jest_mapowany_na_500' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "0f51e0e2-e10e-4f8d-b61b-e47a2e316568",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.test_edge_coverage::test_registry_error_jest_mapowany_na_500",
+    "duration_seconds": 0.208
+  },
+  "artifact": "reports/acceptance-evidence-v2/0f51e0e2-e10e-4f8d-b61b-e47a2e316568/0132-126dae0eaf3651fd.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "1c6540e85c59ecc6d2b0ef5475b61368c1bea307cc16744d2a319c1ffbd74771",
+  "commit_sha": "77996a39bd2e37051b0889c3424dc9a515efa834",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

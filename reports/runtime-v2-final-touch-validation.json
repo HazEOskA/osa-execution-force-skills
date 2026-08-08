@@ -1,0 +1,248 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-08-08T18:14:12Z",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "feat/skill-runtime-v2",
+  "starting_sha": "8e155eadc53d9b52518615c2bd42dd06d5a37556",
+  "prior_runtime_v2_sha": "9f56e7633cdcb4ec8646a4833f536e3c8aae211c",
+  "validated_code_sha": "77996a39bd2e37051b0889c3424dc9a515efa834",
+  "origin_main_sha": "82b04c44224b7d24c7001527e32677c399add22b",
+  "reporting_commit_sha": null,
+  "reporting_commit_binding": "The containing Git commit binds this artifact; embedding its own SHA would be self-referential.",
+  "pushed": false,
+  "merged": false,
+  "verdicts": {
+    "RUNTIME_V2_CORE": "PARTIAL",
+    "OSA_SKILL_SYSTEM": "PARTIAL",
+    "SOTA_CLAIM": "UNSUPPORTED"
+  },
+  "durable_resume": {
+    "status": "MECHANICALLY_VERIFIED",
+    "endpoint": "POST /api/v2/missions/{mission_id}/resume",
+    "guarantee": "AT_MOST_ONE_ACCEPTED_TRANSITION_WITH_IDEMPOTENT_RESPONSE_REPLAY",
+    "exactly_once_external_side_effects": false,
+    "mission_states": [
+      "WAITING_FOR_USER",
+      "WAITING_FOR_APPROVAL",
+      "RESUMING"
+    ],
+    "adversarial_cases": {
+      "valid_waiting_for_user": "PASS",
+      "valid_waiting_for_approval": "PASS",
+      "duplicate_identical_resume": "PASS",
+      "stale_execution_id": "PASS",
+      "stale_mission_version": "PASS",
+      "wrong_mission_state": "PASS",
+      "terminal_mission": "PASS",
+      "unauthorized_approval_or_response": "PASS",
+      "replay_after_success": "PASS",
+      "two_competing_database_claims": "PASS",
+      "process_restart_wait_then_resume": "PASS",
+      "event_chain_integrity": "PASS"
+    },
+    "known_limit": "A crash after the committed RESUMING claim and before result persistence requires operator recovery."
+  },
+  "native_skills": {
+    "native": 3,
+    "legacy_descriptor": 24,
+    "third_skill": "git.source-of-truth",
+    "third_skill_status": "MECHANICALLY_VERIFIED",
+    "capability": "mission.source.git",
+    "permission": "YELLOW",
+    "write_tool_allowed": false,
+    "anti_shortcut_cases": [
+      "generic success rejected",
+      "forged Git snapshot rejected",
+      "locked SHA drift aborts",
+      "repository state unchanged"
+    ]
+  },
+  "rollback": {
+    "supported_type": "FILESYSTEM_SKILL_RESTORE",
+    "filesystem_skill_restore": "MECHANICALLY_VERIFIED",
+    "production_application_rollback": "UNKNOWN",
+    "authorization_implies_execution": false,
+    "adapter_return_implies_verification": false,
+    "postcondition_required": true,
+    "durable_attempt_ledger": false,
+    "test_count": 9,
+    "test_result": "PASS"
+  },
+  "behavioral_variants": {
+    "scenario_sha256": "bfa3c0a606a2ecb0aa416553ea0690ea86c20ba6ce8ae16e2ff055a970de6e06",
+    "A_NO_SKILL": "NOT_RUN",
+    "B_OSA_V1": "NOT_RUN",
+    "C_COMPETITOR": "NOT_RUN",
+    "D_OSA_V2": "COMPLETED",
+    "artifact": "reports/behavioral-eval-v2-final-touch.json"
+  },
+  "hosts": {
+    "Codex": {
+      "availability": "UNKNOWN",
+      "behavioral_integration": "UNKNOWN"
+    },
+    "Claude Code": {
+      "availability": "UNKNOWN",
+      "behavioral_integration": "UNKNOWN"
+    },
+    "Cursor": {
+      "availability": "UNKNOWN",
+      "behavioral_integration": "UNKNOWN"
+    },
+    "OSA Runtime": {
+      "availability": "AVAILABLE",
+      "behavioral_integration": "MECHANICALLY_VERIFIED"
+    },
+    "CLI": {
+      "availability": "AVAILABLE",
+      "behavioral_integration": "MECHANICALLY_VERIFIED"
+    }
+  },
+  "resolver": {
+    "synthetic_regression": {
+      "total": 232,
+      "exit_code": 0,
+      "top1_accuracy": 1.0,
+      "topk_accuracy": 1.0,
+      "invocation_recall": 1.0,
+      "false_invocation_rate": 0.0,
+      "abstention_quality": 1.0,
+      "routing_determinism": 1.0,
+      "conflict_resolution_accuracy": 1.0,
+      "ambiguity_handling": 1.0,
+      "artifact": "reports/router-eval-v2-final-touch.json"
+    },
+    "generalization_adversarial": {
+      "corpus_kind": "CURATED_REPOSITORY_GROUNDED_GENERALIZATION_V1",
+      "corpus_sha256": "14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb",
+      "frozen_before_first_evaluation": true,
+      "total": 48,
+      "exit_code": 1,
+      "top1_accuracy": 0.34375,
+      "topk_accuracy": 0.5625,
+      "invocation_recall": 0.375,
+      "false_invocation_rate": 0.1875,
+      "abstention_quality": 0.5208333333333334,
+      "routing_determinism": 1.0,
+      "conflict_resolution_accuracy": 0.5,
+      "ambiguity_handling": 0.8,
+      "artifact": "reports/router-generalization-v2-final-touch.json"
+    }
+  },
+  "competitive_falsification": {
+    "method_frozen_before_verdict": true,
+    "common_executable_benchmark": "NOT_RUN",
+    "obra_superpowers_local_execution": "UNKNOWN",
+    "langgraph_local_execution": "UNKNOWN",
+    "methodology": "docs/COMPETITIVE_FALSIFICATION_METHOD_V2.md",
+    "sota_claim": "UNSUPPORTED"
+  },
+  "validation": [
+    {
+      "command": ".venv/bin/pytest -q --junitxml=/tmp/osa-runtime-v2-final-touch-final-head.junit.xml",
+      "exit_code": 0,
+      "result": "177 passed",
+      "artifact": "/tmp/osa-runtime-v2-final-touch-final-head.junit.xml"
+    },
+    {
+      "command": ".venv/bin/pytest tests --ignore=tests/acceptance -q --cov=app --cov-report=term-missing --cov-report=json:/tmp/osa-runtime-v2-final-touch-final-coverage.json --cov-fail-under=95",
+      "exit_code": 0,
+      "result": "95.48 percent; threshold 95 percent",
+      "artifact": "/tmp/osa-runtime-v2-final-touch-final-coverage.json"
+    },
+    {
+      "command": ".venv/bin/ruff check .",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/bin/ruff format --check .",
+      "exit_code": 0,
+      "result": "112 files already formatted"
+    },
+    {
+      "command": ".venv/bin/mypy app scripts",
+      "exit_code": 0,
+      "result": "23 source files; no issues"
+    },
+    {
+      "command": ".venv/bin/python -m compileall -q app tests migrations scripts",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/bin/python -m app.cli validate-registry",
+      "exit_code": 0,
+      "result": "27 skills; 12 tools; checksum 05a7990b8d77d1188bb8b3e0e25605bc5fd3f0d784bddb7ea9e65d6ff772cd20"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_acceptance.py",
+      "exit_code": 0,
+      "result": "174 pass; 0 fail",
+      "artifact": "reports/acceptance-v2.json",
+      "run_id": "0f51e0e2-e10e-4f8d-b61b-e47a2e316568"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_v2.py --output reports/router-eval-v2-final-touch.json",
+      "exit_code": 0,
+      "result": "synthetic regression passed"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_generalization_v2.py --output reports/router-generalization-v2-final-touch.json",
+      "exit_code": 1,
+      "result": "quality gate failed; weak result preserved"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_behavioral_eval_v2.py tests/fixtures/behavioral_testing_strategy_v2.json --commit-sha 77996a39bd2e37051b0889c3424dc9a515efa834 --output reports/behavioral-eval-v2-final-touch.json",
+      "exit_code": 0,
+      "result": "A/B/C NOT_RUN; D COMPLETED"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_host_integration_v2.py --output reports/host-integration-v2-final-touch.json",
+      "exit_code": 0,
+      "result": "OSA Runtime and CLI mechanically verified; three hosts unknown"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_clean_room.py --json-output reports/clean-room-v2-final-touch-1.json --markdown-output reports/clean-room-v2-final-touch-1.md",
+      "exit_code": 0,
+      "result": "PASS; 14 steps"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_clean_room.py --json-output reports/clean-room-v2-final-touch-2.json --markdown-output reports/clean-room-v2-final-touch-2.md",
+      "exit_code": 0,
+      "result": "PASS; 14 steps"
+    }
+  ],
+  "historical_failures_preserved": [
+    {
+      "gate": "first post-change coverage",
+      "exit_code": 1,
+      "result": "93.67 percent below 95 percent"
+    },
+    {
+      "gate": "generalization resolver evaluation",
+      "exit_code": 1,
+      "result": "holdout quality thresholds not met"
+    }
+  ],
+  "evidence_authority": {
+    "caller_can_self_award_independent": false,
+    "user_resume_input": "ARTIFACT_PRESENT",
+    "approval_resume_input": "MECHANICALLY_VERIFIED",
+    "git_snapshot": "MECHANICALLY_VERIFIED",
+    "independent_promotion_requires_distinct_verifier_identity_and_method": true,
+    "historical_evidence_modified": false
+  },
+  "remaining_unknowns": [
+    "A/B/C behavioral outcomes",
+    "Codex behavioral integration",
+    "Claude Code behavioral integration",
+    "Cursor behavioral integration",
+    "production application/database/config/traffic rollback",
+    "PostgreSQL multi-process resume contention",
+    "automatic orphaned RESUMING recovery",
+    "resolver performance on external real-world prompts",
+    "fair executable competitor benchmark",
+    "external independent Runtime v2 verification"
+  ]
+}

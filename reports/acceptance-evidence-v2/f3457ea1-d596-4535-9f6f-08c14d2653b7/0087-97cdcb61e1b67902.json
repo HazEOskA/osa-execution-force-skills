@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-97CDCB61E1B67902",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_rollback_v2::test_runtime_rejects_rollback_receipt_not_bound_to_request' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "f3457ea1-d596-4535-9f6f-08c14d2653b7",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_rollback_v2::test_runtime_rejects_rollback_receipt_not_bound_to_request",
+    "duration_seconds": 0.216
+  },
+  "artifact": "reports/acceptance-evidence-v2/f3457ea1-d596-4535-9f6f-08c14d2653b7/0087-97cdcb61e1b67902.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "089be4c9a57a7aab0263d0516d2ae98ab0a1648bcd3371d4db30a5fcd39ab773",
+  "commit_sha": "2ebd49b33f3b8043ba2e43f2ea8c57e0a0dbc28b",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

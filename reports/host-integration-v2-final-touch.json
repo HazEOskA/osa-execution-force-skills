@@ -1,0 +1,2190 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-08-08T18:13:10.761189+00:00",
+  "environment": {
+    "cwd": "/workspace/scratch/822d733870b3/osa-execution-force-skills",
+    "python": "3.12.13",
+    "platform": "Linux-6.18.35-x86_64-with-glibc2.39",
+    "binary_detection": {
+      "codex": null,
+      "claude": null,
+      "cursor": null,
+      "osa": null
+    },
+    "credential_signals": {
+      "OPENAI_API_KEY_present": false,
+      "ANTHROPIC_API_KEY_present": false
+    }
+  },
+  "hosts": [
+    {
+      "host": "Codex",
+      "availability": "UNKNOWN",
+      "behavioral_integration": "UNKNOWN",
+      "reason": "Brak callable Codex binary/bridge w PATH; obecność sesji Work Mode nie dowodzi integracji hosta.",
+      "binary": null
+    },
+    {
+      "host": "Claude Code",
+      "availability": "UNKNOWN",
+      "behavioral_integration": "UNKNOWN",
+      "reason": "Brak callable Claude Code binary oraz autoryzowanego runnera.",
+      "binary": null
+    },
+    {
+      "host": "Cursor",
+      "availability": "UNKNOWN",
+      "behavioral_integration": "UNKNOWN",
+      "reason": "Brak callable Cursor host binary/automation bridge.",
+      "binary": null
+    },
+    {
+      "host": "OSA Runtime",
+      "availability": "AVAILABLE",
+      "behavioral_integration": "MECHANICALLY_VERIFIED",
+      "reason": "In-process RuntimeV2 authority jest importowalne i wykonało rzeczywisty graph.",
+      "natural_language_request": "Create a test strategy for natural-language routing and verify every completion claim",
+      "exact_command": "RuntimeV2.run(MissionContext(original_intent=<TASK>))",
+      "exit_code": 0,
+      "duration_ms": 484.3297570005234,
+      "pass_fail_rule": "COMPLETED + testing.strategy resolved + two native skills completed + all evidence gates true",
+      "selected_capabilities": [
+        "mission.quality.testing"
+      ],
+      "selected_skills": [
+        "testing.strategy"
+      ],
+      "observable_result": {
+        "completed_skills": [
+          "testing.strategy",
+          "audit.anti-shortcut"
+        ],
+        "known_fact_keys": [
+          "audit.anti-shortcut.verdict",
+          "testing.strategy.plan"
+        ],
+        "completion_checks": {
+          "testing.strategy:testing.strategy.complete": true,
+          "audit.anti-shortcut:audit.anti-shortcut.complete": true,
+          "mission:no_open_questions": true,
+          "mission:no_blockers": true
+        }
+      },
+      "evidence": [
+        {
+          "evidence_id": "6f7fe573-e24a-4c56-b2e6-57469b85a0f8",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "skill_id": "testing.strategy",
+          "skill_version": "1.0.0",
+          "contract_hash": "553195347a3e50175642a8eba8cd10dacf6ba9027f2499e54571af348fe82284",
+          "commit_sha": null,
+          "check_id": "testing.strategy.complete",
+          "exact_assertion": "Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.",
+          "artifact": "inline://outputs",
+          "artifact_sha256": "c552bff3e5108cb909a50dd3f95a66d13d982662704d11a99fdff417249769c7",
+          "command": null,
+          "cwd": null,
+          "exit_code": null,
+          "executor_identity": "osa-native:testing.strategy:v2",
+          "verifier_identity": "osa-engine:evidence-verifier-v2",
+          "verification_method": "builtin_postcondition:testing.strategy.complete",
+          "authority": "MECHANICALLY_VERIFIED",
+          "source_evidence_id": null,
+          "verification_details": {},
+          "created_at": "2026-08-08T18:13:11.259016Z"
+        },
+        {
+          "evidence_id": "d7e4149f-0ab7-4d2a-bb69-e0861a3875f3",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "skill_id": "audit.anti-shortcut",
+          "skill_version": "1.0.0",
+          "contract_hash": "0d22615d5937603ce3b04d50b9ec5e8261f6e37f2906bebb84aa6e6f1cfff79d",
+          "commit_sha": null,
+          "check_id": "audit.anti-shortcut.complete",
+          "exact_assertion": "Audyt mechanicznie potwierdza brak zdefiniowanych red flags.",
+          "artifact": "inline://outputs",
+          "artifact_sha256": "4ccadcb8f3100f9eb81f98586d1b34eb781eb45d57c6983b9731801ffe5884c6",
+          "command": null,
+          "cwd": null,
+          "exit_code": null,
+          "executor_identity": "osa-native:audit.anti-shortcut:v2",
+          "verifier_identity": "osa-engine:evidence-verifier-v2",
+          "verification_method": "builtin_postcondition:audit.anti-shortcut.complete",
+          "authority": "MECHANICALLY_VERIFIED",
+          "source_evidence_id": null,
+          "verification_details": {},
+          "created_at": "2026-08-08T18:13:11.260634Z"
+        },
+        {
+          "evidence_id": "c7795c77-6a78-4072-87d2-a6f5b8d6e0c8",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "skill_id": "testing.strategy",
+          "skill_version": "1.0.0",
+          "contract_hash": "553195347a3e50175642a8eba8cd10dacf6ba9027f2499e54571af348fe82284",
+          "commit_sha": null,
+          "check_id": "testing.strategy.complete",
+          "exact_assertion": "Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.",
+          "artifact": "inline://outputs",
+          "artifact_sha256": "c552bff3e5108cb909a50dd3f95a66d13d982662704d11a99fdff417249769c7",
+          "command": null,
+          "cwd": null,
+          "exit_code": null,
+          "executor_identity": "osa-native:testing.strategy:v2",
+          "verifier_identity": "osa-native:audit.anti-shortcut:v2",
+          "verification_method": "anti_shortcut_dependency_replay",
+          "authority": "INDEPENDENTLY_VERIFIED",
+          "source_evidence_id": "6f7fe573-e24a-4c56-b2e6-57469b85a0f8",
+          "verification_details": {},
+          "created_at": "2026-08-08T18:13:11.260744Z"
+        }
+      ],
+      "execution_trace": [
+        {
+          "event_id": "3dfe77de-fee9-41fc-9074-936c4cbe03c0",
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+          "sequence": 1,
+          "event_type": "MISSION_RESOLVING",
+          "state": "RESOLVING",
+          "payload": {
+            "intent": "Create a test strategy for natural-language routing and verify every completion claim"
+          },
+          "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "event_hash": "8044057d5148512d7ba13e56122166d9e89c8bdf63571cc46edc68548839e9b2",
+          "created_at": "2026-08-08T18:13:11.235057Z"
+        },
+        {
+          "event_id": "3d789dae-f044-4152-9bf5-9eec19a83768",
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+          "sequence": 2,
+          "event_type": "GRAPH_READY",
+          "state": "READY",
+          "payload": {
+            "nodes": [
+              "testing.strategy",
+              "audit.anti-shortcut"
+            ],
+            "edges": [
+              [
+                "testing.strategy",
+                "audit.anti-shortcut"
+              ]
+            ]
+          },
+          "previous_hash": "8044057d5148512d7ba13e56122166d9e89c8bdf63571cc46edc68548839e9b2",
+          "event_hash": "543a1d1185a78bbe822bf313a6470c31bae53ee8244684b55eaa0e0a628a3b1c",
+          "created_at": "2026-08-08T18:13:11.257555Z"
+        },
+        {
+          "event_id": "f56b14b1-d10c-4e15-8825-fa4cd34ce739",
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+          "sequence": 3,
+          "event_type": "SKILL_STARTED",
+          "state": "RUNNING_SKILL",
+          "payload": {
+            "skill_id": "testing.strategy"
+          },
+          "previous_hash": "543a1d1185a78bbe822bf313a6470c31bae53ee8244684b55eaa0e0a628a3b1c",
+          "event_hash": "e337805f0f05dd4c25b91920228c106f35ec65df8cf22c0d9df7990480869de9",
+          "created_at": "2026-08-08T18:13:11.257818Z"
+        },
+        {
+          "event_id": "0b973238-a7a5-4336-bc9f-a18b15e7180d",
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+          "sequence": 4,
+          "event_type": "SKILL_RESULT_RECEIVED",
+          "state": "VERIFYING",
+          "payload": {
+            "skill_id": "testing.strategy",
+            "status": "PASS"
+          },
+          "previous_hash": "e337805f0f05dd4c25b91920228c106f35ec65df8cf22c0d9df7990480869de9",
+          "event_hash": "ac5c09e36c87228cd04b5a22e89ff57be6c071f3cf7c5fe7339a55b50a0e12f4",
+          "created_at": "2026-08-08T18:13:11.258227Z"
+        },
+        {
+          "event_id": "6f77a05e-4d29-44f2-a4ee-35c67bcf6d3d",
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+          "sequence": 5,
+          "event_type": "RESULT_VERIFIED",
+          "state": "TRANSITIONING",
+          "payload": {
+            "skill_id": "testing.strategy",
+            "evidence": [
+              "6f7fe573-e24a-4c56-b2e6-57469b85a0f8"
+            ]
+          },
+          "previous_hash": "ac5c09e36c87228cd04b5a22e89ff57be6c071f3cf7c5fe7339a55b50a0e12f4",
+          "event_hash": "9a5b4c20410a8072f1a53917185a8b029ff9de7d553bf5f37da5a93d4456d45b",
+          "created_at": "2026-08-08T18:13:11.259589Z"
+        },
+        {
+          "event_id": "2055962f-4267-45b7-94cd-0dd84eff042e",
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+          "sequence": 6,
+          "event_type": "SKILL_STARTED",
+          "state": "RUNNING_SKILL",
+          "payload": {
+            "skill_id": "audit.anti-shortcut"
+          },
+          "previous_hash": "9a5b4c20410a8072f1a53917185a8b029ff9de7d553bf5f37da5a93d4456d45b",
+          "event_hash": "1b80da6a0374319593968225535de956ee8f568526562c9c97521a339002d168",
+          "created_at": "2026-08-08T18:13:11.259845Z"
+        },
+        {
+          "event_id": "529531f9-1581-4647-8e14-85151dfac045",
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+          "sequence": 7,
+          "event_type": "SKILL_RESULT_RECEIVED",
+          "state": "VERIFYING",
+          "payload": {
+            "skill_id": "audit.anti-shortcut",
+            "status": "PASS"
+          },
+          "previous_hash": "1b80da6a0374319593968225535de956ee8f568526562c9c97521a339002d168",
+          "event_hash": "1e96f95188606ee602e7ca9ed82adf536ddcea95af6a380bb266e5824c9af32e",
+          "created_at": "2026-08-08T18:13:11.260413Z"
+        },
+        {
+          "event_id": "5ed1cc4c-430c-4f6f-b0dc-61f29b6d0b73",
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+          "sequence": 8,
+          "event_type": "RESULT_VERIFIED",
+          "state": "TRANSITIONING",
+          "payload": {
+            "skill_id": "audit.anti-shortcut",
+            "evidence": [
+              "d7e4149f-0ab7-4d2a-bb69-e0861a3875f3",
+              "c7795c77-6a78-4072-87d2-a6f5b8d6e0c8"
+            ]
+          },
+          "previous_hash": "1e96f95188606ee602e7ca9ed82adf536ddcea95af6a380bb266e5824c9af32e",
+          "event_hash": "22e6032be19041b92f426b35423d1c0bcfce752c7c73a27ea9fa25beb7634c88",
+          "created_at": "2026-08-08T18:13:11.261054Z"
+        },
+        {
+          "event_id": "434946b6-eb48-4bf3-82cc-0f24d5eabfe2",
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+          "sequence": 9,
+          "event_type": "MISSION_COMPLETED",
+          "state": "COMPLETED",
+          "payload": {
+            "testing.strategy:testing.strategy.complete": true,
+            "audit.anti-shortcut:audit.anti-shortcut.complete": true,
+            "mission:no_open_questions": true,
+            "mission:no_blockers": true
+          },
+          "previous_hash": "22e6032be19041b92f426b35423d1c0bcfce752c7c73a27ea9fa25beb7634c88",
+          "event_hash": "aa28b56c3ff510dd48f20e3e42aab5c074b2bccfea10b0015b70405f1936e517",
+          "created_at": "2026-08-08T18:13:11.261298Z"
+        }
+      ],
+      "raw_result": {
+        "mission_version": 1,
+        "state": "COMPLETED",
+        "context": {
+          "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+          "goal": "Prove the in-process OSA Runtime v2 behavioral host path",
+          "original_intent": "Create a test strategy for natural-language routing and verify every completion claim",
+          "constraints": [],
+          "requirements": [
+            "natural-language intent selects a capability without caller-provided skill IDs",
+            "completion requires mechanically verified evidence"
+          ],
+          "decisions": [
+            "Strategia testów została związana z jawnymi wymaganiami.",
+            "Audyt anty-skrótowy potwierdził kompletność strategii."
+          ],
+          "known_facts": {
+            "testing.strategy.plan": {
+              "goal": "Prove the in-process OSA Runtime v2 behavioral host path",
+              "requirements": [
+                "natural-language intent selects a capability without caller-provided skill IDs",
+                "completion requires mechanically verified evidence"
+              ],
+              "layers": [
+                "unit",
+                "contract",
+                "integration"
+              ],
+              "deterministic_checks": [
+                {
+                  "requirement": "natural-language intent selects a capability without caller-provided skill IDs",
+                  "assertion": "verify:1"
+                },
+                {
+                  "requirement": "completion requires mechanically verified evidence",
+                  "assertion": "verify:2"
+                }
+              ],
+              "negative_paths": [
+                "missing_context",
+                "permission_denied",
+                "verification_failed"
+              ],
+              "stop_rule": "Nie deklaruj PASS bez osobnego check_id i mechanicznego dowodu."
+            },
+            "audit.anti-shortcut.verdict": "PASS"
+          },
+          "repository": null,
+          "branch": null,
+          "commit_sha": null,
+          "current_skill": "audit.anti-shortcut",
+          "previous_skill": "testing.strategy",
+          "completed_skills": [
+            "testing.strategy",
+            "audit.anti-shortcut"
+          ],
+          "failed_skills": [],
+          "artifacts": [],
+          "evidence_refs": [
+            "6f7fe573-e24a-4c56-b2e6-57469b85a0f8",
+            "d7e4149f-0ab7-4d2a-bb69-e0861a3875f3",
+            "c7795c77-6a78-4072-87d2-a6f5b8d6e0c8"
+          ],
+          "open_questions": [],
+          "blockers": [],
+          "permissions": {},
+          "approvals": [],
+          "budget": {
+            "maximum_tokens": 100000,
+            "maximum_cost": null
+          },
+          "token_usage": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "next_candidates": [
+            "testing.strategy",
+            "model.reasoning-router",
+            "tools.capability-broker",
+            "agents.orchestration",
+            "agents.sandbox-execution"
+          ],
+          "trace_id": "2a1d5d17-3286-4711-96e7-cd486e7e2d62",
+          "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee"
+        },
+        "resolution": {
+          "ranked_candidates": [
+            {
+              "skill_id": "testing.strategy",
+              "score": 11.75,
+              "confidence": 1.0,
+              "matched_positive": [
+                "testing-intent"
+              ],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.quality.testing"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [
+                "before:audit.anti-shortcut"
+              ],
+              "effective_permission": "GREEN",
+              "execution_mode": "NATIVE"
+            },
+            {
+              "skill_id": "model.reasoning-router",
+              "score": 0.6,
+              "confidence": 0.075,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.agents.model-routing"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "tools.capability-broker",
+              "score": 0.6,
+              "confidence": 0.075,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.agents.tool-routing"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "agents.orchestration",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.agents.orchestration"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "agents.sandbox-execution",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.agents.sandbox"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "backend.platform-engineering",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.implementation.backend"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "ci.quality-gates",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.quality.ci"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "cost.token-governance",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.agents.cost"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "database.data-architecture",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.architecture.data"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "distributed-systems.design",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.architecture.distributed"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "documentation.operational-truth",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.source.documentation"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "frontend.system-engineering",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.implementation.frontend"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "god-layer.mission-command",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.command"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "incident.command",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.operations.incident"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "RED",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "legacy.codebase-cartography",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.understand.codebase"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "migration.zero-downtime",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.implementation.migration"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "RED",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "observability.execution-tracing",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.operations.observability"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "product.execution-design",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.understand.product"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "professional.handover",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.release.handover"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "prompt.contract-engineering",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.understand.prompt"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "release.preview",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.release.preview"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "release.production",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.release.production"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "RED",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "security.application-defense",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.quality.security"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "sre.reliability-engineering",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.operations.reliability"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "systems.architecture",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.architecture.systems"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "audit.anti-shortcut",
+              "score": -0.3,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.quality.audit"
+              ],
+              "dependencies": [
+                "testing.strategy"
+              ],
+              "conflicts": [],
+              "precedence": [
+                "after:testing.strategy"
+              ],
+              "effective_permission": "GREEN",
+              "execution_mode": "NATIVE"
+            },
+            {
+              "skill_id": "git.source-of-truth",
+              "score": -0.45,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.source.git"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "NATIVE"
+            }
+          ],
+          "selected_starting_skills": [
+            "testing.strategy"
+          ],
+          "capability_paths": [
+            "mission.quality.testing"
+          ],
+          "dependencies": [],
+          "conflicts": [],
+          "precedence": [
+            "before:audit.anti-shortcut"
+          ],
+          "effective_permission": "GREEN",
+          "abstain": false,
+          "reason": "Wybrano deterministyczny ranking triggerów, capability i kontekstu.",
+          "routing_evidence": [
+            "testing.strategy:score=11.75:confidence=1.0",
+            "model.reasoning-router:score=0.6:confidence=0.075",
+            "tools.capability-broker:score=0.6:confidence=0.075",
+            "agents.orchestration:score=0.0:confidence=0.0",
+            "agents.sandbox-execution:score=0.0:confidence=0.0"
+          ]
+        },
+        "graph": {
+          "nodes": {
+            "testing.strategy": {
+              "skill_id": "testing.strategy",
+              "dependencies": [],
+              "permission": "GREEN",
+              "evidence_gates": [
+                "testing.strategy.complete"
+              ],
+              "completion_criteria": [
+                "testing.strategy.complete"
+              ]
+            },
+            "audit.anti-shortcut": {
+              "skill_id": "audit.anti-shortcut",
+              "dependencies": [
+                "testing.strategy"
+              ],
+              "permission": "GREEN",
+              "evidence_gates": [
+                "audit.anti-shortcut.complete"
+              ],
+              "completion_criteria": [
+                "audit.anti-shortcut.complete"
+              ]
+            }
+          },
+          "edges": [
+            [
+              "testing.strategy",
+              "audit.anti-shortcut"
+            ]
+          ],
+          "topological_order": [
+            "testing.strategy",
+            "audit.anti-shortcut"
+          ],
+          "unresolved_prerequisites": []
+        },
+        "transitions": [
+          {
+            "transition_id": "0c5a4301-ddb3-4cc5-9cd4-5152314c6e35",
+            "kind": "NEXT_SKILL",
+            "reason": "Strategia wymaga niezależnego audytu anty-skrótowego.",
+            "source_skill": "testing.strategy",
+            "candidate_destinations": [
+              "audit.anti-shortcut"
+            ],
+            "selected_destination": "audit.anti-shortcut",
+            "required_evidence": [
+              "testing.strategy.complete"
+            ],
+            "permission_impact": "GREEN",
+            "created_at": "2026-08-08T18:13:11.259775Z"
+          },
+          {
+            "transition_id": "9080b2a1-20f4-4d56-94ab-9575799b4a6f",
+            "kind": "COMPLETE",
+            "reason": "Wszystkie wymagane bramy vertical slice są zweryfikowane.",
+            "source_skill": "audit.anti-shortcut",
+            "candidate_destinations": [],
+            "selected_destination": null,
+            "required_evidence": [
+              "audit.anti-shortcut.complete"
+            ],
+            "permission_impact": "GREEN",
+            "created_at": "2026-08-08T18:13:11.261229Z"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "6f7fe573-e24a-4c56-b2e6-57469b85a0f8",
+            "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+            "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+            "skill_id": "testing.strategy",
+            "skill_version": "1.0.0",
+            "contract_hash": "553195347a3e50175642a8eba8cd10dacf6ba9027f2499e54571af348fe82284",
+            "commit_sha": null,
+            "check_id": "testing.strategy.complete",
+            "exact_assertion": "Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.",
+            "artifact": "inline://outputs",
+            "artifact_sha256": "c552bff3e5108cb909a50dd3f95a66d13d982662704d11a99fdff417249769c7",
+            "command": null,
+            "cwd": null,
+            "exit_code": null,
+            "executor_identity": "osa-native:testing.strategy:v2",
+            "verifier_identity": "osa-engine:evidence-verifier-v2",
+            "verification_method": "builtin_postcondition:testing.strategy.complete",
+            "authority": "MECHANICALLY_VERIFIED",
+            "source_evidence_id": null,
+            "verification_details": {},
+            "created_at": "2026-08-08T18:13:11.259016Z"
+          },
+          {
+            "evidence_id": "d7e4149f-0ab7-4d2a-bb69-e0861a3875f3",
+            "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+            "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+            "skill_id": "audit.anti-shortcut",
+            "skill_version": "1.0.0",
+            "contract_hash": "0d22615d5937603ce3b04d50b9ec5e8261f6e37f2906bebb84aa6e6f1cfff79d",
+            "commit_sha": null,
+            "check_id": "audit.anti-shortcut.complete",
+            "exact_assertion": "Audyt mechanicznie potwierdza brak zdefiniowanych red flags.",
+            "artifact": "inline://outputs",
+            "artifact_sha256": "4ccadcb8f3100f9eb81f98586d1b34eb781eb45d57c6983b9731801ffe5884c6",
+            "command": null,
+            "cwd": null,
+            "exit_code": null,
+            "executor_identity": "osa-native:audit.anti-shortcut:v2",
+            "verifier_identity": "osa-engine:evidence-verifier-v2",
+            "verification_method": "builtin_postcondition:audit.anti-shortcut.complete",
+            "authority": "MECHANICALLY_VERIFIED",
+            "source_evidence_id": null,
+            "verification_details": {},
+            "created_at": "2026-08-08T18:13:11.260634Z"
+          },
+          {
+            "evidence_id": "c7795c77-6a78-4072-87d2-a6f5b8d6e0c8",
+            "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+            "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+            "skill_id": "testing.strategy",
+            "skill_version": "1.0.0",
+            "contract_hash": "553195347a3e50175642a8eba8cd10dacf6ba9027f2499e54571af348fe82284",
+            "commit_sha": null,
+            "check_id": "testing.strategy.complete",
+            "exact_assertion": "Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.",
+            "artifact": "inline://outputs",
+            "artifact_sha256": "c552bff3e5108cb909a50dd3f95a66d13d982662704d11a99fdff417249769c7",
+            "command": null,
+            "cwd": null,
+            "exit_code": null,
+            "executor_identity": "osa-native:testing.strategy:v2",
+            "verifier_identity": "osa-native:audit.anti-shortcut:v2",
+            "verification_method": "anti_shortcut_dependency_replay",
+            "authority": "INDEPENDENTLY_VERIFIED",
+            "source_evidence_id": "6f7fe573-e24a-4c56-b2e6-57469b85a0f8",
+            "verification_details": {},
+            "created_at": "2026-08-08T18:13:11.260744Z"
+          }
+        ],
+        "events": [
+          {
+            "event_id": "3dfe77de-fee9-41fc-9074-936c4cbe03c0",
+            "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+            "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+            "sequence": 1,
+            "event_type": "MISSION_RESOLVING",
+            "state": "RESOLVING",
+            "payload": {
+              "intent": "Create a test strategy for natural-language routing and verify every completion claim"
+            },
+            "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "event_hash": "8044057d5148512d7ba13e56122166d9e89c8bdf63571cc46edc68548839e9b2",
+            "created_at": "2026-08-08T18:13:11.235057Z"
+          },
+          {
+            "event_id": "3d789dae-f044-4152-9bf5-9eec19a83768",
+            "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+            "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+            "sequence": 2,
+            "event_type": "GRAPH_READY",
+            "state": "READY",
+            "payload": {
+              "nodes": [
+                "testing.strategy",
+                "audit.anti-shortcut"
+              ],
+              "edges": [
+                [
+                  "testing.strategy",
+                  "audit.anti-shortcut"
+                ]
+              ]
+            },
+            "previous_hash": "8044057d5148512d7ba13e56122166d9e89c8bdf63571cc46edc68548839e9b2",
+            "event_hash": "543a1d1185a78bbe822bf313a6470c31bae53ee8244684b55eaa0e0a628a3b1c",
+            "created_at": "2026-08-08T18:13:11.257555Z"
+          },
+          {
+            "event_id": "f56b14b1-d10c-4e15-8825-fa4cd34ce739",
+            "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+            "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+            "sequence": 3,
+            "event_type": "SKILL_STARTED",
+            "state": "RUNNING_SKILL",
+            "payload": {
+              "skill_id": "testing.strategy"
+            },
+            "previous_hash": "543a1d1185a78bbe822bf313a6470c31bae53ee8244684b55eaa0e0a628a3b1c",
+            "event_hash": "e337805f0f05dd4c25b91920228c106f35ec65df8cf22c0d9df7990480869de9",
+            "created_at": "2026-08-08T18:13:11.257818Z"
+          },
+          {
+            "event_id": "0b973238-a7a5-4336-bc9f-a18b15e7180d",
+            "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+            "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+            "sequence": 4,
+            "event_type": "SKILL_RESULT_RECEIVED",
+            "state": "VERIFYING",
+            "payload": {
+              "skill_id": "testing.strategy",
+              "status": "PASS"
+            },
+            "previous_hash": "e337805f0f05dd4c25b91920228c106f35ec65df8cf22c0d9df7990480869de9",
+            "event_hash": "ac5c09e36c87228cd04b5a22e89ff57be6c071f3cf7c5fe7339a55b50a0e12f4",
+            "created_at": "2026-08-08T18:13:11.258227Z"
+          },
+          {
+            "event_id": "6f77a05e-4d29-44f2-a4ee-35c67bcf6d3d",
+            "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+            "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+            "sequence": 5,
+            "event_type": "RESULT_VERIFIED",
+            "state": "TRANSITIONING",
+            "payload": {
+              "skill_id": "testing.strategy",
+              "evidence": [
+                "6f7fe573-e24a-4c56-b2e6-57469b85a0f8"
+              ]
+            },
+            "previous_hash": "ac5c09e36c87228cd04b5a22e89ff57be6c071f3cf7c5fe7339a55b50a0e12f4",
+            "event_hash": "9a5b4c20410a8072f1a53917185a8b029ff9de7d553bf5f37da5a93d4456d45b",
+            "created_at": "2026-08-08T18:13:11.259589Z"
+          },
+          {
+            "event_id": "2055962f-4267-45b7-94cd-0dd84eff042e",
+            "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+            "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+            "sequence": 6,
+            "event_type": "SKILL_STARTED",
+            "state": "RUNNING_SKILL",
+            "payload": {
+              "skill_id": "audit.anti-shortcut"
+            },
+            "previous_hash": "9a5b4c20410a8072f1a53917185a8b029ff9de7d553bf5f37da5a93d4456d45b",
+            "event_hash": "1b80da6a0374319593968225535de956ee8f568526562c9c97521a339002d168",
+            "created_at": "2026-08-08T18:13:11.259845Z"
+          },
+          {
+            "event_id": "529531f9-1581-4647-8e14-85151dfac045",
+            "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+            "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+            "sequence": 7,
+            "event_type": "SKILL_RESULT_RECEIVED",
+            "state": "VERIFYING",
+            "payload": {
+              "skill_id": "audit.anti-shortcut",
+              "status": "PASS"
+            },
+            "previous_hash": "1b80da6a0374319593968225535de956ee8f568526562c9c97521a339002d168",
+            "event_hash": "1e96f95188606ee602e7ca9ed82adf536ddcea95af6a380bb266e5824c9af32e",
+            "created_at": "2026-08-08T18:13:11.260413Z"
+          },
+          {
+            "event_id": "5ed1cc4c-430c-4f6f-b0dc-61f29b6d0b73",
+            "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+            "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+            "sequence": 8,
+            "event_type": "RESULT_VERIFIED",
+            "state": "TRANSITIONING",
+            "payload": {
+              "skill_id": "audit.anti-shortcut",
+              "evidence": [
+                "d7e4149f-0ab7-4d2a-bb69-e0861a3875f3",
+                "c7795c77-6a78-4072-87d2-a6f5b8d6e0c8"
+              ]
+            },
+            "previous_hash": "1e96f95188606ee602e7ca9ed82adf536ddcea95af6a380bb266e5824c9af32e",
+            "event_hash": "22e6032be19041b92f426b35423d1c0bcfce752c7c73a27ea9fa25beb7634c88",
+            "created_at": "2026-08-08T18:13:11.261054Z"
+          },
+          {
+            "event_id": "434946b6-eb48-4bf3-82cc-0f24d5eabfe2",
+            "mission_id": "4cc94eaf-64f7-4dde-ad53-55017e04b767",
+            "execution_id": "244d1c15-3f33-4b01-b5b3-96d5281e08ee",
+            "sequence": 9,
+            "event_type": "MISSION_COMPLETED",
+            "state": "COMPLETED",
+            "payload": {
+              "testing.strategy:testing.strategy.complete": true,
+              "audit.anti-shortcut:audit.anti-shortcut.complete": true,
+              "mission:no_open_questions": true,
+              "mission:no_blockers": true
+            },
+            "previous_hash": "22e6032be19041b92f426b35423d1c0bcfce752c7c73a27ea9fa25beb7634c88",
+            "event_hash": "aa28b56c3ff510dd48f20e3e42aab5c074b2bccfea10b0015b70405f1936e517",
+            "created_at": "2026-08-08T18:13:11.261298Z"
+          }
+        ],
+        "completion_checks": {
+          "testing.strategy:testing.strategy.complete": true,
+          "audit.anti-shortcut:audit.anti-shortcut.complete": true,
+          "mission:no_open_questions": true,
+          "mission:no_blockers": true
+        }
+      }
+    },
+    {
+      "host": "CLI",
+      "availability": "AVAILABLE",
+      "behavioral_integration": "MECHANICALLY_VERIFIED",
+      "reason": "Repozytoryjny CLI wykonał resolver, graph, executory i evidence.",
+      "natural_language_request": "Create a test strategy for natural-language routing and verify every completion claim",
+      "exact_command": "/workspace/scratch/822d733870b3/osa-execution-force-skills/.venv/bin/python -m app.cli run-mission-v2 'Create a test strategy for natural-language routing and verify every completion claim' --goal 'Prove the actual repository CLI behavioral bridge' --requirement 'natural-language intent selects a capability without caller-provided skill IDs' --requirement 'completion requires mechanically verified evidence'",
+      "exit_code": 0,
+      "duration_ms": 1413.073498999438,
+      "pass_fail_rule": "exit 0 + COMPLETED + testing.strategy resolved + two native skills + non-empty evidence",
+      "selected_capabilities": [
+        "mission.quality.testing"
+      ],
+      "selected_skills": [
+        "testing.strategy"
+      ],
+      "observable_result": {
+        "completed_skills": [
+          "testing.strategy",
+          "audit.anti-shortcut"
+        ],
+        "known_fact_keys": [
+          "audit.anti-shortcut.verdict",
+          "testing.strategy.plan"
+        ],
+        "completion_checks": {
+          "testing.strategy:testing.strategy.complete": true,
+          "audit.anti-shortcut:audit.anti-shortcut.complete": true,
+          "mission:no_open_questions": true,
+          "mission:no_blockers": true
+        }
+      },
+      "evidence": [
+        {
+          "evidence_id": "5744e243-7e27-4d7c-99bc-1752c5560f93",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "skill_id": "testing.strategy",
+          "skill_version": "1.0.0",
+          "contract_hash": "553195347a3e50175642a8eba8cd10dacf6ba9027f2499e54571af348fe82284",
+          "commit_sha": null,
+          "check_id": "testing.strategy.complete",
+          "exact_assertion": "Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.",
+          "artifact": "inline://outputs",
+          "artifact_sha256": "351d04f35209fa4889a950fa5ef1c0308cce7366249a4916f5525a4577b9cd9a",
+          "command": null,
+          "cwd": null,
+          "exit_code": null,
+          "executor_identity": "osa-native:testing.strategy:v2",
+          "verifier_identity": "osa-engine:evidence-verifier-v2",
+          "verification_method": "builtin_postcondition:testing.strategy.complete",
+          "authority": "MECHANICALLY_VERIFIED",
+          "source_evidence_id": null,
+          "verification_details": {},
+          "created_at": "2026-08-08T18:13:12.606811Z"
+        },
+        {
+          "evidence_id": "ec839655-ede4-44b2-99b9-b47d6bf54d0b",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "skill_id": "audit.anti-shortcut",
+          "skill_version": "1.0.0",
+          "contract_hash": "0d22615d5937603ce3b04d50b9ec5e8261f6e37f2906bebb84aa6e6f1cfff79d",
+          "commit_sha": null,
+          "check_id": "audit.anti-shortcut.complete",
+          "exact_assertion": "Audyt mechanicznie potwierdza brak zdefiniowanych red flags.",
+          "artifact": "inline://outputs",
+          "artifact_sha256": "4ccadcb8f3100f9eb81f98586d1b34eb781eb45d57c6983b9731801ffe5884c6",
+          "command": null,
+          "cwd": null,
+          "exit_code": null,
+          "executor_identity": "osa-native:audit.anti-shortcut:v2",
+          "verifier_identity": "osa-engine:evidence-verifier-v2",
+          "verification_method": "builtin_postcondition:audit.anti-shortcut.complete",
+          "authority": "MECHANICALLY_VERIFIED",
+          "source_evidence_id": null,
+          "verification_details": {},
+          "created_at": "2026-08-08T18:13:12.608102Z"
+        },
+        {
+          "evidence_id": "36347111-923f-4f13-bb19-3f057bdf5bb7",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "skill_id": "testing.strategy",
+          "skill_version": "1.0.0",
+          "contract_hash": "553195347a3e50175642a8eba8cd10dacf6ba9027f2499e54571af348fe82284",
+          "commit_sha": null,
+          "check_id": "testing.strategy.complete",
+          "exact_assertion": "Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.",
+          "artifact": "inline://outputs",
+          "artifact_sha256": "351d04f35209fa4889a950fa5ef1c0308cce7366249a4916f5525a4577b9cd9a",
+          "command": null,
+          "cwd": null,
+          "exit_code": null,
+          "executor_identity": "osa-native:testing.strategy:v2",
+          "verifier_identity": "osa-native:audit.anti-shortcut:v2",
+          "verification_method": "anti_shortcut_dependency_replay",
+          "authority": "INDEPENDENTLY_VERIFIED",
+          "source_evidence_id": "5744e243-7e27-4d7c-99bc-1752c5560f93",
+          "verification_details": {},
+          "created_at": "2026-08-08T18:13:12.608315Z"
+        }
+      ],
+      "execution_trace": [
+        {
+          "event_id": "9058f221-0a12-453f-a399-12f8ffd199ee",
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+          "sequence": 1,
+          "event_type": "MISSION_RESOLVING",
+          "state": "RESOLVING",
+          "payload": {
+            "intent": "Create a test strategy for natural-language routing and verify every completion claim"
+          },
+          "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "event_hash": "f4b1d27d5503dd2e2ddee948eb70c84bc4734a758d408d8a4e8daaff1bb34eaa",
+          "created_at": "2026-08-08T18:13:12.600782Z"
+        },
+        {
+          "event_id": "89c87526-f44f-4de1-82d4-70a86d77519d",
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+          "sequence": 2,
+          "event_type": "GRAPH_READY",
+          "state": "READY",
+          "payload": {
+            "nodes": [
+              "testing.strategy",
+              "audit.anti-shortcut"
+            ],
+            "edges": [
+              [
+                "testing.strategy",
+                "audit.anti-shortcut"
+              ]
+            ]
+          },
+          "previous_hash": "f4b1d27d5503dd2e2ddee948eb70c84bc4734a758d408d8a4e8daaff1bb34eaa",
+          "event_hash": "afab35038a084278638483e63732395239a83e01c231802108f8eb8db9e42e3d",
+          "created_at": "2026-08-08T18:13:12.605852Z"
+        },
+        {
+          "event_id": "725b7d78-0a08-43af-8d04-79c3538c1ab0",
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+          "sequence": 3,
+          "event_type": "SKILL_STARTED",
+          "state": "RUNNING_SKILL",
+          "payload": {
+            "skill_id": "testing.strategy"
+          },
+          "previous_hash": "afab35038a084278638483e63732395239a83e01c231802108f8eb8db9e42e3d",
+          "event_hash": "cb1d6634e2ceef4e0706059299bc25e111189bcc086d451317470e01bb7c9e64",
+          "created_at": "2026-08-08T18:13:12.606043Z"
+        },
+        {
+          "event_id": "3adde274-cd40-4c87-90ad-07f6886e1c72",
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+          "sequence": 4,
+          "event_type": "SKILL_RESULT_RECEIVED",
+          "state": "VERIFYING",
+          "payload": {
+            "skill_id": "testing.strategy",
+            "status": "PASS"
+          },
+          "previous_hash": "cb1d6634e2ceef4e0706059299bc25e111189bcc086d451317470e01bb7c9e64",
+          "event_hash": "d7d6702f349d6250c20cb5a2d9127e5a67dab630e9ed6cde9200995539f07d1c",
+          "created_at": "2026-08-08T18:13:12.606389Z"
+        },
+        {
+          "event_id": "538ddcde-3594-46ca-a1b4-4ba8ffb2c246",
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+          "sequence": 5,
+          "event_type": "RESULT_VERIFIED",
+          "state": "TRANSITIONING",
+          "payload": {
+            "skill_id": "testing.strategy",
+            "evidence": [
+              "5744e243-7e27-4d7c-99bc-1752c5560f93"
+            ]
+          },
+          "previous_hash": "d7d6702f349d6250c20cb5a2d9127e5a67dab630e9ed6cde9200995539f07d1c",
+          "event_hash": "06e876fa6162d061ef17383ab5ddca5a97e139bc6d237bb71c859da90d943f53",
+          "created_at": "2026-08-08T18:13:12.607285Z"
+        },
+        {
+          "event_id": "d96cb5b8-6ece-45e8-99ca-c8bd141b3383",
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+          "sequence": 6,
+          "event_type": "SKILL_STARTED",
+          "state": "RUNNING_SKILL",
+          "payload": {
+            "skill_id": "audit.anti-shortcut"
+          },
+          "previous_hash": "06e876fa6162d061ef17383ab5ddca5a97e139bc6d237bb71c859da90d943f53",
+          "event_hash": "fcd4d81052e501d2f18b16cacf9c6ea30360061806ce7be525b04c643deca69d",
+          "created_at": "2026-08-08T18:13:12.607517Z"
+        },
+        {
+          "event_id": "522b09ce-4abb-44ef-bb85-d80bc404a90a",
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+          "sequence": 7,
+          "event_type": "SKILL_RESULT_RECEIVED",
+          "state": "VERIFYING",
+          "payload": {
+            "skill_id": "audit.anti-shortcut",
+            "status": "PASS"
+          },
+          "previous_hash": "fcd4d81052e501d2f18b16cacf9c6ea30360061806ce7be525b04c643deca69d",
+          "event_hash": "41b7ff01667a8fcd515281389a0d5f073a4f76766f40b16e743bdcb97abbd0cc",
+          "created_at": "2026-08-08T18:13:12.607875Z"
+        },
+        {
+          "event_id": "0476dac6-a0d6-4feb-b4f0-132904822169",
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+          "sequence": 8,
+          "event_type": "RESULT_VERIFIED",
+          "state": "TRANSITIONING",
+          "payload": {
+            "skill_id": "audit.anti-shortcut",
+            "evidence": [
+              "ec839655-ede4-44b2-99b9-b47d6bf54d0b",
+              "36347111-923f-4f13-bb19-3f057bdf5bb7"
+            ]
+          },
+          "previous_hash": "41b7ff01667a8fcd515281389a0d5f073a4f76766f40b16e743bdcb97abbd0cc",
+          "event_hash": "c5fef6399250d03cb102ab6f8dd3892d6a3d43acbc6ca8b1b7eb6333584b3d55",
+          "created_at": "2026-08-08T18:13:12.608516Z"
+        },
+        {
+          "event_id": "c735843c-92d2-4028-86b3-dfd7cc8cb18a",
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+          "sequence": 9,
+          "event_type": "MISSION_COMPLETED",
+          "state": "COMPLETED",
+          "payload": {
+            "testing.strategy:testing.strategy.complete": true,
+            "audit.anti-shortcut:audit.anti-shortcut.complete": true,
+            "mission:no_open_questions": true,
+            "mission:no_blockers": true
+          },
+          "previous_hash": "c5fef6399250d03cb102ab6f8dd3892d6a3d43acbc6ca8b1b7eb6333584b3d55",
+          "event_hash": "c003c36554aa647ddc511e99c1f702b20ea895956c27c7854635a970e3ed2e7f",
+          "created_at": "2026-08-08T18:13:12.608657Z"
+        }
+      ],
+      "raw_result": {
+        "mission_version": 1,
+        "state": "COMPLETED",
+        "context": {
+          "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+          "goal": "Prove the actual repository CLI behavioral bridge",
+          "original_intent": "Create a test strategy for natural-language routing and verify every completion claim",
+          "constraints": [],
+          "requirements": [
+            "natural-language intent selects a capability without caller-provided skill IDs",
+            "completion requires mechanically verified evidence"
+          ],
+          "decisions": [
+            "Strategia testów została związana z jawnymi wymaganiami.",
+            "Audyt anty-skrótowy potwierdził kompletność strategii."
+          ],
+          "known_facts": {
+            "testing.strategy.plan": {
+              "goal": "Prove the actual repository CLI behavioral bridge",
+              "requirements": [
+                "natural-language intent selects a capability without caller-provided skill IDs",
+                "completion requires mechanically verified evidence"
+              ],
+              "layers": [
+                "unit",
+                "contract",
+                "integration"
+              ],
+              "deterministic_checks": [
+                {
+                  "requirement": "natural-language intent selects a capability without caller-provided skill IDs",
+                  "assertion": "verify:1"
+                },
+                {
+                  "requirement": "completion requires mechanically verified evidence",
+                  "assertion": "verify:2"
+                }
+              ],
+              "negative_paths": [
+                "missing_context",
+                "permission_denied",
+                "verification_failed"
+              ],
+              "stop_rule": "Nie deklaruj PASS bez osobnego check_id i mechanicznego dowodu."
+            },
+            "audit.anti-shortcut.verdict": "PASS"
+          },
+          "repository": null,
+          "branch": null,
+          "commit_sha": null,
+          "current_skill": "audit.anti-shortcut",
+          "previous_skill": "testing.strategy",
+          "completed_skills": [
+            "testing.strategy",
+            "audit.anti-shortcut"
+          ],
+          "failed_skills": [],
+          "artifacts": [],
+          "evidence_refs": [
+            "5744e243-7e27-4d7c-99bc-1752c5560f93",
+            "ec839655-ede4-44b2-99b9-b47d6bf54d0b",
+            "36347111-923f-4f13-bb19-3f057bdf5bb7"
+          ],
+          "open_questions": [],
+          "blockers": [],
+          "permissions": {},
+          "approvals": [],
+          "budget": {
+            "maximum_tokens": 100000,
+            "maximum_cost": null
+          },
+          "token_usage": {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0
+          },
+          "next_candidates": [
+            "testing.strategy",
+            "model.reasoning-router",
+            "tools.capability-broker",
+            "agents.orchestration",
+            "agents.sandbox-execution"
+          ],
+          "trace_id": "8262ba20-83c5-4292-8346-7062b059d382",
+          "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d"
+        },
+        "resolution": {
+          "ranked_candidates": [
+            {
+              "skill_id": "testing.strategy",
+              "score": 11.75,
+              "confidence": 1.0,
+              "matched_positive": [
+                "testing-intent"
+              ],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.quality.testing"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [
+                "before:audit.anti-shortcut"
+              ],
+              "effective_permission": "GREEN",
+              "execution_mode": "NATIVE"
+            },
+            {
+              "skill_id": "model.reasoning-router",
+              "score": 0.6,
+              "confidence": 0.075,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.agents.model-routing"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "tools.capability-broker",
+              "score": 0.6,
+              "confidence": 0.075,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.agents.tool-routing"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "agents.orchestration",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.agents.orchestration"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "agents.sandbox-execution",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.agents.sandbox"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "backend.platform-engineering",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.implementation.backend"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "ci.quality-gates",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.quality.ci"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "cost.token-governance",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.agents.cost"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "database.data-architecture",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.architecture.data"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "distributed-systems.design",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.architecture.distributed"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "documentation.operational-truth",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.source.documentation"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "frontend.system-engineering",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.implementation.frontend"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "god-layer.mission-command",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.command"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "incident.command",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.operations.incident"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "RED",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "legacy.codebase-cartography",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.understand.codebase"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "migration.zero-downtime",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.implementation.migration"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "RED",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "observability.execution-tracing",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.operations.observability"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "product.execution-design",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.understand.product"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "professional.handover",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.release.handover"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "prompt.contract-engineering",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.understand.prompt"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "release.preview",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.release.preview"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "release.production",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.release.production"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "RED",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "security.application-defense",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.quality.security"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "sre.reliability-engineering",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.operations.reliability"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "systems.architecture",
+              "score": 0.0,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.architecture.systems"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "GREEN",
+              "execution_mode": "LEGACY_DESCRIPTOR"
+            },
+            {
+              "skill_id": "audit.anti-shortcut",
+              "score": -0.3,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.quality.audit"
+              ],
+              "dependencies": [
+                "testing.strategy"
+              ],
+              "conflicts": [],
+              "precedence": [
+                "after:testing.strategy"
+              ],
+              "effective_permission": "GREEN",
+              "execution_mode": "NATIVE"
+            },
+            {
+              "skill_id": "git.source-of-truth",
+              "score": -0.45,
+              "confidence": 0.0,
+              "matched_positive": [],
+              "matched_negative": [],
+              "capability_paths": [
+                "mission.source.git"
+              ],
+              "dependencies": [],
+              "conflicts": [],
+              "precedence": [],
+              "effective_permission": "YELLOW",
+              "execution_mode": "NATIVE"
+            }
+          ],
+          "selected_starting_skills": [
+            "testing.strategy"
+          ],
+          "capability_paths": [
+            "mission.quality.testing"
+          ],
+          "dependencies": [],
+          "conflicts": [],
+          "precedence": [
+            "before:audit.anti-shortcut"
+          ],
+          "effective_permission": "GREEN",
+          "abstain": false,
+          "reason": "Wybrano deterministyczny ranking triggerów, capability i kontekstu.",
+          "routing_evidence": [
+            "testing.strategy:score=11.75:confidence=1.0",
+            "model.reasoning-router:score=0.6:confidence=0.075",
+            "tools.capability-broker:score=0.6:confidence=0.075",
+            "agents.orchestration:score=0.0:confidence=0.0",
+            "agents.sandbox-execution:score=0.0:confidence=0.0"
+          ]
+        },
+        "graph": {
+          "nodes": {
+            "testing.strategy": {
+              "skill_id": "testing.strategy",
+              "dependencies": [],
+              "permission": "GREEN",
+              "evidence_gates": [
+                "testing.strategy.complete"
+              ],
+              "completion_criteria": [
+                "testing.strategy.complete"
+              ]
+            },
+            "audit.anti-shortcut": {
+              "skill_id": "audit.anti-shortcut",
+              "dependencies": [
+                "testing.strategy"
+              ],
+              "permission": "GREEN",
+              "evidence_gates": [
+                "audit.anti-shortcut.complete"
+              ],
+              "completion_criteria": [
+                "audit.anti-shortcut.complete"
+              ]
+            }
+          },
+          "edges": [
+            [
+              "testing.strategy",
+              "audit.anti-shortcut"
+            ]
+          ],
+          "topological_order": [
+            "testing.strategy",
+            "audit.anti-shortcut"
+          ],
+          "unresolved_prerequisites": []
+        },
+        "transitions": [
+          {
+            "transition_id": "9e084908-86b5-4355-96e1-fb95294db903",
+            "kind": "NEXT_SKILL",
+            "reason": "Strategia wymaga niezależnego audytu anty-skrótowego.",
+            "source_skill": "testing.strategy",
+            "candidate_destinations": [
+              "audit.anti-shortcut"
+            ],
+            "selected_destination": "audit.anti-shortcut",
+            "required_evidence": [
+              "testing.strategy.complete"
+            ],
+            "permission_impact": "GREEN",
+            "created_at": "2026-08-08T18:13:12.607458Z"
+          },
+          {
+            "transition_id": "a49d39b4-25df-4c61-b98e-9a4a2594ec6c",
+            "kind": "COMPLETE",
+            "reason": "Wszystkie wymagane bramy vertical slice są zweryfikowane.",
+            "source_skill": "audit.anti-shortcut",
+            "candidate_destinations": [],
+            "selected_destination": null,
+            "required_evidence": [
+              "audit.anti-shortcut.complete"
+            ],
+            "permission_impact": "GREEN",
+            "created_at": "2026-08-08T18:13:12.608620Z"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "5744e243-7e27-4d7c-99bc-1752c5560f93",
+            "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+            "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+            "skill_id": "testing.strategy",
+            "skill_version": "1.0.0",
+            "contract_hash": "553195347a3e50175642a8eba8cd10dacf6ba9027f2499e54571af348fe82284",
+            "commit_sha": null,
+            "check_id": "testing.strategy.complete",
+            "exact_assertion": "Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.",
+            "artifact": "inline://outputs",
+            "artifact_sha256": "351d04f35209fa4889a950fa5ef1c0308cce7366249a4916f5525a4577b9cd9a",
+            "command": null,
+            "cwd": null,
+            "exit_code": null,
+            "executor_identity": "osa-native:testing.strategy:v2",
+            "verifier_identity": "osa-engine:evidence-verifier-v2",
+            "verification_method": "builtin_postcondition:testing.strategy.complete",
+            "authority": "MECHANICALLY_VERIFIED",
+            "source_evidence_id": null,
+            "verification_details": {},
+            "created_at": "2026-08-08T18:13:12.606811Z"
+          },
+          {
+            "evidence_id": "ec839655-ede4-44b2-99b9-b47d6bf54d0b",
+            "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+            "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+            "skill_id": "audit.anti-shortcut",
+            "skill_version": "1.0.0",
+            "contract_hash": "0d22615d5937603ce3b04d50b9ec5e8261f6e37f2906bebb84aa6e6f1cfff79d",
+            "commit_sha": null,
+            "check_id": "audit.anti-shortcut.complete",
+            "exact_assertion": "Audyt mechanicznie potwierdza brak zdefiniowanych red flags.",
+            "artifact": "inline://outputs",
+            "artifact_sha256": "4ccadcb8f3100f9eb81f98586d1b34eb781eb45d57c6983b9731801ffe5884c6",
+            "command": null,
+            "cwd": null,
+            "exit_code": null,
+            "executor_identity": "osa-native:audit.anti-shortcut:v2",
+            "verifier_identity": "osa-engine:evidence-verifier-v2",
+            "verification_method": "builtin_postcondition:audit.anti-shortcut.complete",
+            "authority": "MECHANICALLY_VERIFIED",
+            "source_evidence_id": null,
+            "verification_details": {},
+            "created_at": "2026-08-08T18:13:12.608102Z"
+          },
+          {
+            "evidence_id": "36347111-923f-4f13-bb19-3f057bdf5bb7",
+            "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+            "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+            "skill_id": "testing.strategy",
+            "skill_version": "1.0.0",
+            "contract_hash": "553195347a3e50175642a8eba8cd10dacf6ba9027f2499e54571af348fe82284",
+            "commit_sha": null,
+            "check_id": "testing.strategy.complete",
+            "exact_assertion": "Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.",
+            "artifact": "inline://outputs",
+            "artifact_sha256": "351d04f35209fa4889a950fa5ef1c0308cce7366249a4916f5525a4577b9cd9a",
+            "command": null,
+            "cwd": null,
+            "exit_code": null,
+            "executor_identity": "osa-native:testing.strategy:v2",
+            "verifier_identity": "osa-native:audit.anti-shortcut:v2",
+            "verification_method": "anti_shortcut_dependency_replay",
+            "authority": "INDEPENDENTLY_VERIFIED",
+            "source_evidence_id": "5744e243-7e27-4d7c-99bc-1752c5560f93",
+            "verification_details": {},
+            "created_at": "2026-08-08T18:13:12.608315Z"
+          }
+        ],
+        "events": [
+          {
+            "event_id": "9058f221-0a12-453f-a399-12f8ffd199ee",
+            "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+            "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+            "sequence": 1,
+            "event_type": "MISSION_RESOLVING",
+            "state": "RESOLVING",
+            "payload": {
+              "intent": "Create a test strategy for natural-language routing and verify every completion claim"
+            },
+            "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "event_hash": "f4b1d27d5503dd2e2ddee948eb70c84bc4734a758d408d8a4e8daaff1bb34eaa",
+            "created_at": "2026-08-08T18:13:12.600782Z"
+          },
+          {
+            "event_id": "89c87526-f44f-4de1-82d4-70a86d77519d",
+            "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+            "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+            "sequence": 2,
+            "event_type": "GRAPH_READY",
+            "state": "READY",
+            "payload": {
+              "nodes": [
+                "testing.strategy",
+                "audit.anti-shortcut"
+              ],
+              "edges": [
+                [
+                  "testing.strategy",
+                  "audit.anti-shortcut"
+                ]
+              ]
+            },
+            "previous_hash": "f4b1d27d5503dd2e2ddee948eb70c84bc4734a758d408d8a4e8daaff1bb34eaa",
+            "event_hash": "afab35038a084278638483e63732395239a83e01c231802108f8eb8db9e42e3d",
+            "created_at": "2026-08-08T18:13:12.605852Z"
+          },
+          {
+            "event_id": "725b7d78-0a08-43af-8d04-79c3538c1ab0",
+            "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+            "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+            "sequence": 3,
+            "event_type": "SKILL_STARTED",
+            "state": "RUNNING_SKILL",
+            "payload": {
+              "skill_id": "testing.strategy"
+            },
+            "previous_hash": "afab35038a084278638483e63732395239a83e01c231802108f8eb8db9e42e3d",
+            "event_hash": "cb1d6634e2ceef4e0706059299bc25e111189bcc086d451317470e01bb7c9e64",
+            "created_at": "2026-08-08T18:13:12.606043Z"
+          },
+          {
+            "event_id": "3adde274-cd40-4c87-90ad-07f6886e1c72",
+            "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+            "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+            "sequence": 4,
+            "event_type": "SKILL_RESULT_RECEIVED",
+            "state": "VERIFYING",
+            "payload": {
+              "skill_id": "testing.strategy",
+              "status": "PASS"
+            },
+            "previous_hash": "cb1d6634e2ceef4e0706059299bc25e111189bcc086d451317470e01bb7c9e64",
+            "event_hash": "d7d6702f349d6250c20cb5a2d9127e5a67dab630e9ed6cde9200995539f07d1c",
+            "created_at": "2026-08-08T18:13:12.606389Z"
+          },
+          {
+            "event_id": "538ddcde-3594-46ca-a1b4-4ba8ffb2c246",
+            "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+            "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+            "sequence": 5,
+            "event_type": "RESULT_VERIFIED",
+            "state": "TRANSITIONING",
+            "payload": {
+              "skill_id": "testing.strategy",
+              "evidence": [
+                "5744e243-7e27-4d7c-99bc-1752c5560f93"
+              ]
+            },
+            "previous_hash": "d7d6702f349d6250c20cb5a2d9127e5a67dab630e9ed6cde9200995539f07d1c",
+            "event_hash": "06e876fa6162d061ef17383ab5ddca5a97e139bc6d237bb71c859da90d943f53",
+            "created_at": "2026-08-08T18:13:12.607285Z"
+          },
+          {
+            "event_id": "d96cb5b8-6ece-45e8-99ca-c8bd141b3383",
+            "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+            "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+            "sequence": 6,
+            "event_type": "SKILL_STARTED",
+            "state": "RUNNING_SKILL",
+            "payload": {
+              "skill_id": "audit.anti-shortcut"
+            },
+            "previous_hash": "06e876fa6162d061ef17383ab5ddca5a97e139bc6d237bb71c859da90d943f53",
+            "event_hash": "fcd4d81052e501d2f18b16cacf9c6ea30360061806ce7be525b04c643deca69d",
+            "created_at": "2026-08-08T18:13:12.607517Z"
+          },
+          {
+            "event_id": "522b09ce-4abb-44ef-bb85-d80bc404a90a",
+            "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+            "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+            "sequence": 7,
+            "event_type": "SKILL_RESULT_RECEIVED",
+            "state": "VERIFYING",
+            "payload": {
+              "skill_id": "audit.anti-shortcut",
+              "status": "PASS"
+            },
+            "previous_hash": "fcd4d81052e501d2f18b16cacf9c6ea30360061806ce7be525b04c643deca69d",
+            "event_hash": "41b7ff01667a8fcd515281389a0d5f073a4f76766f40b16e743bdcb97abbd0cc",
+            "created_at": "2026-08-08T18:13:12.607875Z"
+          },
+          {
+            "event_id": "0476dac6-a0d6-4feb-b4f0-132904822169",
+            "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+            "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+            "sequence": 8,
+            "event_type": "RESULT_VERIFIED",
+            "state": "TRANSITIONING",
+            "payload": {
+              "skill_id": "audit.anti-shortcut",
+              "evidence": [
+                "ec839655-ede4-44b2-99b9-b47d6bf54d0b",
+                "36347111-923f-4f13-bb19-3f057bdf5bb7"
+              ]
+            },
+            "previous_hash": "41b7ff01667a8fcd515281389a0d5f073a4f76766f40b16e743bdcb97abbd0cc",
+            "event_hash": "c5fef6399250d03cb102ab6f8dd3892d6a3d43acbc6ca8b1b7eb6333584b3d55",
+            "created_at": "2026-08-08T18:13:12.608516Z"
+          },
+          {
+            "event_id": "c735843c-92d2-4028-86b3-dfd7cc8cb18a",
+            "mission_id": "daff2f02-16cd-44f0-9585-f863a365ee29",
+            "execution_id": "a516b97b-ea96-4fda-a42a-ee46d1e11b5d",
+            "sequence": 9,
+            "event_type": "MISSION_COMPLETED",
+            "state": "COMPLETED",
+            "payload": {
+              "testing.strategy:testing.strategy.complete": true,
+              "audit.anti-shortcut:audit.anti-shortcut.complete": true,
+              "mission:no_open_questions": true,
+              "mission:no_blockers": true
+            },
+            "previous_hash": "c5fef6399250d03cb102ab6f8dd3892d6a3d43acbc6ca8b1b7eb6333584b3d55",
+            "event_hash": "c003c36554aa647ddc511e99c1f702b20ea895956c27c7854635a970e3ed2e7f",
+            "created_at": "2026-08-08T18:13:12.608657Z"
+          }
+        ],
+        "completion_checks": {
+          "testing.strategy:testing.strategy.complete": true,
+          "audit.anti-shortcut:audit.anti-shortcut.complete": true,
+          "mission:no_open_questions": true,
+          "mission:no_blockers": true
+        }
+      },
+      "stderr": ""
+    }
+  ],
+  "filesystem_installation_is_not_behavioral_integration": true
+}

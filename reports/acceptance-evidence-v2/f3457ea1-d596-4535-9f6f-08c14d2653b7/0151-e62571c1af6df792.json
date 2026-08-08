@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-E62571C1AF6DF792",
+  "exact_assertion": "Testcase JUnit 'tests.test_installer::test_zip_slip_jest_odrzucany' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "f3457ea1-d596-4535-9f6f-08c14d2653b7",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.test_installer::test_zip_slip_jest_odrzucany",
+    "duration_seconds": 0.185
+  },
+  "artifact": "reports/acceptance-evidence-v2/f3457ea1-d596-4535-9f6f-08c14d2653b7/0151-e62571c1af6df792.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "089be4c9a57a7aab0263d0516d2ae98ab0a1648bcd3371d4db30a5fcd39ab773",
+  "commit_sha": "2ebd49b33f3b8043ba2e43f2ea8c57e0a0dbc28b",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

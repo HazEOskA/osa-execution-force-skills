@@ -1,0 +1,381 @@
+{
+  "corpus_kind": "CURATED_REPOSITORY_GROUNDED_GENERALIZATION_V1",
+  "corpus_path": "tests/fixtures/router_generalization_v2.json",
+  "corpus_sha256": "14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb",
+  "frozen_before_first_evaluation": true,
+  "metrics": {
+    "total": 48,
+    "top1_accuracy": 0.34375,
+    "topk_accuracy": 0.5625,
+    "invocation_recall": 0.375,
+    "false_invocation_rate": 0.1875,
+    "abstention_quality": 0.5208333333333334,
+    "routing_determinism": 1.0,
+    "conflict_resolution_accuracy": 0.5,
+    "ambiguity_handling": 0.8,
+    "failures": [
+      {
+        "case_id": "gen-git-001",
+        "expected": [
+          "git.source-of-truth"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "git.source-of-truth",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-cartography-001",
+        "expected": [
+          "legacy.codebase-cartography"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "observability.execution-tracing",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-data-001",
+        "expected": [
+          "database.data-architecture"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "god-layer.mission-command",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-migration-001",
+        "expected": [
+          "migration.zero-downtime"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "database.data-architecture",
+          "migration.zero-downtime",
+          "agents.orchestration"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-testing-001",
+        "expected": [
+          "testing.strategy"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-audit-001",
+        "expected": [
+          "audit.anti-shortcut"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-security-001",
+        "expected": [
+          "security.application-defense"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "backend.platform-engineering",
+          "frontend.system-engineering",
+          "agents.orchestration"
+        ],
+        "actual_abstain": false
+      },
+      {
+        "case_id": "gen-agent-orchestration-001",
+        "expected": [
+          "agents.orchestration"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-sandbox-001",
+        "expected": [
+          "agents.sandbox-execution"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-model-routing-001",
+        "expected": [
+          "model.reasoning-router"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "model.reasoning-router",
+          "migration.zero-downtime",
+          "agents.orchestration"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-tool-routing-001",
+        "expected": [
+          "tools.capability-broker"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "tools.capability-broker",
+          "god-layer.mission-command",
+          "agents.orchestration"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-observability-001",
+        "expected": [
+          "observability.execution-tracing"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "observability.execution-tracing",
+          "agents.sandbox-execution",
+          "god-layer.mission-command"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-preview-001",
+        "expected": [
+          "release.preview"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "release.production",
+          "sre.reliability-engineering",
+          "agents.orchestration"
+        ],
+        "actual_abstain": false
+      },
+      {
+        "case_id": "gen-production-001",
+        "expected": [
+          "release.production"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "incident.command",
+          "migration.zero-downtime",
+          "sre.reliability-engineering"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-handover-001",
+        "expected": [
+          "professional.handover"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-systems-001",
+        "expected": [
+          "systems.architecture"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-distributed-001",
+        "expected": [
+          "distributed-systems.design"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "product.execution-design",
+          "database.data-architecture",
+          "distributed-systems.design"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-product-001",
+        "expected": [
+          "product.execution-design"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "product.execution-design",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-prompt-001",
+        "expected": [
+          "prompt.contract-engineering"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "incident.command",
+          "model.reasoning-router",
+          "cost.token-governance"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-command-001",
+        "expected": [
+          "god-layer.mission-command"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "god-layer.mission-command",
+          "tools.capability-broker",
+          "agents.orchestration"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-misleading-002",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.production",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": false
+      },
+      {
+        "case_id": "gen-insufficient-001",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "backend.platform-engineering",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": false
+      },
+      {
+        "case_id": "gen-multi-001",
+        "expected": [
+          "database.data-architecture",
+          "systems.architecture"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "backend.platform-engineering",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": false
+      },
+      {
+        "case_id": "gen-multi-002",
+        "expected": [
+          "legacy.codebase-cartography",
+          "testing.strategy"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "observability.execution-tracing",
+          "sre.reliability-engineering",
+          "agents.orchestration"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-multi-003",
+        "expected": [
+          "observability.execution-tracing",
+          "professional.handover",
+          "release.preview"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "professional.handover",
+          "observability.execution-tracing",
+          "agents.orchestration"
+        ],
+        "actual_abstain": true
+      },
+      {
+        "case_id": "gen-conflict-001",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.production",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": false
+      },
+      {
+        "case_id": "gen-close-001",
+        "expected": [
+          "distributed-systems.design"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "backend.platform-engineering",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": false
+      },
+      {
+        "case_id": "gen-close-002",
+        "expected": [
+          "audit.anti-shortcut"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "testing.strategy",
+          "database.data-architecture",
+          "distributed-systems.design"
+        ],
+        "actual_abstain": false
+      }
+    ]
+  }
+}
