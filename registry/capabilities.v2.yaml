@@ -1,0 +1,110 @@
+schema_version: "2.0"
+root:
+  id: mission
+  aliases: [misja, mission, zadanie, task]
+  children:
+    - id: command
+      aliases: [dowodzenie misją, mission command, prowadzenie misji]
+      skills: [god-layer.mission-command]
+    - id: understand
+      aliases: [zrozumienie, analiza zadania, requirements, wymagania]
+      children:
+        - id: product
+          aliases: [produkt, product flow, feature flow, kryteria produktu]
+          skills: [product.execution-design]
+        - id: codebase
+          aliases: [legacy, codebase, mapowanie kodu, existing repository]
+          skills: [legacy.codebase-cartography]
+        - id: prompt
+          aliases: [prompt, kontrakt promptu, prompt contract]
+          skills: [prompt.contract-engineering]
+    - id: architecture
+      aliases: [architektura, architecture, projekt systemu, system design]
+      children:
+        - id: systems
+          aliases: [system architecture, granice systemu, komponenty]
+          skills: [systems.architecture]
+        - id: distributed
+          aliases: [distributed systems, system rozproszony, komunikacja usług]
+          skills: [distributed-systems.design]
+        - id: data
+          aliases: [data architecture, schema danych, database design]
+          skills: [database.data-architecture]
+    - id: implementation
+      aliases: [implementacja, implementation, budowa, build]
+      children:
+        - id: backend
+          aliases: [backend, api, fastapi, service]
+          skills: [backend.platform-engineering]
+        - id: frontend
+          aliases: [frontend, ui, interfejs, react]
+          skills: [frontend.system-engineering]
+        - id: migration
+          aliases: [migration, migracja, zero downtime]
+          skills: [migration.zero-downtime]
+    - id: quality
+      aliases: [jakość, quality, weryfikacja, verification]
+      children:
+        - id: testing
+          aliases: [testy, testing, test strategy, strategia testów, pytest]
+          skills: [testing.strategy]
+        - id: audit
+          aliases: [audyt, audit, anti shortcut, skróty, red flags]
+          skills: [audit.anti-shortcut]
+        - id: ci
+          aliases: [ci, quality gates, pipeline, lint, coverage]
+          skills: [ci.quality-gates]
+        - id: security
+          aliases: [security, bezpieczeństwo, appsec, threat model]
+          skills: [security.application-defense]
+    - id: agents
+      aliases: [agenci, agents, agent runtime, llm]
+      children:
+        - id: orchestration
+          aliases: [agent orchestration, orkiestracja agentów, dag agentów]
+          skills: [agents.orchestration]
+        - id: sandbox
+          aliases: [sandbox, izolacja agenta, agent execution]
+          skills: [agents.sandbox-execution]
+        - id: model-routing
+          aliases: [model routing, wybór modelu, reasoning budget]
+          skills: [model.reasoning-router]
+        - id: tool-routing
+          aliases: [tool routing, narzędzia, capability broker]
+          skills: [tools.capability-broker]
+        - id: cost
+          aliases: [token budget, koszt tokenów, model cost, finops]
+          skills: [cost.token-governance]
+    - id: operations
+      aliases: [operacje, operations, utrzymanie, runtime]
+      children:
+        - id: observability
+          aliases: [observability, tracing, trace id, telemetry]
+          skills: [observability.execution-tracing]
+        - id: reliability
+          aliases: [sre, reliability, niezawodność, health check]
+          skills: [sre.reliability-engineering]
+        - id: incident
+          aliases: [incident, awaria, outage, recovery incidentu]
+          skills: [incident.command]
+    - id: source
+      aliases: [source of truth, prawda operacyjna, repo]
+      children:
+        - id: git
+          aliases: [git, branch, commit, historia repo]
+          skills: [git.source-of-truth]
+        - id: documentation
+          aliases: [documentation, dokumentacja, runbook, docs]
+          skills: [documentation.operational-truth]
+    - id: release
+      aliases: [release, wydanie, deploy, deployment]
+      children:
+        - id: preview
+          aliases: [preview, staging, podgląd]
+          skills: [release.preview]
+        - id: production
+          aliases: [production, produkcja, prod deploy]
+          skills: [release.production]
+        - id: handover
+          aliases: [handover, handoff, przekazanie, raport końcowy]
+          skills: [professional.handover]

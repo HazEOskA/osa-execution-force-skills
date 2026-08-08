@@ -22,6 +22,8 @@ class RaportAdaptera:
     checksum: str | None = None
     backup: str | None = None
     odzyskiwalny: bool = True
+    integration_level: str = "FILESYSTEM_PACKAGE_INSTALLATION"
+    behavioral_integration_verified: bool = False
 
     def jako_dict(self) -> dict[str, str | bool | None]:
         return {
@@ -32,6 +34,8 @@ class RaportAdaptera:
             "checksum": self.checksum,
             "backup": self.backup,
             "odzyskiwalny": self.odzyskiwalny,
+            "integration_level": self.integration_level,
+            "behavioral_integration_verified": self.behavioral_integration_verified,
         }
 
 

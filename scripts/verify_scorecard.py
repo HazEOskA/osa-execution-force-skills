@@ -6,6 +6,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
@@ -224,7 +225,7 @@ def main() -> int:
     args = parser().parse_args()
     if len(args.commit_sha) != 40 or any(char not in "0123456789abcdef" for char in args.commit_sha):
         raise SystemExit("Commit SHA musi mieć 40 znaków hex")
-    ci_evidence = None
+    ci_evidence: dict[str, Any] | None = None
     if args.ci_evidence:
         ci_evidence = json.loads(args.ci_evidence.read_text(encoding="utf-8"))
         if ci_evidence.get("status") != "PASS" or ci_evidence.get("commit_sha") != args.commit_sha:
@@ -273,12 +274,17 @@ def main() -> int:
                 continue
 
             if mission.domain_id == "cicd_deployment":
+                if ci_evidence is None:
+                    raise RuntimeError("Brak dowodu CI po przejściu bramy BLOCKED")
                 artifact.parent.mkdir(parents=True, exist_ok=True)
                 stdout = json.dumps(ci_evidence, ensure_ascii=False, indent=2)
                 artifact.write_text(stdout + "\n", encoding="utf-8")
                 exit_code = 0
                 command_text = "GitHub Actions: walidacja, build, scan, migracja, smoke i health"
-                artifact_url = ci_evidence["artifact_url"]
+                artifact_url_value = ci_evidence.get("artifact_url")
+                if not isinstance(artifact_url_value, str) or not artifact_url_value:
+                    raise SystemExit("Dowód CI nie zawiera artifact_url")
+                artifact_url = artifact_url_value
             else:
                 exit_code, stdout, command_text = wykonaj(mission.commands, artifact)
                 artifact_url = None

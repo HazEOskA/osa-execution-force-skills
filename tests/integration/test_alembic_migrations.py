@@ -50,6 +50,79 @@ def dodaj_misje_i_dowod(connection: sqlite3.Connection) -> None:
     connection.commit()
 
 
+def dodaj_runtime_event_i_dowod(connection: sqlite3.Connection) -> None:
+    connection.execute(
+        """
+        INSERT INTO runtime_missions_v2 (
+          id, execution_id, state, goal, original_intent, context, resolution,
+          graph, completion_checks, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        """,
+        (
+            "runtime-mission",
+            "runtime-execution",
+            "RUNNING_SKILL",
+            "Zweryfikuj runtime",
+            "Zweryfikuj runtime",
+            "{}",
+            "{}",
+            None,
+            "{}",
+        ),
+    )
+    connection.execute(
+        """
+        INSERT INTO runtime_execution_events_v2 (
+          id, mission_id, execution_id, sequence, event_type, state, payload,
+          previous_hash, event_hash, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        """,
+        (
+            "runtime-event",
+            "runtime-mission",
+            "runtime-execution",
+            1,
+            "SKILL_STARTED",
+            "RUNNING_SKILL",
+            "{}",
+            "0" * 64,
+            "1" * 64,
+        ),
+    )
+    connection.execute(
+        """
+        INSERT INTO runtime_evidence_v2 (
+          id, mission_id, execution_id, skill_id, skill_version, contract_hash,
+          commit_sha, check_id, exact_assertion, artifact, artifact_sha256,
+          command, cwd, exit_code, verifier_identity, verification_method,
+          authority, executor_identity, source_evidence_id, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        """,
+        (
+            "runtime-evidence",
+            "runtime-mission",
+            "runtime-execution",
+            "testing.strategy",
+            "1.0.0",
+            "2" * 64,
+            "abcdef1234567",
+            "runtime.check",
+            "Dokładny check zakończył się kodem 0",
+            "artifact.json",
+            "3" * 64,
+            "pytest",
+            "/repo",
+            0,
+            "engine:evidence-verifier-v2",
+            "command_exit_and_required_outputs",
+            "MECHANICALLY_VERIFIED",
+            "native:testing.strategy",
+            None,
+        ),
+    )
+    connection.commit()
+
+
 def test_alembic_migruje_pusta_baze_i_jest_idempotentny(tmp_path):
     database = tmp_path / "alembic.db"
     config = konfiguracja(database)
@@ -59,14 +132,23 @@ def test_alembic_migruje_pusta_baze_i_jest_idempotentny(tmp_path):
     tables = {
         row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
     }
-    assert {"alembic_version", "missions", "evidence", "approvals", "rollbacks"}.issubset(tables)
+    assert {
+        "alembic_version",
+        "missions",
+        "evidence",
+        "approvals",
+        "rollbacks",
+        "runtime_missions_v2",
+        "runtime_execution_events_v2",
+        "runtime_evidence_v2",
+    }.issubset(tables)
     dodaj_misje_i_dowod(connection)
     connection.close()
 
     command.upgrade(config, "head")
     restarted = sqlite3.connect(database)
     assert restarted.execute("SELECT result FROM evidence").fetchone() == ("PASS",)
-    assert restarted.execute("SELECT version_num FROM alembic_version").fetchone() == ("20260802_0001",)
+    assert restarted.execute("SELECT version_num FROM alembic_version").fetchone() == ("20260808_0002",)
     restarted.close()
 
 
@@ -96,3 +178,31 @@ def test_migracja_zawiera_postgresql_append_only():
     assert 'dialect.name == "postgresql"' in source
     assert "BEFORE UPDATE OR DELETE ON evidence" in source
     assert "osa_evidence_append_only" in source
+    runtime_source = Path("migrations/versions/20260808_0002_skill_runtime_v2.py").read_text(encoding="utf-8")
+    assert 'dialect.name == "postgresql"' in runtime_source
+    assert "BEFORE UPDATE OR DELETE ON runtime_evidence_v2" in runtime_source
+    assert "BEFORE UPDATE OR DELETE ON runtime_execution_events_v2" in runtime_source
+    assert "osa_runtime_evidence_append_only" in runtime_source
+    assert "osa_runtime_event_append_only" in runtime_source
+
+
+def test_alembic_chroni_runtime_events_i_evidence(tmp_path):
+    database = tmp_path / "runtime-append-only.db"
+    config = konfiguracja(database)
+    command.upgrade(config, "head")
+    connection = sqlite3.connect(database)
+    dodaj_runtime_event_i_dowod(connection)
+
+    for statement in (
+        "UPDATE runtime_execution_events_v2 SET state='FAILED'",
+        "DELETE FROM runtime_execution_events_v2",
+        "UPDATE runtime_evidence_v2 SET authority='CLAIMED'",
+        "DELETE FROM runtime_evidence_v2",
+    ):
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            connection.execute(statement)
+        connection.rollback()
+
+    assert connection.execute("SELECT count(*) FROM runtime_execution_events_v2").fetchone() == (1,)
+    assert connection.execute("SELECT count(*) FROM runtime_evidence_v2").fetchone() == (1,)
+    connection.close()

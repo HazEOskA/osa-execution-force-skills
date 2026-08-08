@@ -26,14 +26,21 @@ jobs:
       - run: python -m app.cli validate-registry
       - run: python -m ruff check .
       - run: python -m ruff format --check .
-      - run: python -m mypy app
+      - run: python -m mypy app scripts
       - run: python -m compileall -q app tests
-      - run: python -m pytest -q --cov=app --cov-report=term-missing --cov-fail-under=95
+      - run: python -m pytest tests --ignore=tests/acceptance -q --cov=app --cov-report=term-missing --cov-fail-under=95
       - run: python -m pytest tests/test_polish_language_lock.py -q
-      - name: Macierz akceptacyjna 80/80
+      - name: Acceptance v2 per testcase
         run: |
           python scripts/run_acceptance.py
           python -m pytest tests/acceptance -q
+      - name: Resolver i behavioral Runtime v2
+        run: |
+          python scripts/evaluate_router_v2.py --output reports/router-eval-v2.json
+          python scripts/run_behavioral_eval_v2.py \
+            tests/fixtures/behavioral_testing_strategy_v2.json \
+            --commit-sha "$GITHUB_SHA" \
+            --output reports/behavioral-eval-v2.json
       - name: Clean-room i E2E instalatora
         run: |
           python scripts/run_clean_room.py

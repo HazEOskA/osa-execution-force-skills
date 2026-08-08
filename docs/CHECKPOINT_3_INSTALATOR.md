@@ -1,5 +1,8 @@
 # Checkpoint 3 — instalator i adaptery
 
+> Dokument historyczny control plane v1. Adaptery te są dziś jawnie klasyfikowane jako
+> `FILESYSTEM_PACKAGE_INSTALLATION`, zgodnie z `docs/ADAPTERY_RUNTIME.md`.
+
 Data walidacji: 2026-08-02  
 Branch: `finish/osa-skills-80-of-80`  
 Punkt bazowy checkpointu: `facb89f3e0b19fc4e58b95e22eb7e420a3f3ace3`

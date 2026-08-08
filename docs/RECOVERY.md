@@ -6,7 +6,9 @@ Instalacja jest atomowa. Poprzedni katalog trafia do `.osa-skills-backups`, a us
 
 ## Backend
 
-Rollback jest rekordem typowanym i idempotentnym. Wykonanie wymaga approval z akcją `rollback.execute`, zgodnym środowiskiem, commit SHA, operation hash i aktorem. Backend nie uruchamia dowolnej komendy shell.
+Rollback jest rekordem typowanego planu i jest idempotentny. `POST /api/v1/rollbacks/authorize` wymaga approval z akcją `rollback.execute`, zgodnym środowiskiem, commit SHA, operation hash i aktorem, ale wyłącznie autoryzuje plan. Zwraca `AUTHORIZED`, `execution_performed=false` i `verification_status=NOT_VERIFIED`.
+
+Legacy `/api/v1/rollbacks/execute` jest fail-closed (`409`) i nie deklaruje wykonania. Produkcyjny typed rollback executor nie jest obecnie zaimplementowany. Stan `COMPLETED` jest niedozwolony bez operacji, niezależnego sprawdzenia postcondition i evidence z exact execution.
 
 ## Baza
 

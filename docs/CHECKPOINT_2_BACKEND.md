@@ -1,5 +1,7 @@
 # Checkpoint 2 — backend dystrybucji
 
+> Dokument historyczny control plane v1. Aktualne endpointy v2 opisuje `docs/BACKEND_API.md`.
+
 Data walidacji: 2026-08-02  
 Branch: `finish/osa-skills-80-of-80`  
 Punkt bazowy checkpointu: `a5d4fb83e9d57401b85828d07462796452cdcd0f`

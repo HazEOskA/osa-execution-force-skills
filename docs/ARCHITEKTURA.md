@@ -4,20 +4,23 @@ OSA Execution Force Skills jest jednym repozytorium źródłowym dla registry, p
 
 ## Warstwy
 
-1. `registry/` opisuje stabilne ID skillsów i narzędzi.
-2. `skills/` zawiera 27 przenośnych pakietów z manifestami i checksumami.
+1. `registry/` opisuje stabilne ID skillsów, narzędzi i hierarchiczne capabilities.
+2. `skills/` zawiera 27 przenośnych pakietów z manifestami i checksumami; dwa mają natywny `contract.v2.yaml`, pozostałe są migrowane przez warstwę compatibility.
 3. `app/registry_compiler.py` waliduje graf, integralność i buduje deterministyczne ZIP-y.
 4. `app/distribution.py` wystawia plan instalacji, verify oraz aktualizacje.
 5. `app/installer.py` i `app/adapters.py` realizują bezpieczne operacje lokalne.
-6. `app/main.py` udostępnia API sterujące, Evidence Ledger, scorecard, approvale i rollbacki.
-7. `app/web/` jest polskim panelem korzystającym wyłącznie z prawdziwego API.
-8. Alembic zarządza schematem SQLite w development i PostgreSQL w production.
+6. `app/runtime_v2/` implementuje SkillContractV2, MissionContext, resolver, kompilator DAG, state machine, evidence verifier i behavioral eval harness.
+7. `app/main.py` udostępnia kompatybilne `/api/v1` oraz wykonawcze `/api/v2`.
+8. `app/web/` jest polskim panelem korzystającym wyłącznie z prawdziwego API.
+9. Alembic zarządza schematem SQLite w development i PostgreSQL w production.
 
 ## Granice zaufania
 
 - wszystkie endpointy `/api/v1` wymagają Bearer API key;
 - approval HMAC jest jednorazowy i związany z operacją;
 - Evidence jest append-only w ORM i bazie;
+- caller nie może promować evidence do `INDEPENDENTLY_VERIFIED`;
+- skill może zmienić pamięć tylko przez walidowany `MissionMemoryPatch`;
 - instalator nie wykonuje skryptów pobranych ze skilla;
 - produkcja nie startuje z SQLite ani sekretami przykładowymi;
 - wejścia plikowe są ograniczone do jawnych katalogów i formatów.
@@ -25,6 +28,10 @@ OSA Execution Force Skills jest jednym repozytorium źródłowym dla registry, p
 ## Przepływ dystrybucji
 
 Registry jest kompilowane przed startem. Backend publikuje manifest i archiwum. Instalator weryfikuje SHA-256, rozpakowuje do katalogu tymczasowego, sprawdza kontrakt, a następnie atomowo podmienia katalog. Poprzednia wersja trafia do kontrolowanego backupu.
+
+## Przepływ wykonawczy v2
+
+Natural-language intent trafia do resolvera. Wybrane capabilities są kompilowane do DAG razem z dependencies, companions, precedence, conflicts, permissions i evidence gates. `RuntimeV2` wykonuje węzły, waliduje `SkillResult`, evidence i memory patch, zapisuje hash-chain event, rozwiązuje transition, a completion dopuszcza wyłącznie po przejściu criteria. Caller nie przekazuje `skill_ids` i nie steruje kolejnym węzłem.
 
 ## Trwałość
 

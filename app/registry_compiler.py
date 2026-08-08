@@ -20,7 +20,7 @@ Runtime = Literal["codex", "claude-code", "cursor", "osa-runtime", "cli"]
 SystemOperacyjny = Literal["windows", "linux", "macos"]
 TypDanych = Literal["sciezka", "tekst", "markdown", "json", "liczba", "bool"]
 
-DOZWOLONE_PLIKI_GLOWNE = {"SKILL.md", "manifest.yaml"}
+DOZWOLONE_PLIKI_GLOWNE = {"SKILL.md", "manifest.yaml", "contract.v2.yaml"}
 DOZWOLONE_KATALOGI = {"prompts", "procedures", "templates", "scripts", "examples", "tests"}
 WZOR_ID = re.compile(r"^[a-z0-9]+(?:[.-][a-z0-9]+)*$")
 WZOR_WERSJI = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$")

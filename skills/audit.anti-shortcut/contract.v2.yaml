@@ -1,0 +1,64 @@
+schema_version: "2.0"
+skill_id: audit.anti-shortcut
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.quality.audit]
+positive_triggers:
+  - id: anti-shortcut-intent
+    phrases: [anti shortcut audit, audyt anty skrótowy, evidence audit, audyt dowodów]
+    any_terms: [audyt, shortcut, skróty, red flags]
+    weight: 3.5
+negative_triggers: []
+prerequisites: []
+required_context: [goal, requirements, known_facts, evidence_refs]
+inputs:
+  - name: testing_strategy_plan
+    type: object
+    required: true
+    description: Strategia przekazana kontrolowanym factem MissionContext.
+outputs:
+  - name: anti_shortcut_audit
+    type: object
+    required: true
+    description: Red flags, sprawdzone pola i werdykt.
+allowed_tools: [git.status, git.diff, tests.run, evidence.append]
+permission: GREEN
+dependencies: [testing.strategy]
+conflicts: []
+precedence:
+  - relation: after
+    target_skill: testing.strategy
+required_companion_skills: []
+optional_companion_skills: []
+invariants:
+  - id: independent-method
+    description: Audyt nie ufa claimowi producenta bez własnego checka.
+  - id: empty-red-flags-for-pass
+    description: PASS wymaga pustej listy red flags.
+stop_conditions:
+  - id: missing-producer-output
+    description: Brak wejściowej strategii blokuje audyt i wymusza REPLAN.
+failure_modes:
+  - code: PRODUCER_OUTPUT_MISSING
+    description: Brak strategii w MissionContext.
+    transition: REPLAN
+    recoverable: true
+  - code: SHORTCUT_DETECTED
+    description: Strategia pomija wymaganą bramę lub mechaniczny check.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: audit.anti-shortcut.complete
+    exact_assertion: Audyt mechanicznie potwierdza brak zdefiniowanych red flags.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [anti_shortcut_audit]
+    required_fields: [artifact, artifact_sha256]
+allowed_transitions: [COMPLETE, DEBUG, REPLAN, ASK_USER, ABORT]
+completion_criteria:
+  - check_id: audit.anti-shortcut.complete
+    exact_assertion: Audyt mechanicznie potwierdza brak zdefiniowanych red flags.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_evals.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers]

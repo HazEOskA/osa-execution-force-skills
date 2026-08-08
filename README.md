@@ -1,6 +1,6 @@
 # OSA Execution Force Skills
 
-Kanoniczna platforma skillsów OsaTechGPT: backend FastAPI, registry, przenośne pakiety, instalator, adaptery runtime’ów, evidence ledger, scorecard i panel operatora. To repozytorium — nie snapshot deploymentu — jest jedynym źródłem prawdy.
+Kanoniczna platforma skillsów OsaTechGPT: hierarchiczny Runtime v2, backend FastAPI, registry, przenośne pakiety, instalator, evidence ledger, scorecard i panel operatora. To repozytorium — nie snapshot deploymentu — jest jedynym źródłem prawdy.
 
 ## Potwierdzone możliwości
 
@@ -8,6 +8,12 @@ Kanoniczna platforma skillsów OsaTechGPT: backend FastAPI, registry, przenośne
 - 27 wersjonowanych pakietów z `SKILL.md`, manifestem i SHA-256;
 - odrzucanie duplikatów, nieznanych narzędzi, zależności i cykli;
 - deterministyczny indeks registry oraz deterministyczne pakiety ZIP;
+- natural-language resolver z rankingiem, uzasadnieniem i `ABSTAIN`;
+- logiczne capability tree obejmujące wszystkie 27 skillsów;
+- kompilator DAG sprawdzający zależności, precedence, konflikty, permission i cykle;
+- centralna state machine misji z kontrolowanym `MissionContext` i `memory_patch`;
+- wykonywalny pionowy przepływ `testing.strategy → audit.anti-shortcut`;
+- evidence v2 z rozdzieleniem `CLAIMED`, `ARTIFACT_PRESENT`, `MECHANICALLY_VERIFIED` i `INDEPENDENTLY_VERIFIED`;
 - rozstrzyganie uprawnień `GREEN / YELLOW / RED / BLACK`;
 - `BLACK` jako twarda odmowa;
 - Bearer API key z porównaniem w stałym czasie;
@@ -15,31 +21,32 @@ Kanoniczna platforma skillsów OsaTechGPT: backend FastAPI, registry, przenośne
 - odrzucanie replay approval;
 - append-only Evidence w API, ORM i migracji;
 - scorecard zwiększany wyłącznie przez dowody `VERIFIED + PASS`;
-- typowane rollbacki bez wykonywania dowolnych komend shell;
+- fail-closed autoryzacja planu rollbacku bez fałszywego claimu wykonania;
 - backend dystrybucji, checksumy, download, plan instalacji i aktualizacje;
-- instalator `osa-skills`, lockfile, cache offline i pięć adapterów runtime’ów;
+- instalator `osa-skills`, lockfile, cache offline i pięć adapterów instalacji filesystem;
 - polski panel operatora pod `/panel`;
 - bezpieczne nagłówki, jawny CORS, rate limiting, correlation ID i limity requestu;
 - Alembic dla SQLite development i PostgreSQL production;
-- osobna, wykonawcza macierz 80 kontroli;
+- acceptance v2: odrębny rekord JUnit i artefakt dla każdego testcase;
 - Docker i GitHub Actions CI z buildem, skanem, migracją i smoke.
 
 ## Mapa repozytorium
 
 ```text
 app/main.py                 API FastAPI, modele danych, evidence, scorecard i rollback
+app/runtime_v2/             resolver, kontrakty, DAG, state machine, evidence i eval harness
 app/registry_compiler.py    manifesty, zależności, checksumy i pakowanie
 app/distribution.py         katalog, plan instalacji i aktualizacje
 app/installer.py            CLI osa-skills, lockfile, cache i instalacja atomowa
 app/adapters.py             adaptery Codex, Claude Code, Cursor, OSA Runtime i CLI
 app/web/                    polski panel operatora korzystający z prawdziwego API
 skills/                     27 przenośnych pakietów
-registry/                   kanoniczne kontrakty skillsów i narzędzi
+registry/                   kanoniczne kontrakty skillsów, narzędzi i capability tree
 policies/                   polityka autonomii i approval
 migrations/                 forward-only źródła migracji
 scripts/                    generatory macierzy i zweryfikowanego scorecardu
 reports/                    raporty oraz stdout procedur dowodowych
-tests/                      testy backendu, registry, instalatora i migracji
+tests/                      testy v1, kontraktów v2, routera, grafu, runtime i migracji
 .github/workflows/ci.yml    pełne bramy jakości, obraz, scan, smoke i raporty
 ```
 
@@ -85,6 +92,8 @@ CLI komunikuje się po polsku. Instalator nie przyjmuje sekretu jako argumentu, 
 
 Kontener sprawdza registry podczas buildu, wykonuje migrację i dopiero potem startuje FastAPI. Produkcja wymaga PostgreSQL oraz prawdziwych wartości `OSA_ACTIONS_API_KEY`, `OSA_APPROVAL_SIGNING_SECRET`, `OSA_DATABASE_URL` i `OSA_CORS_ORIGINS`. Plik `.env` nie jest commitowany.
 
-Repozytoryjna macierz akceptacyjna ma 80/80 PASS. Lokalny scorecard ma obecnie 75/80: domena CI/CD i deployment pozostaje zablokowana do czasu otrzymania artefaktu wykonania workflow. Repozytorium nie seeduje wyniku 80/80 i nie deklaruje deploymentu bez health checku.
+Historyczna macierz `80/80` została unieważniona, ponieważ rozdzielała dziewięć exit code’ów kategorii na 80 claimów. `scripts/run_acceptance.py` tworzy teraz `reports/acceptance-v2.json`: każdy claim jest wynikiem konkretnego testcase JUnit i ma własny artefakt, exact execution oraz commit SHA. Lokalny scorecard v1 pozostaje osobnym, legacy mechanizmem 75/80; nie jest dowodem authority v2.
+
+Adaptery Codex, Claude Code, Cursor, OSA Runtime i CLI potwierdzają wyłącznie `FILESYSTEM_PACKAGE_INSTALLATION`. Nie deklarują `VERIFIED_BEHAVIORAL_INTEGRATION`, dopóki nie istnieje wykonany test integracyjny konkretnego host runtime’u.
 
 Pełne kontrakty operacyjne znajdują się w `docs/`, w szczególności w `DEPLOYMENT.md`, `EVIDENCE_LEDGER.md`, `RECOVERY.md` i `THREAT_MODEL.md`.

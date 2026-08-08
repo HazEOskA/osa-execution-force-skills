@@ -1,5 +1,7 @@
 # Checkpoint 4 — polski panel operatora
 
+> Dokument historyczny control plane v1; nie opisuje hierarchicznego Runtime v2.
+
 Data walidacji: 2026-08-02  
 Branch: `finish/osa-skills-80-of-80`  
 Punkt bazowy checkpointu: `4c2417b71f8b252d6d1734c672b0a50cdc7d3e35`

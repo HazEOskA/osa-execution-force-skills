@@ -198,10 +198,15 @@ def test_approval_replay_and_rollback_idempotency(client, db, headers):
         operation_hash=rollback_hash,
         actor_id="osa",
     )
-    completed = client.post("/api/v1/rollbacks/execute", headers=headers, json=run.model_dump())
-    repeated = client.post("/api/v1/rollbacks/execute", headers=headers, json=run.model_dump())
+    rejected = client.post("/api/v1/rollbacks/execute", headers=headers, json=run.model_dump())
+    assert rejected.status_code == 409
+    assert rejected.json()["detail"]["execution_performed"] is False
+    completed = client.post("/api/v1/rollbacks/authorize", headers=headers, json=run.model_dump())
+    repeated = client.post("/api/v1/rollbacks/authorize", headers=headers, json=run.model_dump())
     assert completed.status_code == 200
-    assert completed.json()["status"] == "COMPLETED"
+    assert completed.json()["status"] == "AUTHORIZED"
+    assert completed.json()["execution_performed"] is False
+    assert completed.json()["verification_status"] == "NOT_VERIFIED"
     assert repeated.json()["duplicate"] is True
 
 

@@ -1,5 +1,9 @@
 # Checkpoint 0 — audyt stanu początkowego
 
+> Dokument historyczny control plane v1. Bieżący stan i drift definiuje
+> `docs/ARCHITECTURE_LOCK_RUNTIME_V2.md`; poniższych braków ani nazw endpointów nie należy czytać jako
+> opisu aktualnego runtime’u.
+
 Data audytu: 2026-08-02  
 Repozytorium: `HazEOskA/osa-execution-force-skills`  
 Branch roboczy: `finish/osa-skills-80-of-80`  
@@ -101,4 +105,3 @@ Brakuje między innymi `auth/status`, katalogu i szczegółów skillsów, manife
 ## Ryzyko wykonawcze
 
 Misja jest większa niż pojedyncza poprawka: obejmuje backend, CLI, frontend, bazę, bezpieczeństwo, CI i dowody operacyjne. Checkpointy muszą pozostać odrębnymi, walidowanymi commitami. Niedopuszczalne jest uznanie samego wygenerowania kodu lub raportu za wynik 80/80.
-

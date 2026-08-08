@@ -1,0 +1,13 @@
+{
+  "scenario_id": "testing-runtime-v2-vertical-slice",
+  "prompt": "Create a test strategy for the natural-language resolver and hierarchical runtime DAG",
+  "goal": "Prove the OSA Skill Runtime v2 vertical slice without fabricating evidence",
+  "requirements": [
+    "resolve a natural-language task without caller-provided skill_ids",
+    "execute testing.strategy and audit.anti-shortcut in order",
+    "carry a controlled MissionContext patch between both skills",
+    "record mechanically verified evidence before completion"
+  ],
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "feat/skill-runtime-v2"
+}

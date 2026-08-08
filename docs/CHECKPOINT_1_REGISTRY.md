@@ -1,5 +1,8 @@
 # Checkpoint 1 — kontrakty, registry i pakowanie
 
+> Dokument historyczny control plane v1. Aktualny kontrakt wykonawczy znajduje się w
+> `docs/ARCHITECTURE_LOCK_RUNTIME_V2.md`.
+
 Data walidacji: 2026-08-02  
 Branch: `finish/osa-skills-80-of-80`  
 Punkt bazowy checkpointu: `2998c203fa277bd78831439946ca6039368b3a91`

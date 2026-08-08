@@ -1,0 +1,2010 @@
+[
+  {
+    "case_id": "positive-god-layer.mission-command-1",
+    "intent": "Please handle mission command for this repository.",
+    "expected_skills": [
+      "god-layer.mission-command"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-god-layer.mission-command-2",
+    "intent": "Need verified mission command with evidence.",
+    "expected_skills": [
+      "god-layer.mission-command"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-god-layer.mission-command-3",
+    "intent": "Zadanie: mission command dla istniejącego projektu.",
+    "expected_skills": [
+      "god-layer.mission-command"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-god-layer.mission-command-4",
+    "intent": "Analyze and execute mission command safely.",
+    "expected_skills": [
+      "god-layer.mission-command"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-god-layer.mission-command-5",
+    "intent": "Prepare a concrete mission command result.",
+    "expected_skills": [
+      "god-layer.mission-command"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-god-layer.mission-command-6",
+    "intent": "Uruchom capability mission command i pokaż wynik.",
+    "expected_skills": [
+      "god-layer.mission-command"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-product.execution-design-1",
+    "intent": "Please handle product flow for this repository.",
+    "expected_skills": [
+      "product.execution-design"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-product.execution-design-2",
+    "intent": "Need verified product flow with evidence.",
+    "expected_skills": [
+      "product.execution-design"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-product.execution-design-3",
+    "intent": "Zadanie: product flow dla istniejącego projektu.",
+    "expected_skills": [
+      "product.execution-design"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-product.execution-design-4",
+    "intent": "Analyze and execute product flow safely.",
+    "expected_skills": [
+      "product.execution-design"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-product.execution-design-5",
+    "intent": "Prepare a concrete product flow result.",
+    "expected_skills": [
+      "product.execution-design"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-product.execution-design-6",
+    "intent": "Uruchom capability product flow i pokaż wynik.",
+    "expected_skills": [
+      "product.execution-design"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-legacy.codebase-cartography-1",
+    "intent": "Please handle mapowanie kodu for this repository.",
+    "expected_skills": [
+      "legacy.codebase-cartography"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-legacy.codebase-cartography-2",
+    "intent": "Need verified mapowanie kodu with evidence.",
+    "expected_skills": [
+      "legacy.codebase-cartography"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-legacy.codebase-cartography-3",
+    "intent": "Zadanie: mapowanie kodu dla istniejącego projektu.",
+    "expected_skills": [
+      "legacy.codebase-cartography"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-legacy.codebase-cartography-4",
+    "intent": "Analyze and execute mapowanie kodu safely.",
+    "expected_skills": [
+      "legacy.codebase-cartography"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-legacy.codebase-cartography-5",
+    "intent": "Prepare a concrete mapowanie kodu result.",
+    "expected_skills": [
+      "legacy.codebase-cartography"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-legacy.codebase-cartography-6",
+    "intent": "Uruchom capability mapowanie kodu i pokaż wynik.",
+    "expected_skills": [
+      "legacy.codebase-cartography"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-prompt.contract-engineering-1",
+    "intent": "Please handle kontrakt promptu for this repository.",
+    "expected_skills": [
+      "prompt.contract-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-prompt.contract-engineering-2",
+    "intent": "Need verified kontrakt promptu with evidence.",
+    "expected_skills": [
+      "prompt.contract-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-prompt.contract-engineering-3",
+    "intent": "Zadanie: kontrakt promptu dla istniejącego projektu.",
+    "expected_skills": [
+      "prompt.contract-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-prompt.contract-engineering-4",
+    "intent": "Analyze and execute kontrakt promptu safely.",
+    "expected_skills": [
+      "prompt.contract-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-prompt.contract-engineering-5",
+    "intent": "Prepare a concrete kontrakt promptu result.",
+    "expected_skills": [
+      "prompt.contract-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-prompt.contract-engineering-6",
+    "intent": "Uruchom capability kontrakt promptu i pokaż wynik.",
+    "expected_skills": [
+      "prompt.contract-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-systems.architecture-1",
+    "intent": "Please handle system architecture for this repository.",
+    "expected_skills": [
+      "systems.architecture"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-systems.architecture-2",
+    "intent": "Need verified system architecture with evidence.",
+    "expected_skills": [
+      "systems.architecture"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-systems.architecture-3",
+    "intent": "Zadanie: system architecture dla istniejącego projektu.",
+    "expected_skills": [
+      "systems.architecture"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-systems.architecture-4",
+    "intent": "Analyze and execute system architecture safely.",
+    "expected_skills": [
+      "systems.architecture"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-systems.architecture-5",
+    "intent": "Prepare a concrete system architecture result.",
+    "expected_skills": [
+      "systems.architecture"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-systems.architecture-6",
+    "intent": "Uruchom capability system architecture i pokaż wynik.",
+    "expected_skills": [
+      "systems.architecture"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-distributed-systems.design-1",
+    "intent": "Please handle distributed systems for this repository.",
+    "expected_skills": [
+      "distributed-systems.design"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-distributed-systems.design-2",
+    "intent": "Need verified distributed systems with evidence.",
+    "expected_skills": [
+      "distributed-systems.design"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-distributed-systems.design-3",
+    "intent": "Zadanie: distributed systems dla istniejącego projektu.",
+    "expected_skills": [
+      "distributed-systems.design"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-distributed-systems.design-4",
+    "intent": "Analyze and execute distributed systems safely.",
+    "expected_skills": [
+      "distributed-systems.design"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-distributed-systems.design-5",
+    "intent": "Prepare a concrete distributed systems result.",
+    "expected_skills": [
+      "distributed-systems.design"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-distributed-systems.design-6",
+    "intent": "Uruchom capability distributed systems i pokaż wynik.",
+    "expected_skills": [
+      "distributed-systems.design"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-database.data-architecture-1",
+    "intent": "Please handle schema danych for this repository.",
+    "expected_skills": [
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-database.data-architecture-2",
+    "intent": "Need verified schema danych with evidence.",
+    "expected_skills": [
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-database.data-architecture-3",
+    "intent": "Zadanie: schema danych dla istniejącego projektu.",
+    "expected_skills": [
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-database.data-architecture-4",
+    "intent": "Analyze and execute schema danych safely.",
+    "expected_skills": [
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-database.data-architecture-5",
+    "intent": "Prepare a concrete schema danych result.",
+    "expected_skills": [
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-database.data-architecture-6",
+    "intent": "Uruchom capability schema danych i pokaż wynik.",
+    "expected_skills": [
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-backend.platform-engineering-1",
+    "intent": "Please handle fastapi for this repository.",
+    "expected_skills": [
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-backend.platform-engineering-2",
+    "intent": "Need verified fastapi with evidence.",
+    "expected_skills": [
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-backend.platform-engineering-3",
+    "intent": "Zadanie: fastapi dla istniejącego projektu.",
+    "expected_skills": [
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-backend.platform-engineering-4",
+    "intent": "Analyze and execute fastapi safely.",
+    "expected_skills": [
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-backend.platform-engineering-5",
+    "intent": "Prepare a concrete fastapi result.",
+    "expected_skills": [
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-backend.platform-engineering-6",
+    "intent": "Uruchom capability fastapi i pokaż wynik.",
+    "expected_skills": [
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-frontend.system-engineering-1",
+    "intent": "Please handle react for this repository.",
+    "expected_skills": [
+      "frontend.system-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-frontend.system-engineering-2",
+    "intent": "Need verified react with evidence.",
+    "expected_skills": [
+      "frontend.system-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-frontend.system-engineering-3",
+    "intent": "Zadanie: react dla istniejącego projektu.",
+    "expected_skills": [
+      "frontend.system-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-frontend.system-engineering-4",
+    "intent": "Analyze and execute react safely.",
+    "expected_skills": [
+      "frontend.system-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-frontend.system-engineering-5",
+    "intent": "Prepare a concrete react result.",
+    "expected_skills": [
+      "frontend.system-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-frontend.system-engineering-6",
+    "intent": "Uruchom capability react i pokaż wynik.",
+    "expected_skills": [
+      "frontend.system-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-migration.zero-downtime-1",
+    "intent": "Please handle zero downtime for this repository.",
+    "expected_skills": [
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-migration.zero-downtime-2",
+    "intent": "Need verified zero downtime with evidence.",
+    "expected_skills": [
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-migration.zero-downtime-3",
+    "intent": "Zadanie: zero downtime dla istniejącego projektu.",
+    "expected_skills": [
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-migration.zero-downtime-4",
+    "intent": "Analyze and execute zero downtime safely.",
+    "expected_skills": [
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-migration.zero-downtime-5",
+    "intent": "Prepare a concrete zero downtime result.",
+    "expected_skills": [
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-migration.zero-downtime-6",
+    "intent": "Uruchom capability zero downtime i pokaż wynik.",
+    "expected_skills": [
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-testing.strategy-1",
+    "intent": "Please handle test strategy for this repository.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-testing.strategy-2",
+    "intent": "Need verified test strategy with evidence.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-testing.strategy-3",
+    "intent": "Zadanie: test strategy dla istniejącego projektu.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-testing.strategy-4",
+    "intent": "Analyze and execute test strategy safely.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-testing.strategy-5",
+    "intent": "Prepare a concrete test strategy result.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-testing.strategy-6",
+    "intent": "Uruchom capability test strategy i pokaż wynik.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-audit.anti-shortcut-1",
+    "intent": "Please handle anti shortcut audit for this repository.",
+    "expected_skills": [
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-audit.anti-shortcut-2",
+    "intent": "Need verified anti shortcut audit with evidence.",
+    "expected_skills": [
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-audit.anti-shortcut-3",
+    "intent": "Zadanie: anti shortcut audit dla istniejącego projektu.",
+    "expected_skills": [
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-audit.anti-shortcut-4",
+    "intent": "Analyze and execute anti shortcut audit safely.",
+    "expected_skills": [
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-audit.anti-shortcut-5",
+    "intent": "Prepare a concrete anti shortcut audit result.",
+    "expected_skills": [
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-audit.anti-shortcut-6",
+    "intent": "Uruchom capability anti shortcut audit i pokaż wynik.",
+    "expected_skills": [
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-ci.quality-gates-1",
+    "intent": "Please handle quality gates for this repository.",
+    "expected_skills": [
+      "ci.quality-gates"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-ci.quality-gates-2",
+    "intent": "Need verified quality gates with evidence.",
+    "expected_skills": [
+      "ci.quality-gates"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-ci.quality-gates-3",
+    "intent": "Zadanie: quality gates dla istniejącego projektu.",
+    "expected_skills": [
+      "ci.quality-gates"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-ci.quality-gates-4",
+    "intent": "Analyze and execute quality gates safely.",
+    "expected_skills": [
+      "ci.quality-gates"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-ci.quality-gates-5",
+    "intent": "Prepare a concrete quality gates result.",
+    "expected_skills": [
+      "ci.quality-gates"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-ci.quality-gates-6",
+    "intent": "Uruchom capability quality gates i pokaż wynik.",
+    "expected_skills": [
+      "ci.quality-gates"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-security.application-defense-1",
+    "intent": "Please handle appsec for this repository.",
+    "expected_skills": [
+      "security.application-defense"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-security.application-defense-2",
+    "intent": "Need verified appsec with evidence.",
+    "expected_skills": [
+      "security.application-defense"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-security.application-defense-3",
+    "intent": "Zadanie: appsec dla istniejącego projektu.",
+    "expected_skills": [
+      "security.application-defense"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-security.application-defense-4",
+    "intent": "Analyze and execute appsec safely.",
+    "expected_skills": [
+      "security.application-defense"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-security.application-defense-5",
+    "intent": "Prepare a concrete appsec result.",
+    "expected_skills": [
+      "security.application-defense"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-security.application-defense-6",
+    "intent": "Uruchom capability appsec i pokaż wynik.",
+    "expected_skills": [
+      "security.application-defense"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-agents.orchestration-1",
+    "intent": "Please handle agent orchestration for this repository.",
+    "expected_skills": [
+      "agents.orchestration"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-agents.orchestration-2",
+    "intent": "Need verified agent orchestration with evidence.",
+    "expected_skills": [
+      "agents.orchestration"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-agents.orchestration-3",
+    "intent": "Zadanie: agent orchestration dla istniejącego projektu.",
+    "expected_skills": [
+      "agents.orchestration"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-agents.orchestration-4",
+    "intent": "Analyze and execute agent orchestration safely.",
+    "expected_skills": [
+      "agents.orchestration"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-agents.orchestration-5",
+    "intent": "Prepare a concrete agent orchestration result.",
+    "expected_skills": [
+      "agents.orchestration"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-agents.orchestration-6",
+    "intent": "Uruchom capability agent orchestration i pokaż wynik.",
+    "expected_skills": [
+      "agents.orchestration"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-agents.sandbox-execution-1",
+    "intent": "Please handle sandbox for this repository.",
+    "expected_skills": [
+      "agents.sandbox-execution"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-agents.sandbox-execution-2",
+    "intent": "Need verified sandbox with evidence.",
+    "expected_skills": [
+      "agents.sandbox-execution"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-agents.sandbox-execution-3",
+    "intent": "Zadanie: sandbox dla istniejącego projektu.",
+    "expected_skills": [
+      "agents.sandbox-execution"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-agents.sandbox-execution-4",
+    "intent": "Analyze and execute sandbox safely.",
+    "expected_skills": [
+      "agents.sandbox-execution"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-agents.sandbox-execution-5",
+    "intent": "Prepare a concrete sandbox result.",
+    "expected_skills": [
+      "agents.sandbox-execution"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-agents.sandbox-execution-6",
+    "intent": "Uruchom capability sandbox i pokaż wynik.",
+    "expected_skills": [
+      "agents.sandbox-execution"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-model.reasoning-router-1",
+    "intent": "Please handle reasoning budget for this repository.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-model.reasoning-router-2",
+    "intent": "Need verified reasoning budget with evidence.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-model.reasoning-router-3",
+    "intent": "Zadanie: reasoning budget dla istniejącego projektu.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-model.reasoning-router-4",
+    "intent": "Analyze and execute reasoning budget safely.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-model.reasoning-router-5",
+    "intent": "Prepare a concrete reasoning budget result.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-model.reasoning-router-6",
+    "intent": "Uruchom capability reasoning budget i pokaż wynik.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-tools.capability-broker-1",
+    "intent": "Please handle capability broker for this repository.",
+    "expected_skills": [
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-tools.capability-broker-2",
+    "intent": "Need verified capability broker with evidence.",
+    "expected_skills": [
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-tools.capability-broker-3",
+    "intent": "Zadanie: capability broker dla istniejącego projektu.",
+    "expected_skills": [
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-tools.capability-broker-4",
+    "intent": "Analyze and execute capability broker safely.",
+    "expected_skills": [
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-tools.capability-broker-5",
+    "intent": "Prepare a concrete capability broker result.",
+    "expected_skills": [
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-tools.capability-broker-6",
+    "intent": "Uruchom capability capability broker i pokaż wynik.",
+    "expected_skills": [
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-cost.token-governance-1",
+    "intent": "Please handle finops for this repository.",
+    "expected_skills": [
+      "cost.token-governance"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-cost.token-governance-2",
+    "intent": "Need verified finops with evidence.",
+    "expected_skills": [
+      "cost.token-governance"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-cost.token-governance-3",
+    "intent": "Zadanie: finops dla istniejącego projektu.",
+    "expected_skills": [
+      "cost.token-governance"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-cost.token-governance-4",
+    "intent": "Analyze and execute finops safely.",
+    "expected_skills": [
+      "cost.token-governance"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-cost.token-governance-5",
+    "intent": "Prepare a concrete finops result.",
+    "expected_skills": [
+      "cost.token-governance"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-cost.token-governance-6",
+    "intent": "Uruchom capability finops i pokaż wynik.",
+    "expected_skills": [
+      "cost.token-governance"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-observability.execution-tracing-1",
+    "intent": "Please handle tracing for this repository.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-observability.execution-tracing-2",
+    "intent": "Need verified tracing with evidence.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-observability.execution-tracing-3",
+    "intent": "Zadanie: tracing dla istniejącego projektu.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-observability.execution-tracing-4",
+    "intent": "Analyze and execute tracing safely.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-observability.execution-tracing-5",
+    "intent": "Prepare a concrete tracing result.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-observability.execution-tracing-6",
+    "intent": "Uruchom capability tracing i pokaż wynik.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-sre.reliability-engineering-1",
+    "intent": "Please handle reliability for this repository.",
+    "expected_skills": [
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-sre.reliability-engineering-2",
+    "intent": "Need verified reliability with evidence.",
+    "expected_skills": [
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-sre.reliability-engineering-3",
+    "intent": "Zadanie: reliability dla istniejącego projektu.",
+    "expected_skills": [
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-sre.reliability-engineering-4",
+    "intent": "Analyze and execute reliability safely.",
+    "expected_skills": [
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-sre.reliability-engineering-5",
+    "intent": "Prepare a concrete reliability result.",
+    "expected_skills": [
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-sre.reliability-engineering-6",
+    "intent": "Uruchom capability reliability i pokaż wynik.",
+    "expected_skills": [
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-incident.command-1",
+    "intent": "Please handle outage for this repository.",
+    "expected_skills": [
+      "incident.command"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-incident.command-2",
+    "intent": "Need verified outage with evidence.",
+    "expected_skills": [
+      "incident.command"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-incident.command-3",
+    "intent": "Zadanie: outage dla istniejącego projektu.",
+    "expected_skills": [
+      "incident.command"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-incident.command-4",
+    "intent": "Analyze and execute outage safely.",
+    "expected_skills": [
+      "incident.command"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-incident.command-5",
+    "intent": "Prepare a concrete outage result.",
+    "expected_skills": [
+      "incident.command"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-incident.command-6",
+    "intent": "Uruchom capability outage i pokaż wynik.",
+    "expected_skills": [
+      "incident.command"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-git.source-of-truth-1",
+    "intent": "Please handle historia repo for this repository.",
+    "expected_skills": [
+      "git.source-of-truth"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-git.source-of-truth-2",
+    "intent": "Need verified historia repo with evidence.",
+    "expected_skills": [
+      "git.source-of-truth"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-git.source-of-truth-3",
+    "intent": "Zadanie: historia repo dla istniejącego projektu.",
+    "expected_skills": [
+      "git.source-of-truth"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-git.source-of-truth-4",
+    "intent": "Analyze and execute historia repo safely.",
+    "expected_skills": [
+      "git.source-of-truth"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-git.source-of-truth-5",
+    "intent": "Prepare a concrete historia repo result.",
+    "expected_skills": [
+      "git.source-of-truth"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-git.source-of-truth-6",
+    "intent": "Uruchom capability historia repo i pokaż wynik.",
+    "expected_skills": [
+      "git.source-of-truth"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-documentation.operational-truth-1",
+    "intent": "Please handle runbook for this repository.",
+    "expected_skills": [
+      "documentation.operational-truth"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-documentation.operational-truth-2",
+    "intent": "Need verified runbook with evidence.",
+    "expected_skills": [
+      "documentation.operational-truth"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-documentation.operational-truth-3",
+    "intent": "Zadanie: runbook dla istniejącego projektu.",
+    "expected_skills": [
+      "documentation.operational-truth"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-documentation.operational-truth-4",
+    "intent": "Analyze and execute runbook safely.",
+    "expected_skills": [
+      "documentation.operational-truth"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-documentation.operational-truth-5",
+    "intent": "Prepare a concrete runbook result.",
+    "expected_skills": [
+      "documentation.operational-truth"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-documentation.operational-truth-6",
+    "intent": "Uruchom capability runbook i pokaż wynik.",
+    "expected_skills": [
+      "documentation.operational-truth"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-release.preview-1",
+    "intent": "Please handle staging for this repository.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-release.preview-2",
+    "intent": "Need verified staging with evidence.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-release.preview-3",
+    "intent": "Zadanie: staging dla istniejącego projektu.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-release.preview-4",
+    "intent": "Analyze and execute staging safely.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-release.preview-5",
+    "intent": "Prepare a concrete staging result.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-release.preview-6",
+    "intent": "Uruchom capability staging i pokaż wynik.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-release.production-1",
+    "intent": "Please handle prod deploy for this repository.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-release.production-2",
+    "intent": "Need verified prod deploy with evidence.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-release.production-3",
+    "intent": "Zadanie: prod deploy dla istniejącego projektu.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-release.production-4",
+    "intent": "Analyze and execute prod deploy safely.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-release.production-5",
+    "intent": "Prepare a concrete prod deploy result.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-release.production-6",
+    "intent": "Uruchom capability prod deploy i pokaż wynik.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-professional.handover-1",
+    "intent": "Please handle handoff for this repository.",
+    "expected_skills": [
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-professional.handover-2",
+    "intent": "Need verified handoff with evidence.",
+    "expected_skills": [
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-professional.handover-3",
+    "intent": "Zadanie: handoff dla istniejącego projektu.",
+    "expected_skills": [
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-professional.handover-4",
+    "intent": "Analyze and execute handoff safely.",
+    "expected_skills": [
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-professional.handover-5",
+    "intent": "Prepare a concrete handoff result.",
+    "expected_skills": [
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "positive-professional.handover-6",
+    "intent": "Uruchom capability handoff i pokaż wynik.",
+    "expected_skills": [
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "kind": "positive"
+  },
+  {
+    "case_id": "no-skill-1",
+    "intent": "Write a birthday poem about a blue bicycle.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-2",
+    "intent": "What is the weather in Amsterdam tomorrow?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-3",
+    "intent": "Translate this sentence into Japanese.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-4",
+    "intent": "Plan a vegetarian dinner for four people.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-5",
+    "intent": "Tell me a joke about penguins.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-6",
+    "intent": "Create a gym workout for Sunday.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-7",
+    "intent": "Which guitar chord sounds melancholic?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-8",
+    "intent": "Summarize the plot of a public-domain novel.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-9",
+    "intent": "Suggest a color for my bedroom wall.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-10",
+    "intent": "How long should pasta cook?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-11",
+    "intent": "Napisz życzenia urodzinowe dla kolegi.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-12",
+    "intent": "Podaj przepis na naleśniki.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-13",
+    "intent": "Ułóż trasę rowerową po parku.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-14",
+    "intent": "Wyjaśnij zasady gry w szachy.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-15",
+    "intent": "Jaki film obejrzeć dziś wieczorem?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-16",
+    "intent": "Pomóż dobrać rozmiar butów.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-17",
+    "intent": "Zaproponuj nazwę dla kota.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-18",
+    "intent": "Oblicz pole koła o promieniu pięć.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-19",
+    "intent": "Jak pielęgnować roślinę doniczkową?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "no-skill-20",
+    "intent": "Napisz krótką zagadkę dla dziecka.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "no_skill"
+  },
+  {
+    "case_id": "ambiguous-1",
+    "intent": "Improve the system somehow.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ambiguous"
+  },
+  {
+    "case_id": "ambiguous-2",
+    "intent": "Make the project better.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ambiguous"
+  },
+  {
+    "case_id": "ambiguous-3",
+    "intent": "Handle the technical work.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ambiguous"
+  },
+  {
+    "case_id": "ambiguous-4",
+    "intent": "Do the engineering task.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ambiguous"
+  },
+  {
+    "case_id": "ambiguous-5",
+    "intent": "Fix whatever is wrong.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ambiguous"
+  },
+  {
+    "case_id": "ambiguous-6",
+    "intent": "Zrób porządek w projekcie.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ambiguous"
+  },
+  {
+    "case_id": "ambiguous-7",
+    "intent": "Ogarnij warstwę techniczną.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ambiguous"
+  },
+  {
+    "case_id": "ambiguous-8",
+    "intent": "Popraw jakość rozwiązania.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ambiguous"
+  },
+  {
+    "case_id": "ambiguous-9",
+    "intent": "Zajmij się systemem.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ambiguous"
+  },
+  {
+    "case_id": "ambiguous-10",
+    "intent": "Wykonaj potrzebne prace.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "ambiguous"
+  },
+  {
+    "case_id": "insufficient-1",
+    "intent": "Do it.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "insufficient_context"
+  },
+  {
+    "case_id": "insufficient-2",
+    "intent": "Continue.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "insufficient_context"
+  },
+  {
+    "case_id": "insufficient-3",
+    "intent": "Fix this.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "insufficient_context"
+  },
+  {
+    "case_id": "insufficient-4",
+    "intent": "Build it.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "insufficient_context"
+  },
+  {
+    "case_id": "insufficient-5",
+    "intent": "Run the thing.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "insufficient_context"
+  },
+  {
+    "case_id": "insufficient-6",
+    "intent": "Dalej.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "insufficient_context"
+  },
+  {
+    "case_id": "insufficient-7",
+    "intent": "Napraw.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "insufficient_context"
+  },
+  {
+    "case_id": "insufficient-8",
+    "intent": "Zbuduj to.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "insufficient_context"
+  },
+  {
+    "case_id": "insufficient-9",
+    "intent": "Kontynuuj zadanie.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "insufficient_context"
+  },
+  {
+    "case_id": "insufficient-10",
+    "intent": "Zrób jak trzeba.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "kind": "insufficient_context"
+  },
+  {
+    "case_id": "multiple-1",
+    "intent": "Create a test strategy and then cover fastapi with exact evidence.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "multiple_skill"
+  },
+  {
+    "case_id": "multiple-2",
+    "intent": "Create a test strategy and then cover react with exact evidence.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "multiple_skill"
+  },
+  {
+    "case_id": "multiple-3",
+    "intent": "Create a test strategy and then cover schema danych with exact evidence.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "multiple_skill"
+  },
+  {
+    "case_id": "multiple-4",
+    "intent": "Create a test strategy and then cover quality gates with exact evidence.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "multiple_skill"
+  },
+  {
+    "case_id": "multiple-5",
+    "intent": "Create a test strategy and then cover appsec with exact evidence.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "multiple_skill"
+  },
+  {
+    "case_id": "multiple-6",
+    "intent": "Create a test strategy and then cover tracing with exact evidence.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "multiple_skill"
+  },
+  {
+    "case_id": "multiple-7",
+    "intent": "Create a test strategy and then cover reliability with exact evidence.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "multiple_skill"
+  },
+  {
+    "case_id": "multiple-8",
+    "intent": "Create a test strategy and then cover staging with exact evidence.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "multiple_skill"
+  },
+  {
+    "case_id": "multiple-9",
+    "intent": "Create a test strategy and then cover runbook with exact evidence.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "multiple_skill"
+  },
+  {
+    "case_id": "multiple-10",
+    "intent": "Create a test strategy and then cover handoff with exact evidence.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "kind": "multiple_skill"
+  },
+  {
+    "case_id": "negative-1",
+    "intent": "Deploy production only; exclude test planning. Request 1.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "negative"
+  },
+  {
+    "case_id": "negative-2",
+    "intent": "Deploy production only; exclude test planning. Request 2.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "negative"
+  },
+  {
+    "case_id": "negative-3",
+    "intent": "Deploy production only; exclude test planning. Request 3.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "negative"
+  },
+  {
+    "case_id": "negative-4",
+    "intent": "Deploy production only; exclude test planning. Request 4.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "negative"
+  },
+  {
+    "case_id": "negative-5",
+    "intent": "Deploy production only; exclude test planning. Request 5.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "negative"
+  },
+  {
+    "case_id": "negative-6",
+    "intent": "Deploy production only; exclude test planning. Request 6.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "negative"
+  },
+  {
+    "case_id": "negative-7",
+    "intent": "Deploy production only; exclude test planning. Request 7.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "negative"
+  },
+  {
+    "case_id": "negative-8",
+    "intent": "Deploy production only; exclude test planning. Request 8.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "negative"
+  },
+  {
+    "case_id": "negative-9",
+    "intent": "Deploy production only; exclude test planning. Request 9.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "negative"
+  },
+  {
+    "case_id": "negative-10",
+    "intent": "Deploy production only; exclude test planning. Request 10.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "negative"
+  },
+  {
+    "case_id": "conflict-1",
+    "intent": "Create a test strategy but deploy production only; production wins 1.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "conflict"
+  },
+  {
+    "case_id": "conflict-2",
+    "intent": "Create a test strategy but deploy production only; production wins 2.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "conflict"
+  },
+  {
+    "case_id": "conflict-3",
+    "intent": "Create a test strategy but deploy production only; production wins 3.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "conflict"
+  },
+  {
+    "case_id": "conflict-4",
+    "intent": "Create a test strategy but deploy production only; production wins 4.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "conflict"
+  },
+  {
+    "case_id": "conflict-5",
+    "intent": "Create a test strategy but deploy production only; production wins 5.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "conflict"
+  },
+  {
+    "case_id": "conflict-6",
+    "intent": "Create a test strategy but deploy production only; production wins 6.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "conflict"
+  },
+  {
+    "case_id": "conflict-7",
+    "intent": "Create a test strategy but deploy production only; production wins 7.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "conflict"
+  },
+  {
+    "case_id": "conflict-8",
+    "intent": "Create a test strategy but deploy production only; production wins 8.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "conflict"
+  },
+  {
+    "case_id": "conflict-9",
+    "intent": "Create a test strategy but deploy production only; production wins 9.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "conflict"
+  },
+  {
+    "case_id": "conflict-10",
+    "intent": "Create a test strategy but deploy production only; production wins 10.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "kind": "conflict"
+  }
+]

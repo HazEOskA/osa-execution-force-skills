@@ -241,6 +241,8 @@ def test_usuniecie_jest_odzyskiwalne(tmp_path):
     service.zainstaluj(package[0]["id"])
     result = service.usun(package[0]["id"])
     assert result["odzyskiwalny"] is True
+    assert result["integration_level"] == "FILESYSTEM_PACKAGE_INSTALLATION"
+    assert result["behavioral_integration_verified"] is False
     assert Path(result["backup"]).is_dir()
     assert not adapter.sciezka_skilla(package[0]["id"]).exists()
     assert package[0]["id"] not in service.lockfile.wczytaj()

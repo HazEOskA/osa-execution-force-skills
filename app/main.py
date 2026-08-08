@@ -20,7 +20,19 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, HttpUrl, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, Text, create_engine, event, func, select
+from sqlalchemy import (
+    JSON,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    create_engine,
+    event,
+    func,
+    select,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from app.distribution import (
@@ -37,6 +49,14 @@ from app.distribution import (
 )
 from app.registry_compiler import RegistryError, compile_registry
 from app.registry_compiler import zbuduj_pakiet as zbuduj_pakiet_skilla
+from app.runtime_v2.contracts import (
+    ApprovalGrant,
+    Budget,
+    JsonValue,
+    MissionContext,
+    MissionRunResult,
+)
+from app.runtime_v2.engine import RuntimeV2, RuntimeV2Error
 from app.security import SecurityMiddleware
 
 __all__ = ["RegistryError", "compile_registry"]
@@ -175,6 +195,63 @@ class Rollback(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class RuntimeMissionV2(Base):
+    __tablename__ = "runtime_missions_v2"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    execution_id: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    state: Mapped[str] = mapped_column(String(40), index=True)
+    goal: Mapped[str] = mapped_column(Text)
+    original_intent: Mapped[str] = mapped_column(Text)
+    context: Mapped[dict[str, Any]] = mapped_column(JSON)
+    resolution: Mapped[dict[str, Any]] = mapped_column(JSON)
+    graph: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    completion_checks: Mapped[dict[str, bool]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class RuntimeExecutionEventV2(Base):
+    __tablename__ = "runtime_execution_events_v2"
+    __table_args__ = (UniqueConstraint("mission_id", "sequence", name="ux_runtime_v2_sequence"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    mission_id: Mapped[str] = mapped_column(
+        ForeignKey("runtime_missions_v2.id", ondelete="RESTRICT"), index=True
+    )
+    execution_id: Mapped[str] = mapped_column(String(64), index=True)
+    sequence: Mapped[int] = mapped_column(Integer)
+    event_type: Mapped[str] = mapped_column(String(80))
+    state: Mapped[str] = mapped_column(String(40), index=True)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON)
+    previous_hash: Mapped[str] = mapped_column(String(64))
+    event_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class RuntimeEvidenceV2(Base):
+    __tablename__ = "runtime_evidence_v2"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    mission_id: Mapped[str] = mapped_column(
+        ForeignKey("runtime_missions_v2.id", ondelete="RESTRICT"), index=True
+    )
+    execution_id: Mapped[str] = mapped_column(String(64), index=True)
+    skill_id: Mapped[str] = mapped_column(String(120), index=True)
+    skill_version: Mapped[str] = mapped_column(String(64))
+    contract_hash: Mapped[str] = mapped_column(String(64))
+    commit_sha: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    check_id: Mapped[str] = mapped_column(String(120), index=True)
+    exact_assertion: Mapped[str] = mapped_column(Text)
+    artifact: Mapped[str | None] = mapped_column(Text, nullable=True)
+    artifact_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    command: Mapped[str | None] = mapped_column(Text, nullable=True)
+    cwd: Mapped[str | None] = mapped_column(Text, nullable=True)
+    exit_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    executor_identity: Mapped[str] = mapped_column(String(160))
+    verifier_identity: Mapped[str] = mapped_column(String(160))
+    verification_method: Mapped[str] = mapped_column(String(120))
+    authority: Mapped[str] = mapped_column(String(40), index=True)
+    source_evidence_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 @event.listens_for(Evidence, "before_update")
 def _deny_evidence_update(*_: object) -> None:
     raise RuntimeError("Rejestr dowodów jest append-only: operacja UPDATE zabroniona")
@@ -183,6 +260,26 @@ def _deny_evidence_update(*_: object) -> None:
 @event.listens_for(Evidence, "before_delete")
 def _deny_evidence_delete(*_: object) -> None:
     raise RuntimeError("Rejestr dowodów jest append-only: operacja DELETE zabroniona")
+
+
+@event.listens_for(RuntimeExecutionEventV2, "before_update")
+def _deny_runtime_event_update(*_: object) -> None:
+    raise RuntimeError("Runtime event ledger jest append-only: operacja UPDATE zabroniona")
+
+
+@event.listens_for(RuntimeExecutionEventV2, "before_delete")
+def _deny_runtime_event_delete(*_: object) -> None:
+    raise RuntimeError("Runtime event ledger jest append-only: operacja DELETE zabroniona")
+
+
+@event.listens_for(RuntimeEvidenceV2, "before_update")
+def _deny_runtime_evidence_update(*_: object) -> None:
+    raise RuntimeError("Runtime evidence jest append-only: operacja UPDATE zabroniona")
+
+
+@event.listens_for(RuntimeEvidenceV2, "before_delete")
+def _deny_runtime_evidence_delete(*_: object) -> None:
+    raise RuntimeError("Runtime evidence jest append-only: operacja DELETE zabroniona")
 
 
 class MissionIn(BaseModel):
@@ -262,6 +359,153 @@ class RollbackRun(BaseModel):
     approval_token: str
     operation_hash: str = Field(min_length=64, max_length=64)
     actor_id: str
+
+
+class RuntimeContextV2In(BaseModel):
+    constraints: list[str] = Field(default_factory=list)
+    requirements: list[str] = Field(default_factory=list)
+    decisions: list[str] = Field(default_factory=list)
+    known_facts: dict[str, JsonValue] = Field(default_factory=dict)
+    repository: str | None = None
+    branch: str | None = None
+    commit_sha: str | None = Field(default=None, min_length=7, max_length=64)
+    budget: Budget = Field(default_factory=Budget)
+
+
+class RuntimeApprovalV2In(BaseModel):
+    token: str
+    skill_id: str
+    operation_hash: str = Field(min_length=64, max_length=64)
+    actor_id: str
+
+
+class ResolveSkillV2In(BaseModel):
+    task: str = Field(min_length=3)
+    goal: str | None = Field(default=None, min_length=3)
+    context: RuntimeContextV2In = Field(default_factory=RuntimeContextV2In)
+    environment: str = Field(default="development", min_length=2, max_length=40)
+    requested_operation: str | None = None
+
+
+class RunMissionV2In(ResolveSkillV2In):
+    approvals: list[RuntimeApprovalV2In] = Field(default_factory=list)
+
+
+@lru_cache
+def get_runtime_v2() -> RuntimeV2:
+    return RuntimeV2()
+
+
+def _runtime_context(value: ResolveSkillV2In) -> MissionContext:
+    metadata = value.context
+    return MissionContext(
+        goal=value.goal or value.task,
+        original_intent=value.task,
+        constraints=metadata.constraints,
+        requirements=metadata.requirements,
+        decisions=metadata.decisions,
+        known_facts=metadata.known_facts,
+        repository=metadata.repository,
+        branch=metadata.branch,
+        commit_sha=metadata.commit_sha,
+        budget=metadata.budget,
+    )
+
+
+def _runtime_approvals(
+    value: RunMissionV2In,
+    context: MissionContext,
+    runtime: RuntimeV2,
+    db: Session,
+) -> list[ApprovalGrant]:
+    grants = []
+    for supplied in value.approvals:
+        if supplied.skill_id not in runtime.catalog.contracts:
+            raise HTTPException(status_code=400, detail=f"Nieznany skill approval: {supplied.skill_id}")
+        if context.commit_sha is None:
+            raise HTTPException(status_code=400, detail="Runtime approval wymaga commit_sha")
+        contract = runtime.catalog[supplied.skill_id]
+        try:
+            consumed = consume_approval(
+                db,
+                ApprovalUse(
+                    token=supplied.token,
+                    action=f"skill.execute:{supplied.skill_id}",
+                    environment=value.environment,
+                    commit_sha=context.commit_sha,
+                    operation_hash=supplied.operation_hash,
+                    actor_id=supplied.actor_id,
+                ),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        grants.append(
+            ApprovalGrant(
+                approval_id=consumed.id,
+                skill_id=supplied.skill_id,
+                permission=contract.permission,
+                operation_hash=supplied.operation_hash,
+                verified_by_engine=True,
+            )
+        )
+    return grants
+
+
+def _persist_runtime_result(db: Session, result: MissionRunResult) -> None:
+    record = RuntimeMissionV2(
+        id=result.context.mission_id,
+        execution_id=result.context.execution_id,
+        state=result.state.value,
+        goal=result.context.goal,
+        original_intent=result.context.original_intent,
+        context=result.context.model_dump(mode="json"),
+        resolution=result.resolution.model_dump(mode="json"),
+        graph=result.graph.model_dump(mode="json") if result.graph else None,
+        completion_checks=result.completion_checks,
+    )
+    db.add(record)
+    db.flush()
+    for event_item in result.events:
+        db.add(
+            RuntimeExecutionEventV2(
+                id=event_item.event_id,
+                mission_id=event_item.mission_id,
+                execution_id=event_item.execution_id,
+                sequence=event_item.sequence,
+                event_type=event_item.event_type,
+                state=event_item.state.value,
+                payload=event_item.payload,
+                previous_hash=event_item.previous_hash,
+                event_hash=event_item.event_hash,
+                created_at=event_item.created_at,
+            )
+        )
+    for evidence_item in result.evidence:
+        db.add(
+            RuntimeEvidenceV2(
+                id=evidence_item.evidence_id,
+                mission_id=evidence_item.mission_id,
+                execution_id=evidence_item.execution_id,
+                skill_id=evidence_item.skill_id,
+                skill_version=evidence_item.skill_version,
+                contract_hash=evidence_item.contract_hash,
+                commit_sha=evidence_item.commit_sha,
+                check_id=evidence_item.check_id,
+                exact_assertion=evidence_item.exact_assertion,
+                artifact=evidence_item.artifact,
+                artifact_sha256=evidence_item.artifact_sha256,
+                command=evidence_item.command,
+                cwd=evidence_item.cwd,
+                exit_code=evidence_item.exit_code,
+                executor_identity=evidence_item.executor_identity,
+                verifier_identity=evidence_item.verifier_identity,
+                verification_method=evidence_item.verification_method,
+                authority=evidence_item.authority.value,
+                source_evidence_id=evidence_item.source_evidence_id,
+                created_at=evidence_item.created_at,
+            )
+        )
+    db.commit()
 
 
 def resolve_permission(value: PermissionIn) -> dict[str, Any]:
@@ -702,6 +946,121 @@ def permission(value: PermissionIn) -> dict[str, Any]:
     return resolve_permission(value)
 
 
+def _runtime_or_500() -> RuntimeV2:
+    try:
+        return get_runtime_v2()
+    except RuntimeV2Error as exc:
+        raise HTTPException(status_code=500, detail=f"Runtime v2 jest niepoprawny: {exc}") from exc
+
+
+@app.post(
+    "/api/v2/skills/resolve",
+    dependencies=protected,
+    operation_id="resolveSkillV2",
+    summary="Rozstrzygnij natural-language intent do skillsów v2",
+)
+def resolve_skill_v2(value: ResolveSkillV2In) -> dict[str, Any]:
+    runtime = _runtime_or_500()
+    context = _runtime_context(value)
+    result = runtime.resolve(
+        value.task,
+        context,
+        environment=value.environment,
+        requested_operation=value.requested_operation,
+    )
+    return result.model_dump(mode="json")
+
+
+@app.post(
+    "/api/v2/missions/run",
+    dependencies=protected,
+    status_code=201,
+    operation_id="runMissionV2",
+    summary="Uruchom hierarchiczną misję Runtime v2",
+)
+def run_mission_v2(value: RunMissionV2In, db: Session = Depends(get_db)) -> dict[str, Any]:
+    runtime = _runtime_or_500()
+    context = _runtime_context(value)
+    context.approvals = _runtime_approvals(value, context, runtime, db)
+    result = runtime.run(
+        context,
+        environment=value.environment,
+        requested_operation=value.requested_operation,
+    )
+    _persist_runtime_result(db, result)
+    return result.model_dump(mode="json")
+
+
+@app.get(
+    "/api/v2/missions/{mission_id}",
+    dependencies=protected,
+    operation_id="getMissionV2",
+    summary="Pobierz snapshot i immutable events misji v2",
+)
+def get_mission_v2(mission_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
+    item = db.get(RuntimeMissionV2, mission_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Nie znaleziono misji Runtime v2")
+    events = db.scalars(
+        select(RuntimeExecutionEventV2)
+        .where(RuntimeExecutionEventV2.mission_id == mission_id)
+        .order_by(RuntimeExecutionEventV2.sequence)
+    ).all()
+    evidence = db.scalars(
+        select(RuntimeEvidenceV2)
+        .where(RuntimeEvidenceV2.mission_id == mission_id)
+        .order_by(RuntimeEvidenceV2.created_at)
+    ).all()
+    return {
+        "mission_id": item.id,
+        "execution_id": item.execution_id,
+        "state": item.state,
+        "goal": item.goal,
+        "original_intent": item.original_intent,
+        "context": item.context,
+        "resolution": item.resolution,
+        "graph": item.graph,
+        "completion_checks": item.completion_checks,
+        "events": [
+            {
+                "event_id": event_item.id,
+                "sequence": event_item.sequence,
+                "event_type": event_item.event_type,
+                "state": event_item.state,
+                "payload": event_item.payload,
+                "previous_hash": event_item.previous_hash,
+                "event_hash": event_item.event_hash,
+                "created_at": event_item.created_at,
+            }
+            for event_item in events
+        ],
+        "evidence": [
+            {
+                "evidence_id": evidence_item.id,
+                "execution_id": evidence_item.execution_id,
+                "skill_id": evidence_item.skill_id,
+                "skill_version": evidence_item.skill_version,
+                "contract_hash": evidence_item.contract_hash,
+                "commit_sha": evidence_item.commit_sha,
+                "check_id": evidence_item.check_id,
+                "exact_assertion": evidence_item.exact_assertion,
+                "artifact": evidence_item.artifact,
+                "artifact_sha256": evidence_item.artifact_sha256,
+                "command": evidence_item.command,
+                "cwd": evidence_item.cwd,
+                "exit_code": evidence_item.exit_code,
+                "executor_identity": evidence_item.executor_identity,
+                "verifier_identity": evidence_item.verifier_identity,
+                "verification_method": evidence_item.verification_method,
+                "authority": evidence_item.authority,
+                "source_evidence_id": evidence_item.source_evidence_id,
+                "created_at": evidence_item.created_at,
+            }
+            for evidence_item in evidence
+        ],
+    }
+
+
 @app.get(
     "/api/v1/missions",
     dependencies=protected,
@@ -918,17 +1277,23 @@ def plan_rollback(value: RollbackPlan, db: Session = Depends(get_db)) -> dict[st
 
 
 @app.post(
-    "/api/v1/rollbacks/execute",
+    "/api/v1/rollbacks/authorize",
     dependencies=protected,
-    operation_id="executeRollback",
-    summary="Wykonaj zatwierdzony rollback",
+    operation_id="authorizeRollback",
+    summary="Autoryzuj plan rollbacku bez deklarowania wykonania",
 )
-def execute_rollback(value: RollbackRun, db: Session = Depends(get_db)) -> dict[str, Any]:
+def authorize_rollback(value: RollbackRun, db: Session = Depends(get_db)) -> dict[str, Any]:
     item = db.get(Rollback, value.rollback_id)
     if not item:
         raise HTTPException(status_code=404, detail="Nie znaleziono rollbacku")
-    if item.status == "COMPLETED":
-        return {"id": item.id, "status": item.status, "duplicate": True}
+    if item.status == "AUTHORIZED":
+        return {
+            "id": item.id,
+            "status": item.status,
+            "duplicate": True,
+            "execution_performed": False,
+            "verification_status": "NOT_VERIFIED",
+        }
     try:
         consume_approval(
             db,
@@ -943,11 +1308,39 @@ def execute_rollback(value: RollbackRun, db: Session = Depends(get_db)) -> dict[
         )
     except ValueError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
-    item.status = "COMPLETED"
-    item.completed_at = utcnow()
+    item.status = "AUTHORIZED"
     db.commit()
     db.refresh(item)
-    return {"id": item.id, "status": item.status, "duplicate": False}
+    return {
+        "id": item.id,
+        "status": item.status,
+        "duplicate": False,
+        "execution_performed": False,
+        "verification_status": "NOT_VERIFIED",
+    }
+
+
+@app.post(
+    "/api/v1/rollbacks/execute",
+    dependencies=protected,
+    deprecated=True,
+    operation_id="executeRollbackLegacy",
+    summary="Odrzuć legacy żądanie wykonania bez typed executora",
+)
+def execute_rollback_legacy(value: RollbackRun, db: Session = Depends(get_db)) -> Response:
+    item = db.get(Rollback, value.rollback_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Nie znaleziono rollbacku")
+    raise HTTPException(
+        status_code=409,
+        detail={
+            "code": "ROLLBACK_EXECUTOR_UNAVAILABLE",
+            "status": item.status,
+            "execution_performed": False,
+            "verification_status": "NOT_VERIFIED",
+            "next_endpoint": "/api/v1/rollbacks/authorize",
+        },
+    )
 
 
 @app.get(

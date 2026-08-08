@@ -2,6 +2,14 @@
 
 Backend zachowuje istniejące endpointy misji, evidence, scorecardu, approval i rollbacku oraz udostępnia bezpieczne kontrakty dystrybucji pod `/api/v1`.
 
+## Hierarchiczny Runtime v2
+
+- `POST /api/v2/skills/resolve` przyjmuje natural-language task i opcjonalny kontekst; zwraca ranking, confidence, capability path, zależności, konflikty, precedence, effective permission, uzasadnienie i jawne `abstain`;
+- `POST /api/v2/missions/run` rozwiązuje intent, kompiluje graf i steruje wykonaniem bez `skill_ids` od callera;
+- `GET /api/v2/missions/{mission_id}` zwraca snapshot misji, immutable execution events i evidence v2.
+
+`ABSTAIN`, brak executora, pytanie do użytkownika i brak approvalu są wynikiem fail-closed, nie błędem wymuszającym wybór skilla. Kontrakt oraz state machine są zablokowane w `docs/ARCHITECTURE_LOCK_RUNTIME_V2.md`.
+
 ## Uwierzytelnienie
 
 Poza `/health` i `/openapi.json` endpointy wymagają nagłówka `Authorization: Bearer <klucz>`. Klucz jest porównywany w stałym czasie. `GET /api/v1/auth/status` potwierdza aktora bez ujawniania sekretu.
@@ -27,6 +35,14 @@ Poza `/health` i `/openapi.json` endpointy wymagają nagłówka `Authorization: 
 - `GET /api/v1/updates` zwraca katalog najnowszych wersji albo porównuje konkretną instalację.
 
 Endpoint planowania nie zapisuje plików i nie wykonuje skryptów ze skilla. Faktyczną instalację wykona lokalny instalator z adapterem runtime’u w Checkpoincie 3.
+
+## Rollback truth
+
+- `POST /api/v1/rollbacks/plan` tworzy plan;
+- `POST /api/v1/rollbacks/authorize` zużywa związany approval i ustawia wyłącznie `AUTHORIZED`; odpowiedź zawsze zawiera `execution_performed=false` i `verification_status=NOT_VERIFIED`;
+- legacy `POST /api/v1/rollbacks/execute` zwraca `409 ROLLBACK_EXECUTOR_UNAVAILABLE` i nie zużywa approvalu.
+
+Nie istnieje jeszcze produkcyjny typed executor dla typów rollbacku. API nie zapisuje `COMPLETED`, dopóki operacja oraz postcondition nie zostaną faktycznie wykonane i zweryfikowane.
 
 ## Błędy
 

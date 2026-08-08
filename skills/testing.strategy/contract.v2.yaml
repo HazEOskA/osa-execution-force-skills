@@ -1,0 +1,71 @@
+schema_version: "2.0"
+skill_id: testing.strategy
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.quality.testing]
+positive_triggers:
+  - id: testing-intent
+    phrases: [test strategy, testing strategy, strategia testów, strategia testowania, plan testów]
+    any_terms: [test, testy, pytest, coverage, regresja]
+    weight: 4.0
+negative_triggers:
+  - id: production-only
+    phrases: [deploy production only, tylko wdrożenie produkcyjne]
+    weight: 4.0
+prerequisites: []
+required_context: [goal, requirements, constraints, repository, branch, commit_sha]
+inputs:
+  - name: requirements
+    type: array
+    required: true
+    description: Jawne wymagania i kryteria akceptacji misji.
+outputs:
+  - name: test_strategy
+    type: object
+    required: true
+    description: Warstwy, exact checks, negatywne ścieżki i stop rule.
+allowed_tools: [tests.run, evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence:
+  - relation: before
+    target_skill: audit.anti-shortcut
+required_companion_skills: [audit.anti-shortcut]
+optional_companion_skills: [ci.quality-gates]
+invariants:
+  - id: requirements-mapped
+    description: Każde jawne wymaganie występuje w strategii.
+    context_path: requirements
+  - id: deterministic-first
+    description: Deterministyczny check ma pierwszeństwo przed LLM judge.
+stop_conditions:
+  - id: missing-requirements
+    description: Brak wymagań wymusza ASK_USER.
+    context_path: requirements
+  - id: unverifiable-environment
+    description: Brak wymaganego środowiska pozostawia claim UNKNOWN.
+failure_modes:
+  - code: MISSING_REQUIREMENTS
+    description: Brak testowalnych wymagań.
+    transition: ASK_USER
+    recoverable: true
+  - code: EVIDENCE_REJECTED
+    description: Engine odrzucił dowód lub exact assertion.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: testing.strategy.complete
+    exact_assertion: Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [test_strategy]
+    required_fields: [artifact, artifact_sha256]
+allowed_transitions: [NEXT_SKILL, ASK_USER, DEBUG, REPLAN, ABORT]
+completion_criteria:
+  - check_id: testing.strategy.complete
+    exact_assertion: Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_evals.py
+context_write_paths: [add_decisions, merge_known_facts]

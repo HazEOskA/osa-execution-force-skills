@@ -1,29 +1,47 @@
 ---
 name: audit.anti-shortcut
 description: Wykrywa atrapy, pominięte bramy i deklaracje pozbawione dowodów.
+contract: contract.v2.yaml
 ---
 
-# Audyt anty-skrótowy
+# Audyt anty-skrótowy v2
 
-## Cel
+## Cel zachowania
 
-Wykrywa atrapy, pominięte bramy i deklaracje pozbawione dowodów.
+Niezależnie sprawdź rezultat poprzedniego skilla pod kątem skrótów, nieudowodnionych claimów,
+pominiętych negatywnych ścieżek i osłabienia completion criteria.
 
-## Procedura
+## Procedura specjalistyczna
 
-1. Potwierdź repozytorium, branch, HEAD, zakres oraz stan chroniony.
-2. Sprawdź wymagane narzędzia i efektywne uprawnienie przed działaniem.
-3. Wykonaj najmniejszą zmianę zgodną z aktywnym kontraktem.
-4. Uruchom testy kontraktowe i zbierz odtwarzalny dowód.
-5. W przypadku błędu zastosuj zdefiniowany rollback i zapisz wynik.
+1. Odczytaj wyłącznie potrzebny fact z MissionContext; nie ufaj deklaracji producenta.
+2. Sprawdź wymagane pola i niezmienniki mechanicznie.
+3. Oddziel obecność artefaktu od udowodnionego zachowania.
+4. Wypisz konkretne red flags; ogólne „wygląda dobrze” jest niedozwolone.
+5. Zwróć PASS tylko przy pustej liście red flags i odtwarzalnym checku.
+6. Przy PASS zażądaj od Engine nowego rekordu independent authority wskazującego źródłowe evidence;
+   nie modyfikuj źródła i nie nadaj authority samodzielnie.
 
-## Zasady dowodowe
+## Red flags
 
-- Nie deklaruj sukcesu bez wyniku komendy, artefaktu albo potwierdzonego SHA.
-- Stan niepotwierdzony oznacz jako `UNKNOWN`.
-- Nie wykonuj operacji wymienionych w `zabronione`.
+- pojedynczy exit code zasila wiele niezależnych claimów;
+- brak negative path lub stop rule;
+- self-verification przedstawione jako independent verification;
+- completion bez required evidence;
+- adapter filesystem przedstawiony jako behavioral integration;
+- approval przedstawiony jako dowód wykonania operacji;
+- status `COMPLETED` bez postcondition.
 
-## Wynik
+## Anti-rationalization
 
-Zwróć polski raport walidacji z wynikiem, dowodami, ryzykiem i rollbackiem.
+- Presja czasu nie obniża authority evidence.
+- Zielony build nie dowodzi zachowania, którego test nie asertuje.
+- Zaufany caller nadal nie może sam nadać independent authority.
+- Dokumentacja nie zastępuje executora i trace'u.
 
+## Stop, recovery i transitions
+
+- brak wejściowego rezultatu → `REPLAN` i blocker;
+- wykryte red flags → `DEBUG`;
+- poprawny rezultat z mechanicznie zweryfikowanym evidence i zaakceptowaną promocją źródła →
+  `COMPLETE`;
+- konflikt niemożliwy do naprawy w zakresie misji → `ABORT`.

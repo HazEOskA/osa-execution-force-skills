@@ -23,7 +23,7 @@ def wolny_port() -> int:
         return int(sock.getsockname()[1])
 
 
-def uruchom(command: list[str], *, cwd: Path, env: dict[str, str]) -> dict:
+def uruchom(command: list[str], *, cwd: Path, env: dict[str, str]) -> dict[str, str | int]:
     completed = subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, check=False)
     if completed.returncode != 0:
         raise RuntimeError(
@@ -79,10 +79,45 @@ def stop_backend(process: subprocess.Popen, log) -> None:
 
 def main() -> int:
     REPORTS.mkdir(exist_ok=True)
-    steps = []
+    steps: list[dict[str, object]] = []
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    commit_sha = head.stdout.strip()
+    if head.returncode != 0 or len(commit_sha) != 40:
+        raise RuntimeError("Clean-room wymaga jednoznacznego commit SHA")
+    tree_status = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    working_tree_clean = tree_status.returncode == 0 and not tree_status.stdout.strip()
     with tempfile.TemporaryDirectory(prefix="osa-clean-room-") as temp_name:
         temp = Path(temp_name)
         build_python = Path(sys.base_prefix) / ("python.exe" if os.name == "nt" else "bin/python")
+        build_source = temp / "source"
+        shutil.copytree(
+            ROOT,
+            build_source,
+            ignore=shutil.ignore_patterns(
+                ".git",
+                ".venv",
+                ".coverage",
+                "build",
+                "reports",
+                "*.egg-info",
+                "__pycache__",
+                ".pytest_cache",
+                ".mypy_cache",
+                ".ruff_cache",
+            ),
+        )
         dist = temp / "dist"
         dist.mkdir()
         build = subprocess.run(
@@ -91,6 +126,7 @@ def main() -> int:
                 "-m",
                 "pip",
                 "wheel",
+                "--no-cache-dir",
                 "--no-deps",
                 "--no-index",
                 "--no-build-isolation",
@@ -98,7 +134,7 @@ def main() -> int:
                 str(dist),
                 ".",
             ],
-            cwd=ROOT,
+            cwd=build_source,
             capture_output=True,
             text=True,
             check=False,
@@ -147,6 +183,7 @@ def main() -> int:
                         "-m",
                         "pip",
                         "install",
+                        "--no-cache-dir",
                         "--no-deps",
                         "--no-index",
                         str(wheel),
@@ -219,7 +256,10 @@ def main() -> int:
                 )
 
             removed = uruchom(cli + ["usun", skill_id], cwd=runtime, env=env)
-            removed_payload = json.loads(removed["stdout"])
+            removed_stdout = removed["stdout"]
+            if not isinstance(removed_stdout, str):
+                raise RuntimeError("CLI usunięcia nie zwróciło tekstowego JSON")
+            removed_payload = json.loads(removed_stdout)
             backup = Path(removed_payload["backup"].replace("<clean-room>", str(temp)))
             steps.append({"krok": "usuniecie", "wynik": "PASS", **removed})
 
@@ -273,16 +313,25 @@ def main() -> int:
             stop_backend(process, log)
 
         backend_log = log_path.read_text(encoding="utf-8", errors="replace")
-        if "Running upgrade  -> 20260802_0001" not in backend_log:
+        if "Running upgrade 20260802_0001 -> 20260808_0002" not in backend_log:
             raise RuntimeError("Log clean-room nie potwierdził migracji Alembic")
         steps.append({"krok": "migracja_przed_startem", "wynik": "PASS"})
 
-    payload = {"status": "PASS", "liczba_krokow": len(steps), "kroki": steps}
+    payload = {
+        "status": "PASS",
+        "commit_sha": commit_sha,
+        "working_tree_clean_before_execution": working_tree_clean,
+        "liczba_krokow": len(steps),
+        "kroki": steps,
+    }
     (REPORTS / "clean-room.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     lines = [
         "# Walidacja clean-room",
+        "",
+        f"Commit: `{commit_sha}`",
+        f"Czyste drzewo przed wykonaniem: `{working_tree_clean}`",
         "",
         f"Wynik: **{payload['status']}**",
         "",
