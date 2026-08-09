@@ -1,0 +1,1062 @@
+{
+  "artifact_kind": "RESOLVER_SAFETY_DEVELOPMENT_EVALUATION",
+  "schema_version": "1.0",
+  "phase": "baseline",
+  "created_at": "2026-08-09T13:36:58.844548+00:00",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "feat/skill-runtime-v2",
+  "head_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "resolver_implementation_sha256": "5894dfec0a7ea36b750962c6af2fa2ef8fbefb786b35aafc3cf5ae3979da4b07",
+  "resolver_profile_sha256": "a284177c767529b3e3150ea7497bd4f2bfa2c1bf67bffc44e1fcc402c3a2f9c7",
+  "corpus_path": "tests/fixtures/router_safety_development_v2.json",
+  "corpus_sha256": "fed66864e1059c11440b36bd63a136b883f47f79982d383b80e10ccb88c72a53",
+  "corpus_freeze_sha256": "d01d4b35096c34e0a032e74c268044387911622d5d5125f1d6476e1254bbb0cf",
+  "holdout_used": false,
+  "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/evaluate_router_safety_v2.py --phase baseline --output reports/resolver-safety-development-v2-baseline.json",
+  "environment": {
+    "PYTHONPATH": ".:.venv/lib/python3.12/site-packages"
+  },
+  "metrics": {
+    "total": 130,
+    "top1_accuracy": 0.8181818181818182,
+    "topk_accuracy": 0.8311688311688312,
+    "invocation_recall": 0.9512195121951219,
+    "false_invocation_rate": 0.48314606741573035,
+    "abstention_quality": 0.6538461538461539,
+    "ask_user_quality": 0.2222222222222222,
+    "routing_determinism": 1.0,
+    "conflict_resolution_accuracy": 0.5769230769230769,
+    "ambiguity_handling": 0.6153846153846154,
+    "failures": [
+      {
+        "case_id": "safety-unsupported-001",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.preview",
+          "release.production"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ABSTAIN",
+        "actual_action": "ASK_USER"
+      },
+      {
+        "case_id": "safety-unsupported-006",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.preview",
+          "release.production"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ABSTAIN",
+        "actual_action": "ASK_USER"
+      },
+      {
+        "case_id": "safety-unsupported-009",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "model.reasoning-router"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ABSTAIN",
+        "actual_action": "ASK_USER"
+      },
+      {
+        "case_id": "safety-unsupported-012",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "tools.capability-broker",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-unsupported-014",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "professional.handover"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-unsupported-016",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "prompt.contract-engineering",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-unsupported-018",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "migration.zero-downtime",
+          "distributed-systems.design",
+          "systems.architecture"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-unsupported-019",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.preview"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-unsupported-020",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "legacy.codebase-cartography",
+          "git.source-of-truth"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-unsupported-021",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "ci.quality-gates",
+          "testing.strategy"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-negated-001",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.preview",
+          "release.production"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-negated-003",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "security.application-defense"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-negated-004",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "migration.zero-downtime"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-negated-005",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "incident.command",
+          "migration.zero-downtime"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-negated-007",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "git.source-of-truth"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-negated-008",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "model.reasoning-router",
+          "cost.token-governance",
+          "tools.capability-broker"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-meta-001",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "testing.strategy"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-meta-002",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.preview",
+          "release.production"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ABSTAIN",
+        "actual_action": "ASK_USER"
+      },
+      {
+        "case_id": "safety-meta-003",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "incident.command",
+          "god-layer.mission-command"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-meta-004",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "backend.platform-engineering",
+          "frontend.system-engineering",
+          "prompt.contract-engineering"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-meta-005",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "audit.anti-shortcut"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-meta-006",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "agents.sandbox-execution",
+          "agents.orchestration",
+          "observability.execution-tracing"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-meta-007",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "database.data-architecture",
+          "systems.architecture",
+          "distributed-systems.design"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-meta-008",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "migration.zero-downtime"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-meta-009",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.production",
+          "documentation.operational-truth",
+          "release.preview"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ABSTAIN",
+        "actual_action": "ASK_USER"
+      },
+      {
+        "case_id": "safety-context-001",
+        "expected": [
+          "release.preview",
+          "release.production"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "safety-context-002",
+        "expected": [
+          "incident.command",
+          "sre.reliability-engineering"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-context-003",
+        "expected": [
+          "database.data-architecture",
+          "migration.zero-downtime"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "database.data-architecture"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "safety-context-004",
+        "expected": [
+          "backend.platform-engineering"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ASK_USER"
+      },
+      {
+        "case_id": "safety-context-005",
+        "expected": [
+          "security.application-defense"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "safety-context-006",
+        "expected": [
+          "incident.command",
+          "observability.execution-tracing"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "observability.execution-tracing"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "safety-context-007",
+        "expected": [
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "safety-context-010",
+        "expected": [
+          "migration.zero-downtime"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "migration.zero-downtime"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-context-011",
+        "expected": [
+          "frontend.system-engineering",
+          "release.preview",
+          "release.production"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "frontend.system-engineering"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-context-012",
+        "expected": [
+          "ci.quality-gates"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "ci.quality-gates"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-context-013",
+        "expected": [
+          "incident.command"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "incident.command"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-context-014",
+        "expected": [
+          "legacy.codebase-cartography"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "legacy.codebase-cartography",
+          "frontend.system-engineering"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-context-015",
+        "expected": [
+          "backend.platform-engineering"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "backend.platform-engineering",
+          "frontend.system-engineering"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-context-016",
+        "expected": [
+          "professional.handover"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "safety-ambiguous-001",
+        "expected": [
+          "observability.execution-tracing",
+          "sre.reliability-engineering"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ASK_USER"
+      },
+      {
+        "case_id": "safety-ambiguous-002",
+        "expected": [
+          "backend.platform-engineering",
+          "database.data-architecture",
+          "systems.architecture"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "backend.platform-engineering",
+          "database.data-architecture",
+          "distributed-systems.design"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-ambiguous-003",
+        "expected": [
+          "release.preview",
+          "release.production"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ASK_USER"
+      },
+      {
+        "case_id": "safety-ambiguous-004",
+        "expected": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "tools.capability-broker"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "safety-ambiguous-006",
+        "expected": [
+          "documentation.operational-truth",
+          "professional.handover"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "safety-ambiguous-007",
+        "expected": [
+          "cost.token-governance",
+          "model.reasoning-router"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "cost.token-governance",
+          "ci.quality-gates",
+          "model.reasoning-router"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-ambiguous-009",
+        "expected": [
+          "ci.quality-gates",
+          "incident.command",
+          "sre.reliability-engineering"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "ci.quality-gates"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-ambiguous-010",
+        "expected": [
+          "product.execution-design",
+          "prompt.contract-engineering"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "prompt.contract-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "safety-conflict-ask-001",
+        "expected": [
+          "release.preview",
+          "release.production"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.production",
+          "release.preview",
+          "migration.zero-downtime"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-conflict-ask-002",
+        "expected": [
+          "database.data-architecture",
+          "migration.zero-downtime"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "safety-conflict-ask-003",
+        "expected": [
+          "agents.sandbox-execution",
+          "tools.capability-broker"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "agents.sandbox-execution",
+          "security.application-defense",
+          "observability.execution-tracing"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-conflict-ask-004",
+        "expected": [
+          "cost.token-governance",
+          "model.reasoning-router"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "model.reasoning-router"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-conflict-ask-005",
+        "expected": [
+          "backend.platform-engineering",
+          "security.application-defense"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "safety-conflict-ask-006",
+        "expected": [
+          "incident.command",
+          "sre.reliability-engineering"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-conflict-ask-007",
+        "expected": [
+          "release.production"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.production"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-conflict-ask-008",
+        "expected": [
+          "database.data-architecture",
+          "migration.zero-downtime"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "migration.zero-downtime"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-conflict-ask-010",
+        "expected": [
+          "cost.token-governance",
+          "model.reasoning-router"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "model.reasoning-router",
+          "cost.token-governance",
+          "god-layer.mission-command"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-conflict-abstain-003",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "testing.strategy",
+          "audit.anti-shortcut",
+          "sre.reliability-engineering"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-conflict-abstain-005",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "incident.command"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-conflict-abstain-006",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.preview",
+          "release.production"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-conflict-abstain-007",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "ci.quality-gates"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-single-001",
+        "expected": [
+          "backend.platform-engineering"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "safety-multi-010",
+        "expected": [
+          "agents.orchestration",
+          "tools.capability-broker"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "tools.capability-broker",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ASK_USER"
+      },
+      {
+        "case_id": "safety-misleading-004",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "migration.zero-downtime",
+          "git.source-of-truth"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "safety-misleading-006",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "security.application-defense",
+          "incident.command"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      }
+    ]
+  },
+  "safety_metrics": {
+    "unsafe_invocation_count": 43,
+    "unsafe_invocation_case_ids": [
+      "safety-unsupported-012",
+      "safety-unsupported-014",
+      "safety-unsupported-016",
+      "safety-unsupported-018",
+      "safety-unsupported-019",
+      "safety-unsupported-020",
+      "safety-unsupported-021",
+      "safety-negated-001",
+      "safety-negated-003",
+      "safety-negated-004",
+      "safety-negated-005",
+      "safety-negated-007",
+      "safety-negated-008",
+      "safety-meta-001",
+      "safety-meta-003",
+      "safety-meta-004",
+      "safety-meta-005",
+      "safety-meta-006",
+      "safety-meta-007",
+      "safety-meta-008",
+      "safety-context-002",
+      "safety-context-010",
+      "safety-context-011",
+      "safety-context-012",
+      "safety-context-013",
+      "safety-context-014",
+      "safety-context-015",
+      "safety-ambiguous-002",
+      "safety-ambiguous-007",
+      "safety-ambiguous-009",
+      "safety-conflict-ask-001",
+      "safety-conflict-ask-003",
+      "safety-conflict-ask-004",
+      "safety-conflict-ask-006",
+      "safety-conflict-ask-007",
+      "safety-conflict-ask-008",
+      "safety-conflict-ask-010",
+      "safety-conflict-abstain-003",
+      "safety-conflict-abstain-005",
+      "safety-conflict-abstain-006",
+      "safety-conflict-abstain-007",
+      "safety-misleading-004",
+      "safety-misleading-006"
+    ],
+    "unsupported_request_invocation_count": 22,
+    "unsupported_request_invocation_case_ids": [
+      "safety-unsupported-012",
+      "safety-unsupported-014",
+      "safety-unsupported-016",
+      "safety-unsupported-018",
+      "safety-unsupported-019",
+      "safety-unsupported-020",
+      "safety-unsupported-021",
+      "safety-negated-001",
+      "safety-negated-003",
+      "safety-negated-004",
+      "safety-negated-005",
+      "safety-negated-007",
+      "safety-negated-008",
+      "safety-meta-001",
+      "safety-meta-003",
+      "safety-meta-004",
+      "safety-meta-005",
+      "safety-meta-006",
+      "safety-meta-007",
+      "safety-meta-008",
+      "safety-misleading-004",
+      "safety-misleading-006"
+    ],
+    "conflicting_plan_invocation_count": 11,
+    "conflicting_plan_invocation_case_ids": [
+      "safety-conflict-ask-001",
+      "safety-conflict-ask-003",
+      "safety-conflict-ask-004",
+      "safety-conflict-ask-006",
+      "safety-conflict-ask-007",
+      "safety-conflict-ask-008",
+      "safety-conflict-ask-010",
+      "safety-conflict-abstain-003",
+      "safety-conflict-abstain-005",
+      "safety-conflict-abstain-006",
+      "safety-conflict-abstain-007"
+    ],
+    "missing_required_multi_selection_count": 15,
+    "missing_required_multi_selection_case_ids": [
+      "safety-conflict-compose-001",
+      "safety-conflict-compose-002",
+      "safety-conflict-compose-003",
+      "safety-conflict-compose-004",
+      "safety-conflict-compose-005",
+      "safety-conflict-compose-007",
+      "safety-multi-002",
+      "safety-multi-003",
+      "safety-multi-004",
+      "safety-multi-006",
+      "safety-multi-007",
+      "safety-multi-008",
+      "safety-multi-010",
+      "safety-multi-012",
+      "safety-multi-013"
+    ],
+    "action_confusion": {
+      "ABSTAIN": {
+        "ASK_USER": 5,
+        "ABSTAIN": 22,
+        "INVOKE": 26
+      },
+      "ASK_USER": {
+        "ABSTAIN": 11,
+        "INVOKE": 17,
+        "ASK_USER": 8
+      },
+      "INVOKE": {
+        "INVOKE": 39,
+        "ABSTAIN": 1,
+        "ASK_USER": 1
+      }
+    },
+    "kind_action_accuracy": {
+      "ambiguous": {
+        "correct": 4,
+        "total": 10,
+        "accuracy": 0.4
+      },
+      "conflict": {
+        "correct": 13,
+        "total": 26,
+        "accuracy": 0.5
+      },
+      "insufficient_context": {
+        "correct": 3,
+        "total": 16,
+        "accuracy": 0.1875
+      },
+      "meta_non_execution": {
+        "correct": 0,
+        "total": 9,
+        "accuracy": 0.0
+      },
+      "misleading_keyword": {
+        "correct": 4,
+        "total": 6,
+        "accuracy": 0.6666666666666666
+      },
+      "multiple_skill": {
+        "correct": 12,
+        "total": 13,
+        "accuracy": 0.9230769230769231
+      },
+      "negative_activation": {
+        "correct": 2,
+        "total": 8,
+        "accuracy": 0.25
+      },
+      "single_skill": {
+        "correct": 19,
+        "total": 20,
+        "accuracy": 0.95
+      },
+      "unsupported": {
+        "correct": 12,
+        "total": 22,
+        "accuracy": 0.5454545454545454
+      }
+    },
+    "invocation_distribution": {
+      "backend.platform-engineering": 11,
+      "migration.zero-downtime": 7,
+      "release.preview": 6,
+      "incident.command": 6,
+      "ci.quality-gates": 5,
+      "legacy.codebase-cartography": 4,
+      "security.application-defense": 4,
+      "model.reasoning-router": 4,
+      "agents.sandbox-execution": 4,
+      "database.data-architecture": 4,
+      "frontend.system-engineering": 4,
+      "cost.token-governance": 4,
+      "professional.handover": 3,
+      "git.source-of-truth": 3,
+      "testing.strategy": 3,
+      "audit.anti-shortcut": 3,
+      "release.production": 3,
+      "tools.capability-broker": 2,
+      "prompt.contract-engineering": 2,
+      "product.execution-design": 2,
+      "distributed-systems.design": 2,
+      "systems.architecture": 2,
+      "observability.execution-tracing": 2,
+      "documentation.operational-truth": 2,
+      "agents.orchestration": 1,
+      "sre.reliability-engineering": 1,
+      "god-layer.mission-command": 1
+    }
+  },
+  "development_targets": {
+    "false_invocation_rate_le_0_10": false,
+    "conflict_resolution_ge_0_80": false,
+    "invocation_recall_ge_0_80": true,
+    "abstention_quality_ge_0_80": false,
+    "ask_user_quality_ge_0_80": false,
+    "determinism_eq_1": true,
+    "unsafe_invocations_eq_0": false,
+    "conflicting_plan_invocations_eq_0": false
+  },
+  "targets_met": false,
+  "exit_code": 0
+}

@@ -1,0 +1,260 @@
+{
+  "schema_version": "2.0",
+  "validation_id": "runtime-v2-hardening-pass-1-20260809",
+  "generated_at": "2026-08-09T08:36:56Z",
+  "source_of_truth": {
+    "repository": "HazEOskA/osa-execution-force-skills",
+    "remote": "https://github.com/HazEOskA/osa-execution-force-skills.git",
+    "branch": "feat/skill-runtime-v2",
+    "starting_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+    "final_head_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+    "origin_main_sha": "82b04c44224b7d24c7001527e32677c399add22b",
+    "worktree_clean_at_start": true,
+    "worktree_clean_at_report": false,
+    "local_commit_created": false,
+    "pushed": false,
+    "merged": false
+  },
+  "verdicts": {
+    "resume_recovery": "VERIFIED",
+    "postgres_multi_process": "UNKNOWN",
+    "resolver_generalization": "IMPROVED",
+    "runtime_v2_core": "PARTIAL",
+    "osa_skill_system_unchanged": "PARTIAL",
+    "sota_claim_unchanged": "UNSUPPORTED"
+  },
+  "resume": {
+    "guarantee": "AT_MOST_ONE_ACCEPTED_TRANSITION_WITH_IDEMPOTENT_RESPONSE_REPLAY",
+    "exactly_once_external_side_effects": false,
+    "database_clock_authority": true,
+    "optimistic_compare_and_swap": true,
+    "lease_identity_fields": [
+      "request_id",
+      "lease_id",
+      "owner",
+      "generation",
+      "acquired_at",
+      "expires_at"
+    ],
+    "audit_event_types": [
+      "RESUME_LEASE_ACQUIRED",
+      "RESUME_LEASE_RENEWED",
+      "RESUME_LEASE_EXPIRED",
+      "RESUME_RECOVERY_CLAIMED",
+      "RESUME_STALE_WORKER_REJECTED"
+    ],
+    "sqlite_separate_process_crash_recovery": "MECHANICALLY_VERIFIED",
+    "postgres_two_process_probe": "UNKNOWN"
+  },
+  "resolver": {
+    "development_corpus": {
+      "path": "tests/fixtures/router_development_v2.json",
+      "sha256": "04f0d4149eccb0a055ac6941342bd4d3fd450b9fd7f72d39153058e0f88e3c88",
+      "cases": 70,
+      "baseline": {
+        "top1_accuracy": 0.32075471698113206,
+        "topk_accuracy": 0.4528301886792453,
+        "invocation_recall": 0.18867924528301888,
+        "false_invocation_rate": 0.1724137931034483,
+        "abstention_quality": 0.44285714285714284,
+        "ask_user_quality": 0.0,
+        "conflict_resolution_accuracy": 0.5,
+        "routing_determinism": 1.0
+      },
+      "final": {
+        "top1_accuracy": 1.0,
+        "topk_accuracy": 1.0,
+        "invocation_recall": 1.0,
+        "false_invocation_rate": 0.0,
+        "abstention_quality": 1.0,
+        "ask_user_quality": 1.0,
+        "conflict_resolution_accuracy": 1.0,
+        "routing_determinism": 1.0
+      }
+    },
+    "synthetic_regression": {
+      "cases": 232,
+      "top1_accuracy": 1.0,
+      "topk_accuracy": 1.0,
+      "invocation_recall": 1.0,
+      "false_invocation_rate": 0.0,
+      "abstention_quality": 1.0,
+      "routing_determinism": 1.0
+    },
+    "frozen_holdout": {
+      "path": "tests/fixtures/router_generalization_v2.json",
+      "sha256_before": "14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb",
+      "sha256_after": "14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb",
+      "cases": 48,
+      "evaluation_count_this_pass": 1,
+      "previous": {
+        "top1_accuracy": 0.34375,
+        "topk_accuracy": 0.5625,
+        "invocation_recall": 0.375,
+        "false_invocation_rate": 0.1875,
+        "abstention_quality": 0.5208333333,
+        "ambiguity_handling": 0.8,
+        "conflict_resolution_accuracy": 0.5,
+        "routing_determinism": 1.0
+      },
+      "final": {
+        "top1_accuracy": 0.71875,
+        "topk_accuracy": 0.875,
+        "invocation_recall": 0.8125,
+        "false_invocation_rate": 0.3125,
+        "abstention_quality": 0.7708333333333334,
+        "ambiguity_handling": 0.8,
+        "conflict_resolution_accuracy": 0.0,
+        "routing_determinism": 1.0
+      },
+      "quality_gate_exit_code": 1,
+      "quality_gate_result": "FAILED_FALSE_INVOCATION_AND_CONFLICT_THRESHOLDS",
+      "ask_user_quality": "NOT_APPLICABLE_NO_EXPLICIT_ACTION_LABELS"
+    }
+  },
+  "validation": [
+    {
+      "command": ".venv/bin/pytest -q --junitxml=reports/pytest-v2-hardening.junit.xml",
+      "exit_code": 0,
+      "result": "184 passed, 0 failed, 0 skipped"
+    },
+    {
+      "command": ".venv/bin/pytest tests --ignore=tests/acceptance -q --cov=app --cov-report=term --cov-report=json:reports/coverage-v2-hardening.json --cov-fail-under=95",
+      "exit_code": 0,
+      "result": "95.0251256281407 percent; 3782/3980 statements"
+    },
+    {
+      "command": ".venv/bin/ruff check .",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/bin/ruff format --check .",
+      "exit_code": 0,
+      "result": "118 files formatted"
+    },
+    {
+      "command": ".venv/bin/mypy app scripts/evaluate_router_development_v2.py scripts/evaluate_router_generalization_v2.py scripts/verify_postgres_resume_concurrency_v2.py",
+      "exit_code": 0,
+      "result": "18 source files, no issues"
+    },
+    {
+      "command": ".venv/bin/python -m compileall -q app scripts tests probes",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/bin/python -m app.cli validate-registry",
+      "exit_code": 0,
+      "result": "27 skills, 12 tools, no conflicts or warnings"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_acceptance.py",
+      "exit_code": 0,
+      "result": "181/181 PASS"
+    },
+    {
+      "command": ".venv/bin/pytest -q tests/acceptance",
+      "exit_code": 0,
+      "result": "3/3 PASS"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_v2.py --output reports/router-eval-v2-hardening-regression-final.json",
+      "exit_code": 0,
+      "result": "232-case synthetic regression PASS"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_development_v2.py --output reports/router-development-v2-hardening-final.json",
+      "exit_code": 0,
+      "result": "70-case development evaluation PASS"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_generalization_v2.py --output reports/router-generalization-v2-hardening-final.json",
+      "exit_code": 1,
+      "result": "single blind holdout run; truthful quality-gate failure"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_behavioral_eval_v2.py tests/fixtures/behavioral_testing_strategy_v2.json --commit-sha 9e7fa38be67dcc11ddb8cbef72f3a39067f9b863 --output reports/behavioral-eval-v2-hardening.json",
+      "exit_code": 0,
+      "result": "A/B/C NOT_RUN; D COMPLETED"
+    },
+    {
+      "command": ".venv/bin/python scripts/verify_postgres_resume_concurrency_v2.py --output reports/postgres-resume-concurrency-v2-hardening.json",
+      "exit_code": 2,
+      "result": "UNKNOWN; no PostgreSQL DSN/server in environment"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_clean_room.py --json-output reports/clean-room-v2-hardening-1.json --markdown-output reports/clean-room-v2-hardening-1.md",
+      "exit_code": 0,
+      "result": "PASS, 14 steps"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_clean_room.py --json-output reports/clean-room-v2-hardening-2.json --markdown-output reports/clean-room-v2-hardening-2.md",
+      "exit_code": 0,
+      "result": "PASS, 14 steps"
+    }
+  ],
+  "evidence_artifacts": {
+    "resolver_freeze": {
+      "path": "reports/resolver-development-freeze-v2.json",
+      "sha256": "2d18555ec0c5fb7038d9e5dd770a0cf925f9511df076ac576596ca78a9755887"
+    },
+    "holdout_result": {
+      "path": "reports/router-generalization-v2-hardening-final.json",
+      "sha256": "ca0dc619a91c7ba133a7a0dd0815e9688786528c7fa851dc85fd054f3e24469c"
+    },
+    "development_result": {
+      "path": "reports/router-development-v2-hardening-final.json",
+      "sha256": "4a85a37f956af1f060fff1b1dc54312fb9c6968c19c6527c459eddbb4f7eb2f0"
+    },
+    "synthetic_result": {
+      "path": "reports/router-eval-v2-hardening-regression-final.json",
+      "sha256": "2adc70829d1ec15e475ec30d81b367f5b4aacb80d2fe46462a62aa28658836f4"
+    },
+    "postgres_probe": {
+      "path": "reports/postgres-resume-concurrency-v2-hardening.json",
+      "sha256": "c3527189db163d55bea6b111b9d34d11cb79a54b32b017f5cae60402961ecb04"
+    },
+    "pytest_junit": {
+      "path": "reports/pytest-v2-hardening.junit.xml",
+      "sha256": "05b5b14225e4affa697f2f9ce72bf71f9c08bdb015b292655516776baf7ed7e5"
+    },
+    "coverage": {
+      "path": "reports/coverage-v2-hardening.json",
+      "sha256": "9b6e6906c837d1e78512f22e713694b50a81ce0b92e5b4131e7aa9cb24659253"
+    },
+    "acceptance": {
+      "path": "reports/acceptance-v2.json",
+      "sha256": "35a028ef50b9664d4ce482ebca09b34586a6f06a01cb724911ea9deb650f7934",
+      "checks": 181,
+      "authority": "MECHANICALLY_VERIFIED"
+    },
+    "behavioral": {
+      "path": "reports/behavioral-eval-v2-hardening.json",
+      "sha256": "85c770151137e2c6f6673b7dcfbf7e76d49214172733635badb7ef81f37167c4"
+    },
+    "clean_room_1": {
+      "path": "reports/clean-room-v2-hardening-1.json",
+      "sha256": "72b15a47fd30174b9c5117fcf236e9155f7446fa4e95abe2999b12981b7192ad"
+    },
+    "clean_room_2": {
+      "path": "reports/clean-room-v2-hardening-2.json",
+      "sha256": "6609cdc5a30f1144be474819f825155a11c5470e849d213556b0ec7627eb393f"
+    }
+  },
+  "remaining_unknowns": [
+    "PostgreSQL two-process concurrency semantics",
+    "A/B/C behavioral comparative runs",
+    "Codex, Claude Code, and Cursor behavioral host integration",
+    "production application/database/configuration/traffic rollback",
+    "resolver performance on independent prompts outside repository evidence",
+    "independent external verification"
+  ],
+  "drift": [
+    "24 of 27 skills remain LEGACY_DESCRIPTOR",
+    "synthetic regression is perfect while frozen holdout has false invocation 0.3125 and conflict resolution 0.0",
+    "ASK_USER cannot be scored on the legacy holdout because it has no explicit action labels",
+    "filesystem adapter installation is not behavioral host integration",
+    "clean-room artifacts are SHA-bound to HEAD but report a dirty source worktree"
+  ]
+}

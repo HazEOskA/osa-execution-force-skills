@@ -1,0 +1,175 @@
+{
+  "total": 232,
+  "top1_accuracy": 0.9947916666666666,
+  "topk_accuracy": 1.0,
+  "invocation_recall": 0.9947916666666666,
+  "false_invocation_rate": 0.0,
+  "abstention_quality": 0.9956896551724138,
+  "ask_user_quality": 0.2,
+  "routing_determinism": 1.0,
+  "conflict_resolution_accuracy": 1.0,
+  "ambiguity_handling": 1.0,
+  "failures": [
+    {
+      "case_id": "positive-testing.strategy-5",
+      "expected": [
+        "testing.strategy"
+      ],
+      "expected_abstain": false,
+      "actual_top3": [
+        "testing.strategy"
+      ],
+      "actual_abstain": true,
+      "expected_action": "INVOKE",
+      "actual_action": "ASK_USER"
+    },
+    {
+      "case_id": "ambiguous-3",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "ambiguous-4",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [
+        "backend.platform-engineering",
+        "frontend.system-engineering",
+        "prompt.contract-engineering"
+      ],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "ambiguous-6",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "ambiguous-7",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "ambiguous-8",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "ambiguous-9",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "ambiguous-10",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "insufficient-1",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "insufficient-2",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "insufficient-4",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "insufficient-5",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "insufficient-6",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "insufficient-7",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "insufficient-8",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "insufficient-9",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    },
+    {
+      "case_id": "insufficient-10",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ASK_USER",
+      "actual_action": "ABSTAIN"
+    }
+  ]
+}

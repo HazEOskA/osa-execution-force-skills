@@ -4,8 +4,10 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 from collections.abc import Generator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -55,14 +57,23 @@ from app.registry_compiler import zbuduj_pakiet as zbuduj_pakiet_skilla
 from app.runtime_v2.contracts import (
     ApprovalGrant,
     Budget,
+    EvidenceAuthority,
+    ExecutionEvent,
     JsonValue,
     MissionContext,
     MissionResumeCommand,
     MissionRunResult,
+    MissionState,
     ResumeInputKind,
     UserResponseInput,
+    VerifiedEvidence,
 )
-from app.runtime_v2.engine import RuntimeV2, RuntimeV2Error, StateTransitionError
+from app.runtime_v2.engine import (
+    PreparedMissionResume,
+    RuntimeV2,
+    RuntimeV2Error,
+    StateTransitionError,
+)
 from app.security import SecurityMiddleware
 
 __all__ = ["RegistryError", "compile_registry"]
@@ -70,6 +81,7 @@ __all__ = ["RegistryError", "compile_registry"]
 Permission = Literal["GREEN", "YELLOW", "RED", "BLACK"]
 MissionStatus = Literal["PLANNED", "ACTIVE", "COMPLETED", "BLOCKED", "FAILED"]
 PERMISSION_RANK = {"GREEN": 0, "YELLOW": 1, "RED": 2, "BLACK": 3}
+WORKER_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:@/-]{0,127}$")
 
 
 class Settings(BaseSettings):
@@ -82,6 +94,7 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://127.0.0.1:8643", "http://localhost:8643"]
     rate_limit_per_minute: int = Field(default=120, ge=1, le=100_000)
     max_request_bytes: int = Field(default=2_097_152, ge=1_024, le=104_857_600)
+    resume_lease_seconds: int = Field(default=30, ge=1, le=3_600)
 
     @model_validator(mode="after")
     def bezpieczna_produkcja(self) -> Settings:
@@ -216,6 +229,15 @@ class RuntimeMissionV2(Base):
     completion_checks: Mapped[dict[str, bool]] = mapped_column(JSON, default=dict)
     environment: Mapped[str] = mapped_column(String(40), default="development")
     requested_operation: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    active_resume_request_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    resume_lease_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    resume_lease_owner: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    resume_lease_generation: Mapped[int] = mapped_column(Integer, default=0)
+    resume_lease_acquired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resume_lease_heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resume_lease_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, index=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
@@ -280,7 +302,15 @@ class RuntimeResumeRequestV2(Base):
     kind: Mapped[str] = mapped_column(String(32))
     actor_id: Mapped[str] = mapped_column(String(128))
     approval_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    input_evidence_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
     status: Mapped[str] = mapped_column(String(32), index=True)
+    lease_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    lease_owner: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    lease_generation: Mapped[int] = mapped_column(Integer, default=0)
+    lease_acquired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    lease_heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    recovery_count: Mapped[int] = mapped_column(Integer, default=0)
     response: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -505,6 +535,138 @@ def _runtime_approvals(
     return grants
 
 
+@dataclass(frozen=True)
+class RuntimeResumeLease:
+    request_id: str
+    lease_id: str
+    owner: str
+    generation: int
+    acquired_at: datetime
+    expires_at: datetime
+
+
+def _aware(value: datetime) -> datetime:
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
+def _database_now(db: Session) -> datetime:
+    value = db.scalar(select(func.current_timestamp()))
+    if isinstance(value, str):
+        value = datetime.fromisoformat(value)
+    if not isinstance(value, datetime):
+        raise StateTransitionError("Database did not provide a timestamp for resume lease authority")
+    return _aware(value)
+
+
+def _runtime_event_contract(item: RuntimeExecutionEventV2) -> ExecutionEvent:
+    return ExecutionEvent(
+        event_id=item.id,
+        mission_id=item.mission_id,
+        execution_id=item.execution_id,
+        sequence=item.sequence,
+        event_type=item.event_type,
+        state=MissionState(item.state),
+        payload=item.payload,
+        previous_hash=item.previous_hash,
+        event_hash=item.event_hash,
+        created_at=_aware(item.created_at),
+    )
+
+
+def _runtime_evidence_contract(item: RuntimeEvidenceV2) -> VerifiedEvidence:
+    return VerifiedEvidence(
+        evidence_id=item.id,
+        execution_id=item.execution_id,
+        mission_id=item.mission_id,
+        skill_id=item.skill_id,
+        skill_version=item.skill_version,
+        contract_hash=item.contract_hash,
+        commit_sha=item.commit_sha,
+        check_id=item.check_id,
+        exact_assertion=item.exact_assertion,
+        artifact=item.artifact,
+        artifact_sha256=item.artifact_sha256,
+        command=item.command,
+        cwd=item.cwd,
+        exit_code=item.exit_code,
+        executor_identity=item.executor_identity,
+        verifier_identity=item.verifier_identity,
+        verification_method=item.verification_method,
+        authority=EvidenceAuthority(item.authority),
+        source_evidence_id=item.source_evidence_id,
+        verification_details=item.verification_details or {},
+        created_at=_aware(item.created_at),
+    )
+
+
+def _add_runtime_event(
+    db: Session,
+    mission: RuntimeMissionV2,
+    state: MissionState,
+    event_type: str,
+    payload: dict[str, JsonValue],
+    *,
+    created_at: datetime | None = None,
+) -> ExecutionEvent:
+    tail = db.scalar(
+        select(RuntimeExecutionEventV2)
+        .where(RuntimeExecutionEventV2.mission_id == mission.id)
+        .order_by(RuntimeExecutionEventV2.sequence.desc())
+        .limit(1)
+    )
+    event_item = RuntimeV2.build_chained_event(
+        _runtime_event_contract(tail) if tail else None,
+        MissionContext.model_validate(mission.context),
+        state,
+        event_type,
+        payload,
+        created_at=created_at,
+    )
+    db.add(
+        RuntimeExecutionEventV2(
+            id=event_item.event_id,
+            mission_id=event_item.mission_id,
+            execution_id=event_item.execution_id,
+            sequence=event_item.sequence,
+            event_type=event_item.event_type,
+            state=event_item.state.value,
+            payload=event_item.payload,
+            previous_hash=event_item.previous_hash,
+            event_hash=event_item.event_hash,
+            created_at=event_item.created_at,
+        )
+    )
+    return event_item
+
+
+def _add_runtime_evidence(db: Session, evidence_item: VerifiedEvidence) -> None:
+    db.add(
+        RuntimeEvidenceV2(
+            id=evidence_item.evidence_id,
+            mission_id=evidence_item.mission_id,
+            execution_id=evidence_item.execution_id,
+            skill_id=evidence_item.skill_id,
+            skill_version=evidence_item.skill_version,
+            contract_hash=evidence_item.contract_hash,
+            commit_sha=evidence_item.commit_sha,
+            check_id=evidence_item.check_id,
+            exact_assertion=evidence_item.exact_assertion,
+            artifact=evidence_item.artifact,
+            artifact_sha256=evidence_item.artifact_sha256,
+            command=evidence_item.command,
+            cwd=evidence_item.cwd,
+            exit_code=evidence_item.exit_code,
+            executor_identity=evidence_item.executor_identity,
+            verifier_identity=evidence_item.verifier_identity,
+            verification_method=evidence_item.verification_method,
+            authority=evidence_item.authority.value,
+            source_evidence_id=evidence_item.source_evidence_id,
+            verification_details=evidence_item.verification_details,
+            created_at=evidence_item.created_at,
+        )
+    )
+
+
 def _persist_runtime_result(
     db: Session,
     result: MissionRunResult,
@@ -642,25 +804,391 @@ def _load_runtime_snapshot(db: Session, item: RuntimeMissionV2) -> MissionRunRes
     )
 
 
+def _resume_snapshot_and_claim_events(
+    db: Session,
+    item: RuntimeMissionV2,
+    resume_record: RuntimeResumeRequestV2,
+) -> tuple[MissionRunResult, list[ExecutionEvent]]:
+    current = _load_runtime_snapshot(db, item)
+    acquired_index = next(
+        (
+            index
+            for index, event_item in enumerate(current.events)
+            if event_item.event_type in {"RESUME_LEASE_ACQUIRED", "RESUME_RECOVERY_CLAIMED"}
+            and event_item.payload.get("resume_request_id") == resume_record.id
+        ),
+        None,
+    )
+    if acquired_index is not None:
+        RuntimeV2.verify_snapshot_integrity(current)
+    if acquired_index is None:
+        # Compatibility recovery for a pre-lease RESUMING orphan.  The old
+        # implementation committed state=RESUMING without appending an event.
+        acquired_index = len(current.events)
+    base_events = [item.model_copy(deep=True) for item in current.events[:acquired_index]]
+    if not base_events or base_events[-1].state not in {
+        MissionState.WAITING_FOR_USER,
+        MissionState.WAITING_FOR_APPROVAL,
+    }:
+        raise StateTransitionError("Resume lease does not reference a waiting snapshot")
+    base_evidence = [
+        evidence_item.model_copy(deep=True)
+        for evidence_item in current.evidence
+        if evidence_item.evidence_id != resume_record.input_evidence_id
+    ]
+    waiting = current.model_copy(
+        update={
+            "mission_version": resume_record.expected_mission_version,
+            "state": base_events[-1].state,
+            "events": base_events,
+            "evidence": base_evidence,
+        }
+    )
+    RuntimeV2.verify_snapshot_integrity(waiting)
+    claim_events = [item.model_copy(deep=True) for item in current.events[acquired_index:]]
+    return waiting, claim_events
+
+
+def _acquire_runtime_resume_lease(
+    db: Session,
+    item: RuntimeMissionV2,
+    resume_record: RuntimeResumeRequestV2,
+    prepared: PreparedMissionResume,
+    owner: str,
+    *,
+    lease_seconds: int,
+) -> RuntimeResumeLease:
+    now = _database_now(db)
+    expires_at = now + timedelta(seconds=lease_seconds)
+    lease = RuntimeResumeLease(
+        request_id=resume_record.id,
+        lease_id=new_id(),
+        owner=owner,
+        generation=item.resume_lease_generation + 1,
+        acquired_at=now,
+        expires_at=expires_at,
+    )
+    claim = cast(
+        CursorResult[Any],
+        db.execute(
+            update(RuntimeMissionV2)
+            .where(
+                RuntimeMissionV2.id == item.id,
+                RuntimeMissionV2.execution_id == resume_record.expected_execution_id,
+                RuntimeMissionV2.version == resume_record.expected_mission_version,
+                RuntimeMissionV2.state == item.state,
+                RuntimeMissionV2.active_resume_request_id.is_(None),
+            )
+            .values(
+                state="RESUMING",
+                version=resume_record.expected_mission_version + 1,
+                active_resume_request_id=resume_record.id,
+                resume_lease_id=lease.lease_id,
+                resume_lease_owner=lease.owner,
+                resume_lease_generation=lease.generation,
+                resume_lease_acquired_at=now,
+                resume_lease_heartbeat_at=now,
+                resume_lease_expires_at=expires_at,
+                updated_at=now,
+            )
+            .execution_options(synchronize_session=False)
+        ),
+    )
+    if claim.rowcount != 1:
+        raise StateTransitionError("Optimistic resume lease acquisition lost")
+    resume_record.status = "IN_PROGRESS"
+    resume_record.input_evidence_id = prepared.input_evidence.evidence_id
+    resume_record.lease_id = lease.lease_id
+    resume_record.lease_owner = lease.owner
+    resume_record.lease_generation = lease.generation
+    resume_record.lease_acquired_at = now
+    resume_record.lease_heartbeat_at = now
+    resume_record.lease_expires_at = expires_at
+    _add_runtime_evidence(db, prepared.input_evidence)
+    db.flush()
+    db.expire(item)
+    db.refresh(item)
+    _add_runtime_event(
+        db,
+        item,
+        MissionState.RESUMING,
+        "RESUME_LEASE_ACQUIRED",
+        {
+            "resume_request_id": resume_record.id,
+            "lease_owner": lease.owner,
+            "lease_generation": lease.generation,
+            "lease_acquired_at": now.isoformat(),
+            "lease_expires_at": expires_at.isoformat(),
+            "input_evidence_id": prepared.input_evidence.evidence_id,
+            "previous_mission_version": resume_record.expected_mission_version,
+        },
+        created_at=now,
+    )
+    db.commit()
+    db.refresh(item)
+    db.refresh(resume_record)
+    return lease
+
+
+def _recover_runtime_resume_lease(
+    db: Session,
+    item: RuntimeMissionV2,
+    resume_record: RuntimeResumeRequestV2,
+    prepared: PreparedMissionResume,
+    owner: str,
+    *,
+    lease_seconds: int,
+) -> RuntimeResumeLease:
+    now = _database_now(db)
+    old_owner = item.resume_lease_owner
+    old_lease_id = item.resume_lease_id
+    old_generation = item.resume_lease_generation
+    legacy_orphan = item.active_resume_request_id is None and old_lease_id is None
+    expires_at = now + timedelta(seconds=lease_seconds)
+    lease = RuntimeResumeLease(
+        request_id=resume_record.id,
+        lease_id=new_id(),
+        owner=owner,
+        generation=old_generation + 1,
+        acquired_at=now,
+        expires_at=expires_at,
+    )
+    predicates = [
+        RuntimeMissionV2.id == item.id,
+        RuntimeMissionV2.execution_id == resume_record.expected_execution_id,
+        RuntimeMissionV2.version == resume_record.expected_mission_version + 1,
+        RuntimeMissionV2.state == "RESUMING",
+        RuntimeMissionV2.resume_lease_generation == old_generation,
+    ]
+    if legacy_orphan:
+        predicates.extend(
+            [
+                RuntimeMissionV2.active_resume_request_id.is_(None),
+                RuntimeMissionV2.resume_lease_id.is_(None),
+            ]
+        )
+    else:
+        predicates.extend(
+            [
+                RuntimeMissionV2.active_resume_request_id == resume_record.id,
+                RuntimeMissionV2.resume_lease_id == old_lease_id,
+                RuntimeMissionV2.resume_lease_owner == old_owner,
+                RuntimeMissionV2.resume_lease_expires_at.is_not(None),
+                RuntimeMissionV2.resume_lease_expires_at <= now,
+            ]
+        )
+    claim = cast(
+        CursorResult[Any],
+        db.execute(
+            update(RuntimeMissionV2)
+            .where(*predicates)
+            .values(
+                active_resume_request_id=resume_record.id,
+                resume_lease_id=lease.lease_id,
+                resume_lease_owner=lease.owner,
+                resume_lease_generation=lease.generation,
+                resume_lease_acquired_at=now,
+                resume_lease_heartbeat_at=now,
+                resume_lease_expires_at=expires_at,
+                updated_at=now,
+            )
+            .execution_options(synchronize_session=False)
+        ),
+    )
+    if claim.rowcount != 1:
+        raise StateTransitionError("Expired resume lease recovery claim lost")
+    if resume_record.input_evidence_id is None:
+        resume_record.input_evidence_id = prepared.input_evidence.evidence_id
+        _add_runtime_evidence(db, prepared.input_evidence)
+    resume_record.status = "IN_PROGRESS"
+    resume_record.response = None
+    resume_record.completed_at = None
+    resume_record.lease_id = lease.lease_id
+    resume_record.lease_owner = lease.owner
+    resume_record.lease_generation = lease.generation
+    resume_record.lease_acquired_at = now
+    resume_record.lease_heartbeat_at = now
+    resume_record.lease_expires_at = expires_at
+    resume_record.recovery_count += 1
+    db.flush()
+    db.expire(item)
+    db.refresh(item)
+    if not legacy_orphan:
+        _add_runtime_event(
+            db,
+            item,
+            MissionState.RESUMING,
+            "RESUME_LEASE_EXPIRED",
+            {
+                "resume_request_id": resume_record.id,
+                "expired_lease_owner": old_owner,
+                "expired_lease_generation": old_generation,
+                "lease_expired_at": now.isoformat(),
+            },
+            created_at=now,
+        )
+    _add_runtime_event(
+        db,
+        item,
+        MissionState.RESUMING,
+        "RESUME_RECOVERY_CLAIMED",
+        {
+            "resume_request_id": resume_record.id,
+            "lease_owner": lease.owner,
+            "lease_generation": lease.generation,
+            "lease_acquired_at": now.isoformat(),
+            "lease_expires_at": expires_at.isoformat(),
+            "legacy_unleased_orphan": legacy_orphan,
+        },
+        created_at=now,
+    )
+    db.commit()
+    db.refresh(item)
+    db.refresh(resume_record)
+    return lease
+
+
+def _renew_runtime_resume_lease(
+    db: Session,
+    item: RuntimeMissionV2,
+    lease: RuntimeResumeLease,
+    *,
+    lease_seconds: int,
+) -> RuntimeResumeLease:
+    now = _database_now(db)
+    expires_at = now + timedelta(seconds=lease_seconds)
+    renewed = cast(
+        CursorResult[Any],
+        db.execute(
+            update(RuntimeMissionV2)
+            .where(
+                RuntimeMissionV2.id == item.id,
+                RuntimeMissionV2.state == "RESUMING",
+                RuntimeMissionV2.active_resume_request_id == lease.request_id,
+                RuntimeMissionV2.resume_lease_id == lease.lease_id,
+                RuntimeMissionV2.resume_lease_owner == lease.owner,
+                RuntimeMissionV2.resume_lease_generation == lease.generation,
+                RuntimeMissionV2.resume_lease_expires_at.is_not(None),
+                RuntimeMissionV2.resume_lease_expires_at > now,
+            )
+            .values(
+                resume_lease_heartbeat_at=now,
+                resume_lease_expires_at=expires_at,
+                updated_at=now,
+            )
+            .execution_options(synchronize_session=False)
+        ),
+    )
+    if renewed.rowcount != 1:
+        raise StateTransitionError("Resume lease renewal rejected for stale worker")
+    record = db.get(RuntimeResumeRequestV2, lease.request_id)
+    if record is None:
+        raise StateTransitionError("Resume lease request disappeared during renewal")
+    record.lease_heartbeat_at = now
+    record.lease_expires_at = expires_at
+    db.flush()
+    db.expire(item)
+    db.refresh(item)
+    _add_runtime_event(
+        db,
+        item,
+        MissionState.RESUMING,
+        "RESUME_LEASE_RENEWED",
+        {
+            "resume_request_id": lease.request_id,
+            "lease_owner": lease.owner,
+            "lease_generation": lease.generation,
+            "lease_heartbeat_at": now.isoformat(),
+            "lease_expires_at": expires_at.isoformat(),
+        },
+        created_at=now,
+    )
+    db.commit()
+    db.refresh(item)
+    return RuntimeResumeLease(
+        request_id=lease.request_id,
+        lease_id=lease.lease_id,
+        owner=lease.owner,
+        generation=lease.generation,
+        acquired_at=lease.acquired_at,
+        expires_at=expires_at,
+    )
+
+
+def _record_stale_resume_worker(
+    db: Session,
+    mission_id: str,
+    lease: RuntimeResumeLease,
+    reason: str,
+) -> None:
+    db.rollback()
+    item = db.scalar(select(RuntimeMissionV2).where(RuntimeMissionV2.id == mission_id).with_for_update())
+    if item is None:
+        return
+    _add_runtime_event(
+        db,
+        item,
+        MissionState(item.state),
+        "RESUME_STALE_WORKER_REJECTED",
+        {
+            "resume_request_id": lease.request_id,
+            "rejected_lease_owner": lease.owner,
+            "rejected_lease_generation": lease.generation,
+            "rejected_lease_id_sha256": hashlib.sha256(lease.lease_id.encode()).hexdigest(),
+            "reason": reason,
+        },
+    )
+    db.commit()
+
+
 def _persist_runtime_resume_result(
     db: Session,
     item: RuntimeMissionV2,
     result: MissionRunResult,
     resume_record: RuntimeResumeRequestV2,
     response: dict[str, Any],
+    lease: RuntimeResumeLease,
     *,
     prior_event_ids: set[str],
     prior_evidence_ids: set[str],
 ) -> None:
-    if item.state != "RESUMING" or item.version != result.mission_version:
-        raise StateTransitionError("Resume storage claim no longer owns the mission snapshot")
-    item.state = result.state.value
-    item.context = result.context.model_dump(mode="json")
-    item.resolution = result.resolution.model_dump(mode="json")
-    item.graph = result.graph.model_dump(mode="json") if result.graph else None
-    item.transitions = [transition.model_dump(mode="json") for transition in result.transitions]
-    item.completion_checks = result.completion_checks
-    item.updated_at = utcnow()
+    now = _database_now(db)
+    accepted = cast(
+        CursorResult[Any],
+        db.execute(
+            update(RuntimeMissionV2)
+            .where(
+                RuntimeMissionV2.id == item.id,
+                RuntimeMissionV2.execution_id == result.context.execution_id,
+                RuntimeMissionV2.version == result.mission_version,
+                RuntimeMissionV2.state == "RESUMING",
+                RuntimeMissionV2.active_resume_request_id == lease.request_id,
+                RuntimeMissionV2.resume_lease_id == lease.lease_id,
+                RuntimeMissionV2.resume_lease_owner == lease.owner,
+                RuntimeMissionV2.resume_lease_generation == lease.generation,
+                RuntimeMissionV2.resume_lease_expires_at.is_not(None),
+                RuntimeMissionV2.resume_lease_expires_at > now,
+            )
+            .values(
+                state=result.state.value,
+                context=result.context.model_dump(mode="json"),
+                resolution=result.resolution.model_dump(mode="json"),
+                graph=result.graph.model_dump(mode="json") if result.graph else None,
+                transitions=[transition.model_dump(mode="json") for transition in result.transitions],
+                completion_checks=result.completion_checks,
+                active_resume_request_id=None,
+                resume_lease_id=None,
+                resume_lease_owner=None,
+                resume_lease_acquired_at=None,
+                resume_lease_heartbeat_at=None,
+                resume_lease_expires_at=None,
+                updated_at=now,
+            )
+            .execution_options(synchronize_session=False)
+        ),
+    )
+    if accepted.rowcount != 1:
+        raise StateTransitionError("Resume result commit rejected for stale worker")
     for event_item in result.events:
         if event_item.event_id in prior_event_ids:
             continue
@@ -681,34 +1209,10 @@ def _persist_runtime_resume_result(
     for evidence_item in result.evidence:
         if evidence_item.evidence_id in prior_evidence_ids:
             continue
-        db.add(
-            RuntimeEvidenceV2(
-                id=evidence_item.evidence_id,
-                mission_id=evidence_item.mission_id,
-                execution_id=evidence_item.execution_id,
-                skill_id=evidence_item.skill_id,
-                skill_version=evidence_item.skill_version,
-                contract_hash=evidence_item.contract_hash,
-                commit_sha=evidence_item.commit_sha,
-                check_id=evidence_item.check_id,
-                exact_assertion=evidence_item.exact_assertion,
-                artifact=evidence_item.artifact,
-                artifact_sha256=evidence_item.artifact_sha256,
-                command=evidence_item.command,
-                cwd=evidence_item.cwd,
-                exit_code=evidence_item.exit_code,
-                executor_identity=evidence_item.executor_identity,
-                verifier_identity=evidence_item.verifier_identity,
-                verification_method=evidence_item.verification_method,
-                authority=evidence_item.authority.value,
-                source_evidence_id=evidence_item.source_evidence_id,
-                verification_details=evidence_item.verification_details,
-                created_at=evidence_item.created_at,
-            )
-        )
+        _add_runtime_evidence(db, evidence_item)
     resume_record.status = "COMPLETED"
     resume_record.response = response
-    resume_record.completed_at = utcnow()
+    resume_record.completed_at = now
     db.commit()
 
 
@@ -1227,8 +1731,13 @@ def resume_mission_v2(
     mission_id: str,
     value: ResumeMissionV2In,
     principal: str = Depends(require_api_key),
+    worker_id: str | None = Header(default=None, alias="X-OSA-Worker-ID"),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
+    supplied_worker_id = worker_id or f"http-{new_id()}"
+    if not WORKER_ID_PATTERN.fullmatch(supplied_worker_id):
+        raise HTTPException(status_code=400, detail="Invalid X-OSA-Worker-ID")
+    lease_owner = f"{principal}:{supplied_worker_id}"
     item = db.get(RuntimeMissionV2, mission_id)
     if not item:
         raise HTTPException(status_code=404, detail="Nie znaleziono misji Runtime v2")
@@ -1242,154 +1751,235 @@ def resume_mission_v2(
             RuntimeResumeRequestV2.idempotency_key == value.idempotency_key,
         )
     )
-    if existing:
-        if not hmac.compare_digest(existing.request_hash, request_hash):
-            raise HTTPException(status_code=409, detail="Idempotency key został użyty z innym payloadem")
-        if existing.status == "COMPLETED" and existing.response is not None:
-            replay = json.loads(json.dumps(existing.response))
-            replay["resume"]["duplicate"] = True
-            return replay
-        raise HTTPException(
-            status_code=409,
-            detail={"code": "RESUME_NOT_REPLAYABLE", "status": existing.status},
-        )
-    if item.execution_id != value.expected_execution_id:
-        raise HTTPException(status_code=409, detail="Stale execution ID")
-    if item.version != value.expected_mission_version:
-        raise HTTPException(status_code=409, detail="Stale mission version")
-    if item.state not in {"WAITING_FOR_USER", "WAITING_FOR_APPROVAL"}:
-        raise HTTPException(status_code=409, detail=f"Mission state is not resumable: {item.state}")
-    if value.user_response and item.state != "WAITING_FOR_USER":
-        raise HTTPException(status_code=409, detail="Wrong waiting state for user response")
-    if value.approval and item.state != "WAITING_FOR_APPROVAL":
-        raise HTTPException(status_code=409, detail="Wrong waiting state for approval")
-    if value.user_response and value.user_response.actor_id != principal:
-        raise HTTPException(status_code=403, detail="User response actor is not bound to API principal")
-    if value.approval and value.approval.actor_id != principal:
-        raise HTTPException(status_code=403, detail="Approval actor is not bound to API principal")
-
-    runtime = _runtime_or_500()
-    snapshot = _load_runtime_snapshot(db, item)
-    try:
-        runtime.verify_snapshot_integrity(snapshot)
-    except RuntimeV2Error as exc:
-        raise HTTPException(status_code=409, detail=f"Persisted snapshot is invalid: {exc}") from exc
-
     if value.user_response is not None:
         actor_id = value.user_response.actor_id
     else:
         assert value.approval is not None
         actor_id = value.approval.actor_id
-    resume_record = RuntimeResumeRequestV2(
-        mission_id=mission_id,
-        idempotency_key=value.idempotency_key,
-        request_hash=request_hash,
-        expected_mission_version=value.expected_mission_version,
-        expected_execution_id=value.expected_execution_id,
-        kind="USER_RESPONSE" if value.user_response else "APPROVAL",
-        actor_id=actor_id,
-        status="IN_PROGRESS",
-    )
-    db.add(resume_record)
-    try:
-        db.flush()
-    except IntegrityError as exc:
-        db.rollback()
-        raise HTTPException(status_code=409, detail="Concurrent idempotency claim lost") from exc
-
+    if actor_id != principal:
+        raise HTTPException(status_code=403, detail="Resume actor is not bound to API principal")
+    if existing:
+        if not hmac.compare_digest(existing.request_hash, request_hash):
+            raise HTTPException(status_code=409, detail="Idempotency key został użyty z innym payloadem")
+        if existing.actor_id != principal:
+            raise HTTPException(status_code=403, detail="Persisted resume actor is not authorized")
+        if existing.status == "COMPLETED" and existing.response is not None:
+            replay = json.loads(json.dumps(existing.response))
+            replay["resume"]["duplicate"] = True
+            return replay
+        if existing.status not in {"IN_PROGRESS", "RECOVERY_REQUIRED", "FAILED"}:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "RESUME_NOT_RECOVERABLE", "status": existing.status},
+            )
+    runtime = _runtime_or_500()
+    recovering = existing is not None
     approval_grant: ApprovalGrant | None = None
-    if value.approval:
-        waiting_skill = runtime._waiting_approval_skill(snapshot)
-        if waiting_skill not in runtime.catalog.contracts:
-            db.rollback()
-            raise HTTPException(status_code=409, detail="Waiting skill is absent from Runtime catalog")
-        if snapshot.context.commit_sha is None:
-            db.rollback()
-            raise HTTPException(status_code=400, detail="Runtime approval wymaga commit_sha")
-        contract = runtime.catalog[waiting_skill]
-        supplied = value.approval
-        try:
-            consumed = consume_approval(
-                db,
-                ApprovalUse(
-                    token=supplied.token,
-                    action=f"skill.execute:{waiting_skill}",
-                    environment=item.environment,
-                    commit_sha=snapshot.context.commit_sha,
-                    operation_hash=supplied.operation_hash,
-                    actor_id=supplied.actor_id,
-                ),
-                commit=False,
+    if recovering:
+        assert existing is not None
+        resume_record = existing
+        if item.execution_id != value.expected_execution_id:
+            raise HTTPException(status_code=409, detail="Stale execution ID")
+        if item.version != value.expected_mission_version + 1:
+            raise HTTPException(status_code=409, detail="Stale mission version")
+        if item.state != "RESUMING":
+            raise HTTPException(status_code=409, detail=f"Mission state is not recoverable: {item.state}")
+        if item.active_resume_request_id not in {None, resume_record.id}:
+            raise HTTPException(status_code=409, detail="RESUMING mission belongs to another request")
+        now = _database_now(db)
+        if item.resume_lease_expires_at is not None and _aware(item.resume_lease_expires_at) > now:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "RESUME_LEASE_ACTIVE",
+                    "lease_generation": item.resume_lease_generation,
+                    "retry_after": _aware(item.resume_lease_expires_at).isoformat(),
+                },
             )
-        except ValueError as exc:
-            db.rollback()
-            raise HTTPException(status_code=403, detail=str(exc)) from exc
-        approval_grant = ApprovalGrant(
-            approval_id=consumed.id,
-            skill_id=waiting_skill,
-            permission=contract.permission,
-            operation_hash=supplied.operation_hash,
-            verified_by_engine=True,
-            actor_id=supplied.actor_id,
+        waiting_snapshot, _ = _resume_snapshot_and_claim_events(db, item, resume_record)
+        if value.approval:
+            waiting_skill = runtime._waiting_approval_skill(waiting_snapshot)
+            approval_record = db.get(Approval, resume_record.approval_id)
+            if (
+                approval_record is None
+                or approval_record.consumed_at is None
+                or approval_record.actor_id != principal
+                or approval_record.action != f"skill.execute:{waiting_skill}"
+                or approval_record.environment != item.environment
+                or approval_record.commit_sha != waiting_snapshot.context.commit_sha
+                or approval_record.operation_hash != value.approval.operation_hash
+            ):
+                raise HTTPException(status_code=403, detail="Persisted approval binding is invalid")
+            contract = runtime.catalog[waiting_skill]
+            approval_grant = ApprovalGrant(
+                approval_id=approval_record.id,
+                skill_id=waiting_skill,
+                permission=contract.permission,
+                operation_hash=approval_record.operation_hash,
+                verified_by_engine=True,
+                actor_id=approval_record.actor_id,
+            )
+        command = MissionResumeCommand(
+            kind=ResumeInputKind.USER_RESPONSE if value.user_response else ResumeInputKind.APPROVAL,
+            expected_mission_version=value.expected_mission_version,
+            expected_execution_id=value.expected_execution_id,
+            idempotency_key=value.idempotency_key,
+            user_response=(
+                UserResponseInput.model_validate(value.user_response.model_dump())
+                if value.user_response
+                else None
+            ),
+            approval=approval_grant,
         )
-        resume_record.approval_id = consumed.id
-
-    claim = cast(
-        CursorResult[Any],
-        db.execute(
-            update(RuntimeMissionV2)
-            .where(
-                RuntimeMissionV2.id == mission_id,
-                RuntimeMissionV2.execution_id == value.expected_execution_id,
-                RuntimeMissionV2.version == value.expected_mission_version,
-                RuntimeMissionV2.state == item.state,
-            )
-            .values(
-                state="RESUMING",
-                version=value.expected_mission_version + 1,
-                updated_at=utcnow(),
-            )
-            .execution_options(synchronize_session=False)
-        ),
-    )
-    if claim.rowcount != 1:
-        db.rollback()
-        raise HTTPException(status_code=409, detail="Optimistic resume claim lost")
-    item.state = "RESUMING"
-    item.version = value.expected_mission_version + 1
-    db.commit()
-    db.refresh(item)
-    db.refresh(resume_record)
-
-    command = MissionResumeCommand(
-        kind=ResumeInputKind.USER_RESPONSE if value.user_response else ResumeInputKind.APPROVAL,
-        expected_mission_version=value.expected_mission_version,
-        expected_execution_id=value.expected_execution_id,
-        idempotency_key=value.idempotency_key,
-        user_response=(
-            UserResponseInput.model_validate(value.user_response.model_dump())
-            if value.user_response
+        persisted_evidence = (
+            db.get(RuntimeEvidenceV2, resume_record.input_evidence_id)
+            if resume_record.input_evidence_id
             else None
-        ),
-        approval=approval_grant,
+        )
+        prepared = runtime.prepare_resume(
+            waiting_snapshot,
+            command,
+            input_evidence=(_runtime_evidence_contract(persisted_evidence) if persisted_evidence else None),
+        )
+        try:
+            lease = _recover_runtime_resume_lease(
+                db,
+                item,
+                resume_record,
+                prepared,
+                lease_owner,
+                lease_seconds=get_settings().resume_lease_seconds,
+            )
+        except (RuntimeV2Error, IntegrityError) as exc:
+            db.rollback()
+            raise HTTPException(status_code=409, detail="Concurrent recovery claim lost") from exc
+    else:
+        if item.execution_id != value.expected_execution_id:
+            raise HTTPException(status_code=409, detail="Stale execution ID")
+        if item.version != value.expected_mission_version:
+            raise HTTPException(status_code=409, detail="Stale mission version")
+        if item.state not in {"WAITING_FOR_USER", "WAITING_FOR_APPROVAL"}:
+            raise HTTPException(status_code=409, detail=f"Mission state is not resumable: {item.state}")
+        if value.user_response and item.state != "WAITING_FOR_USER":
+            raise HTTPException(status_code=409, detail="Wrong waiting state for user response")
+        if value.approval and item.state != "WAITING_FOR_APPROVAL":
+            raise HTTPException(status_code=409, detail="Wrong waiting state for approval")
+        waiting_snapshot = _load_runtime_snapshot(db, item)
+        try:
+            runtime.verify_snapshot_integrity(waiting_snapshot)
+        except RuntimeV2Error as exc:
+            raise HTTPException(status_code=409, detail=f"Persisted snapshot is invalid: {exc}") from exc
+        resume_record = RuntimeResumeRequestV2(
+            mission_id=mission_id,
+            idempotency_key=value.idempotency_key,
+            request_hash=request_hash,
+            expected_mission_version=value.expected_mission_version,
+            expected_execution_id=value.expected_execution_id,
+            kind="USER_RESPONSE" if value.user_response else "APPROVAL",
+            actor_id=actor_id,
+            status="IN_PROGRESS",
+        )
+        db.add(resume_record)
+        if value.approval:
+            waiting_skill = runtime._waiting_approval_skill(waiting_snapshot)
+            if waiting_skill not in runtime.catalog.contracts:
+                db.rollback()
+                raise HTTPException(status_code=409, detail="Waiting skill is absent from Runtime catalog")
+            if waiting_snapshot.context.commit_sha is None:
+                db.rollback()
+                raise HTTPException(status_code=400, detail="Runtime approval wymaga commit_sha")
+            contract = runtime.catalog[waiting_skill]
+            try:
+                consumed = consume_approval(
+                    db,
+                    ApprovalUse(
+                        token=value.approval.token,
+                        action=f"skill.execute:{waiting_skill}",
+                        environment=item.environment,
+                        commit_sha=waiting_snapshot.context.commit_sha,
+                        operation_hash=value.approval.operation_hash,
+                        actor_id=value.approval.actor_id,
+                    ),
+                    commit=False,
+                )
+            except ValueError as exc:
+                db.rollback()
+                raise HTTPException(status_code=403, detail=str(exc)) from exc
+            approval_grant = ApprovalGrant(
+                approval_id=consumed.id,
+                skill_id=waiting_skill,
+                permission=contract.permission,
+                operation_hash=value.approval.operation_hash,
+                verified_by_engine=True,
+                actor_id=value.approval.actor_id,
+            )
+            resume_record.approval_id = consumed.id
+        command = MissionResumeCommand(
+            kind=ResumeInputKind.USER_RESPONSE if value.user_response else ResumeInputKind.APPROVAL,
+            expected_mission_version=value.expected_mission_version,
+            expected_execution_id=value.expected_execution_id,
+            idempotency_key=value.idempotency_key,
+            user_response=(
+                UserResponseInput.model_validate(value.user_response.model_dump())
+                if value.user_response
+                else None
+            ),
+            approval=approval_grant,
+        )
+        try:
+            prepared = runtime.prepare_resume(waiting_snapshot, command)
+            db.flush()
+            lease = _acquire_runtime_resume_lease(
+                db,
+                item,
+                resume_record,
+                prepared,
+                lease_owner,
+                lease_seconds=get_settings().resume_lease_seconds,
+            )
+        except IntegrityError as exc:
+            db.rollback()
+            raise HTTPException(status_code=409, detail="Concurrent idempotency claim lost") from exc
+        except RuntimeV2Error as exc:
+            db.rollback()
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    try:
+        lease = _renew_runtime_resume_lease(
+            db,
+            item,
+            lease,
+            lease_seconds=get_settings().resume_lease_seconds,
+        )
+    except RuntimeV2Error as exc:
+        _record_stale_resume_worker(db, mission_id, lease, str(exc))
+        raise HTTPException(status_code=409, detail="Resume lease renewal rejected") from exc
+
+    waiting_snapshot, claim_events = _resume_snapshot_and_claim_events(db, item, resume_record)
+    input_evidence_row = db.get(RuntimeEvidenceV2, resume_record.input_evidence_id)
+    if input_evidence_row is None:
+        raise HTTPException(status_code=409, detail="Persisted resume input evidence is missing")
+    prepared = runtime.prepare_resume(
+        waiting_snapshot,
+        command,
+        input_evidence=_runtime_evidence_contract(input_evidence_row),
     )
-    prior_event_ids = {event_item.event_id for event_item in snapshot.events}
-    prior_evidence_ids = {evidence_item.evidence_id for evidence_item in snapshot.evidence}
     try:
         result = runtime.resume(
-            snapshot,
+            waiting_snapshot,
             command,
             environment=item.environment,
             requested_operation=item.requested_operation,
+            prepared=prepared,
+            claimed_events=claim_events,
         )
     except RuntimeV2Error as exc:
-        resume_record.status = "FAILED"
+        resume_record.status = "RECOVERY_REQUIRED"
         resume_record.response = {
             "error": str(exc),
             "state": "RESUMING",
             "recovery_required": True,
         }
-        resume_record.completed_at = utcnow()
         db.commit()
         raise HTTPException(
             status_code=409,
@@ -1403,18 +1993,41 @@ def resume_mission_v2(
         "resume": {
             "idempotency_key": value.idempotency_key,
             "duplicate": False,
+            "recovered": recovering,
+            "lease_owner": lease.owner,
+            "lease_generation": lease.generation,
             "guarantee": "AT_MOST_ONE_ACCEPTED_TRANSITION_WITH_IDEMPOTENT_RESPONSE_REPLAY",
         }
     }
-    _persist_runtime_resume_result(
-        db,
-        item,
-        result,
-        resume_record,
-        response,
-        prior_event_ids=prior_event_ids,
-        prior_evidence_ids=prior_evidence_ids,
-    )
+    prior_event_ids = {
+        row.id
+        for row in db.scalars(
+            select(RuntimeExecutionEventV2).where(RuntimeExecutionEventV2.mission_id == mission_id)
+        ).all()
+    }
+    prior_evidence_ids = {
+        row.id
+        for row in db.scalars(
+            select(RuntimeEvidenceV2).where(RuntimeEvidenceV2.mission_id == mission_id)
+        ).all()
+    }
+    try:
+        _persist_runtime_resume_result(
+            db,
+            item,
+            result,
+            resume_record,
+            response,
+            lease,
+            prior_event_ids=prior_event_ids,
+            prior_evidence_ids=prior_evidence_ids,
+        )
+    except (RuntimeV2Error, IntegrityError) as exc:
+        _record_stale_resume_worker(db, mission_id, lease, str(exc))
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "STALE_RESUME_WORKER_REJECTED", "state": "RESUMING"},
+        ) from exc
     return response
 
 

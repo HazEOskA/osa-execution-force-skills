@@ -1,0 +1,1 @@
+{"total": 232, "top1_accuracy": 1.0, "topk_accuracy": 1.0, "invocation_recall": 1.0, "false_invocation_rate": 0.0, "abstention_quality": 1.0, "ask_user_quality": 0.0, "routing_determinism": 1.0, "conflict_resolution_accuracy": 1.0, "ambiguity_handling": 1.0, "failures": []}

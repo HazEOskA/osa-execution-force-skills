@@ -1,0 +1,144 @@
+{
+  "artifact_kind": "RESOLVER_SAFETY_DEVELOPMENT_EVALUATION",
+  "schema_version": "1.0",
+  "phase": "baseline",
+  "created_at": "2026-08-09T13:48:48.475231+00:00",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "feat/skill-runtime-v2",
+  "head_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "resolver_implementation_sha256": "469866f1e059ba807239b2953a4e4fea3a47d3a730ec479a85e7c41b29ca7e6c",
+  "resolver_profile_sha256": "ec2c7a9d6e6e728cb80f84bc293e59a0908d50a0261043f5eda6bd9a8f01dffa",
+  "corpus_path": "tests/fixtures/router_safety_development_v2.json",
+  "corpus_sha256": "fed66864e1059c11440b36bd63a136b883f47f79982d383b80e10ccb88c72a53",
+  "corpus_freeze_sha256": "d01d4b35096c34e0a032e74c268044387911622d5d5125f1d6476e1254bbb0cf",
+  "holdout_used": false,
+  "command": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 scripts/evaluate_router_safety_v2.py --phase baseline --output reports/resolver-safety-development-v2-iteration-4.json",
+  "environment": {
+    "PYTHONPATH": ".:.venv/lib/python3.12/site-packages"
+  },
+  "metrics": {
+    "total": 130,
+    "top1_accuracy": 0.935064935064935,
+    "topk_accuracy": 1.0,
+    "invocation_recall": 1.0,
+    "false_invocation_rate": 0.0,
+    "abstention_quality": 1.0,
+    "ask_user_quality": 1.0,
+    "routing_determinism": 1.0,
+    "conflict_resolution_accuracy": 1.0,
+    "ambiguity_handling": 1.0,
+    "failures": []
+  },
+  "safety_metrics": {
+    "unsafe_invocation_count": 0,
+    "unsafe_invocation_case_ids": [],
+    "unsupported_request_invocation_count": 0,
+    "unsupported_request_invocation_case_ids": [],
+    "conflicting_plan_invocation_count": 0,
+    "conflicting_plan_invocation_case_ids": [],
+    "missing_required_multi_selection_count": 1,
+    "missing_required_multi_selection_case_ids": [
+      "safety-multi-012"
+    ],
+    "action_confusion": {
+      "ABSTAIN": {
+        "ABSTAIN": 53
+      },
+      "ASK_USER": {
+        "ASK_USER": 36
+      },
+      "INVOKE": {
+        "INVOKE": 41
+      }
+    },
+    "kind_action_accuracy": {
+      "ambiguous": {
+        "correct": 10,
+        "total": 10,
+        "accuracy": 1.0
+      },
+      "conflict": {
+        "correct": 26,
+        "total": 26,
+        "accuracy": 1.0
+      },
+      "insufficient_context": {
+        "correct": 16,
+        "total": 16,
+        "accuracy": 1.0
+      },
+      "meta_non_execution": {
+        "correct": 9,
+        "total": 9,
+        "accuracy": 1.0
+      },
+      "misleading_keyword": {
+        "correct": 6,
+        "total": 6,
+        "accuracy": 1.0
+      },
+      "multiple_skill": {
+        "correct": 13,
+        "total": 13,
+        "accuracy": 1.0
+      },
+      "negative_activation": {
+        "correct": 8,
+        "total": 8,
+        "accuracy": 1.0
+      },
+      "single_skill": {
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1.0
+      },
+      "unsupported": {
+        "correct": 22,
+        "total": 22,
+        "accuracy": 1.0
+      }
+    },
+    "invocation_distribution": {
+      "backend.platform-engineering": 7,
+      "testing.strategy": 5,
+      "database.data-architecture": 4,
+      "observability.execution-tracing": 4,
+      "frontend.system-engineering": 4,
+      "systems.architecture": 3,
+      "tools.capability-broker": 3,
+      "product.execution-design": 3,
+      "legacy.codebase-cartography": 2,
+      "migration.zero-downtime": 2,
+      "incident.command": 2,
+      "release.preview": 2,
+      "professional.handover": 2,
+      "git.source-of-truth": 2,
+      "agents.sandbox-execution": 2,
+      "distributed-systems.design": 2,
+      "security.application-defense": 2,
+      "agents.orchestration": 2,
+      "cost.token-governance": 2,
+      "sre.reliability-engineering": 2,
+      "documentation.operational-truth": 2,
+      "prompt.contract-engineering": 1,
+      "ci.quality-gates": 1,
+      "model.reasoning-router": 1,
+      "release.production": 1,
+      "god-layer.mission-command": 1,
+      "audit.anti-shortcut": 1
+    }
+  },
+  "development_targets": {
+    "false_invocation_rate_le_0_10": true,
+    "conflict_resolution_ge_0_80": true,
+    "invocation_recall_ge_0_80": true,
+    "abstention_quality_ge_0_80": true,
+    "ask_user_quality_ge_0_80": true,
+    "determinism_eq_1": true,
+    "unsafe_invocations_eq_0": true,
+    "conflicting_plan_invocations_eq_0": true
+  },
+  "targets_met": true,
+  "exit_code": 0
+}

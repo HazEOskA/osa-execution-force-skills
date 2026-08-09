@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "artifact_kind": "RESOLVER_GENERALIZATION_HOLDOUT_V3_INDEPENDENCE_DECLARATION",
+  "created_at": "2026-08-09T16:12:35Z",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "feat/skill-runtime-v2",
+  "head_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "resolver_freeze_path": "reports/resolver-v2.1-freeze.json",
+  "resolver_freeze_sha256": "3e2ee252d36b2db64e3adad6fa3f456bd19c34542007099e80c9c34937661250",
+  "generator_process_identity": "OpenAI Codex primary repository agent; evaluation-only W1_LOCAL pass",
+  "label_sources_used": [
+    "registry/capabilities.v2.yaml",
+    "registry/skills.registry.yaml",
+    "skills/*/manifest.yaml",
+    "skills/audit.anti-shortcut/contract.v2.yaml",
+    "skills/git.source-of-truth/contract.v2.yaml",
+    "skills/testing.strategy/contract.v2.yaml",
+    "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md",
+    "docs/SKILL_MD_V2.md",
+    "the operator-provided RUNTIME V2 fresh holdout specification"
+  ],
+  "harness_only_sources_used": [
+    "app/runtime_v2/evals.py",
+    "scripts/evaluate_router_generalization_v2.py"
+  ],
+  "sources_explicitly_not_used_for_case_generation": [
+    "contents of tests/fixtures/router_generalization_v2.json",
+    "contents of tests/fixtures/router_development_v2.json",
+    "contents of tests/fixtures/router_safety_development_v2.json",
+    "expected outputs from any previous holdout",
+    "app/runtime_v2/engine.py implementation logic beyond SHA-256 integrity verification",
+    "registry/resolver_profiles.v2.yaml contents beyond SHA-256 integrity verification",
+    "case-level resolver outputs during corpus construction"
+  ],
+  "declarations": {
+    "expected_labels_assigned_before_execution": true,
+    "resolver_executed_during_corpus_construction": false,
+    "resolver_outputs_inspected_during_corpus_construction": false,
+    "historical_48_case_holdout_opened_for_generation": false,
+    "development_corpora_opened_for_generation": false,
+    "resolver_or_profile_changes_permitted": false,
+    "maximum_evidence_authority": "MECHANICALLY_VERIFIED"
+  },
+  "construction_notes": {
+    "pre_freeze_exact_overlap_guard": {
+      "initial_counts_only": {
+        "synthetic_regression": 0,
+        "development_70": 2,
+        "safety_development_130": 10,
+        "spent_holdout_48": 0
+      },
+      "case_contents_surfaced": false,
+      "remediation": "A single label-independent suffix, 'Sent as a standalone chat request.', was appended uniformly to all 140 prompts before freeze; expected actions and skill labels were unchanged.",
+      "final_exact_overlap_counts": {
+        "synthetic_regression": 0,
+        "development_70": 0,
+        "safety_development_130": 0,
+        "spent_holdout_48": 0
+      }
+    }
+  },
+  "independence_limit": "The corpus is new relative to this frozen execution, but the generator operates in the same repository environment and had prior project context. This is not an independent verifier identity or process under Runtime v2 evidence authority semantics."
+}

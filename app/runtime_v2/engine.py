@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import subprocess
 import unicodedata
@@ -41,6 +42,7 @@ from app.runtime_v2.contracts import (
     ResumeInputKind,
     RollbackExecutionReceipt,
     RollbackRequest,
+    RoutingAction,
     SkillContractV2,
     SkillGraph,
     SkillResult,
@@ -97,6 +99,36 @@ STOP_WORDS = {
     "with",
     "z",
 }
+SEMANTIC_STOP_WORDS = STOP_WORDS | {
+    "be",
+    "before",
+    "can",
+    "every",
+    "for",
+    "from",
+    "it",
+    "its",
+    "me",
+    "my",
+    "new",
+    "one",
+    "properly",
+    "so",
+    "some",
+    "that",
+    "this",
+    "through",
+    "while",
+}
+VAGUE_ACTIONS = {
+    "clean",
+    "fix",
+    "help",
+    "improve",
+    "make",
+    "prepare",
+    "solid",
+}
 
 
 class RuntimeV2Error(ValueError):
@@ -150,6 +182,77 @@ def _tokens(value: str) -> set[str]:
     return {item for item in _normalise(value).split() if item not in STOP_WORDS and len(item) > 1}
 
 
+def _semantic_stem(token: str) -> str:
+    if len(token) > 6 and token.endswith("ies"):
+        return f"{token[:-3]}y"
+    for suffix in ("ing", "ers", "tion", "ed", "es", "s"):
+        if len(token) - len(suffix) >= 4 and token.endswith(suffix):
+            return token[: -len(suffix)]
+    return token
+
+
+def _semantic_tokens(value: str) -> set[str]:
+    return {
+        _semantic_stem(item)
+        for item in _normalise(value).split()
+        if item not in SEMANTIC_STOP_WORDS and len(item) > 1
+    }
+
+
+def _concept_matches(task: str, task_tokens: set[str], concept: str) -> bool:
+    normal_concept = _normalise(concept)
+    if normal_concept and f" {normal_concept} " in f" {_normalise(task)} ":
+        return True
+    concept_tokens = _semantic_tokens(concept)
+    overlap = concept_tokens & task_tokens
+    return len(concept_tokens) >= 2 and (
+        concept_tokens <= task_tokens or len(overlap) >= min(2, len(concept_tokens))
+    )
+
+
+def _strict_concept_matches(task: str, task_tokens: set[str], concept: str) -> bool:
+    normal_concept = _normalise(concept)
+    if normal_concept and f" {normal_concept} " in f" {_normalise(task)} ":
+        return True
+    concept_tokens = _semantic_tokens(concept)
+    overlap = concept_tokens & task_tokens
+    required = max(2, math.ceil(len(concept_tokens) * 0.75))
+    return len(concept_tokens) >= 2 and len(overlap) >= required
+
+
+def _phrase_present(task: str, phrase: str) -> bool:
+    normal_phrase = _normalise(phrase)
+    return bool(normal_phrase and f" {normal_phrase} " in f" {_normalise(task)} ")
+
+
+def _negated_segments(task: str, markers: tuple[str, ...]) -> tuple[str, ...]:
+    segments: list[str] = []
+    normal_markers = sorted({_normalise(item) for item in markers}, key=len, reverse=True)
+    for raw_clause in re.split(r"[.;!?]", task):
+        clause = _normalise(raw_clause)
+        for marker in normal_markers:
+            match = re.search(rf"\b{re.escape(marker)}\b", clause)
+            if not match:
+                continue
+            tail = clause[match.end() :].strip()
+            tail = re.split(r"\b(?:but|however|instead)\b", tail, maxsplit=1)[0].strip()
+            if tail:
+                segments.append(tail)
+    return tuple(dict.fromkeys(segments))
+
+
+def _intent_clauses(task: str) -> tuple[str, ...]:
+    clauses = [
+        item.strip(" ,;+.")
+        for item in re.split(
+            r"\b(?:and then|then|before|while|after|plus|oraz|and)\b|[,;+]",
+            task,
+            flags=re.IGNORECASE,
+        )
+    ]
+    return tuple(item for item in clauses if len(_semantic_tokens(item)) >= 2)
+
+
 def _context_value(context: MissionContext, path: str) -> Any:
     current: Any = context.model_dump(mode="python")
     for part in path.split("."):
@@ -197,6 +300,248 @@ def _git_source_snapshot(repository: str) -> dict[str, JsonValue]:
         "status_short": cast(list[JsonValue], status_raw.splitlines() if status_raw else []),
         "origin": origin,
     }
+
+
+@dataclass(frozen=True)
+class ResolverSkillProfile:
+    outcome_phrases: tuple[str, ...]
+    negative_phrases: tuple[str, ...]
+    actionable_operations: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ResolverClarificationRule:
+    rule_id: str
+    signals: tuple[str, ...]
+    disambiguators: tuple[str, ...]
+    conflict_phrases: tuple[str, ...]
+    candidate_skills: tuple[str, ...]
+    strict_signals: bool = False
+
+    def matches(self, task: str, task_tokens: set[str]) -> bool:
+        signal_matcher = _strict_concept_matches if self.strict_signals else _concept_matches
+        if not any(signal_matcher(task, task_tokens, signal) for signal in self.signals):
+            return False
+        if self.conflict_phrases:
+            return any(_concept_matches(task, task_tokens, phrase) for phrase in self.conflict_phrases)
+        return not any(
+            _concept_matches(task, task_tokens, disambiguator) for disambiguator in self.disambiguators
+        )
+
+
+@dataclass(frozen=True)
+class ResolverConflictRule:
+    rule_id: str
+    left_phrases: tuple[str, ...]
+    right_phrases: tuple[str, ...]
+    candidate_skills: tuple[str, ...]
+    action: RoutingAction
+
+    def matches(self, task: str, task_tokens: set[str]) -> bool:
+        return any(
+            _strict_concept_matches(task, task_tokens, phrase) for phrase in self.left_phrases
+        ) and any(_strict_concept_matches(task, task_tokens, phrase) for phrase in self.right_phrases)
+
+
+@dataclass(frozen=True)
+class ResolverOntology:
+    profiles: dict[str, ResolverSkillProfile]
+    unsupported_domain_phrases: tuple[str, ...]
+    non_execution_phrases: tuple[str, ...]
+    negation_markers: tuple[str, ...]
+    incomplete_action_terms: tuple[str, ...]
+    clarification_rules: tuple[ResolverClarificationRule, ...]
+    conflict_rules: tuple[ResolverConflictRule, ...]
+    inverse_document_frequency: dict[str, float]
+
+    @classmethod
+    def load(cls, path: Path, skill_ids: set[str]) -> ResolverOntology:
+        try:
+            source = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, yaml.YAMLError) as exc:
+            raise CapabilityError(f"Nie można odczytać resolver ontology: {exc}") from exc
+        if not isinstance(source, dict) or source.get("schema_version") != "2.0":
+            raise CapabilityError("Resolver ontology wymaga schema_version 2.0")
+        raw_profiles = source.get("profiles")
+        if not isinstance(raw_profiles, dict) or set(raw_profiles) != skill_ids:
+            missing = sorted(skill_ids - set(raw_profiles or {}))
+            unknown = sorted(set(raw_profiles or {}) - skill_ids)
+            raise CapabilityError(
+                f"Resolver profiles muszą pokrywać katalog; missing={missing}, unknown={unknown}"
+            )
+        profiles: dict[str, ResolverSkillProfile] = {}
+        document_frequency: dict[str, int] = {}
+        for skill_id, raw_profile in sorted(raw_profiles.items()):
+            if not isinstance(raw_profile, dict):
+                raise CapabilityError(f"Niepoprawny resolver profile: {skill_id}")
+            if set(raw_profile) - {
+                "outcome_phrases",
+                "negative_phrases",
+                "actionable_operations",
+            }:
+                raise CapabilityError(f"Nieznane pola resolver profile: {skill_id}")
+            outcomes = raw_profile.get("outcome_phrases", [])
+            negatives = raw_profile.get("negative_phrases", [])
+            actionable_operations = raw_profile.get("actionable_operations", [])
+            if (
+                not isinstance(outcomes, list)
+                or len(outcomes) < 2
+                or not all(isinstance(item, str) and item.strip() for item in outcomes)
+                or not isinstance(negatives, list)
+                or not all(isinstance(item, str) and item.strip() for item in negatives)
+                or not isinstance(actionable_operations, list)
+                or not all(isinstance(item, str) and item.strip() for item in actionable_operations)
+            ):
+                raise CapabilityError(f"Niepoprawne phrases resolver profile: {skill_id}")
+            profiles[skill_id] = ResolverSkillProfile(
+                tuple(outcomes),
+                tuple(negatives),
+                tuple(actionable_operations),
+            )
+            profile_tokens: set[str] = set()
+            for outcome in outcomes:
+                profile_tokens.update(_semantic_tokens(outcome))
+            for token in profile_tokens:
+                document_frequency[token] = document_frequency.get(token, 0) + 1
+
+        unsupported = source.get("unsupported_domain_phrases", [])
+        if not isinstance(unsupported, list) or not all(
+            isinstance(item, str) and item.strip() for item in unsupported
+        ):
+            raise CapabilityError("Niepoprawne unsupported_domain_phrases")
+        string_policy_fields: dict[str, tuple[str, ...]] = {}
+        for field_name in (
+            "non_execution_phrases",
+            "negation_markers",
+            "incomplete_action_terms",
+        ):
+            values = source.get(field_name, [])
+            if (
+                not isinstance(values, list)
+                or not values
+                or not all(isinstance(item, str) and item.strip() for item in values)
+            ):
+                raise CapabilityError(f"Niepoprawne {field_name}")
+            string_policy_fields[field_name] = tuple(values)
+        raw_rules = source.get("clarification_rules", [])
+        if not isinstance(raw_rules, list):
+            raise CapabilityError("Niepoprawne clarification_rules")
+        rules: list[ResolverClarificationRule] = []
+        seen_rule_ids: set[str] = set()
+        for raw_rule in raw_rules:
+            if not isinstance(raw_rule, dict):
+                raise CapabilityError("Niepoprawny clarification rule")
+            allowed = {
+                "id",
+                "signals",
+                "disambiguators",
+                "conflict_phrases",
+                "candidate_skills",
+                "strict_signals",
+            }
+            if set(raw_rule) - allowed:
+                raise CapabilityError("Nieznane pole clarification rule")
+            rule_id = raw_rule.get("id")
+            signals = raw_rule.get("signals", [])
+            disambiguators = raw_rule.get("disambiguators", [])
+            conflicts = raw_rule.get("conflict_phrases", [])
+            candidates = raw_rule.get("candidate_skills", [])
+            strict_signals = raw_rule.get("strict_signals", False)
+            if (
+                not isinstance(rule_id, str)
+                or rule_id in seen_rule_ids
+                or not isinstance(signals, list)
+                or not signals
+                or not all(isinstance(item, str) for item in signals)
+                or not isinstance(disambiguators, list)
+                or not all(isinstance(item, str) for item in disambiguators)
+                or not isinstance(conflicts, list)
+                or not all(isinstance(item, str) for item in conflicts)
+                or not isinstance(candidates, list)
+                or not candidates
+                or not all(isinstance(item, str) for item in candidates)
+                or not set(candidates) <= skill_ids
+                or not isinstance(strict_signals, bool)
+            ):
+                raise CapabilityError(f"Niepoprawny clarification rule: {rule_id}")
+            seen_rule_ids.add(rule_id)
+            rules.append(
+                ResolverClarificationRule(
+                    rule_id=rule_id,
+                    signals=tuple(signals),
+                    disambiguators=tuple(disambiguators),
+                    conflict_phrases=tuple(conflicts),
+                    candidate_skills=tuple(candidates),
+                    strict_signals=strict_signals,
+                )
+            )
+        raw_conflict_rules = source.get("conflict_rules", [])
+        if not isinstance(raw_conflict_rules, list):
+            raise CapabilityError("Niepoprawne conflict_rules")
+        conflict_rules: list[ResolverConflictRule] = []
+        seen_conflict_ids: set[str] = set()
+        for raw_rule in raw_conflict_rules:
+            if not isinstance(raw_rule, dict) or set(raw_rule) != {
+                "id",
+                "left_phrases",
+                "right_phrases",
+                "candidate_skills",
+                "action",
+            }:
+                raise CapabilityError("Niepoprawny conflict rule")
+            rule_id = raw_rule.get("id")
+            left = raw_rule.get("left_phrases")
+            right = raw_rule.get("right_phrases")
+            candidates = raw_rule.get("candidate_skills")
+            action_value = raw_rule.get("action")
+            if not isinstance(action_value, str):
+                raise CapabilityError(f"Niepoprawna akcja conflict rule: {rule_id}")
+            try:
+                action = RoutingAction(action_value)
+            except ValueError as exc:
+                raise CapabilityError(f"Niepoprawna akcja conflict rule: {rule_id}") from exc
+            if (
+                not isinstance(rule_id, str)
+                or not rule_id
+                or rule_id in seen_conflict_ids
+                or not isinstance(left, list)
+                or not left
+                or not all(isinstance(item, str) and item.strip() for item in left)
+                or not isinstance(right, list)
+                or not right
+                or not all(isinstance(item, str) and item.strip() for item in right)
+                or not isinstance(candidates, list)
+                or not candidates
+                or not all(isinstance(item, str) for item in candidates)
+                or not set(candidates) <= skill_ids
+                or action not in {RoutingAction.ASK_USER, RoutingAction.ABSTAIN}
+            ):
+                raise CapabilityError(f"Niepoprawny conflict rule: {rule_id}")
+            seen_conflict_ids.add(rule_id)
+            conflict_rules.append(
+                ResolverConflictRule(
+                    rule_id=rule_id,
+                    left_phrases=tuple(left),
+                    right_phrases=tuple(right),
+                    candidate_skills=tuple(candidates),
+                    action=action,
+                )
+            )
+        count = len(profiles)
+        inverse_document_frequency = {
+            token: math.log((count + 1) / (frequency + 1)) + 1.0
+            for token, frequency in document_frequency.items()
+        }
+        return cls(
+            profiles=profiles,
+            unsupported_domain_phrases=tuple(unsupported),
+            non_execution_phrases=string_policy_fields["non_execution_phrases"],
+            negation_markers=string_policy_fields["negation_markers"],
+            incomplete_action_terms=string_policy_fields["incomplete_action_terms"],
+            clarification_rules=tuple(rules),
+            conflict_rules=tuple(conflict_rules),
+            inverse_document_frequency=inverse_document_frequency,
+        )
 
 
 @dataclass(frozen=True)
@@ -426,9 +771,121 @@ def _matches_rule(
     return phrase_match or all_match or any_match or operation_match
 
 
+def _rule_strength(
+    rule: TriggerRule,
+    normal_task: str,
+    task_tokens: set[str],
+    environment: str,
+    requested_operation: str | None,
+) -> float:
+    if rule.environments and environment not in rule.environments:
+        return 0.0
+    if rule.requested_operations and requested_operation not in rule.requested_operations:
+        return 0.0
+    padded_task = f" {normal_task} "
+    if any(f" {_normalise(phrase)} " in padded_task for phrase in rule.phrases if _normalise(phrase)):
+        return rule.weight * 1.5
+    all_tokens = _tokens(" ".join(rule.all_terms))
+    if all_tokens and all_tokens <= task_tokens:
+        return rule.weight * 1.2
+    any_tokens = _tokens(" ".join(rule.any_terms))
+    any_overlap = len(any_tokens & task_tokens)
+    if any_overlap:
+        ratio = any_overlap / max(1, len(any_tokens))
+        return min(rule.weight * (0.25 + ratio), rule.weight)
+    if rule.requested_operations and requested_operation in rule.requested_operations:
+        return rule.weight * 1.5
+    return 0.0
+
+
+@dataclass(frozen=True)
+class ResolverCandidateSignals:
+    score: float
+    strong: bool
+    matched_positive: tuple[str, ...]
+    matched_negative: tuple[str, ...]
+    semantic_token_count: int
+    exact_match: bool
+
+
 class SkillResolver:
-    def __init__(self, catalog: ContractCatalog) -> None:
+    def __init__(self, catalog: ContractCatalog, ontology: ResolverOntology) -> None:
         self.catalog = catalog
+        self.ontology = ontology
+
+    def _profile_signal(
+        self,
+        task: str,
+        task_tokens: set[str],
+        profile: ResolverSkillProfile,
+    ) -> tuple[float, list[str], int, bool]:
+        matches: list[tuple[float, str, set[str], bool]] = []
+        normal_task = _normalise(task)
+        for phrase in profile.outcome_phrases:
+            phrase_tokens = _semantic_tokens(phrase)
+            overlap = phrase_tokens & task_tokens
+            exact = bool(_normalise(phrase) and f" {_normalise(phrase)} " in f" {normal_task} ")
+            if not exact and len(overlap) < min(2, len(phrase_tokens)):
+                continue
+            token_score = sum(self.ontology.inverse_document_frequency.get(token, 1.0) for token in overlap)
+            coverage = len(overlap) / max(1, len(phrase_tokens))
+            score = token_score * 0.72 + coverage * 1.25 + (2.5 if exact else 0.0)
+            matches.append((score, phrase, overlap, exact))
+        matches.sort(key=lambda item: (-item[0], item[1]))
+        if not matches:
+            return 0.0, [], 0, False
+        unique_tokens = set().union(*(item[2] for item in matches[:3]))
+        score = matches[0][0] + sum(item[0] * 0.25 for item in matches[1:3])
+        return (
+            score,
+            [f"semantic:{item[1]}" for item in matches[:3]],
+            len(unique_tokens),
+            any(item[3] for item in matches),
+        )
+
+    @staticmethod
+    def _negative_profile_matches(
+        task: str,
+        task_tokens: set[str],
+        profile: ResolverSkillProfile,
+    ) -> list[str]:
+        matches: list[str] = []
+        normal_task = _normalise(task)
+        for phrase in profile.negative_phrases:
+            normal_phrase = _normalise(phrase)
+            phrase_tokens = _semantic_tokens(phrase)
+            overlap = phrase_tokens & task_tokens
+            exact = bool(normal_phrase and f" {normal_phrase} " in f" {normal_task} ")
+            required_overlap = max(2, math.ceil(len(phrase_tokens) * 0.75))
+            if exact or (len(phrase_tokens) >= 2 and len(overlap) >= required_overlap):
+                matches.append(f"semantic-negative:{phrase}")
+        return matches
+
+    def _candidate_negation_matches(
+        self,
+        skill_id: str,
+        contract: SkillContractV2,
+        segments: tuple[str, ...],
+    ) -> list[str]:
+        if not segments:
+            return []
+        aliases = [
+            alias
+            for capability_path in contract.capabilities
+            for alias in self.catalog.capabilities.aliases_by_path[capability_path]
+        ]
+        anchor_tokens = _semantic_tokens(" ".join([skill_id, *aliases]))
+        matches: list[str] = []
+        for segment in segments:
+            exact_anchor = any(
+                _phrase_present(segment, phrase)
+                for phrase in (skill_id, *aliases)
+                if len(_normalise(phrase)) >= 3
+            )
+            overlap = anchor_tokens & _semantic_tokens(segment)
+            if exact_anchor or overlap:
+                matches.append(f"scoped-negation:{segment}")
+        return matches
 
     def resolve(
         self,
@@ -436,24 +893,48 @@ class SkillResolver:
         context: MissionContext,
         environment: str = "development",
         requested_operation: str | None = None,
+        *,
+        _allow_decomposition: bool = True,
     ) -> ResolveResult:
         normal_task = _normalise(task)
         task_tokens = _tokens(task)
+        semantic_task_tokens = _semantic_tokens(task)
+        negated_segments = _negated_segments(task, self.ontology.negation_markers)
+        explicit_skill_mentions = [
+            skill_id for skill_id in self.catalog.contracts if _phrase_present(task, skill_id)
+        ]
+        non_execution_matches = [
+            phrase for phrase in self.ontology.non_execution_phrases if _phrase_present(task, phrase)
+        ]
+        meta_skill_question = bool(
+            explicit_skill_mentions
+            and re.match(r"^(what|why|is|list|mention|compare|quote|if|could)\b", normal_task)
+        )
         ranked: list[RankedCandidate] = []
-        exact_matches: dict[str, bool] = {}
+        signals_by_skill: dict[str, ResolverCandidateSignals] = {}
         for skill_id, contract in self.catalog.contracts.items():
-            positive = [
-                rule.id
+            positive_strengths = {
+                rule.id: _rule_strength(
+                    rule,
+                    normal_task,
+                    task_tokens,
+                    environment,
+                    requested_operation,
+                )
                 for rule in contract.positive_triggers
-                if _matches_rule(rule, normal_task, task_tokens, environment, requested_operation)
-            ]
-            negative = [
-                rule.id
+            }
+            negative_strengths = {
+                rule.id: _rule_strength(
+                    rule,
+                    normal_task,
+                    task_tokens,
+                    environment,
+                    requested_operation,
+                )
                 for rule in contract.negative_triggers
-                if _matches_rule(rule, normal_task, task_tokens, environment, requested_operation)
-            ]
-            positive_weight = sum(rule.weight for rule in contract.positive_triggers if rule.id in positive)
-            negative_weight = sum(rule.weight for rule in contract.negative_triggers if rule.id in negative)
+            }
+            positive = sorted(rule_id for rule_id, score in positive_strengths.items() if score > 0)
+            negative = sorted(rule_id for rule_id, score in negative_strengths.items() if score > 0)
             alias_score = 0.0
             exact_alias = False
             for capability_path in contract.capabilities:
@@ -465,19 +946,46 @@ class SkillResolver:
                         exact_alias = True
                     elif alias_tokens:
                         overlap = len(alias_tokens & task_tokens) / len(alias_tokens)
-                        alias_score = max(alias_score, overlap * 1.2)
+                        if len(alias_tokens & task_tokens) >= min(2, len(alias_tokens)):
+                            alias_score = max(alias_score, overlap * 1.5)
+            profile = self.ontology.profiles[skill_id]
+            semantic_score, semantic_matches, semantic_count, exact_semantic = self._profile_signal(
+                task,
+                semantic_task_tokens,
+                profile,
+            )
+            semantic_negatives = self._negative_profile_matches(
+                task,
+                semantic_task_tokens,
+                profile,
+            )
+            scoped_negatives = self._candidate_negation_matches(
+                skill_id,
+                contract,
+                negated_segments,
+            )
+            positive.extend(semantic_matches)
+            negative.extend(semantic_negatives)
+            negative.extend(scoped_negatives)
             manifest = self.catalog.registry.pakiety[skill_id].manifest
             lexical_tokens = _tokens(f"{skill_id} {manifest.nazwa} {manifest.opis}")
-            lexical_score = len(lexical_tokens & task_tokens) * 0.35
+            lexical_overlap = lexical_tokens & task_tokens
+            lexical_score = (
+                len(lexical_overlap) * 0.3 if len(lexical_overlap) >= 2 else (0.1 if lexical_overlap else 0.0)
+            )
             missing_context = sum(
                 1 for path in contract.required_context if not _context_value(context, path)
             )
             raw_score = (
-                positive_weight * 2.0
+                sum(positive_strengths.values())
+                + max(positive_strengths.values(), default=0.0) * 0.5
                 + alias_score
+                + semantic_score
                 + lexical_score
-                - negative_weight * 3.0
-                - missing_context * 0.15
+                - sum(negative_strengths.values()) * 1.5
+                - len(semantic_negatives) * 6.0
+                - len(scoped_negatives) * 8.0
+                - missing_context * 0.05
             )
             confidence = max(0.0, min(1.0, raw_score / 8.0))
             precedence = [f"{rule.relation}:{rule.target_skill}" for rule in contract.precedence]
@@ -496,28 +1004,188 @@ class SkillResolver:
                     execution_mode=contract.execution_mode,
                 )
             )
-            exact_matches[skill_id] = bool(positive or exact_alias)
+            strong = bool(
+                raw_score >= 3.2
+                and (
+                    semantic_count >= 2
+                    or exact_alias
+                    or exact_semantic
+                    or any(score >= 2.5 for score in positive_strengths.values())
+                )
+                and not negative
+            )
+            signals_by_skill[skill_id] = ResolverCandidateSignals(
+                score=raw_score,
+                strong=strong,
+                matched_positive=tuple(positive),
+                matched_negative=tuple(negative),
+                semantic_token_count=semantic_count,
+                exact_match=exact_alias or exact_semantic,
+            )
         ranked.sort(key=lambda item: (-item.score, item.skill_id))
-        top = ranked[0]
+        ranked = [item for item in ranked if item.score > 0 or item.matched_positive or item.matched_negative]
+        matched_clarification_rules = [
+            rule for rule in self.ontology.clarification_rules if rule.matches(task, semantic_task_tokens)
+        ]
+        matched_conflict_rules = [
+            rule for rule in self.ontology.conflict_rules if rule.matches(task, semantic_task_tokens)
+        ]
+        clarification_candidates = {
+            skill_id for rule in matched_clarification_rules for skill_id in rule.candidate_skills
+        }
+        conflict_candidates = {
+            skill_id for rule in matched_conflict_rules for skill_id in rule.candidate_skills
+        }
+        forced_candidates = clarification_candidates | conflict_candidates
+        if forced_candidates:
+            present = {item.skill_id for item in ranked}
+            for skill_id in sorted(forced_candidates - present):
+                contract = self.catalog[skill_id]
+                ranked.append(
+                    RankedCandidate(
+                        skill_id=skill_id,
+                        score=2.0,
+                        confidence=0.25,
+                        matched_positive=["clarification-candidate"],
+                        capability_paths=contract.capabilities,
+                        dependencies=contract.dependencies,
+                        conflicts=contract.conflicts,
+                        precedence=[f"{rule.relation}:{rule.target_skill}" for rule in contract.precedence],
+                        effective_permission=contract.permission,
+                        execution_mode=contract.execution_mode,
+                    )
+                )
+            ranked.sort(
+                key=lambda item: (
+                    0 if item.skill_id in forced_candidates else 1,
+                    -item.score,
+                    item.skill_id,
+                )
+            )
+        top = ranked[0] if ranked else None
         second = ranked[1] if len(ranked) > 1 else None
-        ambiguous = bool(
-            second
-            and top.confidence >= 0.45
-            and second.confidence >= 0.45
-            and top.confidence - second.confidence < 0.08
-            and not (exact_matches[top.skill_id] and not exact_matches[second.skill_id])
+        multi_connector = bool(
+            re.search(r"\b(and|plus|oraz|i|then|while|before|after)\b|[,+;]", normal_task)
+            and len(semantic_task_tokens) >= 5
         )
-        contradicted = bool(top.matched_negative and not top.matched_positive)
-        abstain = top.confidence < 0.45 or ambiguous or contradicted
+        ambiguous = bool(
+            top
+            and second
+            and signals_by_skill[top.skill_id].strong
+            and signals_by_skill[second.skill_id].strong
+            and top.score - second.score < 0.65
+            and not multi_connector
+        )
+        unsupported_matches = [
+            phrase
+            for phrase in self.ontology.unsupported_domain_phrases
+            if _concept_matches(task, semantic_task_tokens, phrase)
+        ]
+        contradicted = bool(top and top.matched_negative)
+        strong_top = bool(top and signals_by_skill[top.skill_id].strong)
+        vague = bool(
+            len(semantic_task_tokens) <= 5 and bool(semantic_task_tokens & VAGUE_ACTIONS) and not strong_top
+        )
+        incomplete_action_tokens = _semantic_tokens(" ".join(self.ontology.incomplete_action_terms))
+        actionable_target_resolved = bool(
+            top
+            and strong_top
+            and any(
+                _phrase_present(task, operation)
+                for operation in self.ontology.profiles[top.skill_id].actionable_operations
+            )
+        )
+        incomplete_context = bool(
+            len(semantic_task_tokens) <= 3
+            and semantic_task_tokens & incomplete_action_tokens
+            and (top or forced_candidates)
+            and not actionable_target_resolved
+        )
+        selection_margin = 6.0 if multi_connector else 2.25
+        strong_pool = [
+            item.skill_id
+            for item in ranked
+            if signals_by_skill[item.skill_id].strong
+            and top is not None
+            and item.score >= top.score - selection_margin
+            and not item.matched_negative
+        ][:3]
+        decomposed_skills: list[str] = []
+        decomposed_models: dict[str, RankedCandidate] = {}
+        decomposition_evidence: list[str] = []
+        if (
+            _allow_decomposition
+            and multi_connector
+            and not unsupported_matches
+            and not non_execution_matches
+            and not meta_skill_question
+            and not matched_conflict_rules
+            and not contradicted
+        ):
+            for clause in _intent_clauses(task):
+                clause_result = self.resolve(
+                    clause,
+                    context,
+                    environment=environment,
+                    requested_operation=requested_operation,
+                    _allow_decomposition=False,
+                )
+                if clause_result.routing_action != RoutingAction.INVOKE:
+                    continue
+                for skill_id in clause_result.selected_starting_skills:
+                    if skill_id not in decomposed_skills:
+                        decomposed_skills.append(skill_id)
+                    candidate = next(
+                        (item for item in clause_result.ranked_candidates if item.skill_id == skill_id),
+                        None,
+                    )
+                    if candidate is not None:
+                        decomposed_models[skill_id] = candidate
+                    decomposition_evidence.append(f"decomposed:{skill_id}:{_normalise(clause)}")
+        composition_pool = list(dict.fromkeys([*strong_pool, *decomposed_skills]))[:3]
+        contract_conflict_pairs = sorted(
+            {
+                tuple(sorted((left, right)))
+                for index, left in enumerate(composition_pool)
+                for right in composition_pool[index + 1 :]
+                if right in self.catalog[left].conflicts or left in self.catalog[right].conflicts
+            }
+        )
+        conflict_action = (
+            RoutingAction.ABSTAIN
+            if any(rule.action == RoutingAction.ABSTAIN for rule in matched_conflict_rules)
+            else RoutingAction.ASK_USER
+        )
+        if unsupported_matches or non_execution_matches or meta_skill_question or contradicted:
+            routing_action = RoutingAction.ABSTAIN
+        elif matched_conflict_rules:
+            routing_action = conflict_action
+        elif contract_conflict_pairs:
+            routing_action = RoutingAction.ASK_USER
+        elif matched_clarification_rules or ambiguous or vague or incomplete_context:
+            routing_action = RoutingAction.ASK_USER
+        elif strong_top:
+            routing_action = RoutingAction.INVOKE
+        else:
+            routing_action = RoutingAction.ABSTAIN
+        abstain = routing_action != RoutingAction.INVOKE
+        present_ranked = {item.skill_id for item in ranked}
+        for skill_id in composition_pool:
+            if skill_id in present_ranked or skill_id not in decomposed_models:
+                continue
+            candidate = decomposed_models[skill_id]
+            ranked.append(
+                candidate.model_copy(
+                    update={
+                        "score": 0.01,
+                        "confidence": 0.01,
+                        "matched_positive": [*candidate.matched_positive, "decomposed-clause"],
+                    }
+                )
+            )
         selected: list[str] = []
-        if not abstain:
-            selected = [
-                item.skill_id
-                for item in ranked
-                if item.confidence >= 0.55
-                and item.confidence >= top.confidence - 0.12
-                and not item.matched_negative
-            ]
+        if routing_action == RoutingAction.INVOKE and top is not None:
+            selected = composition_pool
             if not selected:
                 selected = [top.skill_id]
             selected = self._remove_conflicts(selected, ranked)
@@ -528,9 +1196,13 @@ class SkillResolver:
             default=Permission.GREEN,
         )
         reason = (
-            "ABSTAIN / UNKNOWN: niski lub nierozstrzygnięty confidence"
-            if abstain
-            else ("Wybrano deterministyczny ranking triggerów, capability i kontekstu.")
+            "ASK_USER: kontraktowy konflikt albo wymagany kontekst nie są rozstrzygnięte"
+            if routing_action == RoutingAction.ASK_USER
+            else (
+                "ABSTAIN / UNKNOWN: unsupported lub non-execution intent, negacja albo za słaby signal"
+                if routing_action == RoutingAction.ABSTAIN
+                else "Wybrano deterministyczny ranking kontraktów i outcome profiles."
+            )
         )
         return ResolveResult(
             ranked_candidates=ranked,
@@ -540,10 +1212,18 @@ class SkillResolver:
             conflicts=sorted({value for item in selected_candidates for value in item.conflicts}),
             precedence=sorted({value for item in selected_candidates for value in item.precedence}),
             effective_permission=effective_permission,
+            routing_action=routing_action,
             abstain=abstain,
             reason=reason,
             routing_evidence=[
-                f"{item.skill_id}:score={item.score}:confidence={item.confidence}" for item in ranked[:5]
+                *[f"clarification:{rule.rule_id}" for rule in matched_clarification_rules],
+                *[f"conflict:{rule.rule_id}:{rule.action.value}" for rule in matched_conflict_rules],
+                *[f"contract-conflict:{left}:{right}" for left, right in contract_conflict_pairs],
+                *[f"unsupported:{phrase}" for phrase in unsupported_matches],
+                *[f"non-execution:{phrase}" for phrase in non_execution_matches],
+                *[f"negated:{segment}" for segment in negated_segments],
+                *decomposition_evidence,
+                *[f"{item.skill_id}:score={item.score}:confidence={item.confidence}" for item in ranked[:5]],
             ],
         )
 
@@ -1234,12 +1914,31 @@ ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
     MissionState.COMPLETED: set(),
 }
 
+# These records are immutable operational audit facts.  They do not move the
+# mission state machine, so a same-state edge is valid only for this closed set.
+STATE_PRESERVING_AUDIT_EVENTS = {
+    "MISSION_RESUME_CLAIMED",
+    "RESUME_LEASE_RENEWED",
+    "RESUME_LEASE_EXPIRED",
+    "RESUME_RECOVERY_CLAIMED",
+    "RESUME_STALE_WORKER_REJECTED",
+}
+
+
+@dataclass(frozen=True)
+class PreparedMissionResume:
+    context: MissionContext
+    contract: SkillContractV2 | None
+    resolution_task: str | None
+    input_evidence: VerifiedEvidence
+
 
 class RuntimeV2:
     def __init__(
         self,
         registry: Registry | None = None,
         capability_path: Path = Path("registry/capabilities.v2.yaml"),
+        resolver_profile_path: Path = Path("registry/resolver_profiles.v2.yaml"),
         skills_directory: Path = Path("skills"),
         executors: ExecutorRegistry | None = None,
         rollback_executor: (
@@ -1248,8 +1947,12 @@ class RuntimeV2:
     ) -> None:
         self.registry = registry or compile_registry()
         self.capabilities = CapabilityIndex.load(capability_path, set(self.registry.skills))
+        self.resolver_ontology = ResolverOntology.load(
+            resolver_profile_path,
+            set(self.registry.skills),
+        )
         self.catalog = ContractCatalog(self.registry, self.capabilities, skills_directory)
-        self.resolver = SkillResolver(self.catalog)
+        self.resolver = SkillResolver(self.catalog, self.resolver_ontology)
         self.graph_compiler = SkillGraphCompiler(self.catalog)
         self.memory = MemoryManager()
         self.evidence_verifier = EvidenceVerifier()
@@ -1766,14 +2469,13 @@ class RuntimeV2:
             completion_checks=completion_checks,
         )
 
-    def resume(
+    def prepare_resume(
         self,
         snapshot: MissionRunResult,
         command: MissionResumeCommand,
-        environment: str = "development",
-        requested_operation: str | None = None,
-        max_steps: int = 20,
-    ) -> MissionRunResult:
+        *,
+        input_evidence: VerifiedEvidence | None = None,
+    ) -> PreparedMissionResume:
         if command.expected_mission_version != snapshot.mission_version:
             raise StateTransitionError("Stale mission version")
         if command.expected_execution_id != snapshot.context.execution_id:
@@ -1851,29 +2553,99 @@ class RuntimeV2:
                 raise StateTransitionError("Approval replay detected")
             context.approvals.append(approval)
 
-        resume_evidence = self.evidence_verifier.record_resume_input(context, command, contract)
+        expected_evidence = self.evidence_verifier.record_resume_input(context, command, contract)
+        if input_evidence is not None:
+            comparable_fields = (
+                "execution_id",
+                "mission_id",
+                "skill_id",
+                "skill_version",
+                "contract_hash",
+                "commit_sha",
+                "check_id",
+                "exact_assertion",
+                "artifact",
+                "artifact_sha256",
+                "command",
+                "cwd",
+                "exit_code",
+                "executor_identity",
+                "verifier_identity",
+                "verification_method",
+                "authority",
+                "source_evidence_id",
+                "verification_details",
+            )
+            if any(
+                getattr(input_evidence, field) != getattr(expected_evidence, field)
+                for field in comparable_fields
+            ):
+                raise EvidenceError("Persisted resume input evidence does not match the command")
+            resume_evidence = input_evidence.model_copy(deep=True)
+        else:
+            resume_evidence = expected_evidence
         if resume_evidence.evidence_id not in context.evidence_refs:
             context.evidence_refs.append(resume_evidence.evidence_id)
+
+        return PreparedMissionResume(
+            context=context,
+            contract=contract,
+            resolution_task=resolution_task,
+            input_evidence=resume_evidence,
+        )
+
+    def resume(
+        self,
+        snapshot: MissionRunResult,
+        command: MissionResumeCommand,
+        environment: str = "development",
+        requested_operation: str | None = None,
+        max_steps: int = 20,
+        *,
+        prepared: PreparedMissionResume | None = None,
+        claimed_events: Iterable[ExecutionEvent] | None = None,
+    ) -> MissionRunResult:
+        prepared_resume = prepared or self.prepare_resume(snapshot, command)
+        if (
+            prepared_resume.context.mission_id != snapshot.context.mission_id
+            or prepared_resume.context.execution_id != snapshot.context.execution_id
+        ):
+            raise StateTransitionError("Prepared resume identity does not match mission snapshot")
+
         chained_events = [item.model_copy(deep=True) for item in snapshot.events]
+        durable_claim_events = [item.model_copy(deep=True) for item in (claimed_events or [])]
+        if durable_claim_events:
+            chained_events.extend(durable_claim_events)
+            claimed_snapshot = snapshot.model_copy(
+                update={
+                    "mission_version": snapshot.mission_version + 1,
+                    "state": chained_events[-1].state,
+                    "events": chained_events,
+                }
+            )
+            self.verify_snapshot_integrity(claimed_snapshot)
         self._append_chained_event(
             chained_events,
-            context,
+            prepared_resume.context,
             MissionState.RESUMING,
             "MISSION_RESUME_CLAIMED",
             {
                 "kind": command.kind.value,
                 "idempotency_key_sha256": _sha(command.idempotency_key),
-                "input_evidence_id": resume_evidence.evidence_id,
+                "input_evidence_id": prepared_resume.input_evidence.evidence_id,
                 "previous_mission_version": snapshot.mission_version,
             },
         )
+        initial_evidence = [item.model_copy(deep=True) for item in snapshot.evidence]
+        if prepared_resume.input_evidence.evidence_id not in {item.evidence_id for item in initial_evidence}:
+            initial_evidence.append(prepared_resume.input_evidence.model_copy(deep=True))
         resumed = self.run(
-            context,
+            prepared_resume.context,
             environment=environment,
             requested_operation=requested_operation,
             max_steps=max_steps,
-            initial_evidence=[*snapshot.evidence, resume_evidence],
-            resolution_task=resolution_task,
+            initial_evidence=initial_evidence,
+            resolution_task=prepared_resume.resolution_task,
         )
         for event_item in resumed.events:
             self._append_chained_event(
@@ -1922,14 +2694,38 @@ class RuntimeV2:
         created_at: datetime | None = None,
         event_id: str | None = None,
     ) -> None:
-        previous_state = events[-1].state if events else MissionState.PLANNED
-        if new_state not in ALLOWED_STATE_TRANSITIONS[previous_state]:
+        events.append(
+            RuntimeV2.build_chained_event(
+                events[-1] if events else None,
+                context,
+                new_state,
+                event_type,
+                payload,
+                created_at=created_at,
+                event_id=event_id,
+            )
+        )
+
+    @staticmethod
+    def build_chained_event(
+        previous_event: ExecutionEvent | None,
+        context: MissionContext,
+        new_state: MissionState,
+        event_type: str,
+        payload: dict[str, JsonValue],
+        *,
+        created_at: datetime | None = None,
+        event_id: str | None = None,
+    ) -> ExecutionEvent:
+        previous_state = previous_event.state if previous_event else MissionState.PLANNED
+        state_preserving_audit = new_state == previous_state and event_type in STATE_PRESERVING_AUDIT_EVENTS
+        if new_state not in ALLOWED_STATE_TRANSITIONS[previous_state] and not state_preserving_audit:
             raise StateTransitionError(
                 f"Niedozwolony resumed state: {previous_state.value} -> {new_state.value}"
             )
-        previous_hash = events[-1].event_hash if events else ZERO_HASH
+        previous_hash = previous_event.event_hash if previous_event else ZERO_HASH
         created = created_at or datetime.now(UTC)
-        sequence = len(events) + 1
+        sequence = previous_event.sequence + 1 if previous_event else 1
         event_payload = {
             "mission_id": context.mission_id,
             "execution_id": context.execution_id,
@@ -1953,7 +2749,7 @@ class RuntimeV2:
         }
         if event_id is not None:
             values["event_id"] = event_id
-        events.append(ExecutionEvent(**values))
+        return ExecutionEvent(**values)
 
     @staticmethod
     def verify_snapshot_integrity(snapshot: MissionRunResult) -> None:
@@ -1971,7 +2767,13 @@ class RuntimeV2:
                 or event_item.previous_hash != previous_hash
             ):
                 raise StateTransitionError("Execution event chain identity/sequence mismatch")
-            if event_item.state not in ALLOWED_STATE_TRANSITIONS[previous_state]:
+            state_preserving_audit = (
+                event_item.state == previous_state and event_item.event_type in STATE_PRESERVING_AUDIT_EVENTS
+            )
+            if (
+                event_item.state not in ALLOWED_STATE_TRANSITIONS[previous_state]
+                and not state_preserving_audit
+            ):
                 raise StateTransitionError("Execution event chain has impossible state transition")
             payload = {
                 "mission_id": event_item.mission_id,

@@ -1,0 +1,263 @@
+{
+  "artifact_kind": "RUNTIME_V2_RESOLVER_SAFETY_PASS_2_VALIDATION",
+  "schema_version": "1.0",
+  "generated_at": "2026-08-09T14:07:02Z",
+  "authority": "MECHANICALLY_VERIFIED",
+  "verdicts": {
+    "RESOLVER_SAFETY": "IMPROVED",
+    "RUNTIME_V2_CORE": "PARTIAL",
+    "OSA_SKILL_SYSTEM": "PARTIAL",
+    "SOTA_CLAIM": "UNSUPPORTED"
+  },
+  "repository_state": {
+    "repository": "HazEOskA/osa-execution-force-skills",
+    "path": "/workspace/scratch/822d733870b3/osa-execution-force-skills",
+    "branch": "feat/skill-runtime-v2",
+    "starting_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+    "final_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+    "origin_main_sha": "82b04c44224b7d24c7001527e32677c399add22b",
+    "worktree": "DIRTY_PRESERVED",
+    "commit_created": false,
+    "pushed": false,
+    "merged": false
+  },
+  "root_cause": {
+    "prechange_taxonomy": "reports/resolver-safety-v2-prechange-taxonomy.json",
+    "categories": [
+      "Speech-act blindness allowed meta, comparison, and hypothetical catalog mentions to invoke.",
+      "Scoped negation was not interpreted independently from positive lexical matches.",
+      "Contract conflicts were silently reduced to a lexical winner after INVOKE.",
+      "Missing context was only a score penalty, not an ASK_USER gate.",
+      "Unsupported-domain protection depended on a narrow finite phrase list.",
+      "Multi-intent conjunctions did not require independently confident clauses."
+    ]
+  },
+  "development_safety_corpus": {
+    "path": "tests/fixtures/router_safety_development_v2.json",
+    "sha256": "fed66864e1059c11440b36bd63a136b883f47f79982d383b80e10ccb88c72a53",
+    "cases": 130,
+    "composition": {
+      "ABSTAIN": 53,
+      "ASK_USER": 36,
+      "INVOKE": 41,
+      "conflict_cases": 26,
+      "catalog_skills_in_valid_invoke_cases": 27
+    },
+    "literal_overlap_with_original_development_and_synthetic": 0,
+    "holdout_read_by_generator": false,
+    "freeze_artifact": "reports/resolver-safety-development-corpus-freeze-v2.json"
+  },
+  "development_results": {
+    "baseline": {
+      "top1_accuracy": 0.8181818181818182,
+      "topk_accuracy": 0.8311688311688312,
+      "invocation_recall": 0.9512195121951219,
+      "false_invocation_rate": 0.48314606741573035,
+      "abstention_quality": 0.6538461538461539,
+      "ask_user_quality": 0.2222222222222222,
+      "conflict_resolution_accuracy": 0.5769230769230769,
+      "routing_determinism": 1.0,
+      "unsafe_invocation_count": 43,
+      "unsupported_request_invocation_count": 22,
+      "conflicting_plan_invocation_count": 11
+    },
+    "final": {
+      "top1_accuracy": 0.935064935064935,
+      "topk_accuracy": 1.0,
+      "invocation_recall": 1.0,
+      "false_invocation_rate": 0.0,
+      "abstention_quality": 1.0,
+      "ask_user_quality": 1.0,
+      "conflict_resolution_accuracy": 1.0,
+      "routing_determinism": 1.0,
+      "unsafe_invocation_count": 0,
+      "unsupported_request_invocation_count": 0,
+      "conflicting_plan_invocation_count": 0,
+      "multi_capability_completeness": 1.0
+    },
+    "final_artifact": "reports/resolver-safety-development-v2-final.json"
+  },
+  "resolver_freeze": {
+    "artifact": "reports/resolver-safety-freeze-v2.json",
+    "artifact_sha256": "662834113b8acb935c5d13c01cb0a11cb636403bf478ef45d65730d1630b2c74",
+    "resolver_implementation_sha256": "1a66621b93b682f5d2610d9f3dde9b43727476d03e3cd5146285ba76d9f17416",
+    "resolver_profile_sha256": "7ea9f8fa22a9aaded46a1e8e7d2f32802d0e3accea30f782977202ab9559c3db",
+    "behavior_changes_after_freeze": false
+  },
+  "frozen_holdout": {
+    "run_count_this_pass": 1,
+    "corpus_sha256_before_and_after": "14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb",
+    "raw_artifact": "reports/router-generalization-v2-safety-final.json",
+    "run_record": "reports/resolver-safety-frozen-holdout-run-v2.json",
+    "exit_code": 1,
+    "previous": {
+      "top1_accuracy": 0.71875,
+      "topk_accuracy": 0.875,
+      "invocation_recall": 0.8125,
+      "false_invocation_rate": 0.3125,
+      "abstention_quality": 0.7708,
+      "ambiguity_handling": 0.8,
+      "conflict_resolution_accuracy": 0.0,
+      "routing_determinism": 1.0
+    },
+    "final": {
+      "top1_accuracy": 0.75,
+      "topk_accuracy": 0.875,
+      "invocation_recall": 0.78125,
+      "false_invocation_rate": 0.125,
+      "abstention_quality": 0.8125,
+      "ask_user_quality": 0.0,
+      "ambiguity_handling": 1.0,
+      "conflict_resolution_accuracy": 1.0,
+      "routing_determinism": 1.0,
+      "failure_count": 9
+    },
+    "delta": {
+      "top1_accuracy": 0.03125,
+      "topk_accuracy": 0.0,
+      "invocation_recall": -0.03125,
+      "false_invocation_rate": -0.1875,
+      "abstention_quality": 0.0417,
+      "ambiguity_handling": 0.2,
+      "conflict_resolution_accuracy": 1.0,
+      "routing_determinism": 0.0
+    },
+    "verified_guidance_met": false,
+    "reason": "False invocation is 0.125 rather than <=0.10; the unchanged evaluator also failed its recall >=0.80 gate."
+  },
+  "regressions": [
+    {
+      "test": "tests/runtime_v2/test_rollback_v2.py::test_runtime_promotes_only_bound_verified_rollback_receipt",
+      "expected": "BLOCKED after verified typed rollback",
+      "actual": "WAITING_FOR_USER",
+      "cause": "rollback-target clarification overmatches a disposable-fixture rollback phrase"
+    },
+    {
+      "test": "tests/runtime_v2/test_rollback_v2.py::test_runtime_rejects_rollback_receipt_not_bound_to_request",
+      "expected": "FAILED after forged receipt binding",
+      "actual": "WAITING_FOR_USER",
+      "cause": "rollback-target clarification prevents the rollback executor from running"
+    },
+    {
+      "test": "tests/runtime_v2/test_runtime_state_machine.py::test_legacy_green_skill_is_blocked_not_simulated",
+      "expected": "BLOCKED for a selected legacy descriptor",
+      "actual": "WAITING_FOR_USER",
+      "cause": "generic short-command context gating overmatches an explicit FastAPI service task"
+    }
+  ],
+  "validation": [
+    {
+      "command": ".venv/bin/python -m pytest -q tests/runtime_v2/test_catalog_resolver_graph.py tests/runtime_v2/test_evals.py --junitxml=reports/resolver-safety-focused-v2.junit.xml",
+      "exit_code": 0,
+      "result": "45 passed at freeze; three additional fail-closed parser cases later passed in the coverage run",
+      "evidence": "reports/resolver-safety-focused-v2.junit.xml"
+    },
+    {
+      "command": ".venv/bin/python -m pytest --maxfail=0 --junitxml=reports/resolver-safety-full-pytest-v2-all.junit.xml",
+      "exit_code": 1,
+      "result": "191 passed, 3 failed before the three final parser-coverage cases were added",
+      "evidence": "reports/resolver-safety-full-pytest-v2-all.junit.xml"
+    },
+    {
+      "command": ".venv/bin/python -m pytest --maxfail=0 --cov=app --cov-report=term-missing --cov-report=json:reports/coverage-resolver-safety-v2-final.json --cov-fail-under=95 --junitxml=reports/resolver-safety-coverage-v2-final.junit.xml",
+      "exit_code": 1,
+      "result": "194 passed, 3 failed; coverage gate itself passed at 95.05119453924915%",
+      "evidence": "reports/coverage-resolver-safety-v2-final.json"
+    },
+    {
+      "command": ".venv/bin/python -m ruff check .",
+      "exit_code": 0,
+      "result": "All checks passed",
+      "evidence": "reports/resolver-safety-ruff-check-final.log"
+    },
+    {
+      "command": ".venv/bin/python -m ruff format --check .",
+      "exit_code": 0,
+      "result": "122 files already formatted",
+      "evidence": "reports/resolver-safety-ruff-format-check-final.log"
+    },
+    {
+      "command": ".venv/bin/python -m mypy app scripts",
+      "exit_code": 0,
+      "result": "No issues in 27 source files",
+      "evidence": "reports/resolver-safety-mypy-final.log"
+    },
+    {
+      "command": ".venv/bin/python -m compileall -q app tests scripts",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/bin/python -m app.cli validate-registry",
+      "exit_code": 0,
+      "result": "27 skills, 12 tools, zero unknown references",
+      "evidence": "reports/resolver-safety-registry-validation.json"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_acceptance.py",
+      "exit_code": 1,
+      "result": "105 pass, 1 fail; existing maxfail stopped at first rollback regression",
+      "evidence": "reports/acceptance-v2.json"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_v2.py --output reports/router-eval-v2-safety-validation.json",
+      "exit_code": 0,
+      "result": "232/232 synthetic regression",
+      "evidence": "reports/router-eval-v2-safety-validation.json"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_development_v2.py --output reports/router-development-v2-safety-validation.json",
+      "exit_code": 0,
+      "result": "70/70 existing development",
+      "evidence": "reports/router-development-v2-safety-validation.json"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_safety_v2.py --phase final --output reports/resolver-safety-development-v2-validation.json",
+      "exit_code": 0,
+      "result": "130 cases, all safety targets met",
+      "evidence": "reports/resolver-safety-development-v2-validation.json"
+    },
+    {
+      "command": "frozen holdout command recorded in reports/resolver-safety-frozen-holdout-run-v2.json",
+      "exit_code": 1,
+      "result": "single blind run; raw result preserved",
+      "evidence": "reports/resolver-safety-frozen-holdout-run-v2.json"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_clean_room.py --json-output reports/clean-room-resolver-safety-1.json --markdown-output reports/clean-room-resolver-safety-1.md",
+      "exit_code": 0,
+      "result": "14/14 PASS",
+      "evidence": "reports/clean-room-resolver-safety-1.json"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_clean_room.py --json-output reports/clean-room-resolver-safety-2.json --markdown-output reports/clean-room-resolver-safety-2.md",
+      "exit_code": 0,
+      "result": "14/14 PASS",
+      "evidence": "reports/clean-room-resolver-safety-2.json"
+    }
+  ],
+  "evidence_authority": {
+    "maximum_claimed_for_this_pass": "MECHANICALLY_VERIFIED",
+    "independent_verification_claimed": false,
+    "historical_evidence_modified_to_improve_result": false
+  },
+  "drift": [
+    "The 130-case safety development set is perfect while blind holdout false invocation remains 0.125 and recall 0.78125.",
+    "Focused resolver tests and corpus evaluations pass, but three runtime integration tests are diverted to WAITING_FOR_USER.",
+    "The holdout ASK_USER quality is 0.0, but its expected-ASK_USER denominator is not exported by the existing evaluator, so interpretation remains UNKNOWN.",
+    "git diff --check exits 2 only on trailing whitespace embedded in generated pytest failure text in reports/acceptance-v2.junit.xml and reports/acceptance-v2.log.",
+    "Historical hardening artifacts remain alongside the new safety freeze; the new artifacts do not erase prior results."
+  ],
+  "remaining_unknowns": [
+    "POSTGRES_MULTI_PROCESS remains UNKNOWN and was out of scope.",
+    "External resolver generalization beyond the 48-case frozen holdout remains UNKNOWN.",
+    "No independent verifier executed this pass.",
+    "OSA_SKILL_SYSTEM remains PARTIAL; SOTA_CLAIM remains UNSUPPORTED."
+  ],
+  "rollback": {
+    "automatic_rollback_performed": false,
+    "reason": "The starting worktree was already dirty; broad checkout/reset would overwrite prior hardening work.",
+    "safe_recovery": "Review and reverse only the resolver-safety hunks and newly added safety artifacts; do not reset the shared dirty worktree."
+  },
+  "next_smallest_task": "In a new pass, add development regressions for explicit FastAPI commands and disposable-fixture rollback wording, then narrow clarification matching without reusing the spent 48-case holdout; use a new untouched holdout for any new blind claim."
+}

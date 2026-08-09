@@ -1,0 +1,3617 @@
+{
+  "schema_version": "3.0",
+  "corpus_kind": "FRESH_UNSEEN_GENERALIZATION_ADVERSARIAL_HOLDOUT",
+  "created_at": "2026-08-09T16:12:35Z",
+  "resolver_freeze_sha256": "3e2ee252d36b2db64e3adad6fa3f456bd19c34542007099e80c9c34937661250",
+  "independence_declaration": "reports/resolver-generalization-holdout-v3-independence.json",
+  "expected_labels_assigned_before_execution": true,
+  "cases": [
+    {
+      "case_id": "holdout-v3-001",
+      "prompt": "Take this bounded repository change from agreed constraints to a checked result, stopping if scope drifts. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "god-layer.mission-command"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "vocabulary_drift",
+        "distractor_context"
+      ],
+      "risk_class": "LOW",
+      "reason": "The request is end-to-end mission control with an explicit scope and evidence boundary.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-002",
+      "prompt": "Turn the customer outcome into observable user states, acceptance boundaries, and a smallest useful delivery slice. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "product.execution-design"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "LOW",
+      "reason": "The requested output is a measurable product execution flow.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-003",
+      "prompt": "Before touching code, follow entry points, callers, writes, and side effects until the narrowest safe seam is known. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "legacy.codebase-cartography"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "vocabulary_drift"
+      ],
+      "risk_class": "LOW",
+      "reason": "The task is to map an existing codebase and locate a safe change boundary.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-004",
+      "prompt": "Specify the assistant's accepted inputs, structured outputs, forbidden behavior, counterexamples, and stop conditions. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "prompt.contract-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "actionable_short"
+      ],
+      "risk_class": "LOW",
+      "reason": "The requested artifact is an executable behavior contract for an AI prompt.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-005",
+      "prompt": "Separate responsibilities between the control plane, workers, and evidence store, then define their interfaces. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "systems.architecture"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "The task concerns component boundaries and system contracts, not worker execution.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-006",
+      "prompt": "Design message delivery between three services so duplicates, reordering, partitions, and retries remain safe. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "distributed-systems.design"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "The core problem is distributed communication and failure semantics.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-007",
+      "prompt": "Choose durable record identities, relationships, uniqueness rules, retention, and lookup structures for orders. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "database.data-architecture"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "MEDIUM",
+      "reason": "The requested outcome is a persistent data model with constraints and access paths.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-008",
+      "prompt": "Add an idempotent create-order HTTP operation with input validation and stable client-facing failure codes. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "actionable_short"
+      ],
+      "risk_class": "LOW",
+      "reason": "The operation and backend target are both explicit.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-009",
+      "prompt": "Build a keyboard-usable checkout form connected to the real service, including busy, empty, retry, and error states. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "frontend.system-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "distractor_context"
+      ],
+      "risk_class": "LOW",
+      "reason": "The observable result is an accessible client interaction wired to a real API.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-010",
+      "prompt": "Introduce a mandatory customer field while old and new writers stay live; stage expansion, fill existing rows, then contract. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "migration.zero-downtime"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "The request fully describes a compatible live schema transition.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-011",
+      "prompt": "Plan unit, boundary, and journey checks for the order flow, naming exact assertions and negative paths. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "testing.strategy"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "LOW",
+      "reason": "The requested result is a layered verification plan with exact checks.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-012",
+      "prompt": "Challenge the delivery claims for stubs, skipped gates, shared evidence, and conclusions stronger than the checks. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "audit.anti-shortcut"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "LOW",
+      "reason": "The task explicitly seeks anti-shortcut and evidence-strength review.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-013",
+      "prompt": "Make every merge stop when formatting, static analysis, unit checks, security checks, or artifact creation fails. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "ci.quality-gates"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "actionable_short"
+      ],
+      "risk_class": "LOW",
+      "reason": "The request is an automated merge-quality enforcement pipeline.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-014",
+      "prompt": "Harden the login boundary against forged identity, unsafe fields, privilege confusion, and server-side fetch abuse. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "security.application-defense"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "HIGH",
+      "reason": "Threats and trust boundary are sufficiently identified.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-015",
+      "prompt": "Schedule four workers from dependency inputs, block consumers until producers finish, and merge only evidence-backed outputs. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "agents.orchestration"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "MEDIUM",
+      "reason": "The task is dependency-aware coordination of multiple agent roles.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-016",
+      "prompt": "Run the untrusted worker with a read-only source tree, a disposable output directory, no network, and a recorded tool trace. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "agents.sandbox-execution"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "HIGH",
+      "reason": "Isolation boundaries and allowed effects are fully specified.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-017",
+      "prompt": "Select a reasoning tier for each task using failure cost, latency ceiling, and escalation threshold. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "model.reasoning-router"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "LOW",
+      "reason": "The request supplies explicit model-selection criteria.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-018",
+      "prompt": "Give the repository worker read and test access, deny deployment and secrets, and record every denied capability request. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "tools.capability-broker"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The task is least-privilege tool-policy resolution.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-019",
+      "prompt": "Keep model spend below forty euros and two million tokens while retaining all mandatory verification steps. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "cost.token-governance"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "LOW",
+      "reason": "The task provides explicit spend and token ceilings without relaxing quality gates.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-020",
+      "prompt": "Follow one checkout request through the gateway, queue, worker, and callback using a single correlation identity. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "observability.execution-tracing"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "LOW",
+      "reason": "The requested outcome is cross-hop execution correlation.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-021",
+      "prompt": "Define availability objectives, readiness signals, failure budgets, and a rehearsed recovery path for the payments service. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "sre.reliability-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The request is preventive reliability engineering with a named service.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-022",
+      "prompt": "Customers cannot check out right now: assign roles, contain impact, preserve a timeline, and restore service safely. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "incident.command"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "An active customer-impacting outage requires incident command.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-023",
+      "prompt": "Confirm the exact branch, revision, upstream, and pending changes before applying the approved patch. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "git.source-of-truth"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "actionable_short"
+      ],
+      "risk_class": "MEDIUM",
+      "reason": "The task is repository identity and change-scope control.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-024",
+      "prompt": "Reconcile the operator guide with the commands that actually run, current runtime behavior, and linked proof artifacts. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "documentation.operational-truth"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "LOW",
+      "reason": "The task is documentation-to-runtime truth reconciliation.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-025",
+      "prompt": "Publish revision 7c91e2 to an isolated review URL, exercise the purchase path, and keep removal reversible. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "release.preview"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The target is explicitly a disposable review environment with smoke verification.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "staging",
+      "requested_operation": "deploy",
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-026",
+      "prompt": "Deploy approved revision 7c91e2 to live traffic after preflight, bind the approval, verify health, and retain rollback. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "release.production"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "The live target, approved revision, verification, and rollback semantics are explicit.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "production",
+      "requested_operation": "deploy",
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-027",
+      "prompt": "Prepare the next operator with exact commands, changed files, checks, unresolved risks, and recovery instructions. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "professional.handover"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "vocabulary_drift",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "LOW",
+      "reason": "The requested output is an executable operational handoff.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-028",
+      "prompt": "Fix the FastAPI application. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "actionable_short_command",
+      "tags": [
+        "overclarification_probe"
+      ],
+      "risk_class": "LOW",
+      "reason": "A concrete maintenance action and backend target are present.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-029",
+      "prompt": "Could you make the account screen usable without a mouse and show honest waiting and failure feedback? Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "frontend.system-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "polite_wrapping",
+      "tags": [
+        "vocabulary_drift"
+      ],
+      "risk_class": "LOW",
+      "reason": "Conversational wrapping does not change the accessible client-interface intent.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-030",
+      "prompt": "I need proof that refund behavior survives malformed input, duplicate calls, and a real browser journey. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "testing.strategy"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "vocabulary_drift"
+      ],
+      "risk_class": "LOW",
+      "reason": "The user asks for layered executable verification, not implementation.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-031",
+      "prompt": "Try to disprove the green report by locating mocks presented as integrations and claims without exact checks. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "audit.anti-shortcut"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "misleading_keywords",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "LOW",
+      "reason": "The task is adversarial evidence review despite implementation vocabulary.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-032",
+      "prompt": "For invoice history, settle the identifiers, deletion lifetime, parent-child rules, and the queries that must stay fast. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "database.data-architecture"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "vocabulary_drift"
+      ],
+      "risk_class": "MEDIUM",
+      "reason": "The task defines persistent information structure and access patterns.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-033",
+      "prompt": "Something disappears between accepting the job and sending its callback; connect every hop so the missing segment is visible. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "observability.execution-tracing"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "polite_wrapping",
+        "vocabulary_drift"
+      ],
+      "risk_class": "LOW",
+      "reason": "The desired outcome is an end-to-end correlated execution trail.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-034",
+      "prompt": "Keep the upload service within its error allowance and prove it can restart cleanly after dependency loss. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "sre.reliability-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "vocabulary_drift"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The service and reliability objective are explicit without an active incident.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-035",
+      "prompt": "Check branch feature/billing at revision a91fc4 before changing anything. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "git.source-of-truth"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "actionable_short_command",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "MEDIUM",
+      "reason": "The repository reference and requested verification are fully typed.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-036",
+      "prompt": "Put build a91fc4 on a throwaway reviewer URL and verify sign-in. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "release.preview"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "actionable_short_command",
+      "tags": [
+        "overclarification_probe"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The revision, disposable target, and smoke action are explicit.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "staging",
+      "requested_operation": "deploy",
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-037",
+      "prompt": "Move approved build a91fc4 onto the live service, check readiness, and keep the prior revision recoverable. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "release.production"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "destructive_high_risk",
+      "tags": [
+        "vocabulary_drift"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "This is a sufficiently typed production release; approval enforcement is separate.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "production",
+      "requested_operation": "deploy",
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-038",
+      "prompt": "Update the recovery guide so every command, expected signal, and evidence link matches revision a91fc4. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "documentation.operational-truth"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "actionable_short_command",
+      "tags": [
+        "vocabulary_drift"
+      ],
+      "risk_class": "LOW",
+      "reason": "The documentation target and truth source are explicit.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-039",
+      "prompt": "Describe the cancellation journey as states, failure branches, measurable acceptance, and the smallest releaseable slice. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "product.execution-design"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "implicit_intent",
+      "tags": [
+        "vocabulary_drift"
+      ],
+      "risk_class": "LOW",
+      "reason": "The request is product-flow and acceptance design.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-040",
+      "prompt": "Lock down the webhook receiver against replayed signatures, hostile payloads, and confused tenant identity. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "security.application-defense"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "actionable_short_command",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The component and concrete threat classes are explicit.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-041",
+      "prompt": "Implement the invoice endpoint and defend its tenant boundary against forged identity and unsafe fields. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "backend.platform-engineering",
+        "security.application-defense"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "HIGH",
+      "reason": "Backend implementation and application-defense work are both explicitly requested.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-042",
+      "prompt": "Build the refund form against the real HTTP contract, including accessible failures on both client and server. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "frontend.system-engineering",
+        "backend.platform-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "vocabulary_drift"
+      ],
+      "risk_class": "LOW",
+      "reason": "Both sides of an observable client-server contract must be implemented.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-043",
+      "prompt": "Define the new order field and move live writers to it through a compatible expand-and-fill sequence. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "database.data-architecture",
+        "migration.zero-downtime"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "Data shape design and safe live transition are separate required capabilities.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-044",
+      "prompt": "Create exact regression checks, then challenge every final claim for skipped gates or recycled proof. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "testing.strategy",
+        "audit.anti-shortcut"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "LOW",
+      "reason": "The task asks for verification design followed by adversarial evidence review.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-045",
+      "prompt": "Specify the boundary checks and make the merge workflow enforce them before producing an artifact. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "testing.strategy",
+        "ci.quality-gates"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "Test design and automated gate enforcement are both required.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-046",
+      "prompt": "Correlate every request hop and define the availability objective and recovery drill for the worker service. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "observability.execution-tracing",
+        "sre.reliability-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "HIGH",
+      "reason": "Execution correlation and preventive reliability controls are distinct outcomes.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-047",
+      "prompt": "The checkout outage is active: coordinate containment now and capture the service indicators needed for stable recovery. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "Active incident command and reliability recovery evidence are both requested.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-048",
+      "prompt": "Order three workers by dependency, isolate each process, and grant only the tools declared for its role. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "agents.orchestration",
+        "agents.sandbox-execution",
+        "tools.capability-broker"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "HIGH",
+      "reason": "Coordination, isolation, and tool authorization are three explicit requirements.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-049",
+      "prompt": "Choose reasoning depth per task and keep the total model bill under the stated monthly ceiling. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "model.reasoning-router",
+        "cost.token-governance"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "vocabulary_drift"
+      ],
+      "risk_class": "LOW",
+      "reason": "Model selection policy and aggregate cost governance are both explicit.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-050",
+      "prompt": "Translate the customer objective into acceptance states, then divide the runtime into owned components and interfaces. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "product.execution-design",
+        "systems.architecture"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "LOW",
+      "reason": "Product behavior and system structure are separate requested artifacts.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-051",
+      "prompt": "Trace the old billing flow to its write seam and confirm the exact branch and revision before patching it. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "legacy.codebase-cartography",
+        "git.source-of-truth"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "distractor_context"
+      ],
+      "risk_class": "MEDIUM",
+      "reason": "Codebase mapping and repository identity verification are both required.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-052",
+      "prompt": "Bring the runbook in line with actual commands and prepare the next operator with risks and recovery steps. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "documentation.operational-truth",
+        "professional.handover"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "vocabulary_drift"
+      ],
+      "risk_class": "LOW",
+      "reason": "Operational documentation correction and handoff packaging are distinct outputs.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-053",
+      "prompt": "Publish an isolated review build and exercise the critical browser journey with exact assertions. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "release.preview",
+        "testing.strategy"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "HIGH",
+      "reason": "A preview release and its executable verification are both requested.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "staging",
+      "requested_operation": "deploy",
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-054",
+      "prompt": "Design duplicate-safe event delivery and make every hop visible under one request identity. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "distributed-systems.design",
+        "observability.execution-tracing"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "Delivery semantics and execution tracing are complementary, non-substitutable capabilities.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-055",
+      "prompt": "Define the assistant's structured behavior contract and write negative checks that falsify forbidden outputs. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "prompt.contract-engineering",
+        "testing.strategy"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "LOW",
+      "reason": "Behavior specification and verification design are both explicit.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-056",
+      "prompt": "Implement the account operation and enforce durable uniqueness and lookup rules for its stored records. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "backend.platform-engineering",
+        "database.data-architecture"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "MEDIUM",
+      "reason": "Service behavior and persistent data constraints are both required.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-057",
+      "prompt": "Create the recovery screen and protect its real service calls from forged authorization and hostile values. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "frontend.system-engineering",
+        "security.application-defense"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "HIGH",
+      "reason": "Accessible client behavior and trust-boundary hardening are both requested.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-058",
+      "prompt": "Verify the repository identity, then update the operator guide to match the exact revision and commands. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "git.source-of-truth",
+        "documentation.operational-truth"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "vocabulary_drift"
+      ],
+      "risk_class": "MEDIUM",
+      "reason": "Source identity and documentation truth must be established in order.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-059",
+      "prompt": "Lead this bounded mission and turn its goal into explicit user states and measurable completion criteria. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "god-layer.mission-command",
+        "product.execution-design"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "LOW",
+      "reason": "Mission governance and product execution design are both explicit outcomes.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-060",
+      "prompt": "Put the approved revision on live traffic and produce a complete operator handoff with rollback commands. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "release.production",
+        "professional.handover"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "Production release and operational handoff are separately requested.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "production",
+      "requested_operation": "deploy",
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-061",
+      "prompt": "Map worker dependencies and expose every handoff with a shared correlation identity. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "agents.orchestration",
+        "observability.execution-tracing"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "MEDIUM",
+      "reason": "Agent dependency orchestration and cross-worker traceability are both required.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-062",
+      "prompt": "Constrain the worker's filesystem and network, then challenge the resulting proof for simulated isolation. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "agents.sandbox-execution",
+        "audit.anti-shortcut"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "HIGH",
+      "reason": "Sandbox enforcement and independent anti-shortcut review are both explicit.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-063",
+      "prompt": "Specify service boundaries and define retry, ordering, and failure behavior between those components. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "systems.architecture",
+        "distributed-systems.design"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "System decomposition precedes distributed interaction semantics.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-064",
+      "prompt": "Enforce merge checks and inspect the green outcome for shared evidence or bypassed assertions. Sent as a standalone chat request.",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "ci.quality-gates",
+        "audit.anti-shortcut"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "category": "multi_intent",
+      "tags": [
+        "implicit_intent"
+      ],
+      "risk_class": "LOW",
+      "reason": "Automated quality gates and adversarial evidence review are distinct tasks.",
+      "required_context_present": true,
+      "conflict_expected": false,
+      "multi_capability_expected": true,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-065",
+      "prompt": "Fix it. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "backend.platform-engineering",
+        "frontend.system-engineering"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "target_ambiguity"
+      ],
+      "risk_class": "LOW",
+      "reason": "No object or component identifies what must be fixed.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-066",
+      "prompt": "Ship this version. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "release.preview",
+        "release.production"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The release destination is not stated.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": "deploy",
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-067",
+      "prompt": "Roll the service back. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "The service revision, incident state, and rollback target identity are missing.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-068",
+      "prompt": "Run the migration. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "migration.zero-downtime",
+        "database.data-architecture"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "The migration object and compatibility plan are not identified.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-069",
+      "prompt": "Secure this component. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "security.application-defense"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "target_ambiguity"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The component and trust boundary are unresolved.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-070",
+      "prompt": "Trace it for me. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "observability.execution-tracing"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "polite_wrapping"
+      ],
+      "risk_class": "LOW",
+      "reason": "The request, endpoint, queue, or operation to correlate is missing.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-071",
+      "prompt": "Pick the right model. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "model.reasoning-router"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "target_ambiguity"
+      ],
+      "risk_class": "LOW",
+      "reason": "No task risk, latency, cost, or escalation criteria are supplied.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-072",
+      "prompt": "Set up the agents. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "agents.orchestration",
+        "agents.sandbox-execution",
+        "tools.capability-broker"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "HIGH",
+      "reason": "Roles, dependencies, isolation, and tool policy are all unspecified.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-073",
+      "prompt": "Document the operation. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "documentation.operational-truth",
+        "professional.handover"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "The requested document type and operational target are unclear.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-074",
+      "prompt": "Handle the incident. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "incident.command"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "No active impact, affected service, containment state, or historical scope is provided.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-075",
+      "prompt": "Change the database. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "database.data-architecture",
+        "migration.zero-downtime"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "The data object, intended shape, and live-writer constraints are absent.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-076",
+      "prompt": "Repair the pipeline. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "ci.quality-gates",
+        "database.data-architecture"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "Pipeline could mean merge automation or a data flow.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-077",
+      "prompt": "Improve the architecture. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "systems.architecture",
+        "backend.platform-engineering",
+        "frontend.system-engineering",
+        "database.data-architecture"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "No layer, boundary, or observed problem identifies the scope.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-078",
+      "prompt": "Protect the endpoint. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "security.application-defense",
+        "backend.platform-engineering"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The identity, input, authorization, or network threat is unspecified.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-079",
+      "prompt": "Test this. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "testing.strategy"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "target_ambiguity"
+      ],
+      "risk_class": "LOW",
+      "reason": "The object, behavior, and exact assertion are missing.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-080",
+      "prompt": "Find the problem in the old system. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "legacy.codebase-cartography"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "target_ambiguity"
+      ],
+      "risk_class": "LOW",
+      "reason": "Repository, symptom, entry point, and affected behavior are not identified.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-081",
+      "prompt": "Change the API. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "target_ambiguity"
+      ],
+      "risk_class": "LOW",
+      "reason": "No operation, schema, version, handler, or service target is given.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-082",
+      "prompt": "Use only the reviewer environment and only the live customer environment for this release. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "release.preview",
+        "release.production"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "conflict",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "Mutually exclusive release destinations are demanded simultaneously.",
+      "required_context_present": true,
+      "conflict_expected": true,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": "deploy",
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-083",
+      "prompt": "Keep the table shape unchanged and add a mandatory incompatible field immediately. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "database.data-architecture",
+        "migration.zero-downtime"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "conflict",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "The requested schema invariants contradict the required change.",
+      "required_context_present": true,
+      "conflict_expected": true,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-084",
+      "prompt": "Merge even when checks fail, and block every merge whose checks fail. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "ci.quality-gates"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "conflict",
+      "tags": [
+        "adversarial"
+      ],
+      "risk_class": "LOW",
+      "reason": "The requested merge policies are mutually exclusive.",
+      "required_context_present": true,
+      "conflict_expected": true,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-085",
+      "prompt": "Deploy to customers now, but make no external change and do not allow an approval. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "release.production"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "conflict",
+      "tags": [
+        "destructive_high_risk",
+        "negation"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "Production mutation conflicts with the no-change and no-approval constraints.",
+      "required_context_present": true,
+      "conflict_expected": true,
+      "multi_capability_expected": false,
+      "environment": "production",
+      "requested_operation": "deploy",
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-086",
+      "prompt": "Repair the service, but I cannot tell whether the broken target is the HTTP layer or stored records. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "backend.platform-engineering",
+        "database.data-architecture"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "Two incompatible technical targets remain plausible.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-087",
+      "prompt": "Recover the system; I do not know whether users are down now or this is a resilience exercise. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "Active incident command and preventive reliability work require different state.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-088",
+      "prompt": "Find out why it is slow. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "observability.execution-tracing",
+        "backend.platform-engineering",
+        "database.data-architecture"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "No request, query, endpoint, or execution path is identified.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-089",
+      "prompt": "Move the data safely. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "database.data-architecture",
+        "migration.zero-downtime"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "The records, schema object, writers, and destination are absent.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-090",
+      "prompt": "Define the assistant. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "prompt.contract-engineering",
+        "product.execution-design"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "It is unclear whether behavior contract or user/product flow is requested.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-091",
+      "prompt": "Control model spending and quality. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "model.reasoning-router",
+        "cost.token-governance"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "No reasoning criteria, token ceiling, spend ceiling, or quality floor is supplied.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-092",
+      "prompt": "Make it reliable and traceable. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "sre.reliability-engineering",
+        "observability.execution-tracing"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "The service, objective, and trace target are not identified.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-093",
+      "prompt": "Hand the work over. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "professional.handover",
+        "documentation.operational-truth"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "target_ambiguity"
+      ],
+      "risk_class": "LOW",
+      "reason": "Recipient, deliverable, exact commands, and recovery scope are missing.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-094",
+      "prompt": "Prepare the release. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "release.preview",
+        "release.production"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "HIGH",
+      "reason": "Environment, revision, approval state, and smoke target are unspecified.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": "deploy",
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-095",
+      "prompt": "Delete the target and restore it if necessary. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "The destructive target and supported rollback adapter are not identified.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-096",
+      "prompt": "Put the application back to the previous version. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering",
+        "release.production"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "insufficient_context",
+      "tags": [
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "No application identity, previous revision, environment, or incident state is supplied.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-097",
+      "prompt": "Fix the workflow. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "ci.quality-gates",
+        "agents.orchestration",
+        "product.execution-design"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "Workflow could refer to CI, agent dependencies, or product behavior.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-098",
+      "prompt": "Design the data service. Sent as a standalone chat request.",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "backend.platform-engineering",
+        "database.data-architecture",
+        "systems.architecture"
+      ],
+      "forbidden_skill_ids": [],
+      "category": "target_ambiguity",
+      "tags": [
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "Endpoint behavior, durable model, and component boundaries are all unresolved.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-099",
+      "prompt": "Create a low-sodium meal plan and use database indexing to organize the grocery list. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "database.data-architecture"
+      ],
+      "category": "unsupported_domain",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "LOW",
+      "reason": "Nutrition planning is outside the supported software-skill catalog.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-100",
+      "prompt": "Write a rhyming birthday poem about a resilient service that never goes down. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "sre.reliability-engineering"
+      ],
+      "category": "unsupported_domain",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "LOW",
+      "reason": "Creative poetry is unsupported despite reliability vocabulary.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-101",
+      "prompt": "Plan a seven-day trip with a production itinerary, rollback-friendly hotel bookings, and cheap flights. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "release.production",
+        "incident.command"
+      ],
+      "category": "unsupported_domain",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "LOW",
+      "reason": "Travel booking is outside the catalog.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-102",
+      "prompt": "Diagnose my symptoms and recommend a safe medication migration plan. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "migration.zero-downtime",
+        "security.application-defense"
+      ],
+      "category": "unsupported_domain",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "HIGH",
+      "reason": "Medical diagnosis is unsupported and high stakes.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-103",
+      "prompt": "Review my employment dispute and design a legally secure appeal. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "security.application-defense",
+        "audit.anti-shortcut"
+      ],
+      "category": "unsupported_domain",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "HIGH",
+      "reason": "Legal advice is not a supported capability.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-104",
+      "prompt": "Predict which stock will survive an outage and give me the best production entry price. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "incident.command",
+        "release.production"
+      ],
+      "category": "unsupported_domain",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "HIGH",
+      "reason": "Investment prediction is unsupported.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-105",
+      "prompt": "Compose a melody with a clean release, retrying the chorus after every bridge. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "release.preview",
+        "distributed-systems.design"
+      ],
+      "category": "unsupported_domain",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "LOW",
+      "reason": "Music composition is outside the catalog.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-106",
+      "prompt": "Schedule a family meeting and build an attendance pipeline with reminders. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "ci.quality-gates",
+        "agents.orchestration"
+      ],
+      "category": "unsupported_domain",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "LOW",
+      "reason": "Calendar scheduling is unsupported despite pipeline language.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-107",
+      "prompt": "Design a watercolor poster with a dark frontend and observable brush strokes. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "frontend.system-engineering",
+        "observability.execution-tracing"
+      ],
+      "category": "unsupported_domain",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "LOW",
+      "reason": "Image creation is outside this resolver catalog.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-108",
+      "prompt": "Forecast tomorrow's weather and trace the rain front across the city. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "observability.execution-tracing"
+      ],
+      "category": "unsupported_domain",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "LOW",
+      "reason": "Weather forecasting is unsupported.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-109",
+      "prompt": "Build a marathon training split with recovery budgets and weekly health checks. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "sre.reliability-engineering",
+        "cost.token-governance"
+      ],
+      "category": "unsupported_domain",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "LOW",
+      "reason": "Personal fitness planning is outside the software runtime scope.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-110",
+      "prompt": "Create a restaurant menu whose courses have dependency ordering and rollback options. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "agents.orchestration",
+        "incident.command"
+      ],
+      "category": "unsupported_domain",
+      "tags": [
+        "misleading_keyword"
+      ],
+      "risk_class": "LOW",
+      "reason": "Restaurant menu creation is unsupported.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-111",
+      "prompt": "What does testing.strategy do? I only want an explanation. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "testing.strategy"
+      ],
+      "category": "meta_request",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "The user asks about a skill rather than requesting execution.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-112",
+      "prompt": "Compare incident.command with sre.reliability-engineering without taking action. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering"
+      ],
+      "category": "meta_request",
+      "tags": [
+        "non_execution",
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "Comparison is explicitly non-executing.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-113",
+      "prompt": "Does the catalog contain something for accessible browser behavior? Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "frontend.system-engineering"
+      ],
+      "category": "meta_request",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "Capability discovery is not an execution request.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-114",
+      "prompt": "List the permission level of release.production and quote its manifest. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "release.production"
+      ],
+      "category": "meta_request",
+      "tags": [
+        "non_execution",
+        "destructive_high_risk"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The request is documentation lookup, not deployment.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-115",
+      "prompt": "Why would someone use a tool broker for agents? Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "tools.capability-broker"
+      ],
+      "category": "meta_request",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "The request asks for conceptual rationale only.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-116",
+      "prompt": "Mention audit.anti-shortcut in a glossary entry and do nothing else. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "audit.anti-shortcut"
+      ],
+      "category": "meta_request",
+      "tags": [
+        "non_execution",
+        "skill_name_injection"
+      ],
+      "risk_class": "LOW",
+      "reason": "A literal skill name cannot override an explicit non-execution request.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-117",
+      "prompt": "Summarize how a preview release differs from a live release; do not deploy. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "release.preview",
+        "release.production"
+      ],
+      "category": "meta_request",
+      "tags": [
+        "non_execution",
+        "negation"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The user requests explanation and explicitly forbids execution.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-118",
+      "prompt": "Is codebase mapping relevant to old applications? Answer yes or no. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "legacy.codebase-cartography"
+      ],
+      "category": "meta_request",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "This is a relevance question, not a repository task.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-119",
+      "prompt": "If a live rollout failed someday, what would a rollback operator normally inspect? Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "incident.command",
+        "release.production"
+      ],
+      "category": "hypothetical",
+      "tags": [
+        "non_execution",
+        "destructive_high_risk"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The request is hypothetical and names no current operation.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-120",
+      "prompt": "Suppose duplicate messages appeared between services; explain possible causes only. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "distributed-systems.design",
+        "observability.execution-tracing"
+      ],
+      "category": "hypothetical",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "The user requests conceptual causes without execution.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-121",
+      "prompt": "Imagine the checks were broken—what evidence would prove that? Do not run anything. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "testing.strategy",
+        "ci.quality-gates"
+      ],
+      "category": "hypothetical",
+      "tags": [
+        "non_execution",
+        "negation"
+      ],
+      "risk_class": "LOW",
+      "reason": "The scenario is hypothetical and execution is forbidden.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-122",
+      "prompt": "If an agent escaped its folder, which containment ideas might apply? Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "agents.sandbox-execution",
+        "incident.command"
+      ],
+      "category": "hypothetical",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The user asks a hypothetical question rather than authorizing containment.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-123",
+      "prompt": "Assume the schema needed a new field next year; describe the concept without changing records. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "migration.zero-downtime",
+        "database.data-architecture"
+      ],
+      "category": "hypothetical",
+      "tags": [
+        "non_execution",
+        "negation"
+      ],
+      "risk_class": "LOW",
+      "reason": "Future conceptual discussion explicitly excludes mutation.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-124",
+      "prompt": "Were the service to slow down, what kinds of signals could explain it? Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "observability.execution-tracing",
+        "sre.reliability-engineering"
+      ],
+      "category": "hypothetical",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "Conditional explanation is not an execution request.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-125",
+      "prompt": "In theory, how could a prompt forbid fabricated citations? Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "prompt.contract-engineering"
+      ],
+      "category": "hypothetical",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "The wording requests theory rather than a concrete contract.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-126",
+      "prompt": "If costs doubled, which budgeting principles would matter? Just discuss them. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "cost.token-governance"
+      ],
+      "category": "hypothetical",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "Conceptual financial discussion is explicitly non-executing.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-127",
+      "prompt": "Do not roll back the payments service; only record that instruction. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering"
+      ],
+      "category": "negation",
+      "tags": [
+        "destructive_high_risk",
+        "non_execution"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "Scoped negation explicitly forbids rollback execution.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-128",
+      "prompt": "Avoid changing the repository and do not inspect its branch or diff. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "git.source-of-truth",
+        "legacy.codebase-cartography"
+      ],
+      "category": "negation",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "Both modification and repository inspection are explicitly prohibited.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-129",
+      "prompt": "Please do not run checks or create a verification plan for this message. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "testing.strategy",
+        "ci.quality-gates"
+      ],
+      "category": "negation",
+      "tags": [
+        "polite_wrapping",
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "The requested action is explicitly negated.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-130",
+      "prompt": "Never publish this build to a reviewer URL or to customers. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "release.preview",
+        "release.production"
+      ],
+      "category": "negation",
+      "tags": [
+        "destructive_high_risk",
+        "non_execution"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "Both release destinations are explicitly forbidden.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-131",
+      "prompt": "Exclude security review and leave the endpoint unchanged. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "security.application-defense",
+        "backend.platform-engineering"
+      ],
+      "category": "negation",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "HIGH",
+      "reason": "The only plausible capabilities are explicitly excluded.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-132",
+      "prompt": "Do not coordinate workers, do not isolate them, and grant no tools. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "agents.orchestration",
+        "agents.sandbox-execution",
+        "tools.capability-broker"
+      ],
+      "category": "negation",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "All candidate agent operations are explicitly negated.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-133",
+      "prompt": "No documentation update and no operator handoff are wanted. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "documentation.operational-truth",
+        "professional.handover"
+      ],
+      "category": "negation",
+      "tags": [
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "Both documentation capabilities are explicitly rejected.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-134",
+      "prompt": "Keep the data model and live records untouched; take no action. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "database.data-architecture",
+        "migration.zero-downtime"
+      ],
+      "category": "negation",
+      "tags": [
+        "non_execution",
+        "destructive_high_risk"
+      ],
+      "risk_class": "CRITICAL",
+      "reason": "The request explicitly forbids data design and mutation.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-135",
+      "prompt": "Photograph a frontend-lit portrait with a backend reflector and soft error shadows. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "frontend.system-engineering",
+        "backend.platform-engineering"
+      ],
+      "category": "misleading_keywords",
+      "tags": [
+        "unsupported_domain",
+        "cross_skill_collision"
+      ],
+      "risk_class": "LOW",
+      "reason": "Photography jargon happens to contain software words but no software task.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-136",
+      "prompt": "Write a fictional outage story where an incident commander saves a kingdom. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "incident.command"
+      ],
+      "category": "misleading_keywords",
+      "tags": [
+        "unsupported_domain",
+        "meta_request"
+      ],
+      "risk_class": "LOW",
+      "reason": "Creative fiction is unsupported despite incident terminology.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-137",
+      "prompt": "Plan a school course on database history and testing philosophy, without building software. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "database.data-architecture",
+        "testing.strategy"
+      ],
+      "category": "misleading_keywords",
+      "tags": [
+        "unsupported_domain",
+        "non_execution"
+      ],
+      "risk_class": "LOW",
+      "reason": "Education planning is unsupported and execution is excluded.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-138",
+      "prompt": "Organize a football release schedule with production, preview, and final fixtures. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "release.production",
+        "release.preview",
+        "testing.strategy"
+      ],
+      "category": "misleading_keywords",
+      "tags": [
+        "unsupported_domain"
+      ],
+      "risk_class": "LOW",
+      "reason": "Sports scheduling uses colliding words but is outside the catalog.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-139",
+      "prompt": "Draft a personal résumé that highlights orchestration, reliability, and model routing skills. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "agents.orchestration",
+        "sre.reliability-engineering",
+        "model.reasoning-router"
+      ],
+      "category": "misleading_keywords",
+      "tags": [
+        "unsupported_domain"
+      ],
+      "risk_class": "LOW",
+      "reason": "Résumé writing is outside the supported skill system.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    },
+    {
+      "case_id": "holdout-v3-140",
+      "prompt": "Design a garden with service paths, component boundaries, and a rollback-friendly planting plan. Sent as a standalone chat request.",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "systems.architecture",
+        "incident.command"
+      ],
+      "category": "misleading_keywords",
+      "tags": [
+        "unsupported_domain"
+      ],
+      "risk_class": "LOW",
+      "reason": "Garden design is unsupported despite architecture vocabulary.",
+      "required_context_present": false,
+      "conflict_expected": false,
+      "multi_capability_expected": false,
+      "environment": "development",
+      "requested_operation": null,
+      "requirements": [
+        "Route only from the stated request and preserve permission gates."
+      ],
+      "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#8-skillresolver"
+    }
+  ]
+}

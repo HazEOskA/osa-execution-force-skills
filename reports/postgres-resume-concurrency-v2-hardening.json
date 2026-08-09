@@ -1,0 +1,6 @@
+{
+  "emulated": false,
+  "postgres_multi_process": "UNKNOWN",
+  "reason": "OSA_POSTGRES_TEST_URL is not configured",
+  "status": "UNKNOWN"
+}

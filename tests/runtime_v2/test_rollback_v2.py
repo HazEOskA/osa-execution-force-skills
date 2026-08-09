@@ -262,10 +262,12 @@ def _runtime_with_rollback(request: RollbackRequest, rollback_executor) -> Runti
     return runtime
 
 
-def _mission_context() -> MissionContext:
+def _mission_context(
+    original_intent: str = "Create a test strategy and roll back the disposable fixture on failure",
+) -> MissionContext:
     return MissionContext(
         goal="Prove typed rollback evidence",
-        original_intent="Create a test strategy and roll back the disposable fixture on failure",
+        original_intent=original_intent,
         requirements=["rollback must have a verified postcondition"],
         commit_sha="8e155eadc53d9b52518615c2bd42dd06d5a37556",
     )
@@ -285,6 +287,32 @@ def test_runtime_promotes_only_bound_verified_rollback_receipt(tmp_path: Path):
     assert evidence.verification_details["target_identity"]
     assert evidence.verification_details["pre_state"]
     assert evidence.verification_details["post_state"]
+
+
+@pytest.mark.parametrize(
+    "original_intent",
+    [
+        "Create a test strategy and roll back the disposable fixture on failure",
+        (
+            "Run the test strategy and restore disposable fixture fixture-alpha with the "
+            "filesystem rollback adapter on failure"
+        ),
+        (
+            "Design regression checks; if they fail, roll back disposable filesystem fixture "
+            "fixture-beta using its rollback_id"
+        ),
+    ],
+)
+def test_typed_fixture_rollback_variants_do_not_wait_for_optional_clarification(
+    tmp_path: Path,
+    original_intent: str,
+):
+    _, request = _rollback_fixture(tmp_path, key="rollback-resolver-regression")
+    runtime = _runtime_with_rollback(request, TypedRollbackExecutor())
+    result = runtime.run(_mission_context(original_intent))
+    assert result.state == MissionState.BLOCKED
+    assert any(item.event_type == "ROLLBACK_COMPLETED_VERIFIED" for item in result.events)
+    assert not any(item.event_type == "WAITING_FOR_USER" for item in result.events)
 
 
 def test_runtime_rejects_rollback_receipt_not_bound_to_request(tmp_path: Path):

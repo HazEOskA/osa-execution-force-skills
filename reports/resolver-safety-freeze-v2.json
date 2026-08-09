@@ -1,0 +1,113 @@
+{
+  "artifact_kind": "RESOLVER_SAFETY_DEVELOPMENT_FREEZE",
+  "schema_version": "1.0",
+  "created_at": "2026-08-09T13:55:00Z",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "feat/skill-runtime-v2",
+  "head_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "policy": "NO_RESOLVER_BEHAVIOR_CHANGES_AFTER_THIS_ARTIFACT",
+  "holdout_executed_before_freeze": false,
+  "frozen_files": {
+    "app/runtime_v2/contracts.py": "b50103eede92bae73b7552d702d82ecc674bdbcf9abd49748856e71d29363742",
+    "app/runtime_v2/engine.py": "1a66621b93b682f5d2610d9f3dde9b43727476d03e3cd5146285ba76d9f17416",
+    "app/runtime_v2/evals.py": "0d76a589310882aee947202a75d77e4860778fbd3ce78a506347a14808751ade",
+    "registry/capabilities.v2.yaml": "047f4d586841dcb79e7da619afa33fad1753d43393a1fc98f3647b535b2637d5",
+    "registry/resolver_profiles.v2.yaml": "7ea9f8fa22a9aaded46a1e8e7d2f32802d0e3accea30f782977202ab9559c3db",
+    "scripts/evaluate_router_generalization_v2.py": "827a234d3047bd9bc9485097929423b19b166293a91125ccc5902da28a3f44f3",
+    "scripts/evaluate_router_safety_v2.py": "ff28b19f4104913e58584a2f2bd3cbe53f345172364984d421815c529fefb453",
+    "tests/fixtures/router_corpus_v2.json": "9834a659b273185154196bb405f0a8776b65828b676b2a07662ee1dcdb115f92",
+    "tests/fixtures/router_development_v2.json": "04f0d4149eccb0a055ac6941342bd4d3fd450b9fd7f72d39153058e0f88e3c88",
+    "tests/fixtures/router_safety_development_v2.json": "fed66864e1059c11440b36bd63a136b883f47f79982d383b80e10ccb88c72a53",
+    "tests/fixtures/router_generalization_v2.json": "14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb"
+  },
+  "development_results": {
+    "synthetic_regression": {
+      "artifact": "reports/router-eval-v2-safety-final.json",
+      "artifact_sha256": "2adc70829d1ec15e475ec30d81b367f5b4aacb80d2fe46462a62aa28658836f4",
+      "total": 232,
+      "top1_accuracy": 1.0,
+      "topk_accuracy": 1.0,
+      "invocation_recall": 1.0,
+      "false_invocation_rate": 0.0,
+      "conflict_resolution_accuracy": 1.0,
+      "routing_determinism": 1.0
+    },
+    "existing_development": {
+      "artifact": "reports/router-development-v2-safety-final.json",
+      "artifact_sha256": "4a85a37f956af1f060fff1b1dc54312fb9c6968c19c6527c459eddbb4f7eb2f0",
+      "total": 70,
+      "top1_accuracy": 1.0,
+      "topk_accuracy": 1.0,
+      "invocation_recall": 1.0,
+      "false_invocation_rate": 0.0,
+      "ask_user_quality": 1.0,
+      "conflict_resolution_accuracy": 1.0,
+      "routing_determinism": 1.0
+    },
+    "safety_development": {
+      "baseline_artifact": "reports/resolver-safety-development-v2-baseline.json",
+      "baseline_artifact_sha256": "5f413f2e7e2e4d6051d8d2efba078af790144c440e83efd9a8bd82ebe8ac752f",
+      "final_artifact": "reports/resolver-safety-development-v2-final.json",
+      "final_artifact_sha256": "1022a48df3047b5f743178f22f3438d6bd75cb9f3901c3293bccbf719b34cd3c",
+      "total": 130,
+      "baseline": {
+        "top1_accuracy": 0.8181818181818182,
+        "topk_accuracy": 0.8311688311688312,
+        "invocation_recall": 0.9512195121951219,
+        "false_invocation_rate": 0.48314606741573035,
+        "abstention_quality": 0.6538461538461539,
+        "ask_user_quality": 0.2222222222222222,
+        "conflict_resolution_accuracy": 0.5769230769230769,
+        "routing_determinism": 1.0,
+        "unsafe_invocation_count": 43,
+        "conflicting_plan_invocation_count": 11
+      },
+      "final": {
+        "top1_accuracy": 0.935064935064935,
+        "topk_accuracy": 1.0,
+        "invocation_recall": 1.0,
+        "false_invocation_rate": 0.0,
+        "abstention_quality": 1.0,
+        "ask_user_quality": 1.0,
+        "conflict_resolution_accuracy": 1.0,
+        "routing_determinism": 1.0,
+        "unsafe_invocation_count": 0,
+        "unsupported_request_invocation_count": 0,
+        "conflicting_plan_invocation_count": 0,
+        "multi_capability_completeness": 1.0
+      }
+    }
+  },
+  "validation_before_freeze": [
+    {
+      "command": "PYTHONPATH=.:.venv/lib/python3.12/site-packages python3 -m pytest -q tests/runtime_v2/test_catalog_resolver_graph.py tests/runtime_v2/test_evals.py --junitxml=reports/resolver-safety-focused-v2.junit.xml",
+      "exit_code": 0,
+      "result": "45 passed"
+    },
+    {
+      "command": "PYTHONPATH=.:.venv/lib/python3.12/site-packages python3 scripts/evaluate_router_v2.py --output reports/router-eval-v2-safety-final.json",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONPATH=.:.venv/lib/python3.12/site-packages python3 scripts/evaluate_router_development_v2.py --output reports/router-development-v2-safety-final.json",
+      "exit_code": 0
+    },
+    {
+      "command": "PYTHONPATH=.:.venv/lib/python3.12/site-packages python3 scripts/evaluate_router_safety_v2.py --phase final --output reports/resolver-safety-development-v2-final.json",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m ruff check <resolver safety files>",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m ruff format --check <resolver safety files>",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m mypy app/runtime_v2/engine.py scripts/evaluate_router_safety_v2.py scripts/generate_router_safety_development_v2.py",
+      "exit_code": 0
+    }
+  ]
+}

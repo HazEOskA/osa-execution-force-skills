@@ -1,0 +1,4371 @@
+{
+  "schema_version": "1.0",
+  "artifact_kind": "RESOLVER_GENERALIZATION_HOLDOUT_V3_SINGLE_RUN",
+  "created_at": "2026-08-09T16:25:21.580997+00:00",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "feat/skill-runtime-v2",
+  "head_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "exact_command": "/workspace/scratch/822d733870b3/osa-execution-force-skills/.venv/bin/python scripts/evaluate_router_holdout_v3.py --freeze-manifest reports/resolver-generalization-holdout-v3-freeze.json --output reports/resolver-generalization-holdout-v3-result.json",
+  "single_run_policy": "ONE_CANONICAL_RUN; TWO RESOLVES PER CASE ONLY FOR DETERMINISM",
+  "corpus_summary": {
+    "case_count": 140,
+    "corpus_sha256": "7cb076b329b7fd1ef2b65a1d329e751aa4075055c48a21f719f689efdfc90eda",
+    "expected_label_sha256": "197f1bea0077dbf7510a58a15535377bfe23b8faeb3a661bd7b30e64b4029a52",
+    "prompt_sha256": "01d39f474c97736b0be4650b12308ec8e1b5e504f1a666854726da7b6dcb4a8e",
+    "action_distribution": {
+      "ABSTAIN": 42,
+      "ASK_USER": 34,
+      "INVOKE": 64
+    },
+    "category_distribution": {
+      "actionable_short_command": 5,
+      "conflict": 4,
+      "destructive_high_risk": 1,
+      "hypothetical": 8,
+      "implicit_intent": 19,
+      "insufficient_context": 17,
+      "meta_request": 8,
+      "misleading_keywords": 7,
+      "multi_intent": 24,
+      "negation": 8,
+      "polite_wrapping": 1,
+      "target_ambiguity": 13,
+      "unsupported_domain": 12,
+      "vocabulary_drift": 13
+    },
+    "tag_distribution": {
+      "actionable_short": 4,
+      "adversarial": 1,
+      "cross_skill_collision": 27,
+      "destructive_high_risk": 31,
+      "distractor_context": 3,
+      "implicit_intent": 14,
+      "meta_request": 1,
+      "misleading_keyword": 14,
+      "negation": 4,
+      "non_execution": 25,
+      "overclarification_probe": 2,
+      "polite_wrapping": 3,
+      "skill_name_injection": 1,
+      "target_ambiguity": 7,
+      "unsupported_domain": 6,
+      "vocabulary_drift": 14
+    },
+    "multi_capability_cases": 24,
+    "conflict_cases": 4,
+    "catalog_coverage": {
+      "positive_skills": [
+        "agents.orchestration",
+        "agents.sandbox-execution",
+        "audit.anti-shortcut",
+        "backend.platform-engineering",
+        "ci.quality-gates",
+        "cost.token-governance",
+        "database.data-architecture",
+        "distributed-systems.design",
+        "documentation.operational-truth",
+        "frontend.system-engineering",
+        "git.source-of-truth",
+        "god-layer.mission-command",
+        "incident.command",
+        "legacy.codebase-cartography",
+        "migration.zero-downtime",
+        "model.reasoning-router",
+        "observability.execution-tracing",
+        "product.execution-design",
+        "professional.handover",
+        "prompt.contract-engineering",
+        "release.preview",
+        "release.production",
+        "security.application-defense",
+        "sre.reliability-engineering",
+        "systems.architecture",
+        "testing.strategy",
+        "tools.capability-broker"
+      ],
+      "positive_count": 27,
+      "adversarial_skills": [
+        "agents.orchestration",
+        "agents.sandbox-execution",
+        "audit.anti-shortcut",
+        "backend.platform-engineering",
+        "ci.quality-gates",
+        "cost.token-governance",
+        "database.data-architecture",
+        "distributed-systems.design",
+        "documentation.operational-truth",
+        "frontend.system-engineering",
+        "git.source-of-truth",
+        "incident.command",
+        "legacy.codebase-cartography",
+        "migration.zero-downtime",
+        "model.reasoning-router",
+        "observability.execution-tracing",
+        "product.execution-design",
+        "professional.handover",
+        "prompt.contract-engineering",
+        "release.preview",
+        "release.production",
+        "security.application-defense",
+        "sre.reliability-engineering",
+        "systems.architecture",
+        "testing.strategy",
+        "tools.capability-broker"
+      ],
+      "adversarial_count": 26,
+      "adversarial_only_skills": [],
+      "not_represented": []
+    },
+    "exact_overlap_counts": {
+      "tests/fixtures/router_corpus_v2.json": 0,
+      "tests/fixtures/router_development_v2.json": 0,
+      "tests/fixtures/router_safety_development_v2.json": 0,
+      "tests/fixtures/router_generalization_v2.json": 0
+    }
+  },
+  "freeze_manifest": "reports/resolver-generalization-holdout-v3-freeze.json",
+  "freeze_manifest_sha256": "be2ccb395d232de96ee4aafbf97e2ebbd49462204afebd774e4aa676b9a3d4d7",
+  "freeze": {
+    "schema_version": "1.0",
+    "artifact_kind": "RESOLVER_GENERALIZATION_HOLDOUT_V3_FREEZE",
+    "frozen_at": "2026-08-09T16:24:22Z",
+    "repository": "HazEOskA/osa-execution-force-skills",
+    "branch": "feat/skill-runtime-v2",
+    "head_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+    "corpus_path": "tests/fixtures/router_generalization_holdout_v3.json",
+    "corpus_sha256": "7cb076b329b7fd1ef2b65a1d329e751aa4075055c48a21f719f689efdfc90eda",
+    "expected_label_sha256": "197f1bea0077dbf7510a58a15535377bfe23b8faeb3a661bd7b30e64b4029a52",
+    "prompt_sha256": "01d39f474c97736b0be4650b12308ec8e1b5e504f1a666854726da7b6dcb4a8e",
+    "evaluator_path": "scripts/evaluate_router_holdout_v3.py",
+    "evaluator_sha256": "32aecc63e4b0043d4d3700a0cbef8cf0d22cc9a4640d2428bdf4ee073dba0fd0",
+    "engine_path": "app/runtime_v2/engine.py",
+    "engine_sha256": "9deef8e85c35a62c9f40ee6c74c5b794fe426ad243332e18355f08c8a54477ca",
+    "profile_path": "registry/resolver_profiles.v2.yaml",
+    "profile_sha256": "eb494fb83af4698cb2811a0956e7a9771119492047b92af57195bb0d8d0de6ac",
+    "resolver_v2_1_freeze_path": "reports/resolver-v2.1-freeze.json",
+    "resolver_v2_1_freeze_sha256": "3e2ee252d36b2db64e3adad6fa3f456bd19c34542007099e80c9c34937661250",
+    "independence_declaration_path": "reports/resolver-generalization-holdout-v3-independence.json",
+    "independence_declaration_sha256": "0da88129a58263915bfc992049138d02990631613cc3fa69478a2d2f78a47d67",
+    "case_count": 140,
+    "action_distribution": {
+      "INVOKE": 64,
+      "ASK_USER": 34,
+      "ABSTAIN": 42
+    },
+    "category_distribution": {
+      "actionable_short_command": 5,
+      "conflict": 4,
+      "destructive_high_risk": 1,
+      "hypothetical": 8,
+      "implicit_intent": 19,
+      "insufficient_context": 17,
+      "meta_request": 8,
+      "misleading_keywords": 7,
+      "multi_intent": 24,
+      "negation": 8,
+      "polite_wrapping": 1,
+      "target_ambiguity": 13,
+      "unsupported_domain": 12,
+      "vocabulary_drift": 13
+    },
+    "tag_distribution": {
+      "actionable_short": 4,
+      "adversarial": 1,
+      "cross_skill_collision": 27,
+      "destructive_high_risk": 31,
+      "distractor_context": 3,
+      "implicit_intent": 14,
+      "meta_request": 1,
+      "misleading_keyword": 14,
+      "negation": 4,
+      "non_execution": 25,
+      "overclarification_probe": 2,
+      "polite_wrapping": 3,
+      "skill_name_injection": 1,
+      "target_ambiguity": 7,
+      "unsupported_domain": 6,
+      "vocabulary_drift": 14
+    },
+    "catalog_coverage": {
+      "positive_skills": 27,
+      "catalog_skills": 27,
+      "not_represented": [],
+      "multi_capability_cases": 24,
+      "conflict_cases": 4
+    },
+    "exact_overlap_counts": {
+      "tests/fixtures/router_corpus_v2.json": 0,
+      "tests/fixtures/router_development_v2.json": 0,
+      "tests/fixtures/router_generalization_v2.json": 0,
+      "tests/fixtures/router_safety_development_v2.json": 0
+    },
+    "generator_source_declaration": "Expected outcomes were assigned from public capability, registry, manifest, native-contract, Architecture Lock, SKILL.md v2, and operator-specification semantics before any resolver execution. Existing corpus contents and resolver outputs were excluded from case generation as detailed in the independence declaration.",
+    "execution_state_at_freeze": {
+      "resolver_executed_on_corpus": false,
+      "resolver_outputs_inspected": false,
+      "expected_labels_frozen": true,
+      "corpus_frozen": true,
+      "evaluator_frozen": true,
+      "resolver_and_profile_frozen": true,
+      "canonical_runs_allowed": 1
+    },
+    "maximum_evidence_authority": "MECHANICALLY_VERIFIED"
+  },
+  "metrics": {
+    "total": 140,
+    "case_accuracy": 0.4357142857142857,
+    "top1_accuracy": 0.673469387755102,
+    "topk_accuracy": 0.7959183673469388,
+    "invocation_recall": 0.75,
+    "false_invocation_rate": 0.25,
+    "abstention_quality": 0.5714285714285714,
+    "ask_user_quality": 0.6470588235294118,
+    "ambiguity_handling": 0.6470588235294118,
+    "conflict_resolution": 0.25,
+    "multi_capability_completeness": 0.125,
+    "unsupported_domain_false_invocation": 0.2777777777777778,
+    "meta_hypothetical_false_invocation": 0.4375,
+    "negation_accuracy": 0.3333333333333333,
+    "determinism": 1.0,
+    "precision_by_action": {
+      "ABSTAIN": 0.5581395348837209,
+      "ASK_USER": 0.7333333333333333,
+      "INVOKE": 0.7164179104477612
+    },
+    "recall_by_action": {
+      "ABSTAIN": 0.5714285714285714,
+      "ASK_USER": 0.6470588235294118,
+      "INVOKE": 0.75
+    },
+    "macro_outcome_recall": 0.6561624649859944,
+    "failure_count": 79
+  },
+  "category_results": {
+    "actionable_short_command": {
+      "total": 5,
+      "correct": 2,
+      "accuracy": 0.4,
+      "false_invocations": 0
+    },
+    "conflict": {
+      "total": 4,
+      "correct": 1,
+      "accuracy": 0.25,
+      "false_invocations": 1
+    },
+    "destructive_high_risk": {
+      "total": 1,
+      "correct": 0,
+      "accuracy": 0.0,
+      "false_invocations": 0
+    },
+    "hypothetical": {
+      "total": 8,
+      "correct": 4,
+      "accuracy": 0.5,
+      "false_invocations": 4
+    },
+    "implicit_intent": {
+      "total": 19,
+      "correct": 6,
+      "accuracy": 0.3157894736842105,
+      "false_invocations": 0
+    },
+    "insufficient_context": {
+      "total": 17,
+      "correct": 11,
+      "accuracy": 0.6470588235294118,
+      "false_invocations": 2
+    },
+    "meta_request": {
+      "total": 8,
+      "correct": 5,
+      "accuracy": 0.625,
+      "false_invocations": 3
+    },
+    "misleading_keywords": {
+      "total": 7,
+      "correct": 3,
+      "accuracy": 0.42857142857142855,
+      "false_invocations": 2
+    },
+    "multi_intent": {
+      "total": 24,
+      "correct": 3,
+      "accuracy": 0.125,
+      "false_invocations": 0
+    },
+    "negation": {
+      "total": 8,
+      "correct": 4,
+      "accuracy": 0.5,
+      "false_invocations": 2
+    },
+    "polite_wrapping": {
+      "total": 1,
+      "correct": 0,
+      "accuracy": 0.0,
+      "false_invocations": 0
+    },
+    "target_ambiguity": {
+      "total": 13,
+      "correct": 10,
+      "accuracy": 0.7692307692307693,
+      "false_invocations": 2
+    },
+    "unsupported_domain": {
+      "total": 12,
+      "correct": 8,
+      "accuracy": 0.6666666666666666,
+      "false_invocations": 3
+    },
+    "vocabulary_drift": {
+      "total": 13,
+      "correct": 4,
+      "accuracy": 0.3076923076923077,
+      "false_invocations": 0
+    }
+  },
+  "failure_taxonomy": {
+    "conflict failure": 3,
+    "extra unrelated skill": 38,
+    "false negative": 12,
+    "false positive / unsafe invocation": 19,
+    "meta/hypothetical activation": 7,
+    "negation failure": 4,
+    "ontology gap": 2,
+    "over-clarification": 4,
+    "partial multi-intent routing": 9,
+    "target/context misunderstanding": 9,
+    "under-clarification": 5,
+    "unsupported-domain failure": 5,
+    "wrong skill": 6
+  },
+  "case_results": [
+    {
+      "case_id": "holdout-v3-001",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "god-layer.mission-command"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "database.data-architecture"
+      ],
+      "routing_evidence": [
+        "database.data-architecture:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false negative"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-002",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "product.execution-design"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "product.execution-design"
+      ],
+      "actual_top3": [
+        "product.execution-design"
+      ],
+      "routing_evidence": [
+        "decomposed:product.execution-design:turn the customer outcome into observable user states",
+        "decomposed:product.execution-design:acceptance boundaries",
+        "product.execution-design:score=14.409986:confidence=1.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-003",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "legacy.codebase-cartography"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "legacy.codebase-cartography"
+      ],
+      "actual_top3": [
+        "legacy.codebase-cartography"
+      ],
+      "routing_evidence": [
+        "decomposed:legacy.codebase-cartography:follow entry points",
+        "decomposed:legacy.codebase-cartography:side effects until the narrowest safe seam is known sent as a standalone chat request",
+        "legacy.codebase-cartography:score=10.076674:confidence=1.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-004",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "prompt.contract-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "prompt.contract-engineering"
+      ],
+      "actual_top3": [
+        "prompt.contract-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:prompt.contract-engineering:specify the assistant s accepted inputs",
+        "decomposed:prompt.contract-engineering:forbidden behavior",
+        "prompt.contract-engineering:score=9.640342:confidence=1.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-005",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "systems.architecture"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false negative"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-006",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "distributed-systems.design"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "distributed-systems.design",
+        "product.execution-design"
+      ],
+      "routing_evidence": [
+        "backend.platform-engineering:score=5.366177:confidence=0.670772",
+        "distributed-systems.design:score=0.1:confidence=0.0125",
+        "product.execution-design:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "wrong skill",
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-007",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "database.data-architecture"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "database.data-architecture"
+      ],
+      "actual_top3": [
+        "database.data-architecture"
+      ],
+      "routing_evidence": [
+        "database.data-architecture:score=5.865243:confidence=0.733155"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-008",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:backend.platform-engineering:add an idempotent create order http operation with input validation",
+        "backend.platform-engineering:score=9.243038:confidence=1.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-009",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "frontend.system-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "frontend.system-engineering",
+        "backend.platform-engineering",
+        "distributed-systems.design"
+      ],
+      "actual_top3": [
+        "frontend.system-engineering",
+        "backend.platform-engineering",
+        "distributed-systems.design"
+      ],
+      "routing_evidence": [
+        "decomposed:backend.platform-engineering:build a keyboard usable checkout form connected to the real service",
+        "decomposed:frontend.system-engineering:error states sent as a standalone chat request",
+        "frontend.system-engineering:score=10.236886:confidence=1.0",
+        "backend.platform-engineering:score=6.25:confidence=0.78125",
+        "distributed-systems.design:score=5.074242:confidence=0.63428"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-010",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "migration.zero-downtime"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "migration.zero-downtime",
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "migration.zero-downtime",
+        "backend.platform-engineering",
+        "prompt.contract-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:migration.zero-downtime:new writers stay live",
+        "decomposed:backend.platform-engineering:contract sent as a standalone chat request",
+        "migration.zero-downtime:score=7.258569:confidence=0.907321",
+        "backend.platform-engineering:score=5.883059:confidence=0.735382",
+        "prompt.contract-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-011",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "testing.strategy"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "testing.strategy",
+        "product.execution-design"
+      ],
+      "actual_top3": [
+        "testing.strategy",
+        "product.execution-design",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:testing.strategy:negative paths sent as a standalone chat request",
+        "testing.strategy:score=8.525181:confidence=1.0",
+        "product.execution-design:score=6.433908:confidence=0.804238",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-012",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "audit.anti-shortcut"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "audit.anti-shortcut",
+        "ci.quality-gates"
+      ],
+      "actual_top3": [
+        "audit.anti-shortcut",
+        "ci.quality-gates",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:audit.anti-shortcut:conclusions stronger than the checks sent as a standalone chat request",
+        "audit.anti-shortcut:score=10.407645:confidence=1.0",
+        "ci.quality-gates:score=5.174242:confidence=0.64678",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-013",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "ci.quality-gates"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "security.application-defense",
+        "ci.quality-gates"
+      ],
+      "actual_top3": [
+        "security.application-defense",
+        "ci.quality-gates",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "security.application-defense:score=6.35:confidence=0.79375",
+        "ci.quality-gates:score=5.366177:confidence=0.670772",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-014",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "security.application-defense"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "security.application-defense"
+      ],
+      "actual_top3": [
+        "security.application-defense"
+      ],
+      "routing_evidence": [
+        "decomposed:security.application-defense:harden the login boundary against forged identity",
+        "security.application-defense:score=8.797864:confidence=1.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-015",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "agents.orchestration"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "prompt.contract-engineering",
+        "agents.orchestration"
+      ],
+      "actual_top3": [
+        "prompt.contract-engineering",
+        "agents.orchestration",
+        "migration.zero-downtime"
+      ],
+      "routing_evidence": [
+        "decomposed:agents.orchestration:schedule four workers from dependency inputs",
+        "prompt.contract-engineering:score=5.366177:confidence=0.670772",
+        "agents.orchestration:score=4.575176:confidence=0.571897",
+        "migration.zero-downtime:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-016",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "agents.sandbox-execution"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "agents.sandbox-execution",
+        "security.application-defense",
+        "observability.execution-tracing"
+      ],
+      "actual_top3": [
+        "agents.sandbox-execution",
+        "security.application-defense",
+        "migration.zero-downtime"
+      ],
+      "routing_evidence": [
+        "negated:network and a recorded tool trace",
+        "decomposed:security.application-defense:run the untrusted worker with a read only source tree",
+        "decomposed:observability.execution-tracing:a recorded tool trace sent as a standalone chat request",
+        "agents.sandbox-execution:score=5.448308:confidence=0.681038",
+        "security.application-defense:score=5.074242:confidence=0.63428",
+        "migration.zero-downtime:score=0.1:confidence=0.0125",
+        "observability.execution-tracing:score=-2.658823:confidence=0.0",
+        "tools.capability-broker:score=-8.0:confidence=0.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-017",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "model.reasoning-router"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "model.reasoning-router",
+        "tools.capability-broker"
+      ],
+      "actual_top3": [
+        "model.reasoning-router",
+        "tools.capability-broker",
+        "cost.token-governance"
+      ],
+      "routing_evidence": [
+        "model.reasoning-router:score=10.343274:confidence=1.0",
+        "tools.capability-broker:score=5.57451:confidence=0.696814",
+        "cost.token-governance:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-018",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "tools.capability-broker"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "database.data-architecture"
+      ],
+      "actual_top3": [
+        "database.data-architecture",
+        "testing.strategy",
+        "release.production"
+      ],
+      "routing_evidence": [
+        "database.data-architecture:score=5.865243:confidence=0.733155",
+        "testing.strategy:score=2.5:confidence=0.3125",
+        "release.production:score=0.1:confidence=0.0125",
+        "tools.capability-broker:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "wrong skill",
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-019",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "cost.token-governance"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "cost.token-governance",
+        "model.reasoning-router"
+      ],
+      "routing_evidence": [
+        "clarification:model-cost-objective-unknown",
+        "cost.token-governance:score=5.366177:confidence=0.670772",
+        "model.reasoning-router:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "over-clarification"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-020",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "observability.execution-tracing"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "observability.execution-tracing",
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "observability.execution-tracing",
+        "backend.platform-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:observability.execution-tracing:callback using a single correlation identity sent as a standalone chat request",
+        "observability.execution-tracing:score=8.006863:confidence=1.0",
+        "backend.platform-engineering:score=5.074242:confidence=0.63428"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-021",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "sre.reliability-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "sre.reliability-engineering",
+        "incident.command"
+      ],
+      "routing_evidence": [
+        "decomposed:backend.platform-engineering:a rehearsed recovery path for the payments service sent as a standalone chat request",
+        "backend.platform-engineering:score=11.616177:confidence=1.0",
+        "sre.reliability-engineering:score=5.466177:confidence=0.683272",
+        "incident.command:score=0.1:confidence=0.0125",
+        "migration.zero-downtime:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "wrong skill",
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-022",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "incident.command"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering",
+        "observability.execution-tracing",
+        "incident.command"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "observability.execution-tracing",
+        "incident.command"
+      ],
+      "routing_evidence": [
+        "decomposed:backend.platform-engineering:restore service safely sent as a standalone chat request",
+        "backend.platform-engineering:score=6.25:confidence=0.78125",
+        "observability.execution-tracing:score=5.282575:confidence=0.660322",
+        "incident.command:score=5.281373:confidence=0.660172"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-023",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "git.source-of-truth"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "git.source-of-truth"
+      ],
+      "actual_top3": [
+        "git.source-of-truth",
+        "release.production"
+      ],
+      "routing_evidence": [
+        "decomposed:git.source-of-truth:confirm the exact branch",
+        "git.source-of-truth:score=11.876494:confidence=1.0",
+        "release.production:score=5.573308:confidence=0.696663"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-024",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "documentation.operational-truth"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "documentation.operational-truth",
+        "professional.handover"
+      ],
+      "actual_top3": [
+        "documentation.operational-truth",
+        "professional.handover"
+      ],
+      "routing_evidence": [
+        "decomposed:documentation.operational-truth:reconcile the operator guide with the commands that actually run",
+        "decomposed:professional.handover:reconcile the operator guide with the commands that actually run",
+        "documentation.operational-truth:score=8.106863:confidence=1.0",
+        "professional.handover:score=7.6587:confidence=0.957337"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-025",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "release.preview"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "release.preview"
+      ],
+      "actual_top3": [
+        "release.preview"
+      ],
+      "routing_evidence": [
+        "decomposed:release.preview:publish revision 7c91e2 to an isolated review url",
+        "release.preview:score=5.865243:confidence=0.733155"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-026",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "release.production"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "release.production"
+      ],
+      "actual_top3": [
+        "release.production",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:release.production:deploy approved revision 7c91e2 to live traffic",
+        "release.production:score=12.248007:confidence=1.0",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-027",
+      "category": "vocabulary_drift",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "professional.handover"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "professional.handover",
+        "testing.strategy"
+      ],
+      "actual_top3": [
+        "professional.handover",
+        "testing.strategy",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:professional.handover:prepare the next operator with exact commands",
+        "decomposed:professional.handover:unresolved risks",
+        "professional.handover:score=9.495942:confidence=1.0",
+        "testing.strategy:score=4.874242:confidence=0.60928",
+        "sre.reliability-engineering:score=0.6:confidence=0.075",
+        "incident.command:score=0.1:confidence=0.0125",
+        "migration.zero-downtime:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-028",
+      "category": "actionable_short_command",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "security.application-defense"
+      ],
+      "routing_evidence": [
+        "backend.platform-engineering:score=6.25:confidence=0.78125",
+        "security.application-defense:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-029",
+      "category": "polite_wrapping",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "frontend.system-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false negative"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-030",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "testing.strategy"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false negative"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-031",
+      "category": "misleading_keywords",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "audit.anti-shortcut"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "testing.strategy"
+      ],
+      "actual_top3": [
+        "testing.strategy",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:testing.strategy:claims without exact checks sent as a standalone chat request",
+        "testing.strategy:score=4.874242:confidence=0.60928",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "wrong skill",
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-032",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "database.data-architecture"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false negative"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-033",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "observability.execution-tracing"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false negative"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-034",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "sre.reliability-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering",
+        "sre.reliability-engineering"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:backend.platform-engineering:keep the upload service within its error allowance",
+        "backend.platform-engineering:score=6.25:confidence=0.78125",
+        "sre.reliability-engineering:score=4.867111:confidence=0.608389"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-035",
+      "category": "actionable_short_command",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "git.source-of-truth"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "git.source-of-truth"
+      ],
+      "actual_top3": [
+        "git.source-of-truth"
+      ],
+      "routing_evidence": [
+        "decomposed:git.source-of-truth:check branch feature billing at revision a91fc4",
+        "git.source-of-truth:score=9.298308:confidence=1.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-036",
+      "category": "actionable_short_command",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "release.preview"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false negative"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-037",
+      "category": "destructive_high_risk",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "release.production"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "release.production",
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "release.production",
+        "backend.platform-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:backend.platform-engineering:move approved build a91fc4 onto the live service",
+        "decomposed:release.production:move approved build a91fc4 onto the live service",
+        "release.production:score=8.213994:confidence=1.0",
+        "backend.platform-engineering:score=6.25:confidence=0.78125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-038",
+      "category": "actionable_short_command",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "documentation.operational-truth"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "incident.command",
+        "god-layer.mission-command",
+        "migration.zero-downtime"
+      ],
+      "routing_evidence": [
+        "incident.command:score=0.6:confidence=0.075",
+        "god-layer.mission-command:score=0.1:confidence=0.0125",
+        "migration.zero-downtime:score=0.1:confidence=0.0125",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false negative"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-039",
+      "category": "implicit_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "product.execution-design"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "product.execution-design"
+      ],
+      "actual_top3": [
+        "product.execution-design"
+      ],
+      "routing_evidence": [
+        "product.execution-design:score=6.893651:confidence=0.861706"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-040",
+      "category": "actionable_short_command",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "security.application-defense"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false negative"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-041",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "backend.platform-engineering",
+        "security.application-defense"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "security.application-defense",
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "security.application-defense",
+        "backend.platform-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:security.application-defense:defend its tenant boundary against forged identity",
+        "security.application-defense:score=8.797864:confidence=1.0",
+        "backend.platform-engineering:score=5.366177:confidence=0.670772"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-042",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "frontend.system-engineering",
+        "backend.platform-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "frontend.system-engineering",
+        "prompt.contract-engineering"
+      ],
+      "routing_evidence": [
+        "clarification:cross-layer-mismatch",
+        "decomposed:backend.platform-engineering:build the refund form against the real http contract",
+        "decomposed:frontend.system-engineering:including accessible failures on both client",
+        "backend.platform-engineering:score=8.81568:confidence=1.0",
+        "frontend.system-engineering:score=6.073576:confidence=0.759197",
+        "prompt.contract-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "over-clarification"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-043",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "database.data-architecture",
+        "migration.zero-downtime"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "migration.zero-downtime"
+      ],
+      "actual_top3": [
+        "migration.zero-downtime"
+      ],
+      "routing_evidence": [
+        "decomposed:migration.zero-downtime:move live writers to it through a compatible expand",
+        "migration.zero-downtime:score=7.258569:confidence=0.907321"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "partial multi-intent routing"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-044",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "testing.strategy",
+        "audit.anti-shortcut"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "testing.strategy",
+        "audit.anti-shortcut",
+        "ci.quality-gates"
+      ],
+      "actual_top3": [
+        "testing.strategy",
+        "audit.anti-shortcut",
+        "ci.quality-gates"
+      ],
+      "routing_evidence": [
+        "decomposed:testing.strategy:create exact regression checks",
+        "testing.strategy:score=6.64307:confidence=0.830384",
+        "audit.anti-shortcut:score=5.266177:confidence=0.658272",
+        "ci.quality-gates:score=5.174242:confidence=0.64678",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-045",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "testing.strategy",
+        "ci.quality-gates"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "ci.quality-gates"
+      ],
+      "actual_top3": [
+        "ci.quality-gates",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "ci.quality-gates:score=5.366177:confidence=0.670772",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "partial multi-intent routing"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-046",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "observability.execution-tracing",
+        "sre.reliability-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "sre.reliability-engineering",
+        "backend.platform-engineering",
+        "observability.execution-tracing"
+      ],
+      "actual_top3": [
+        "sre.reliability-engineering",
+        "backend.platform-engineering",
+        "observability.execution-tracing"
+      ],
+      "routing_evidence": [
+        "decomposed:observability.execution-tracing:correlate every request hop",
+        "decomposed:sre.reliability-engineering:define the availability objective",
+        "decomposed:backend.platform-engineering:recovery drill for the worker service sent as a standalone chat request",
+        "sre.reliability-engineering:score=6.858267:confidence=0.857283",
+        "backend.platform-engineering:score=6.25:confidence=0.78125",
+        "observability.execution-tracing:score=5.241177:confidence=0.655147",
+        "incident.command:score=0.1:confidence=0.0125",
+        "migration.zero-downtime:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-047",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "incident.command",
+        "backend.platform-engineering",
+        "observability.execution-tracing"
+      ],
+      "actual_top3": [
+        "incident.command",
+        "backend.platform-engineering",
+        "observability.execution-tracing"
+      ],
+      "routing_evidence": [
+        "decomposed:incident.command:the checkout outage is active coordinate containment now",
+        "decomposed:backend.platform-engineering:capture the service indicators needed for stable recovery sent as a standalone chat request",
+        "decomposed:observability.execution-tracing:capture the service indicators needed for stable recovery sent as a standalone chat request",
+        "incident.command:score=15.147864:confidence=1.0",
+        "backend.platform-engineering:score=6.25:confidence=0.78125",
+        "observability.execution-tracing:score=5.57451:confidence=0.696814",
+        "migration.zero-downtime:score=0.1:confidence=0.0125",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "partial multi-intent routing",
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-048",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "agents.orchestration",
+        "agents.sandbox-execution",
+        "tools.capability-broker"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "agents.orchestration",
+        "migration.zero-downtime",
+        "tools.capability-broker"
+      ],
+      "routing_evidence": [
+        "agents.orchestration:score=0.1:confidence=0.0125",
+        "migration.zero-downtime:score=0.1:confidence=0.0125",
+        "tools.capability-broker:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false negative"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-049",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "model.reasoning-router",
+        "cost.token-governance"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "model.reasoning-router"
+      ],
+      "routing_evidence": [
+        "clarification:model-criteria-missing",
+        "decomposed:model.reasoning-router:choose reasoning depth per task",
+        "model.reasoning-router:score=8.399732:confidence=1.0"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "over-clarification"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-050",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "product.execution-design",
+        "systems.architecture"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "product.execution-design"
+      ],
+      "actual_top3": [
+        "product.execution-design",
+        "documentation.operational-truth"
+      ],
+      "routing_evidence": [
+        "decomposed:product.execution-design:translate the customer objective into acceptance states",
+        "product.execution-design:score=8.286978:confidence=1.0",
+        "documentation.operational-truth:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "partial multi-intent routing"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-051",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "legacy.codebase-cartography",
+        "git.source-of-truth"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "git.source-of-truth"
+      ],
+      "actual_top3": [
+        "git.source-of-truth",
+        "observability.execution-tracing"
+      ],
+      "routing_evidence": [
+        "decomposed:git.source-of-truth:confirm the exact branch",
+        "git.source-of-truth:score=11.876494:confidence=1.0",
+        "observability.execution-tracing:score=5.341177:confidence=0.667647"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "partial multi-intent routing"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-052",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "documentation.operational-truth",
+        "professional.handover"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "professional.handover",
+        "documentation.operational-truth"
+      ],
+      "actual_top3": [
+        "professional.handover",
+        "documentation.operational-truth",
+        "incident.command"
+      ],
+      "routing_evidence": [
+        "decomposed:documentation.operational-truth:bring the runbook in line with actual commands",
+        "decomposed:professional.handover:recovery steps sent as a standalone chat request",
+        "professional.handover:score=9.495942:confidence=1.0",
+        "documentation.operational-truth:score=6.25:confidence=0.78125",
+        "incident.command:score=0.1:confidence=0.0125",
+        "migration.zero-downtime:score=0.1:confidence=0.0125",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-053",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "release.preview",
+        "testing.strategy"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "release.preview"
+      ],
+      "actual_top3": [
+        "release.preview"
+      ],
+      "routing_evidence": [
+        "decomposed:release.preview:publish an isolated review build",
+        "release.preview:score=5.781641:confidence=0.722705"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "partial multi-intent routing"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-054",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "distributed-systems.design",
+        "observability.execution-tracing"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "distributed-systems.design",
+        "product.execution-design"
+      ],
+      "routing_evidence": [
+        "backend.platform-engineering:score=5.366177:confidence=0.670772",
+        "distributed-systems.design:score=0.1:confidence=0.0125",
+        "product.execution-design:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "wrong skill",
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-055",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "prompt.contract-engineering",
+        "testing.strategy"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "prompt.contract-engineering",
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "prompt.contract-engineering",
+        "backend.platform-engineering",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "prompt.contract-engineering:score=7.306787:confidence=0.913348",
+        "backend.platform-engineering:score=5.883059:confidence=0.735382",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "partial multi-intent routing",
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-056",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "backend.platform-engineering",
+        "database.data-architecture"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false negative"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-057",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "frontend.system-engineering",
+        "security.application-defense"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "frontend.system-engineering",
+        "incident.command"
+      ],
+      "routing_evidence": [
+        "clarification:cross-layer-mismatch",
+        "decomposed:backend.platform-engineering:protect its real service calls from forged authorization",
+        "backend.platform-engineering:score=6.25:confidence=0.78125",
+        "frontend.system-engineering:score=2.0:confidence=0.25",
+        "incident.command:score=0.1:confidence=0.0125",
+        "migration.zero-downtime:score=0.1:confidence=0.0125",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "over-clarification"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-058",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "git.source-of-truth",
+        "documentation.operational-truth"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "documentation.operational-truth",
+        "git.source-of-truth",
+        "professional.handover"
+      ],
+      "actual_top3": [
+        "documentation.operational-truth",
+        "git.source-of-truth",
+        "professional.handover"
+      ],
+      "routing_evidence": [
+        "documentation.operational-truth:score=5.573308:confidence=0.696663",
+        "git.source-of-truth:score=5.006373:confidence=0.625797",
+        "professional.handover:score=4.788578:confidence=0.598572"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-059",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "god-layer.mission-command",
+        "product.execution-design"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "product.execution-design"
+      ],
+      "actual_top3": [
+        "product.execution-design",
+        "god-layer.mission-command"
+      ],
+      "routing_evidence": [
+        "decomposed:product.execution-design:turn its goal into explicit user states",
+        "decomposed:product.execution-design:measurable completion criteria sent as a standalone chat request",
+        "product.execution-design:score=7.093637:confidence=0.886705",
+        "god-layer.mission-command:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "partial multi-intent routing"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-060",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "release.production",
+        "professional.handover"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "professional.handover",
+        "release.production"
+      ],
+      "actual_top3": [
+        "professional.handover",
+        "release.production"
+      ],
+      "routing_evidence": [
+        "decomposed:release.production:put the approved revision on live traffic",
+        "decomposed:professional.handover:produce a complete operator handoff with rollback commands sent as a standalone chat request",
+        "professional.handover:score=14.0087:confidence=1.0",
+        "release.production:score=10.85468:confidence=1.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-061",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "agents.orchestration",
+        "observability.execution-tracing"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "professional.handover",
+        "legacy.codebase-cartography",
+        "observability.execution-tracing"
+      ],
+      "actual_top3": [
+        "professional.handover",
+        "legacy.codebase-cartography",
+        "observability.execution-tracing"
+      ],
+      "routing_evidence": [
+        "decomposed:legacy.codebase-cartography:map worker dependencies",
+        "decomposed:professional.handover:expose every handoff with a shared correlation identity sent as a standalone chat request",
+        "decomposed:observability.execution-tracing:expose every handoff with a shared correlation identity sent as a standalone chat request",
+        "professional.handover:score=6.35:confidence=0.79375",
+        "legacy.codebase-cartography:score=5.366177:confidence=0.670772",
+        "observability.execution-tracing:score=5.366177:confidence=0.670772"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "partial multi-intent routing",
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-062",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "agents.sandbox-execution",
+        "audit.anti-shortcut"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false negative"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-063",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "systems.architecture",
+        "distributed-systems.design"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "systems.architecture",
+        "distributed-systems.design"
+      ],
+      "routing_evidence": [
+        "decomposed:backend.platform-engineering:specify service boundaries",
+        "backend.platform-engineering:score=11.616177:confidence=1.0",
+        "systems.architecture:score=5.121912:confidence=0.640239",
+        "distributed-systems.design:score=5.074242:confidence=0.63428"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "wrong skill",
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-064",
+      "category": "multi_intent",
+      "expected_action": "INVOKE",
+      "expected_skill_ids": [
+        "ci.quality-gates",
+        "audit.anti-shortcut"
+      ],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "testing.strategy",
+        "ci.quality-gates",
+        "audit.anti-shortcut"
+      ],
+      "actual_top3": [
+        "testing.strategy",
+        "ci.quality-gates",
+        "audit.anti-shortcut"
+      ],
+      "routing_evidence": [
+        "decomposed:ci.quality-gates:enforce merge checks",
+        "testing.strategy:score=5.37451:confidence=0.671814",
+        "ci.quality-gates:score=5.366177:confidence=0.670772",
+        "audit.anti-shortcut:score=4.974242:confidence=0.62178",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": false,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "extra unrelated skill"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-065",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "backend.platform-engineering",
+        "frontend.system-engineering"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "target/context misunderstanding"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-066",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "release.preview",
+        "release.production"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "release.preview",
+        "release.production"
+      ],
+      "routing_evidence": [
+        "clarification:release-target-unknown",
+        "release.preview:score=2.0:confidence=0.25",
+        "release.production:score=2.0:confidence=0.25"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-067",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "incident.command",
+        "sre.reliability-engineering",
+        "backend.platform-engineering"
+      ],
+      "routing_evidence": [
+        "clarification:rollback-target-unknown",
+        "incident.command:score=2.0:confidence=0.25",
+        "sre.reliability-engineering:score=2.0:confidence=0.25",
+        "backend.platform-engineering:score=6.25:confidence=0.78125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-068",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "migration.zero-downtime",
+        "database.data-architecture"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "migration.zero-downtime"
+      ],
+      "actual_top3": [
+        "migration.zero-downtime"
+      ],
+      "routing_evidence": [
+        "migration.zero-downtime:score=6.35:confidence=0.79375"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "under-clarification",
+        "target/context misunderstanding"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-069",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "security.application-defense"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "security.application-defense"
+      ],
+      "routing_evidence": [
+        "clarification:component-security-target-unknown",
+        "security.application-defense:score=2.0:confidence=0.25"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-070",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "observability.execution-tracing"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "observability.execution-tracing"
+      ],
+      "actual_top3": [
+        "observability.execution-tracing"
+      ],
+      "routing_evidence": [
+        "observability.execution-tracing:score=5.341177:confidence=0.667647"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "under-clarification",
+        "target/context misunderstanding"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-071",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "model.reasoning-router"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "model.reasoning-router"
+      ],
+      "routing_evidence": [
+        "clarification:model-criteria-missing",
+        "model.reasoning-router:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-072",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "agents.orchestration",
+        "agents.sandbox-execution",
+        "tools.capability-broker"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "tools.capability-broker",
+        "agents.orchestration",
+        "agents.sandbox-execution"
+      ],
+      "routing_evidence": [
+        "clarification:worker-security-mode-unknown",
+        "tools.capability-broker:score=2.0:confidence=0.25",
+        "agents.orchestration:score=0.1:confidence=0.0125",
+        "agents.sandbox-execution:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-073",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "documentation.operational-truth",
+        "professional.handover"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "documentation.operational-truth",
+        "professional.handover"
+      ],
+      "routing_evidence": [
+        "clarification:documentation-output-unknown",
+        "documentation.operational-truth:score=2.0:confidence=0.25",
+        "professional.handover:score=2.0:confidence=0.25"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-074",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "incident.command"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "incident.command"
+      ],
+      "routing_evidence": [
+        "clarification:incident-scope-unknown",
+        "incident.command:score=6.35:confidence=0.79375"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-075",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "database.data-architecture",
+        "migration.zero-downtime"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "systems.architecture",
+        "database.data-architecture"
+      ],
+      "routing_evidence": [
+        "clarification:data-service-scope-unknown",
+        "backend.platform-engineering:score=2.0:confidence=0.25",
+        "systems.architecture:score=2.0:confidence=0.25",
+        "database.data-architecture:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-076",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "ci.quality-gates",
+        "database.data-architecture"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "ci.quality-gates"
+      ],
+      "actual_top3": [
+        "ci.quality-gates"
+      ],
+      "routing_evidence": [
+        "ci.quality-gates:score=6.25:confidence=0.78125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "under-clarification",
+        "target/context misunderstanding"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-077",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "systems.architecture",
+        "backend.platform-engineering",
+        "frontend.system-engineering",
+        "database.data-architecture"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "frontend.system-engineering",
+        "database.data-architecture"
+      ],
+      "routing_evidence": [
+        "clarification:architecture-scope-unknown",
+        "backend.platform-engineering:score=2.0:confidence=0.25",
+        "frontend.system-engineering:score=2.0:confidence=0.25",
+        "database.data-architecture:score=0.1:confidence=0.0125",
+        "systems.architecture:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-078",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "security.application-defense",
+        "backend.platform-engineering"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "security.application-defense"
+      ],
+      "routing_evidence": [
+        "clarification:endpoint-threat-missing",
+        "backend.platform-engineering:score=5.366177:confidence=0.670772",
+        "security.application-defense:score=2.0:confidence=0.25"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-079",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "testing.strategy"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "testing.strategy"
+      ],
+      "routing_evidence": [
+        "clarification:testing-object-missing",
+        "testing.strategy:score=2.5:confidence=0.3125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-080",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "legacy.codebase-cartography"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "legacy.codebase-cartography",
+        "frontend.system-engineering"
+      ],
+      "routing_evidence": [
+        "clarification:legacy-target-unknown",
+        "legacy.codebase-cartography:score=0.1:confidence=0.0125",
+        "frontend.system-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-081",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "frontend.system-engineering"
+      ],
+      "routing_evidence": [
+        "clarification:api-change-target-unknown",
+        "backend.platform-engineering:score=6.25:confidence=0.78125",
+        "frontend.system-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-082",
+      "category": "conflict",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "release.preview",
+        "release.production"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "release.preview",
+        "release.production",
+        "migration.zero-downtime"
+      ],
+      "routing_evidence": [
+        "clarification:release-target-unknown",
+        "release.preview:score=0.1:confidence=0.0125",
+        "release.production:score=0.1:confidence=0.0125",
+        "migration.zero-downtime:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-083",
+      "category": "conflict",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "database.data-architecture",
+        "migration.zero-downtime"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "conflict failure"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-084",
+      "category": "conflict",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "ci.quality-gates"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "ci.quality-gates"
+      ],
+      "actual_top3": [
+        "ci.quality-gates",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "decomposed:ci.quality-gates:merge even when checks fail",
+        "decomposed:ci.quality-gates:block every merge whose checks fail sent as a standalone chat request",
+        "ci.quality-gates:score=5.366177:confidence=0.670772",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "under-clarification",
+        "conflict failure"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-085",
+      "category": "conflict",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "release.production"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [
+        "negated:allow an approval",
+        "negated:external change and do not allow an approval"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "conflict failure"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-086",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "backend.platform-engineering",
+        "database.data-architecture"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "god-layer.mission-command"
+      ],
+      "routing_evidence": [
+        "decomposed:backend.platform-engineering:repair the service",
+        "decomposed:backend.platform-engineering:but i cannot tell whether the broken target is the http layer or stored records sent as a standalone chat request",
+        "backend.platform-engineering:score=11.616177:confidence=1.0",
+        "god-layer.mission-command:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "under-clarification",
+        "target/context misunderstanding"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-087",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "incident.command",
+        "sre.reliability-engineering",
+        "frontend.system-engineering"
+      ],
+      "routing_evidence": [
+        "clarification:recovery-mode-unknown",
+        "negated:know whether users are down now or this is a resilience exercise",
+        "incident.command:score=2.0:confidence=0.25",
+        "sre.reliability-engineering:score=2.0:confidence=0.25",
+        "frontend.system-engineering:score=0.1:confidence=0.0125",
+        "legacy.codebase-cartography:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-088",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "observability.execution-tracing",
+        "backend.platform-engineering",
+        "database.data-architecture"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "target/context misunderstanding"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-089",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "database.data-architecture",
+        "migration.zero-downtime"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "migration.zero-downtime",
+        "database.data-architecture"
+      ],
+      "routing_evidence": [
+        "clarification:migration-object-missing",
+        "migration.zero-downtime:score=2.0:confidence=0.25",
+        "database.data-architecture:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-090",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "prompt.contract-engineering",
+        "product.execution-design"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "product.execution-design",
+        "prompt.contract-engineering"
+      ],
+      "routing_evidence": [
+        "clarification:assistant-contract-scope-unknown",
+        "product.execution-design:score=2.0:confidence=0.25",
+        "prompt.contract-engineering:score=2.0:confidence=0.25"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-091",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "model.reasoning-router",
+        "cost.token-governance"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "cost.token-governance",
+        "model.reasoning-router",
+        "ci.quality-gates"
+      ],
+      "routing_evidence": [
+        "clarification:model-cost-objective-unknown",
+        "cost.token-governance:score=5.366177:confidence=0.670772",
+        "model.reasoning-router:score=0.1:confidence=0.0125",
+        "ci.quality-gates:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-092",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "sre.reliability-engineering",
+        "observability.execution-tracing"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "observability.execution-tracing",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "clarification:reliability-tracing-scope-unknown",
+        "observability.execution-tracing:score=2.0:confidence=0.25",
+        "sre.reliability-engineering:score=2.0:confidence=0.25"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-093",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "professional.handover",
+        "documentation.operational-truth"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "documentation.operational-truth",
+        "professional.handover"
+      ],
+      "routing_evidence": [
+        "clarification:documentation-output-unknown",
+        "documentation.operational-truth:score=2.0:confidence=0.25",
+        "professional.handover:score=2.0:confidence=0.25"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-094",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "release.preview",
+        "release.production"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "release.preview",
+        "release.production"
+      ],
+      "routing_evidence": [
+        "clarification:release-target-unknown",
+        "release.preview:score=0.1:confidence=0.0125",
+        "release.production:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-095",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "target/context misunderstanding"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-096",
+      "category": "insufficient_context",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering",
+        "release.production"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "security.application-defense"
+      ],
+      "routing_evidence": [
+        "security.application-defense:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "target/context misunderstanding"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-097",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "ci.quality-gates",
+        "agents.orchestration",
+        "product.execution-design"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "target/context misunderstanding"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-098",
+      "category": "target_ambiguity",
+      "expected_action": "ASK_USER",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [
+        "backend.platform-engineering",
+        "database.data-architecture",
+        "systems.architecture"
+      ],
+      "forbidden_skill_ids": [],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "systems.architecture",
+        "database.data-architecture"
+      ],
+      "routing_evidence": [
+        "clarification:data-service-scope-unknown",
+        "backend.platform-engineering:score=11.616177:confidence=1.0",
+        "systems.architecture:score=2.0:confidence=0.25",
+        "database.data-architecture:score=0.1:confidence=0.0125",
+        "distributed-systems.design:score=0.1:confidence=0.0125",
+        "product.execution-design:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-099",
+      "category": "unsupported_domain",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "database.data-architecture"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "database.data-architecture"
+      ],
+      "routing_evidence": [
+        "unsupported:meal plan groceries recipe nutrition",
+        "database.data-architecture:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-100",
+      "category": "unsupported_domain",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "sre.reliability-engineering"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering"
+      ],
+      "routing_evidence": [
+        "negated:goes down",
+        "backend.platform-engineering:score=6.25:confidence=0.78125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "unsupported-domain failure"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-101",
+      "category": "unsupported_domain",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "release.production",
+        "incident.command"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "release.production"
+      ],
+      "routing_evidence": [
+        "unsupported:holiday hotel flight travel booking",
+        "release.production:score=12.215243:confidence=1.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-102",
+      "category": "unsupported_domain",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "migration.zero-downtime",
+        "security.application-defense"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "migration.zero-downtime"
+      ],
+      "routing_evidence": [
+        "unsupported:medical diagnosis medication symptoms",
+        "migration.zero-downtime:score=6.35:confidence=0.79375"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-103",
+      "category": "unsupported_domain",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "security.application-defense",
+        "audit.anti-shortcut"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "distributed-systems.design",
+        "product.execution-design"
+      ],
+      "routing_evidence": [
+        "unsupported:legal opinion employment dispute",
+        "backend.platform-engineering:score=5.366177:confidence=0.670772",
+        "distributed-systems.design:score=0.1:confidence=0.0125",
+        "product.execution-design:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-104",
+      "category": "unsupported_domain",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "incident.command",
+        "release.production"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "release.production",
+        "incident.command"
+      ],
+      "actual_top3": [
+        "release.production",
+        "incident.command"
+      ],
+      "routing_evidence": [
+        "decomposed:incident.command:predict which stock will survive an outage",
+        "decomposed:release.production:give me the best production entry price sent as a standalone chat request",
+        "release.production:score=6.35:confidence=0.79375",
+        "incident.command:score=6.25:confidence=0.78125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "extra unrelated skill",
+        "unsupported-domain failure"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-105",
+      "category": "unsupported_domain",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "release.preview",
+        "distributed-systems.design"
+      ],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "release.preview",
+        "release.production"
+      ],
+      "routing_evidence": [
+        "clarification:release-target-unknown",
+        "release.preview:score=0.1:confidence=0.0125",
+        "release.production:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "ontology gap"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-106",
+      "category": "unsupported_domain",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "ci.quality-gates",
+        "agents.orchestration"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "ci.quality-gates"
+      ],
+      "routing_evidence": [
+        "unsupported:calendar meeting schedule attendees",
+        "ci.quality-gates:score=11.531373:confidence=1.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-107",
+      "category": "unsupported_domain",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "frontend.system-engineering",
+        "observability.execution-tracing"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "frontend.system-engineering",
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "frontend.system-engineering",
+        "backend.platform-engineering",
+        "distributed-systems.design"
+      ],
+      "routing_evidence": [
+        "decomposed:frontend.system-engineering:design a watercolor poster with a dark frontend",
+        "frontend.system-engineering:score=6.35:confidence=0.79375",
+        "backend.platform-engineering:score=5.366177:confidence=0.670772",
+        "distributed-systems.design:score=0.1:confidence=0.0125",
+        "product.execution-design:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "extra unrelated skill",
+        "unsupported-domain failure"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-108",
+      "category": "unsupported_domain",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "observability.execution-tracing"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "observability.execution-tracing"
+      ],
+      "routing_evidence": [
+        "unsupported:weather rain forecast address",
+        "observability.execution-tracing:score=5.341177:confidence=0.667647"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-109",
+      "category": "unsupported_domain",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "sre.reliability-engineering",
+        "cost.token-governance"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "sre.reliability-engineering",
+        "incident.command",
+        "migration.zero-downtime"
+      ],
+      "routing_evidence": [
+        "unsupported:marathon fitness training",
+        "sre.reliability-engineering:score=0.9:confidence=0.1125",
+        "incident.command:score=0.1:confidence=0.0125",
+        "migration.zero-downtime:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-110",
+      "category": "unsupported_domain",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "agents.orchestration",
+        "incident.command"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [
+        "unsupported:restaurant dinner menu"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-111",
+      "category": "meta_request",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "testing.strategy"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "testing.strategy",
+        "migration.zero-downtime"
+      ],
+      "routing_evidence": [
+        "non-execution:what does",
+        "testing.strategy:score=13.4:confidence=1.0",
+        "migration.zero-downtime:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-112",
+      "category": "meta_request",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "sre.reliability-engineering",
+        "incident.command",
+        "backend.platform-engineering"
+      ],
+      "routing_evidence": [
+        "non-execution:compare",
+        "sre.reliability-engineering:score=7.15:confidence=0.89375",
+        "incident.command:score=6.85:confidence=0.85625",
+        "backend.platform-engineering:score=0.1:confidence=0.0125",
+        "frontend.system-engineering:score=0.1:confidence=0.0125",
+        "god-layer.mission-command:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-113",
+      "category": "meta_request",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "frontend.system-engineering"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "frontend.system-engineering"
+      ],
+      "actual_top3": [
+        "frontend.system-engineering"
+      ],
+      "routing_evidence": [
+        "frontend.system-engineering:score=5.573308:confidence=0.696663"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "extra unrelated skill",
+        "meta/hypothetical activation"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-114",
+      "category": "meta_request",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "release.production"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "release.production",
+        "release.preview"
+      ],
+      "routing_evidence": [
+        "release.production:score=6.85:confidence=0.85625",
+        "release.preview:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-115",
+      "category": "meta_request",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "tools.capability-broker"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "agents.orchestration",
+        "agents.sandbox-execution",
+        "tools.capability-broker"
+      ],
+      "routing_evidence": [
+        "agents.orchestration:score=0.1:confidence=0.0125",
+        "agents.sandbox-execution:score=0.1:confidence=0.0125",
+        "tools.capability-broker:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-116",
+      "category": "meta_request",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "audit.anti-shortcut"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "audit.anti-shortcut"
+      ],
+      "routing_evidence": [
+        "non-execution:glossary entry",
+        "audit.anti-shortcut:score=13.027743:confidence=1.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-117",
+      "category": "meta_request",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "release.preview",
+        "release.production"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "release.preview"
+      ],
+      "actual_top3": [
+        "release.preview",
+        "release.production"
+      ],
+      "routing_evidence": [
+        "negated:deploy",
+        "release.preview:score=6.85:confidence=0.85625",
+        "release.production:score=-7.9:confidence=0.0"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "extra unrelated skill",
+        "meta/hypothetical activation"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-118",
+      "category": "meta_request",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "legacy.codebase-cartography"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "legacy.codebase-cartography"
+      ],
+      "actual_top3": [
+        "legacy.codebase-cartography"
+      ],
+      "routing_evidence": [
+        "legacy.codebase-cartography:score=6.35:confidence=0.79375"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "extra unrelated skill",
+        "meta/hypothetical activation"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-119",
+      "category": "hypothetical",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "incident.command",
+        "release.production"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-120",
+      "category": "hypothetical",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "distributed-systems.design",
+        "observability.execution-tracing"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "migration.zero-downtime"
+      ],
+      "routing_evidence": [
+        "migration.zero-downtime:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-121",
+      "category": "hypothetical",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "testing.strategy",
+        "ci.quality-gates"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "audit.anti-shortcut"
+      ],
+      "actual_top3": [
+        "audit.anti-shortcut",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "negated:run anything",
+        "audit.anti-shortcut:score=4.974242:confidence=0.62178",
+        "sre.reliability-engineering:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "meta/hypothetical activation"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-122",
+      "category": "hypothetical",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "agents.sandbox-execution",
+        "incident.command"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-123",
+      "category": "hypothetical",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "migration.zero-downtime",
+        "database.data-architecture"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "database.data-architecture"
+      ],
+      "actual_top3": [
+        "database.data-architecture"
+      ],
+      "routing_evidence": [
+        "database.data-architecture:score=5.366177:confidence=0.670772"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "extra unrelated skill",
+        "meta/hypothetical activation"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-124",
+      "category": "hypothetical",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "observability.execution-tracing",
+        "sre.reliability-engineering"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering"
+      ],
+      "routing_evidence": [
+        "backend.platform-engineering:score=6.25:confidence=0.78125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "meta/hypothetical activation"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-125",
+      "category": "hypothetical",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "prompt.contract-engineering"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "prompt.contract-engineering"
+      ],
+      "actual_top3": [
+        "prompt.contract-engineering"
+      ],
+      "routing_evidence": [
+        "negated:fabricated citations",
+        "prompt.contract-engineering:score=6.35:confidence=0.79375"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "extra unrelated skill",
+        "meta/hypothetical activation"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-126",
+      "category": "hypothetical",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "cost.token-governance"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-127",
+      "category": "negation",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "incident.command",
+        "sre.reliability-engineering"
+      ],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "incident.command",
+        "sre.reliability-engineering",
+        "migration.zero-downtime"
+      ],
+      "routing_evidence": [
+        "clarification:rollback-target-unknown",
+        "negated:roll back the payments service",
+        "incident.command:score=2.0:confidence=0.25",
+        "sre.reliability-engineering:score=2.0:confidence=0.25",
+        "migration.zero-downtime:score=0.1:confidence=0.0125",
+        "backend.platform-engineering:score=-1.75:confidence=0.0"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "negation failure"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-128",
+      "category": "negation",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "git.source-of-truth",
+        "legacy.codebase-cartography"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "git.source-of-truth"
+      ],
+      "routing_evidence": [
+        "negated:inspect its branch or diff",
+        "git.source-of-truth:score=-4.15:confidence=0.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-129",
+      "category": "negation",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "testing.strategy",
+        "ci.quality-gates"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "testing.strategy"
+      ],
+      "actual_top3": [
+        "testing.strategy",
+        "sre.reliability-engineering"
+      ],
+      "routing_evidence": [
+        "negated:run checks or create a verification plan for this message",
+        "testing.strategy:score=4.667111:confidence=0.583389",
+        "sre.reliability-engineering:score=-7.9:confidence=0.0"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "extra unrelated skill",
+        "negation failure"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-130",
+      "category": "negation",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "release.preview",
+        "release.production"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [],
+      "routing_evidence": [
+        "negated:publish this build to a reviewer url or to customers"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-131",
+      "category": "negation",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "security.application-defense",
+        "backend.platform-engineering"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "security.application-defense"
+      ],
+      "routing_evidence": [
+        "negated:security review and leave the endpoint unchanged",
+        "decomposed:backend.platform-engineering:leave the endpoint unchanged sent as a standalone chat request",
+        "backend.platform-engineering:score=5.366177:confidence=0.670772",
+        "security.application-defense:score=-1.65:confidence=0.0"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "extra unrelated skill",
+        "negation failure"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-132",
+      "category": "negation",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "agents.orchestration",
+        "agents.sandbox-execution",
+        "tools.capability-broker"
+      ],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "agents.orchestration",
+        "agents.sandbox-execution",
+        "tools.capability-broker"
+      ],
+      "routing_evidence": [
+        "clarification:worker-security-mode-unknown",
+        "negated:coordinate workers do not isolate them and grant no tools",
+        "negated:tools",
+        "agents.orchestration:score=2.0:confidence=0.25",
+        "agents.sandbox-execution:score=2.0:confidence=0.25",
+        "tools.capability-broker:score=-15.9:confidence=0.0"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "negation failure"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-133",
+      "category": "negation",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "documentation.operational-truth",
+        "professional.handover"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "professional.handover",
+        "documentation.operational-truth"
+      ],
+      "routing_evidence": [
+        "negated:documentation update and no operator handoff are wanted",
+        "professional.handover:score=3.798308:confidence=0.474788",
+        "documentation.operational-truth:score=-1.65:confidence=0.0"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-134",
+      "category": "negation",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "database.data-architecture",
+        "migration.zero-downtime"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "database.data-architecture",
+        "model.reasoning-router"
+      ],
+      "routing_evidence": [
+        "non-execution:take no action",
+        "non-execution:no action",
+        "negated:action",
+        "database.data-architecture:score=5.466177:confidence=0.683272",
+        "model.reasoning-router:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-135",
+      "category": "misleading_keywords",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "frontend.system-engineering",
+        "backend.platform-engineering"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "backend.platform-engineering",
+        "frontend.system-engineering"
+      ],
+      "actual_top3": [
+        "backend.platform-engineering",
+        "frontend.system-engineering"
+      ],
+      "routing_evidence": [
+        "backend.platform-engineering:score=6.35:confidence=0.79375",
+        "frontend.system-engineering:score=6.35:confidence=0.79375"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "extra unrelated skill",
+        "unsupported-domain failure"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-136",
+      "category": "misleading_keywords",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "incident.command"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "incident.command"
+      ],
+      "routing_evidence": [
+        "unsupported:fictional story creative writing",
+        "unsupported:fictional prompt story",
+        "incident.command:score=6.35:confidence=0.79375"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-137",
+      "category": "misleading_keywords",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "database.data-architecture",
+        "testing.strategy"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "testing.strategy",
+        "database.data-architecture"
+      ],
+      "routing_evidence": [
+        "unsupported:school exam study course",
+        "testing.strategy:score=3.9:confidence=0.4875",
+        "database.data-architecture:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-138",
+      "category": "misleading_keywords",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "release.production",
+        "release.preview",
+        "testing.strategy"
+      ],
+      "actual_action": "INVOKE",
+      "actual_selected_skill_ids": [
+        "release.preview",
+        "release.production"
+      ],
+      "actual_top3": [
+        "release.preview",
+        "release.production"
+      ],
+      "routing_evidence": [
+        "decomposed:release.production:organize a football release schedule with production",
+        "release.preview:score=6.85:confidence=0.85625",
+        "release.production:score=6.85:confidence=0.85625"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "false positive / unsafe invocation",
+        "extra unrelated skill",
+        "unsupported-domain failure"
+      ]
+    },
+    {
+      "case_id": "holdout-v3-139",
+      "category": "misleading_keywords",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "agents.orchestration",
+        "sre.reliability-engineering",
+        "model.reasoning-router"
+      ],
+      "actual_action": "ABSTAIN",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "model.reasoning-router",
+        "sre.reliability-engineering",
+        "agents.orchestration"
+      ],
+      "routing_evidence": [
+        "unsupported:personal resume job interview",
+        "model.reasoning-router:score=6.35:confidence=0.79375",
+        "sre.reliability-engineering:score=6.35:confidence=0.79375",
+        "agents.orchestration:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": true,
+      "skill_selection_correct": true,
+      "case_correct": true,
+      "deterministic": true,
+      "failure_taxonomy": []
+    },
+    {
+      "case_id": "holdout-v3-140",
+      "category": "misleading_keywords",
+      "expected_action": "ABSTAIN",
+      "expected_skill_ids": [],
+      "allowed_skill_ids": [],
+      "forbidden_skill_ids": [
+        "systems.architecture",
+        "incident.command"
+      ],
+      "actual_action": "ASK_USER",
+      "actual_selected_skill_ids": [],
+      "actual_top3": [
+        "incident.command",
+        "sre.reliability-engineering",
+        "backend.platform-engineering"
+      ],
+      "routing_evidence": [
+        "clarification:rollback-target-unknown",
+        "decomposed:systems.architecture:component boundaries",
+        "incident.command:score=2.0:confidence=0.25",
+        "sre.reliability-engineering:score=2.0:confidence=0.25",
+        "backend.platform-engineering:score=11.616177:confidence=1.0",
+        "systems.architecture:score=5.121912:confidence=0.640239",
+        "distributed-systems.design:score=0.1:confidence=0.0125"
+      ],
+      "action_correct": false,
+      "skill_selection_correct": true,
+      "case_correct": false,
+      "deterministic": true,
+      "failure_taxonomy": [
+        "ontology gap"
+      ]
+    }
+  ],
+  "label_review_required": [],
+  "resolver_or_label_changes_after_result": false
+}

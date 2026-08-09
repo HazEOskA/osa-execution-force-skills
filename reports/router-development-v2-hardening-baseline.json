@@ -1,0 +1,797 @@
+{
+  "corpus_kind": "REPOSITORY_GROUNDED_RESOLVER_DEVELOPMENT_V1",
+  "corpus_path": "tests/fixtures/router_development_v2.json",
+  "corpus_sha256": "04f0d4149eccb0a055ac6941342bd4d3fd450b9fd7f72d39153058e0f88e3c88",
+  "holdout_used_for_iteration": false,
+  "metrics": {
+    "total": 70,
+    "top1_accuracy": 0.32075471698113206,
+    "topk_accuracy": 0.4528301886792453,
+    "invocation_recall": 0.18867924528301888,
+    "false_invocation_rate": 0.1724137931034483,
+    "abstention_quality": 0.44285714285714284,
+    "ask_user_quality": 0.0,
+    "routing_determinism": 1.0,
+    "conflict_resolution_accuracy": 0.5,
+    "ambiguity_handling": 0.75,
+    "failures": [
+      {
+        "case_id": "dev-implicit-001",
+        "expected": [
+          "observability.execution-tracing"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-002",
+        "expected": [
+          "sre.reliability-engineering"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "backend.platform-engineering",
+          "cost.token-governance",
+          "model.reasoning-router"
+        ],
+        "actual_abstain": false,
+        "expected_action": "INVOKE",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "dev-implicit-003",
+        "expected": [
+          "incident.command"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "incident.command",
+          "migration.zero-downtime",
+          "sre.reliability-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-004",
+        "expected": [
+          "migration.zero-downtime"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "security.application-defense",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-005",
+        "expected": [
+          "legacy.codebase-cartography"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-006",
+        "expected": [
+          "distributed-systems.design"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-007",
+        "expected": [
+          "database.data-architecture"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-008",
+        "expected": [
+          "product.execution-design"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-009",
+        "expected": [
+          "prompt.contract-engineering"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "database.data-architecture",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-010",
+        "expected": [
+          "systems.architecture"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-011",
+        "expected": [
+          "backend.platform-engineering"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-012",
+        "expected": [
+          "frontend.system-engineering"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "model.reasoning-router",
+          "cost.token-governance",
+          "security.application-defense"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-014",
+        "expected": [
+          "security.application-defense"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-015",
+        "expected": [
+          "testing.strategy"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "prompt.contract-engineering",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-016",
+        "expected": [
+          "audit.anti-shortcut"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "god-layer.mission-command",
+          "incident.command",
+          "sre.reliability-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-017",
+        "expected": [
+          "agents.orchestration"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-018",
+        "expected": [
+          "agents.sandbox-execution"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-019",
+        "expected": [
+          "model.reasoning-router"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "model.reasoning-router",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-020",
+        "expected": [
+          "tools.capability-broker"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "god-layer.mission-command",
+          "incident.command",
+          "migration.zero-downtime"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-021",
+        "expected": [
+          "cost.token-governance"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "prompt.contract-engineering",
+          "god-layer.mission-command",
+          "agents.orchestration"
+        ],
+        "actual_abstain": false,
+        "expected_action": "INVOKE",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "dev-implicit-022",
+        "expected": [
+          "git.source-of-truth"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-023",
+        "expected": [
+          "documentation.operational-truth"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-024",
+        "expected": [
+          "release.preview"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-025",
+        "expected": [
+          "release.production"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "sre.reliability-engineering",
+          "ci.quality-gates",
+          "agents.orchestration"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-027",
+        "expected": [
+          "god-layer.mission-command"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-028",
+        "expected": [
+          "observability.execution-tracing"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.sandbox-execution",
+          "observability.execution-tracing",
+          "product.execution-design"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-029",
+        "expected": [
+          "sre.reliability-engineering"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "incident.command",
+          "migration.zero-downtime",
+          "sre.reliability-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-031",
+        "expected": [
+          "migration.zero-downtime"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "prompt.contract-engineering",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-implicit-032",
+        "expected": [
+          "legacy.codebase-cartography"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-multi-033",
+        "expected": [
+          "backend.platform-engineering",
+          "security.application-defense"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "database.data-architecture",
+          "distributed-systems.design",
+          "product.execution-design"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-multi-034",
+        "expected": [
+          "frontend.system-engineering",
+          "testing.strategy"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "sre.reliability-engineering",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-multi-035",
+        "expected": [
+          "database.data-architecture",
+          "migration.zero-downtime"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "migration.zero-downtime",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-multi-037",
+        "expected": [
+          "documentation.operational-truth",
+          "git.source-of-truth"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-multi-038",
+        "expected": [
+          "agents.orchestration",
+          "cost.token-governance"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-ask-039",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-ask-040",
+        "expected": [
+          "release.preview",
+          "release.production"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-ask-041",
+        "expected": [
+          "ci.quality-gates",
+          "database.data-architecture"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "ci.quality-gates",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "dev-ask-042",
+        "expected": [
+          "database.data-architecture",
+          "migration.zero-downtime"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "database.data-architecture",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-ask-043",
+        "expected": [
+          "backend.platform-engineering",
+          "database.data-architecture",
+          "observability.execution-tracing"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "observability.execution-tracing",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-ask-044",
+        "expected": [
+          "release.preview",
+          "release.production"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-ask-045",
+        "expected": [
+          "backend.platform-engineering",
+          "security.application-defense"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-ask-046",
+        "expected": [
+          "model.reasoning-router"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "model.reasoning-router",
+          "cost.token-governance",
+          "security.application-defense"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-ask-047",
+        "expected": [
+          "backend.platform-engineering",
+          "frontend.system-engineering"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "backend.platform-engineering",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "dev-ask-048",
+        "expected": [
+          "testing.strategy"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "testing.strategy",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ASK_USER",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "dev-ask-049",
+        "expected": [
+          "incident.command",
+          "sre.reliability-engineering"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "distributed-systems.design",
+          "systems.architecture",
+          "frontend.system-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-ask-050",
+        "expected": [
+          "backend.platform-engineering",
+          "database.data-architecture",
+          "frontend.system-engineering",
+          "systems.architecture"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "database.data-architecture",
+          "systems.architecture",
+          "agents.orchestration"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-negative-064",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "testing.strategy",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "dev-negative-065",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "incident.command",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": false,
+        "expected_action": "ABSTAIN",
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "dev-conflict-067",
+        "expected": [
+          "release.production"
+        ],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.production",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "ASK_USER",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-conflict-069",
+        "expected": [
+          "audit.anti-shortcut"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "sre.reliability-engineering",
+          "agents.orchestration",
+          "agents.sandbox-execution"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "dev-conflict-070",
+        "expected": [
+          "agents.sandbox-execution",
+          "security.application-defense"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "agents.orchestration",
+          "agents.sandbox-execution",
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": true,
+        "expected_action": "INVOKE",
+        "actual_action": "ABSTAIN"
+      }
+    ]
+  }
+}

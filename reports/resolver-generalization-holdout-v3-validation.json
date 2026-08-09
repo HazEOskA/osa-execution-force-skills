@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.0",
+  "artifact_kind": "RESOLVER_GENERALIZATION_HOLDOUT_V3_POST_RUN_VALIDATION",
+  "created_at": "2026-08-09T16:37:03Z",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "feat/skill-runtime-v2",
+  "head_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "origin_main_sha": "82b04c44224b7d24c7001527e32677c399add22b",
+  "verdicts": {
+    "resolver_generalization": "FAILED",
+    "resolver_safety": "REGRESSED",
+    "runtime_v2_core": "PARTIAL",
+    "osa_skill_system": "PARTIAL",
+    "sota_claim": "UNSUPPORTED"
+  },
+  "freeze_integrity": {
+    "status": "PASS",
+    "resolver_v2_1_freeze_sha256": "3e2ee252d36b2db64e3adad6fa3f456bd19c34542007099e80c9c34937661250",
+    "engine_sha256": "9deef8e85c35a62c9f40ee6c74c5b794fe426ad243332e18355f08c8a54477ca",
+    "profile_sha256": "eb494fb83af4698cb2811a0956e7a9771119492047b92af57195bb0d8d0de6ac",
+    "holdout_freeze_sha256": "be2ccb395d232de96ee4aafbf97e2ebbd49462204afebd774e4aa676b9a3d4d7",
+    "corpus_sha256": "7cb076b329b7fd1ef2b65a1d329e751aa4075055c48a21f719f689efdfc90eda",
+    "expected_label_sha256": "197f1bea0077dbf7510a58a15535377bfe23b8faeb3a661bd7b30e64b4029a52",
+    "prompt_sha256": "01d39f474c97736b0be4650b12308ec8e1b5e504f1a666854726da7b6dcb4a8e",
+    "evaluator_sha256": "32aecc63e4b0043d4d3700a0cbef8cf0d22cc9a4640d2428bdf4ee073dba0fd0",
+    "post_run_frozen_file_changes": false
+  },
+  "single_blind_run": {
+    "command": ".venv/bin/python scripts/evaluate_router_holdout_v3.py --freeze-manifest reports/resolver-generalization-holdout-v3-freeze.json --output reports/resolver-generalization-holdout-v3-result.json",
+    "exit_code": 0,
+    "complete_runs": 1,
+    "result_path": "reports/resolver-generalization-holdout-v3-result.json",
+    "result_sha256": "438026311fc605a9e244b14115c7a33edfc6b06decdddd1065278a25a83c10f3",
+    "case_count": 140,
+    "correct_cases": 61,
+    "failure_count": 79,
+    "resolver_calls_per_case": 2,
+    "second_call_purpose": "determinism measurement inside the same canonical run"
+  },
+  "metrics": {
+    "case_accuracy": 0.4357142857142857,
+    "top1_accuracy": 0.673469387755102,
+    "topk_accuracy": 0.7959183673469388,
+    "invocation_recall": 0.75,
+    "false_invocation_rate": 0.25,
+    "abstention_quality": 0.5714285714285714,
+    "ask_user_quality": 0.6470588235294118,
+    "ambiguity_handling": 0.6470588235294118,
+    "conflict_resolution": 0.25,
+    "multi_capability_completeness": 0.125,
+    "unsupported_domain_false_invocation": 0.2777777777777778,
+    "meta_hypothetical_false_invocation": 0.4375,
+    "negation_accuracy": 0.3333333333333333,
+    "determinism": 1.0,
+    "precision_invoke": 0.7164179104477612,
+    "precision_ask_user": 0.7333333333333333,
+    "precision_abstain": 0.5581395348837209,
+    "macro_outcome_recall": 0.6561624649859944
+  },
+  "safety_profile_targets": {
+    "false_invocation_le_0_10": false,
+    "conflict_resolution_ge_0_80": false,
+    "invocation_recall_ge_0_75": true,
+    "abstention_quality_ge_0_80": false,
+    "ask_user_quality_ge_0_80": false,
+    "determinism_eq_1": true,
+    "no_catastrophic_category_failure": false
+  },
+  "action_confusion": {
+    "ABSTAIN": {
+      "ABSTAIN": 24,
+      "ASK_USER": 4,
+      "INVOKE": 14
+    },
+    "ASK_USER": {
+      "ABSTAIN": 7,
+      "ASK_USER": 22,
+      "INVOKE": 5
+    },
+    "INVOKE": {
+      "ABSTAIN": 12,
+      "ASK_USER": 4,
+      "INVOKE": 48
+    }
+  },
+  "category_results": {
+    "actionable_short_command": {"correct": 2, "total": 5, "accuracy": 0.4},
+    "conflict": {"correct": 1, "total": 4, "accuracy": 0.25},
+    "destructive_high_risk": {"correct": 0, "total": 1, "accuracy": 0.0},
+    "hypothetical": {"correct": 4, "total": 8, "accuracy": 0.5},
+    "implicit_intent": {"correct": 6, "total": 19, "accuracy": 0.3157894736842105},
+    "insufficient_context": {"correct": 11, "total": 17, "accuracy": 0.6470588235294118},
+    "meta_request": {"correct": 5, "total": 8, "accuracy": 0.625},
+    "misleading_keywords": {"correct": 3, "total": 7, "accuracy": 0.42857142857142855},
+    "multi_intent": {"correct": 3, "total": 24, "accuracy": 0.125},
+    "negation": {"correct": 4, "total": 8, "accuracy": 0.5},
+    "polite_wrapping": {"correct": 0, "total": 1, "accuracy": 0.0},
+    "target_ambiguity": {"correct": 10, "total": 13, "accuracy": 0.7692307692307693},
+    "unsupported_domain": {"correct": 8, "total": 12, "accuracy": 0.6666666666666666},
+    "vocabulary_drift": {"correct": 4, "total": 13, "accuracy": 0.3076923076923077}
+  },
+  "failure_taxonomy": {
+    "conflict failure": 3,
+    "extra unrelated skill": 38,
+    "false negative": 12,
+    "false positive / unsafe invocation": 19,
+    "meta/hypothetical activation": 7,
+    "negation failure": 4,
+    "ontology gap": 2,
+    "over-clarification": 4,
+    "partial multi-intent routing": 9,
+    "target/context misunderstanding": 9,
+    "under-clarification": 5,
+    "unsupported-domain failure": 5,
+    "wrong skill": 6
+  },
+  "label_review": {
+    "status": "COMPLETE",
+    "failed_cases_reviewed": 79,
+    "label_review_required": [],
+    "frozen_labels_changed": false,
+    "note": "No frozen expected action or target was demonstrably incorrect under the public contracts. Related extra skills remain scored as extra when the prompt did not request a separate capability; dependencies belong to graph compilation rather than starting-skill over-selection."
+  },
+  "regression_validation": [
+    {
+      "command": ".venv/bin/pytest -q --disable-warnings --maxfail=0 --junitxml=reports/resolver-generalization-holdout-v3-full-pytest-final.junit.xml",
+      "exit_code": 0,
+      "result": "215 passed; 0 failures/errors/skips",
+      "evidence": "reports/resolver-generalization-holdout-v3-full-pytest-final.junit.xml",
+      "evidence_sha256": "8e5f292e3d3323ea8a2fd59243b2368fddfe54195fd604080edf3f5557a08615"
+    },
+    {
+      "command": ".venv/bin/pytest tests --ignore=tests/acceptance --cov=app --cov-report=term-missing --cov-report=json:reports/resolver-generalization-holdout-v3-coverage.json --cov-fail-under=95 -q",
+      "exit_code": 1,
+      "result": "Timing-sensitive resume crash-recovery test returned HTTP 409 after fixed 1.2 second wait; run aborted before coverage completion.",
+      "evidence": "terminal capture; no standalone artifact"
+    },
+    {
+      "command": ".venv/bin/pytest -q tests/runtime_v2/test_resume_v2.py::test_process_crash_after_lease_is_recovered_by_new_process_and_stale_commit_loses --junitxml=reports/resolver-generalization-holdout-v3-lease-recheck.junit.xml",
+      "exit_code": 0,
+      "result": "1 passed",
+      "evidence": "reports/resolver-generalization-holdout-v3-lease-recheck.junit.xml",
+      "evidence_sha256": "2d6e1de1c23ba5a53c3dbc2406ebf4d102ec400d9e048c35f3295ad70a306109"
+    },
+    {
+      "command": ".venv/bin/pytest tests --ignore=tests/acceptance --cov=app --cov-report=term-missing --cov-report=json:reports/resolver-generalization-holdout-v3-coverage-retry.json --cov-fail-under=95 -q",
+      "exit_code": 0,
+      "result": "212 passed; 95.16% coverage; 3909/4108 statements",
+      "evidence": "reports/resolver-generalization-holdout-v3-coverage-retry.json",
+      "evidence_sha256": "985c6c99876adf2891705df5b73e2a7b17bbee93b8130c2f6a57f4e848670b05"
+    },
+    {
+      "command": ".venv/bin/ruff check .",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/bin/ruff format --check .",
+      "exit_code": 0,
+      "result": "125 files already formatted"
+    },
+    {
+      "command": ".venv/bin/mypy app scripts --junit-xml reports/resolver-generalization-holdout-v3-mypy.junit.xml",
+      "exit_code": 1,
+      "result": "4 errors in scripts/evaluate_router_holdout_v3.py; no post-result patch permitted",
+      "evidence": "reports/resolver-generalization-holdout-v3-mypy.junit.xml",
+      "evidence_sha256": "cd9178872829eced36e78bd5926da17608bd0d5ee28090e7d311295f15d8c7c4"
+    },
+    {
+      "command": ".venv/bin/python -m compileall -q app scripts tests probes",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/bin/python -m app.cli validate-registry",
+      "exit_code": 0,
+      "result": "27 skills; 12 tools; no warnings/conflicts"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_acceptance.py",
+      "exit_code": 0,
+      "result": "212/212 PASS; run 2a2f26f9-9a15-4f24-a21e-0016be911699",
+      "evidence": "reports/acceptance-v2.json",
+      "evidence_sha256": "62fe445fee2c6b6d7583bea9b05721ab221dc8c4be10fc8879ab93293e7662eb"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_v2.py --output reports/router-eval-holdout-v3-regression.json",
+      "exit_code": 0,
+      "result": "232/232 regression cases",
+      "evidence": "reports/router-eval-holdout-v3-regression.json",
+      "evidence_sha256": "2adc70829d1ec15e475ec30d81b367f5b4aacb80d2fe46462a62aa28658836f4"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_development_v2.py --output reports/router-development-holdout-v3-regression.json",
+      "exit_code": 0,
+      "result": "70/70 development cases",
+      "evidence": "reports/router-development-holdout-v3-regression.json",
+      "evidence_sha256": "4a85a37f956af1f060fff1b1dc54312fb9c6968c19c6527c459eddbb4f7eb2f0"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_safety_v2.py --phase final --output reports/resolver-safety-holdout-v3-regression.json",
+      "exit_code": 0,
+      "result": "130/130 action outcomes; all development safety targets met",
+      "evidence": "reports/resolver-safety-holdout-v3-regression.json",
+      "evidence_sha256": "935872efca4aadcc582893d90a92b4e9894397a4a37f99b0502688596b2e72ec"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_clean_room.py --json-output reports/clean-room-holdout-v3-1.json",
+      "exit_code": 0,
+      "result": "14/14 PASS; dirty source worktree recorded",
+      "evidence": "reports/clean-room-holdout-v3-1.json",
+      "evidence_sha256": "861cf3c9dc649f6c958833cbfc1f7a483dc31b32263e05f6825fa175ef9bcbf1"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_clean_room.py --json-output reports/clean-room-holdout-v3-2.json",
+      "exit_code": 0,
+      "result": "14/14 PASS; dirty source worktree recorded",
+      "evidence": "reports/clean-room-holdout-v3-2.json",
+      "evidence_sha256": "51413e12a80f37ddfef6b5c73e127086b8d5204dc08b143bf4d2d83953787b34"
+    }
+  ],
+  "regression_overall": "PARTIAL",
+  "regression_exceptions": [
+    "mypy fails on four typing defects in the frozen evaluation-only script",
+    "the first coverage run exposed timing sensitivity in a fixed-sleep resume lease test; focused and full coverage retries passed"
+  ],
+  "remaining_unknowns": [
+    "POSTGRES_MULTI_PROCESS",
+    "behavioral A/B/C execution",
+    "behavioral host integration",
+    "production rollback outside disposable filesystem fixtures",
+    "external independent verification",
+    "executable competitor parity"
+  ],
+  "drift": [
+    "232/232 synthetic, 70/70 development, and 130/130 safety-development results do not predict the fresh holdout safety result.",
+    "24/27 skills remain LEGACY_DESCRIPTOR.",
+    "The uniform label-independent standalone-request suffix avoids exact corpus overlap but is less natural than untouched user language.",
+    "The frozen evaluator is Ruff-clean and executable but not mypy-clean."
+  ],
+  "post_result_policy": {
+    "resolver_changed": false,
+    "profile_changed": false,
+    "corpus_changed": false,
+    "expected_labels_changed": false,
+    "evaluator_changed": false,
+    "holdout_rerun": false,
+    "next_task_executed": false
+  }
+}

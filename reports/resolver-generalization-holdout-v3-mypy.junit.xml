@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuite errors="0" failures="1" name="mypy" skips="0" tests="1" time="0.095">
+  <testcase classname="mypy" file="mypy" line="1" name="mypy-py3_12-linux" time="0.095">
+    <failure message="mypy produced messages">scripts/evaluate_router_holdout_v3.py:149: error: Argument 1 to "normal_prompt" has incompatible type "Any | None"; expected "str"  [arg-type]
+scripts/evaluate_router_holdout_v3.py:263: error: Need type annotation for "action_expected"  [var-annotated]
+scripts/evaluate_router_holdout_v3.py:264: error: Need type annotation for "action_actual"  [var-annotated]
+scripts/evaluate_router_holdout_v3.py:265: error: Need type annotation for "action_correct"  [var-annotated]</failure>
+  </testcase>
+</testsuite>

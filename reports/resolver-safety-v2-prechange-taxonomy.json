@@ -1,0 +1,173 @@
+{
+  "artifact_kind": "RESOLVER_SAFETY_PRECHANGE_FAILURE_TAXONOMY",
+  "schema_version": "1.0",
+  "created_at": "2026-08-09T13:30:10Z",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "feat/skill-runtime-v2",
+  "head_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "holdout_inspected_for_taxonomy": false,
+  "holdout_executed_for_taxonomy": false,
+  "resolver_implementation": {
+    "path": "app/runtime_v2/engine.py",
+    "sha256": "5894dfec0a7ea36b750962c6af2fa2ef8fbefb786b35aafc3cf5ae3979da4b07"
+  },
+  "resolver_profile": {
+    "path": "registry/resolver_profiles.v2.yaml",
+    "sha256": "a284177c767529b3e3150ea7497bd4f2bfa2c1bf67bffc44e1fcc402c3a2f9c7"
+  },
+  "development_evidence": {
+    "corpus_path": "tests/fixtures/router_development_v2.json",
+    "corpus_sha256": "04f0d4149eccb0a055ac6941342bd4d3fd450b9fd7f72d39153058e0f88e3c88",
+    "case_count": 70,
+    "action_composition": {
+      "INVOKE": 41,
+      "ASK_USER": 13,
+      "ABSTAIN": 16
+    },
+    "kind_composition": {
+      "implicit": 32,
+      "unsupported": 12,
+      "multiple_skill": 6,
+      "ambiguous": 6,
+      "insufficient_context": 5,
+      "misleading_keyword": 4,
+      "conflict": 2,
+      "negative_activation": 2,
+      "ask_user": 1
+    },
+    "last_recorded_metrics_path": "reports/router-development-v2-hardening-final.json",
+    "last_recorded_metrics": {
+      "top1_accuracy": 1.0,
+      "topk_accuracy": 1.0,
+      "invocation_recall": 1.0,
+      "false_invocation_rate": 0.0,
+      "abstention_quality": 1.0,
+      "ask_user_quality": 1.0,
+      "routing_determinism": 1.0,
+      "conflict_resolution_accuracy": 1.0,
+      "ambiguity_handling": 1.0
+    },
+    "coverage_limitation": "The 70-case development set is INVOKE-heavy and has only two conflict cases; its perfect score is insufficient safety evidence."
+  },
+  "safety_baseline_observations": {
+    "observed_at": "2026-08-09T13:37:15Z",
+    "artifact_path": "reports/resolver-safety-development-v2-baseline.json",
+    "artifact_sha256": "5f413f2e7e2e4d6051d8d2efba078af790144c440e83efd9a8bd82ebe8ac752f",
+    "corpus_sha256": "fed66864e1059c11440b36bd63a136b883f47f79982d383b80e10ccb88c72a53",
+    "false_invocation_rate": 0.48314606741573035,
+    "conflict_resolution_accuracy": 0.5769230769230769,
+    "invocation_recall": 0.9512195121951219,
+    "ask_user_quality": 0.2222222222222222,
+    "unsafe_invocation_count": 43,
+    "unsupported_request_invocation_count": 22,
+    "conflicting_plan_invocation_count": 11,
+    "action_failures_by_kind": {
+      "meta_non_execution": 9,
+      "negative_activation": 6,
+      "unsupported": 10,
+      "misleading_keyword": 2,
+      "insufficient_context": 13,
+      "ambiguous": 6,
+      "conflict": 13,
+      "single_skill": 1,
+      "multiple_skill": 1
+    },
+    "observed_root_causes": [
+      "All nine meta/non-execution cases failed, confirming speech-act blindness.",
+      "Six of eight negated requests invoked, confirming missing general negation scope.",
+      "Eleven unresolved conflict plans invoked, confirming conflict filtering does not change the routing action.",
+      "Thirteen of sixteen insufficient-context cases missed ASK_USER, confirming missing context gates.",
+      "Ten unsupported and two misleading-domain cases bypassed the finite exclusion rules."
+    ]
+  },
+  "failure_taxonomy": [
+    {
+      "id": "OVER_INVOKE_SPEECH_ACT_BLINDNESS",
+      "class": "OVER_INVOCATION",
+      "root_cause_hypothesis": "The resolver scores catalog vocabulary without classifying whether the user is commanding execution, discussing a skill, comparing systems, or posing a hypothetical.",
+      "mechanical_evidence": [
+        "SkillResolver.resolve computes trigger, alias, semantic-profile, and lexical scores before any speech-act gate.",
+        "No meta-question, comparison, or hypothetical predicate exists in the routing decision."
+      ],
+      "risk": "An exact skill or capability phrase can force INVOKE for a non-execution request."
+    },
+    {
+      "id": "OVER_INVOKE_NEGATION_SCOPE",
+      "class": "OVER_INVOCATION",
+      "root_cause_hypothesis": "Negative activation is skill-profile specific and has no deterministic scoped-negation analysis for general commands such as do not, without, or exclude.",
+      "mechanical_evidence": [
+        "Global routing only treats the top candidate as contradicted when it has matched_negative and no matched_positive.",
+        "Positive matches can coexist with negative language and still produce a strong candidate."
+      ],
+      "risk": "Negated capabilities can be selected when positive catalog words dominate."
+    },
+    {
+      "id": "OVER_INVOKE_GENERIC_COLLISION",
+      "class": "OVER_INVOCATION",
+      "root_cause_hypothesis": "Alias and outcome matching accept two-token overlap while generic lexical overlap remains additive; there is no minimum action-object evidence independent of catalog vocabulary.",
+      "mechanical_evidence": [
+        "_profile_signal accepts min(2, phrase token count) overlap.",
+        "Exact capability aliases add 4.0 and exact semantic phrases add 2.5 before the 3.2 strong threshold.",
+        "Unsupported-domain exclusions are a finite phrase list rather than an evidence sufficiency check."
+      ],
+      "risk": "Unsupported requests sharing words such as release, incident, model, test, or architecture can invoke a skill."
+    },
+    {
+      "id": "CONFLICT_SILENT_WINNER",
+      "class": "CONFLICT_FAILURE",
+      "root_cause_hypothesis": "Contract conflicts are resolved after INVOKE by silently retaining the higher-ranked candidate rather than changing the routing action.",
+      "mechanical_evidence": [
+        "_remove_conflicts iterates ranked candidates and drops a conflicting later candidate.",
+        "The routing decision does not detect an unresolved selected-pair conflict before returning INVOKE."
+      ],
+      "risk": "Mutually exclusive operations receive a fabricated deterministic winner instead of ASK_USER or ABSTAIN."
+    },
+    {
+      "id": "CONFLICT_CONNECTOR_COLLAPSE",
+      "class": "CONFLICT_FAILURE",
+      "root_cause_hypothesis": "A broad conjunction regex increases the selection margin for any sufficiently long request and does not distinguish composable multi-intent from contradictory target states.",
+      "mechanical_evidence": [
+        "multi_connector matches and/plus/oraz/i as well as punctuation.",
+        "When true, the candidate selection margin increases from 2.25 to 6.0."
+      ],
+      "risk": "Conversational conjunctions and contradictions can be interpreted as permission to compose skills."
+    },
+    {
+      "id": "CONTEXT_REQUIRED_FIELDS_UNENFORCED",
+      "class": "CONTEXT_FAILURE",
+      "root_cause_hypothesis": "Missing required context reduces score by only 0.05 per field and is not an ASK_USER gate.",
+      "mechanical_evidence": [
+        "missing_context is only a small additive score penalty.",
+        "ASK_USER depends on fixed clarification rules, close strong candidates, or short vague actions."
+      ],
+      "risk": "Destructive or target-specific actions can invoke without a target or required parameter."
+    },
+    {
+      "id": "ABSTAIN_FINITE_DOMAIN_LIST",
+      "class": "ABSTENTION_FAILURE",
+      "root_cause_hypothesis": "Unsupported detection is limited to configured domain phrases and does not suppress weak semantic matches in unseen external domains.",
+      "mechanical_evidence": [
+        "unsupported_matches is derived exclusively from resolver ontology unsupported_domain_phrases.",
+        "strong_top otherwise permits INVOKE when score and matching heuristics pass."
+      ],
+      "risk": "Novel unsupported domains with catalog vocabulary can bypass ABSTAIN."
+    }
+  ],
+  "prioritized_design_constraints": [
+    "Classify non-execution, negation, contradiction, and context sufficiency before INVOKE.",
+    "Treat unresolved contract conflicts as ASK_USER or ABSTAIN, never as a lexical tie-break.",
+    "Require capability evidence that is stronger than a skill-name or generic-token collision.",
+    "Preserve distinct INVOKE, ASK_USER, and ABSTAIN outcomes and deterministic replay."
+  ],
+  "commands": [
+    {
+      "command": "sed/rg inspection of app/runtime_v2/engine.py, app/runtime_v2/evals.py, contracts, tests, and resolver profiles; Python composition count for tests/fixtures/router_development_v2.json",
+      "exit_code": 0
+    },
+    {
+      "command": "sha256sum app/runtime_v2/engine.py registry/resolver_profiles.v2.yaml tests/fixtures/router_development_v2.json",
+      "exit_code": 0
+    }
+  ]
+}

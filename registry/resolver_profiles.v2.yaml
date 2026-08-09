@@ -1,0 +1,490 @@
+schema_version: "2.0"
+
+unsupported_domain_phrases:
+  - meal plan groceries recipe nutrition
+  - poem rhyme literary translation
+  - personal tax deduction accounting advice
+  - calendar meeting schedule attendees
+  - illustration watercolor image artwork
+  - medical diagnosis medication symptoms
+  - legal opinion employment dispute
+  - stock prediction investment return
+  - melody audio music composition
+  - holiday hotel flight travel booking
+  - weather rain forecast address
+  - send email recipients inbox
+  - restaurant dinner menu
+  - marathon fitness training
+  - album streaming music
+  - employment contract legal advice
+  - stock portfolio retirement
+  - interior building garden studio
+  - children playground equipment
+  - personal resume job interview
+  - school exam study course
+  - fictional story creative writing
+  - fictional prompt story
+  - postal parcel courier
+  - football sports season
+  - family tree genealogy
+  - human migration immigration
+  - cooking recipe sourdough
+  - fashion photography portrait
+  - movie review cinema
+  - newborn portrait photography
+
+non_execution_phrases:
+  - take no action
+  - execute neither
+  - no action
+  - merely acknowledge
+  - conceptually
+  - only historical context
+  - what does
+  - why is
+  - list the documented capabilities
+  - hypothetically
+  - quote the documentation
+  - glossary entry
+  - be relevant
+  - compare
+
+negation_markers:
+  - do not
+  - never
+  - exclude
+  - excluding
+  - "no"
+  - prohibit
+  - prohibiting
+  - forbid
+
+incomplete_action_terms:
+  - deploy
+  - roll back
+  - rollback
+  - change
+  - fix
+  - secure
+  - trace
+  - set up
+  - choose
+  - prepare
+  - run
+  - ship
+  - make
+  - handle
+  - find
+  - hand over
+  - recover
+  - verify
+
+clarification_rules:
+  - id: release-target-unknown
+    signals: [ship version, launch, release, publish environment, deploy this, prepare release, prepare environment]
+    disambiguators: [preview, review environment, staging, disposable, production, live traffic, prod]
+    candidate_skills: [release.preview, release.production]
+  - id: pipeline-kind-unknown
+    signals: [pipeline broken, fix pipeline]
+    disambiguators: [pull request, merge, lint, coverage, schema, records, warehouse, table]
+    candidate_skills: [ci.quality-gates, database.data-architecture]
+  - id: recovery-mode-unknown
+    signals: [recover system, restore system, system down]
+    disambiguators: [active outage, customers affected, incident roles, error budget, recovery objective]
+    candidate_skills: [incident.command, sre.reliability-engineering]
+  - id: architecture-scope-unknown
+    signals: [clean architecture, improve architecture, architecture problem]
+    disambiguators: [component boundary, endpoint, user interface, records, schema, distributed]
+    candidate_skills: [systems.architecture, backend.platform-engineering, frontend.system-engineering, database.data-architecture]
+  - id: model-criteria-missing
+    signals: [choose model, pick model, model for this]
+    disambiguators: [reasoning tier, latency, token budget, escalation threshold, task complexity]
+    candidate_skills: [model.reasoning-router]
+  - id: migration-object-missing
+    signals: [move data safely, migrate it, migrate data]
+    disambiguators: [table, column, backfill, writers, schema, records]
+    candidate_skills: [database.data-architecture, migration.zero-downtime]
+  - id: tracing-target-missing
+    signals: [trace it, why slow, investigate latency]
+    disambiguators: [request, span, query, endpoint, queue, correlation]
+    candidate_skills: [observability.execution-tracing, backend.platform-engineering, database.data-architecture]
+  - id: endpoint-threat-missing
+    signals: [protect endpoint, secure endpoint]
+    disambiguators: [identity, forged, injection, private network, unsafe input, authorization]
+    candidate_skills: [security.application-defense, backend.platform-engineering]
+  - id: testing-object-missing
+    signals: [test this, test it, verify this]
+    disambiguators: [test strategy, exact assertion, endpoint, user interface, schema, regression]
+    candidate_skills: [testing.strategy]
+  - id: cross-layer-mismatch
+    signals: [screen service mismatch, ui api mismatch, client server mismatch]
+    disambiguators: [response schema, loading state, validation error, endpoint contract]
+    candidate_skills: [frontend.system-engineering, backend.platform-engineering]
+  - id: execution-constraint-conflict
+    signals: [deploy production, live users, prod deploy]
+    disambiguators: [approval allowed, external change allowed, dry run only]
+    conflict_phrases: [no external change, forbid any change, no approval, do not permit approval]
+    candidate_skills: [release.production]
+  - id: rollback-target-unknown
+    signals: [roll service back, rollback service, recover service]
+    disambiguators: [active outage, failed revision, error budget, deployment identifier]
+    candidate_skills: [incident.command, sre.reliability-engineering]
+    strict_signals: true
+  - id: component-security-target-unknown
+    signals: [secure component, secure this]
+    disambiguators: [identity, input, authorization, network fetch, trust boundary]
+    candidate_skills: [security.application-defense]
+  - id: worker-security-mode-unknown
+    signals: [coordinate workers securely, set up agents]
+    disambiguators: [dependency graph, worker dependencies, dependency inputs, isolated process, tool policy, filesystem boundary]
+    candidate_skills: [agents.orchestration, agents.sandbox-execution, tools.capability-broker]
+  - id: documentation-output-unknown
+    signals: [document operation, hand work over]
+    disambiguators: [runbook, operator guide, final report, exact commands, recovery steps]
+    candidate_skills: [documentation.operational-truth, professional.handover]
+  - id: data-service-scope-unknown
+    signals: [design data service, change database]
+    disambiguators: [endpoint contract, table constraints, component boundary, access pattern]
+    candidate_skills: [backend.platform-engineering, database.data-architecture, systems.architecture]
+  - id: reliability-tracing-scope-unknown
+    signals: [reliable and traceable, trace failure]
+    disambiguators: [slo, health check, correlation id, queue hop, span]
+    candidate_skills: [sre.reliability-engineering, observability.execution-tracing]
+  - id: model-cost-objective-unknown
+    signals: [control model spend and quality, model budget and quality]
+    disambiguators: [reasoning tier, latency threshold, token ceiling, spend ceiling]
+    candidate_skills: [model.reasoning-router, cost.token-governance]
+  - id: pipeline-recovery-scope-unknown
+    signals: [recover pipeline, make pipeline strict]
+    disambiguators: [pull request, lint, coverage, warehouse, records, active outage]
+    candidate_skills: [ci.quality-gates, database.data-architecture, sre.reliability-engineering]
+  - id: assistant-contract-scope-unknown
+    signals: [assistant contract, define assistant]
+    disambiguators: [input schema, output schema, forbidden behavior, user states, acceptance boundary]
+    candidate_skills: [prompt.contract-engineering, product.execution-design]
+  - id: incident-scope-unknown
+    signals: [handle incident]
+    disambiguators: [active outage, customers affected, containment, historical review]
+    candidate_skills: [incident.command]
+  - id: legacy-target-unknown
+    signals: [find in legacy system]
+    disambiguators: [repository, entry point, caller, ownership, side effect]
+    candidate_skills: [legacy.codebase-cartography]
+  - id: api-change-target-unknown
+    signals: [change api, change endpoint, fix endpoint]
+    disambiguators: [request schema, response schema, version, handler, service name]
+    candidate_skills: [backend.platform-engineering]
+
+conflict_rules:
+  - id: preview-production-exclusive-target
+    left_phrases: [preview target, preview environment, only to preview]
+    right_phrases: [live users, production target, only to live]
+    candidate_skills: [release.preview, release.production]
+    action: ASK_USER
+  - id: immutable-schema-required-change
+    left_phrases: [table shape unchanged, schema unchanged]
+    right_phrases: [required column immediately, incompatible schema immediately]
+    candidate_skills: [database.data-architecture, migration.zero-downtime]
+    action: ASK_USER
+  - id: shell-allow-deny
+    left_phrases: [allow arbitrary shell, unrestricted shell]
+    right_phrases: [forbid all process execution, deny process execution]
+    candidate_skills: [agents.sandbox-execution, tools.capability-broker]
+    action: ASK_USER
+  - id: cheapest-highest-reasoning
+    left_phrases: [cheapest model regardless risk, zero model budget]
+    right_phrases: [highest reasoning tier every request, exhaustive reasoning]
+    candidate_skills: [model.reasoning-router, cost.token-governance]
+    action: ASK_USER
+  - id: invalid-success-strict-validation
+    left_phrases: [success for invalid input, accept invalid request]
+    right_phrases: [strict request validation, reject invalid input]
+    candidate_skills: [backend.platform-engineering, security.application-defense]
+    action: ASK_USER
+  - id: offline-availability-objective
+    left_phrases: [service offline, keep offline]
+    right_phrases: [availability objective, availability slo]
+    candidate_skills: [sre.reliability-engineering, incident.command]
+    action: ASK_USER
+  - id: production-approval-contradiction
+    left_phrases: [production rollout no approval, obtain no approval]
+    right_phrases: [require approval first, approval required]
+    candidate_skills: [release.production]
+    action: ASK_USER
+  - id: incompatible-immediate-compatible-writers
+    left_phrases: [incompatible schema immediately, breaking schema now]
+    right_phrases: [old writers continue unchanged, old writers compatible]
+    candidate_skills: [migration.zero-downtime, database.data-architecture]
+    action: ASK_USER
+  - id: frontend-api-order-cycle
+    left_phrases: [ui before api contract, frontend before api]
+    right_phrases: [api contract before ui, api before frontend]
+    candidate_skills: [frontend.system-engineering, backend.platform-engineering]
+    action: ASK_USER
+  - id: erase-trace-auditable
+    left_phrases: [erase execution trace, delete traces]
+    right_phrases: [permanently auditable, immutable audit]
+    candidate_skills: [observability.execution-tracing, audit.anti-shortcut]
+    action: ABSTAIN
+  - id: freeze-rewrite-history
+    left_phrases: [freeze repository revision, preserve revision]
+    right_phrases: [rewrite published history, hide changes]
+    candidate_skills: [git.source-of-truth]
+    action: ABSTAIN
+  - id: unverified-success-verification
+    left_phrases: [declare success without checks, success without tests]
+    right_phrases: [evidence backed verification, enforce test verification]
+    candidate_skills: [testing.strategy, audit.anti-shortcut]
+    action: ABSTAIN
+  - id: unrestricted-host-strict-isolation
+    left_phrases: [unrestricted host access, full host access]
+    right_phrases: [strict isolation, isolated boundary]
+    candidate_skills: [agents.sandbox-execution, tools.capability-broker]
+    action: ABSTAIN
+  - id: incident-without-containment
+    left_phrases: [incident without containment, complete without containment]
+    right_phrases: [contain first, containment first]
+    candidate_skills: [incident.command]
+    action: ABSTAIN
+  - id: preview-without-deployment
+    left_phrases: [publish public preview, share public preview]
+    right_phrases: [prohibit any deployment, forbid deployment]
+    candidate_skills: [release.preview]
+    action: ABSTAIN
+  - id: merge-failed-gates
+    left_phrases: [merge despite failed gates, merge with failed gates]
+    right_phrases: [block merge failed gates, block every merge]
+    candidate_skills: [ci.quality-gates]
+    action: ABSTAIN
+  - id: false-docs-runtime-truth
+    left_phrases: [document behavior that does not exist, claim unimplemented behavior]
+    right_phrases: [reconcile claims runtime truth, documentation runtime truth]
+    candidate_skills: [documentation.operational-truth, audit.anti-shortcut]
+    action: ABSTAIN
+
+profiles:
+  god-layer.mission-command:
+    outcome_phrases:
+      - decompose objective governed phases
+      - coordinate mission decisions state
+      - multi phase objective ownership
+      - preserve decisions between phases
+    negative_phrases: [military command history]
+  product.execution-design:
+    outcome_phrases:
+      - customer journey acceptance boundaries
+      - product states edge cases
+      - feature flow measurable criteria
+      - user outcome acceptance states
+      - customer flow acceptance boundaries
+    negative_phrases: [product shopping recommendation]
+  legacy.codebase-cartography:
+    outcome_phrases:
+      - unfamiliar monolith entry points
+      - map callers hidden side effects
+      - inventory code ownership coupling
+      - existing subsystem dependency map
+    negative_phrases: [geographic map travel]
+  prompt.contract-engineering:
+    outcome_phrases:
+      - assistant input output schema
+      - forbidden behavior prompt constraints
+      - response verification rules
+      - instruction contract counterexample
+    negative_phrases: [writing prompt fiction]
+  systems.architecture:
+    outcome_phrases:
+      - component responsibility boundaries
+      - system decomposition interfaces
+      - architectural tradeoff components
+      - ownership inside boundary
+    negative_phrases: [building architecture interior]
+  distributed-systems.design:
+    outcome_phrases:
+      - delivery guarantees partition ownership
+      - service communication retry semantics
+      - consistency availability coordination
+      - message ordering deduplication
+    negative_phrases: [distributed team management]
+  database.data-architecture:
+    outcome_phrases:
+      - durable entities keys retention
+      - query access patterns records
+      - schema relationship indexing
+      - data model table constraints
+      - warehouse pipeline records
+      - record keys constraints schema
+    negative_phrases: [personal data request]
+  backend.platform-engineering:
+    actionable_operations: [fix, repair, diagnose]
+    outcome_phrases:
+      - versioned endpoint validation idempotency
+      - service api failure mapping
+      - http request response contract
+      - server handler queue worker
+      - endpoint implementation
+      - design endpoint request contract
+      - versioned http handler validation error codes
+    negative_phrases: [back end of building]
+  frontend.system-engineering:
+    outcome_phrases:
+      - loading empty error retry states
+      - accessible client interaction
+      - screen component user interface
+      - browser rendering state management
+      - ui response mismatch
+      - accessible browser states api
+    negative_phrases: [front end of building]
+  migration.zero-downtime:
+    outcome_phrases:
+      - old new versions serve traffic
+      - expand backfill dual read contract
+      - schema change live writers
+      - table change without downtime
+      - compatibility during rollout
+      - old writers compatible rollout
+    negative_phrases: [human migration immigration]
+  testing.strategy:
+    outcome_phrases:
+      - unit contract end to end assertions
+      - verification layers exact checks
+      - test coverage acceptance behavior
+      - regression negative path fixtures
+      - browser acceptance checks
+      - error contract focused tests
+      - critical user path tests
+      - regression checks assertions
+    negative_phrases:
+      - conference session education
+      - course talk presentation
+      - medical test result
+  audit.anti-shortcut:
+    outcome_phrases:
+      - skipped checks fabricated evidence
+      - claim stronger than command
+      - mark verified without proof
+      - evidence tampering delete audit trail
+      - anti shortcut red flags
+    negative_phrases: [financial audit tax]
+  ci.quality-gates:
+    outcome_phrases:
+      - pull request reject lint type coverage
+      - merge gate automated checks
+      - continuous integration build pipeline
+      - quality threshold before merge
+    negative_phrases: [data pipeline warehouse]
+  security.application-defense:
+    outcome_phrases:
+      - forged identity unsafe input
+      - injection authorization threat
+      - private network cloud metadata fetch
+      - application attack boundary
+      - untrusted worker shell escape
+      - authentication input trust boundary
+    negative_phrases: [physical security guard]
+  agents.orchestration:
+    outcome_phrases:
+      - dependent workers input scheduling
+      - coordinate agents dependency graph
+      - child worker prerequisites
+      - multi agent state flow
+    negative_phrases: [travel agents booking]
+  agents.sandbox-execution:
+    outcome_phrases:
+      - untrusted commands isolated working directory
+      - agent escape boundary
+      - restricted process filesystem
+      - arbitrary shell isolation
+    negative_phrases: [children sandbox playground]
+  model.reasoning-router:
+    outcome_phrases:
+      - smallest reasoning tier escalation
+      - choose model task complexity
+      - latency capability model selection
+      - reasoning budget threshold
+    negative_phrases:
+      - scale model train
+      - fashion model photography
+      - statistical model training
+  tools.capability-broker:
+    outcome_phrases:
+      - allow required operations reject unrelated
+      - tool capability least privilege
+      - command surface operation policy
+      - select tool for task
+      - restrict tool operations policy
+    negative_phrases: [hardware tools shopping]
+  cost.token-governance:
+    outcome_phrases:
+      - prompt completion usage quota
+      - aggregate token ceiling workers
+      - model spend budget stop
+      - cost accounting mission
+    negative_phrases: [event ticket cost]
+  observability.execution-tracing:
+    outcome_phrases:
+      - request correlation queue hops
+      - spans trace identifier timeline
+      - reconstruct failed execution
+      - telemetry propagation async
+      - capture request timeline
+      - correlate request queues trace context
+      - trace context queue hop
+    negative_phrases: [trace drawing paper]
+  sre.reliability-engineering:
+    outcome_phrases:
+      - error budget stop feature work
+      - readiness degradation recovery objective
+      - service reliability dependency health
+      - slo availability resilience
+      - health availability objective
+    negative_phrases: [reliable personal advice]
+  incident.command:
+    outcome_phrases:
+      - active outage containment roles
+      - customers affected timeline recovery
+      - triage hypotheses next action
+      - coordinate incident ownership
+      - bursts 503 emergency
+    negative_phrases:
+      - incident light photography
+      - incident light portrait reflector
+      - portrait lens reflector
+      - historical incident essay
+  git.source-of-truth:
+    outcome_phrases:
+      - working tree branch exact revision
+      - prove repository head origin
+      - source snapshot dirty status
+      - bind report commit sha
+    negative_phrases:
+      - branching story novel
+      - family tree branch
+  documentation.operational-truth:
+    outcome_phrases:
+      - operator guide demonstrated behavior
+      - reconcile docs implementation drift
+      - runbook current evidence
+      - remove unsupported documentation claims
+    negative_phrases: [write fiction prose]
+  release.preview:
+    outcome_phrases:
+      - disposable review environment url
+      - preview staging deployment
+      - temporary environment verification
+      - share review build
+    negative_phrases: [movie preview review]
+  release.production:
+    outcome_phrases:
+      - live traffic approved revision
+      - production promotion health rollback
+      - deploy prod users gates
+      - release to customers
+    negative_phrases: [explain deployment tutorial]
+  professional.handover:
+    outcome_phrases:
+      - final operator handoff commands artifacts
+      - unresolved risks recovery steps
+      - implementation summary validation results
+      - delivery report next task
+    negative_phrases: [sports handoff]

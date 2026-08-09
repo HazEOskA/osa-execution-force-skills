@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-7D68D44A6570D12A",
+  "exact_assertion": "Testcase JUnit 'tests.test_backend::test_auth_catalog_manifest_versions_and_tools' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "2a2f26f9-9a15-4f24-a21e-0016be911699",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.test_backend::test_auth_catalog_manifest_versions_and_tools",
+    "duration_seconds": 0.439
+  },
+  "artifact": "reports/acceptance-evidence-v2/2a2f26f9-9a15-4f24-a21e-0016be911699/0150-7d68d44a6570d12a.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "80a3ebc301cc799335801f3a1319de088678ddbf37c0b160a0686fe09e2e022f",
+  "commit_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

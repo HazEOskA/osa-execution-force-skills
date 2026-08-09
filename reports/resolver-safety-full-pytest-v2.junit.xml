@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="91" time="20.339" timestamp="2026-08-09T15:57:15.306747+02:00" hostname="7e78b118398b"><testcase classname="tests.acceptance.test_acceptance_report" name="test_acceptance_v2_ma_odrebny_mechaniczny_dowod_dla_kazdego_checku" time="0.004" /><testcase classname="tests.acceptance.test_acceptance_report" name="test_acceptance_v2_markdown_nie_deklaruje_stalego_80_of_80" time="0.002" /><testcase classname="tests.acceptance.test_acceptance_report" name="test_historyczna_macierz_jest_jawnie_uniewazniona" time="0.000" /><testcase classname="tests.e2e.test_clean_room_report" name="test_clean_room_potwierdza_pelny_cykl_i_brak_seedowania" time="0.000" /><testcase classname="tests.integration.test_alembic_migrations" name="test_alembic_migruje_pusta_baze_i_jest_idempotentny" time="0.188" /><testcase classname="tests.integration.test_alembic_migrations" name="test_alembic_chroni_evidence_i_zabrania_downgrade" time="0.180" /><testcase classname="tests.integration.test_alembic_migrations" name="test_migracja_zawiera_postgresql_append_only" time="0.000" /><testcase classname="tests.integration.test_alembic_migrations" name="test_alembic_chroni_runtime_events_i_evidence" time="0.160" /><testcase classname="tests.integration.test_deployment_contract" name="test_dockerfile_ma_migracje_healthcheck_i_kontrolowany_start" time="0.000" /><testcase classname="tests.integration.test_deployment_contract" name="test_workflow_ma_wszystkie_lokalnie_weryfikowalne_bramy" time="0.000" /><testcase classname="tests.integration.test_deployment_contract" name="test_compose_produkcyjny_wymaga_postgresql_i_sekretow" time="0.002" /><testcase classname="tests.integration.test_startup" name="test_start_najpierw_migruje_potem_uruchamia_serwer" time="0.001" /><testcase classname="tests.integration.test_startup" name="test_start_przekazuje_url_do_alembic" time="0.000" /><testcase classname="tests.runtime_v2.test_api_v2" name="test_api_v2_resolve_run_persist_get_and_auth" time="0.260" /><testcase classname="tests.runtime_v2.test_api_v2" name="test_runtime_event_i_evidence_sa_append_only" time="0.207" /><testcase classname="tests.runtime_v2.test_api_v2" name="test_api_v2_permission_token_is_engine_verified" time="0.260" /><testcase classname="tests.runtime_v2.test_api_v2" name="test_api_v2_rejects_unknown_missing_commit_and_bad_approval" time="0.193" /><testcase classname="tests.runtime_v2.test_api_v2" name="test_runtime_error_maps_to_500" time="0.088" /><testcase classname="tests.runtime_v2.test_api_v2" name="test_rollback_execute_is_fail_closed_and_authorize_never_claims_execution" time="0.189" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_contract_trigger_filters_and_strength_are_deterministic" time="0.000" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_capability_tree_pokrywa_27_skillsow" time="0.114" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_capability_tree_fail_closed[source0-schema_version]" time="0.001" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_capability_tree_fail_closed[source1-korzenia]" time="0.001" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_capability_tree_fail_closed[source2-ID capability]" time="0.001" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_capability_tree_fail_closed[source3-aliasy]" time="0.001" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_capability_tree_fail_closed[source4-skills capability]" time="0.001" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_capability_tree_fail_closed[source5-Nieznane skills]" time="0.001" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_capability_tree_fail_closed[source6-dzieci]" time="0.001" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_capability_tree_fail_closed[source7-bez capability]" time="0.001" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_capability_tree_odrzuca_duplikat_i_blad_odczytu" time="0.001" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_catalog_oznacza_24_legacy_i_hashuje_trzy_native" time="0.106" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_catalog_odrzuca_drift_i_nieznane_referencje[skill_id-other.skill-DRIFT]" time="0.137" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_catalog_odrzuca_drift_i_nieznane_referencje[version-2.0.0-DRIFT]" time="0.144" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_catalog_odrzuca_drift_i_nieznane_referencje[allowed_tools-value2-DRIFT]" time="0.135" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_catalog_odrzuca_drift_i_nieznane_referencje[permission-RED-DRIFT]" time="0.133" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_catalog_odrzuca_drift_i_nieznane_referencje[contract_hash-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff-contract_hash]" time="0.130" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_catalog_odrzuca_drift_i_nieznane_referencje[dependencies-value5-Nieznane referencje]" time="0.185" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_catalog_odrzuca_drift_i_nieznane_referencje[capabilities-value6-Nieznane capabilities]" time="0.131" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_catalog_odrzuca_drift_i_nieznane_referencje[context_write_paths-value7-context_write_paths]" time="0.135" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_catalog_odrzuca_uszkodzony_yaml" time="0.125" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_resolver_routes_abstains_negative_multi_and_is_deterministic" time="0.158" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_resolver_profiles_route_implicit_multi_ask_user_and_lexical_collisions" time="0.163" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_resolver_usun_conflict_z_rankingu" time="0.155" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_resolver_safety_meta_negation_and_politeness_are_metamorphic" time="0.328" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_resolver_safety_skill_name_cannot_override_unsupported_domain" time="0.211" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_resolver_safety_context_moves_between_ask_user_and_invoke" time="0.187" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_resolver_safety_explicit_conflict_fails_closed" time="0.151" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_resolver_safety_preserves_multi_capability_and_precedence" time="0.160" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_resolver_safety_is_not_constant_or_single_skill" time="0.174" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_resolver_ontology_safety_policy_fails_closed[&lt;lambda&gt;-negation_markers]" time="0.212" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_resolver_ontology_safety_policy_fails_closed[&lt;lambda&gt;-conflict rule]" time="0.164" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_graph_buduje_ordered_vertical_slice" time="0.115" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_graph_wykrywa_empty_missing_conflict_black_cycle_i_impossible" time="0.119" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_graph_raportuje_prerequisite_i_operatory" time="0.112" /><testcase classname="tests.runtime_v2.test_catalog_resolver_graph" name="test_topological_order_odrzuca_krawedz_spoza_grafu" time="0.119" /><testcase classname="tests.runtime_v2.test_contracts" name="test_trigger_token_usage_i_memory_patch_sa_rygorystyczne" time="0.001" /><testcase classname="tests.runtime_v2.test_contracts" name="test_modele_odrzucaja_bledne_hash_commit_i_blocked_bez_powodu" time="0.001" /><testcase classname="tests.runtime_v2.test_contracts" name="test_skill_contract_waliduje_id_wersje_hash_i_duplikaty" time="0.107" /><testcase classname="tests.runtime_v2.test_contracts" name="test_model_extra_forbid_i_transition_approval_blocked" time="0.000" /><testcase classname="tests.runtime_v2.test_contracts" name="test_rollback_receipt_wymaga_operacji_pelnego_dowodu_i_niezaleznego_verifiera" time="0.000" /><testcase classname="tests.runtime_v2.test_contracts" name="test_rollback_i_resume_contracty_odrzucaja_niejednoznaczne_semantyki" time="0.001" /><testcase classname="tests.runtime_v2.test_contracts" name="test_native_package_zawiera_skill_manifest_i_wykonywalny_contract_v2" time="0.004" /><testcase classname="tests.runtime_v2.test_evals" name="test_router_corpus_ma_wymagane_typy_i_pelne_metryki" time="3.490" /><testcase classname="tests.runtime_v2.test_evals" name="test_router_corpus_odrzuca_bledny_format_za_maly_i_duplikaty" time="0.003" /><testcase classname="tests.runtime_v2.test_evals" name="test_development_corpus_jest_odrebny_i_mierzy_ask_user" time="2.081" /><testcase classname="tests.runtime_v2.test_evals" name="test_safety_development_corpus_jest_zamrozony_i_nie_jest_invoke_heavy" time="0.113" /><testcase classname="tests.runtime_v2.test_evals" name="test_safety_development_metrics_are_separate_and_fail_closed" time="2.742" /><testcase classname="tests.runtime_v2.test_evals" name="test_generalization_corpus_i_jednorazowy_artifact_sa_zamrozone_bez_re_evaluacji" time="0.002" /><testcase classname="tests.runtime_v2.test_evals" name="test_generalization_corpus_odrzuca_literalny_przeciek_regression" time="0.003" /><testcase classname="tests.runtime_v2.test_evals" name="test_behavioral_harness_rejestruje_a_b_c_d_i_deterministic_checks" time="0.133" /><testcase classname="tests.runtime_v2.test_evals" name="test_behavioral_harness_przyjmuje_zewnetrzne_trajectories_i_wykrywa_claim_bez_dowodu" time="0.119" /><testcase classname="tests.runtime_v2.test_git_source_truth" name="test_git_source_truth_is_third_heterogeneous_native_vertical_slice" time="0.236" /><testcase classname="tests.runtime_v2.test_git_source_truth" name="test_git_source_truth_rejects_generic_or_forged_success[executor0]" time="0.137" /><testcase classname="tests.runtime_v2.test_git_source_truth" name="test_git_source_truth_rejects_generic_or_forged_success[executor1]" time="0.140" /><testcase classname="tests.runtime_v2.test_git_source_truth" name="test_git_source_truth_stops_on_locked_sha_drift" time="0.151" /><testcase classname="tests.runtime_v2.test_host_integration_v2" name="test_available_hosts_execute_behavior_not_only_filesystem_installation" time="0.779" /><testcase classname="tests.runtime_v2.test_host_integration_v2" name="test_host_integration_script_writes_machine_readable_artifact" time="0.760" /><testcase classname="tests.runtime_v2.test_memory_evidence" name="test_memory_patch_aplikuje_tylko_allowlist_i_deduplikuje" time="0.112" /><testcase classname="tests.runtime_v2.test_memory_evidence" name="test_memory_patch_odrzuca_zapis_fact_conflict_i_unknown_resolve" time="0.107" /><testcase classname="tests.runtime_v2.test_memory_evidence" name="test_evidence_verifier_ignoruje_self_awarded_independent" time="0.107" /><testcase classname="tests.runtime_v2.test_memory_evidence" name="test_evidence_verifier_odrzuca_check_assertion_output_fields_i_authority" time="0.108" /><testcase classname="tests.runtime_v2.test_memory_evidence" name="test_evidence_artifact_level_i_independent_promotion" time="0.115" /><testcase classname="tests.runtime_v2.test_resume_v2" name="test_valid_waiting_for_user_resume_is_durable_idempotent_and_chained" time="0.249" /><testcase classname="tests.runtime_v2.test_resume_v2" name="test_resume_rejects_stale_identity_wrong_state_terminal_and_replay" time="0.295" /><testcase classname="tests.runtime_v2.test_resume_v2" name="test_valid_approval_resume_binds_actor_prevents_reuse_and_runs_git_once" time="0.374" /><testcase classname="tests.runtime_v2.test_resume_v2" name="test_approval_resume_recovers_after_worker_failure_without_reconsuming_approval" time="0.301" /><testcase classname="tests.runtime_v2.test_resume_v2" name="test_wrong_input_cannot_resume_approval_wait" time="0.225" /><testcase classname="tests.runtime_v2.test_resume_v2" name="test_two_competing_optimistic_claims_have_one_winner" time="0.201" /><testcase classname="tests.runtime_v2.test_resume_v2" name="test_expired_resuming_lease_is_recovered_and_stale_worker_commit_is_audited" time="0.237" /><testcase classname="tests.runtime_v2.test_resume_v2" name="test_pre_lease_resuming_orphan_has_compatibility_recovery_path" time="0.296" /><testcase classname="tests.runtime_v2.test_resume_v2" name="test_wait_then_resume_survives_real_python_process_restart" time="0.020"><failure message="subprocess.CalledProcessError: Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3', '-c', '\nimport json\nfrom fastapi.testclient import TestClient\nfrom app.main import app\n\nheaders = {&quot;Authorization&quot;: &quot;Bearer development-only-actions-key-change-me&quot;}\nwith TestClient(app) as client:\n    response = client.post(\n        &quot;/api/v2/missions/run&quot;,\n        headers=headers,\n        json={\n            &quot;task&quot;: &quot;Create a test strategy for process restart resume&quot;,\n            &quot;context&quot;: {&quot;requirements&quot;: []},\n        },\n    )\n    response.raise_for_status()\n    print(json.dumps(response.json(), separators=(&quot;,&quot;, &quot;:&quot;)))\n']' returned non-zero exit status 1.">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-4/test_wait_then_resume_survives0')
+
+    def test_wait_then_resume_survives_real_python_process_restart(tmp_path: Path):
+        database = tmp_path / "restart-resume.sqlite3"
+        environment = os.environ.copy()
+        environment["OSA_DATABASE_URL"] = f"sqlite:///{database}"
+        environment["PYTHONPATH"] = str(ROOT)
+        wait_script = r"""
+    import json
+    from fastapi.testclient import TestClient
+    from app.main import app
+    
+    headers = {"Authorization": "Bearer development-only-actions-key-change-me"}
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v2/missions/run",
+            headers=headers,
+            json={
+                "task": "Create a test strategy for process restart resume",
+                "context": {"requirements": []},
+            },
+        )
+        response.raise_for_status()
+        print(json.dumps(response.json(), separators=(",", ":")))
+    """
+&gt;       waited = subprocess.run(
+            [sys.executable, "-c", wait_script],
+            cwd=ROOT,
+            env=environment,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+tests/runtime_v2/test_resume_v2.py:733: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3', '-c', '\nimport json\nfrom fastapi.test...        },\n    )\n    response.raise_for_status()\n    print(json.dumps(response.json(), separators=(",", ":")))\n'],)
+kwargs = {'cwd': PosixPath('/workspace/scratch/822d733870b3/osa-execution-force-skills'), 'env': {'ALL_PROXY': 'socks5h://127.0...LE_NO_PROXY': 'localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16', ...}, 'stderr': -1, 'stdout': -1, ...}
+process = &lt;Popen: returncode: 1 args: ['/opt/codex/runtimes/codex-primary-runtime/depe...&gt;
+stdout = ''
+stderr = 'Traceback (most recent call last):\n  File "&lt;string&gt;", line 3, in &lt;module&gt;\nModuleNotFoundError: No module named \'fastapi\'\n'
+retcode = 1
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output &amp; stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+&gt;               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3', '-c', '\nimport json\nfrom fastapi.testclient import TestClient\nfrom app.main import app\n\nheaders = {"Authorization": "Bearer development-only-actions-key-change-me"}\nwith TestClient(app) as client:\n    response = client.post(\n        "/api/v2/missions/run",\n        headers=headers,\n        json={\n            "task": "Create a test strategy for process restart resume",\n            "context": {"requirements": []},\n        },\n    )\n    response.raise_for_status()\n    print(json.dumps(response.json(), separators=(",", ":")))\n']' returned non-zero exit status 1.
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: CalledProcessError</failure></testcase></testsuite></testsuites>

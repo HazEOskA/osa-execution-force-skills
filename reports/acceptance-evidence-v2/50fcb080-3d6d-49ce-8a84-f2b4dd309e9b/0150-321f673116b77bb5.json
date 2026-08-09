@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-321F673116B77BB5",
+  "exact_assertion": "Testcase JUnit 'tests.test_backend::test_install_plan_verify_and_updates' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "50fcb080-3d6d-49ce-8a84-f2b4dd309e9b",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.test_backend::test_install_plan_verify_and_updates",
+    "duration_seconds": 0.571
+  },
+  "artifact": "reports/acceptance-evidence-v2/50fcb080-3d6d-49ce-8a84-f2b4dd309e9b/0150-321f673116b77bb5.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "daaa519fca89a8ed12f952b3edce9b091ec03d04e11e842511f91b4e604c9925",
+  "commit_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

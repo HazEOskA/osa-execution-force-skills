@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "artifact_kind": "RESOLVER_OVERCLARIFICATION_PRECHANGE",
+  "generated_at": "2026-08-09T14:55:50Z",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": {
+    "path": "/workspace/scratch/822d733870b3/osa-execution-force-skills",
+    "top_level": "/workspace/scratch/822d733870b3/osa-execution-force-skills",
+    "remote": "https://github.com/HazEOskA/osa-execution-force-skills.git",
+    "branch": "feat/skill-runtime-v2",
+    "head": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+    "worktree_clean": false
+  },
+  "protected_inputs": {
+    "app/runtime_v2/engine.py": "1a66621b93b682f5d2610d9f3dde9b43727476d03e3cd5146285ba76d9f17416",
+    "registry/resolver_profiles.v2.yaml": "7ea9f8fa22a9aaded46a1e8e7d2f32802d0e3accea30f782977202ab9559c3db",
+    "tests/fixtures/router_development_v2.json": "04f0d4149eccb0a055ac6941342bd4d3fd450b9fd7f72d39153058e0f88e3c88",
+    "tests/fixtures/router_safety_development_v2.json": "fed66864e1059c11440b36bd63a136b883f47f79982d383b80e10ccb88c72a53",
+    "tests/fixtures/router_generalization_v2.json": "14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb"
+  },
+  "reproduction": {
+    "command": ".venv/bin/pytest -q --disable-warnings --maxfail=0 -vv tests/runtime_v2/test_runtime_state_machine.py::test_legacy_green_skill_is_blocked_not_simulated tests/runtime_v2/test_rollback_v2.py::test_runtime_promotes_only_bound_verified_rollback_receipt tests/runtime_v2/test_rollback_v2.py::test_runtime_rejects_rollback_receipt_not_bound_to_request --junitxml=reports/resolver-overclarification-prechange.junit.xml",
+    "exit_code": 1,
+    "collected": 3,
+    "passed": 0,
+    "failed": 3,
+    "artifact": "reports/resolver-overclarification-prechange.junit.xml"
+  },
+  "cases": [
+    {
+      "test_id": "tests/runtime_v2/test_runtime_state_machine.py::test_legacy_green_skill_is_blocked_not_simulated",
+      "task": "Fix the fastapi service",
+      "expected_state": "BLOCKED",
+      "actual_state": "WAITING_FOR_USER",
+      "routing_action": "ASK_USER",
+      "selected_starting_skills": [],
+      "clarification_trigger": "generic incomplete_context",
+      "ranked_candidates": [
+        {
+          "skill_id": "backend.platform-engineering",
+          "score": 6.25,
+          "confidence": 0.78125,
+          "matched_positive": [
+            "legacy-capability-aliases"
+          ],
+          "effective_permission": "GREEN",
+          "execution_mode": "LEGACY_DESCRIPTOR"
+        }
+      ],
+      "reason": "A three-token length heuristic overrode a strong capability match even though both action and service target were identifiable."
+    },
+    {
+      "test_id": "tests/runtime_v2/test_rollback_v2.py::test_runtime_promotes_only_bound_verified_rollback_receipt",
+      "task": "Create a test strategy and roll back the disposable fixture on failure",
+      "expected_state": "BLOCKED",
+      "actual_state": "WAITING_FOR_USER",
+      "routing_action": "ASK_USER",
+      "selected_starting_skills": [],
+      "clarification_trigger": "rollback-target-unknown",
+      "routing_evidence": [
+        "clarification:rollback-target-unknown",
+        "decomposed:testing.strategy:create a test strategy"
+      ],
+      "ranked_candidates": [
+        {
+          "skill_id": "incident.command",
+          "score": 2.0,
+          "confidence": 0.25
+        },
+        {
+          "skill_id": "sre.reliability-engineering",
+          "score": 2.0,
+          "confidence": 0.25
+        },
+        {
+          "skill_id": "testing.strategy",
+          "score": 12.95,
+          "confidence": 1.0
+        }
+      ],
+      "reason": "Loose concept overlap treated 'roll back' as the three-token signal 'roll service back' without the required service anchor."
+    },
+    {
+      "test_id": "tests/runtime_v2/test_rollback_v2.py::test_runtime_rejects_rollback_receipt_not_bound_to_request",
+      "task": "Create a test strategy and roll back the disposable fixture on failure",
+      "expected_state": "FAILED",
+      "actual_state": "WAITING_FOR_USER",
+      "routing_action": "ASK_USER",
+      "selected_starting_skills": [],
+      "clarification_trigger": "rollback-target-unknown",
+      "routing_evidence": [
+        "clarification:rollback-target-unknown",
+        "decomposed:testing.strategy:create a test strategy"
+      ],
+      "reason": "The same false clarification prevented the existing rollback receipt-binding rejection from executing."
+    }
+  ],
+  "acceptance": {
+    "command": ".venv/bin/python scripts/run_acceptance.py",
+    "exit_code": 1,
+    "run_id": "f7e5275a-cddd-40aa-abcb-70ef26f75ca9",
+    "passed_before_stop": 105,
+    "failed": 1,
+    "failed_check_id": "PYTEST-BA98C62F2B5490E0",
+    "failed_test": "tests.runtime_v2.test_rollback_v2::test_runtime_promotes_only_bound_verified_rollback_receipt",
+    "artifact": "reports/acceptance-evidence-v2/f7e5275a-cddd-40aa-abcb-70ef26f75ca9/0106-ba98c62f2b5490e0.json"
+  },
+  "verdict": "REPRODUCED"
+}

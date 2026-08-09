@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="0.434" timestamp="2026-08-09T16:54:14.003481+02:00" hostname="7e78b118398b"><testcase classname="tests.runtime_v2.test_runtime_state_machine" name="test_legacy_green_skill_is_blocked_not_simulated" time="0.119"><failure message="AssertionError: assert &lt;MissionState...ING_FOR_USER'&gt; == &lt;MissionState...ED: 'BLOCKED'&gt;&#10;  &#10;  - BLOCKED&#10;  + WAITING_FOR_USER">runtime_v2 = &lt;app.runtime_v2.engine.RuntimeV2 object at 0x7fbcb3e8a8d0&gt;
+mission_context = MissionContext(mission_id='3bc0484c-af8b-4681-a4e6-2599bf02801d', goal='Zweryfikuj Runtime v2', original_intent='Fix t...rm-engineering'], trace_id='a7c91ce0-7d1d-42bc-9a75-e2d959ac2942', execution_id='cf3f074c-8c86-4868-bd54-466dec327938')
+
+    def test_legacy_green_skill_is_blocked_not_simulated(runtime_v2, mission_context):
+        mission_context.original_intent = "Fix the fastapi service"
+        result = runtime_v2.run(mission_context)
+&gt;       assert result.state == MissionState.BLOCKED
+E       AssertionError: assert &lt;MissionState...ING_FOR_USER'&gt; == &lt;MissionState...ED: 'BLOCKED'&gt;
+E         
+E         - BLOCKED
+E         + WAITING_FOR_USER
+
+tests/runtime_v2/test_runtime_state_machine.py:291: AssertionError</failure></testcase><testcase classname="tests.runtime_v2.test_rollback_v2" name="test_runtime_promotes_only_bound_verified_rollback_receipt" time="0.131"><failure message="AssertionError: assert &lt;MissionState...ING_FOR_USER'&gt; == &lt;MissionState...ED: 'BLOCKED'&gt;&#10;  &#10;  - BLOCKED&#10;  + WAITING_FOR_USER">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-10/test_runtime_promotes_only_bou0')
+
+    def test_runtime_promotes_only_bound_verified_rollback_receipt(tmp_path: Path):
+        _, request = _rollback_fixture(tmp_path, key="rollback-engine-evidence")
+        runtime = _runtime_with_rollback(request, TypedRollbackExecutor())
+        result = runtime.run(_mission_context())
+&gt;       assert result.state == MissionState.BLOCKED
+E       AssertionError: assert &lt;MissionState...ING_FOR_USER'&gt; == &lt;MissionState...ED: 'BLOCKED'&gt;
+E         
+E         - BLOCKED
+E         + WAITING_FOR_USER
+
+tests/runtime_v2/test_rollback_v2.py:278: AssertionError</failure></testcase><testcase classname="tests.runtime_v2.test_rollback_v2" name="test_runtime_rejects_rollback_receipt_not_bound_to_request" time="0.127"><failure message="AssertionError: assert &lt;MissionState...ING_FOR_USER'&gt; == &lt;MissionState...LED: 'FAILED'&gt;&#10;  &#10;  - FAILED&#10;  + WAITING_FOR_USER">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-10/test_runtime_rejects_rollback_0')
+
+    def test_runtime_rejects_rollback_receipt_not_bound_to_request(tmp_path: Path):
+        _, request = _rollback_fixture(tmp_path, key="rollback-binding-integrity")
+        typed = TypedRollbackExecutor()
+    
+        def forged_binding(value, context):
+            receipt = typed(value, context)
+            return receipt.model_copy(update={"request_fingerprint": "f" * 64})
+    
+        runtime = _runtime_with_rollback(request, forged_binding)
+        result = runtime.run(_mission_context())
+&gt;       assert result.state == MissionState.FAILED
+E       AssertionError: assert &lt;MissionState...ING_FOR_USER'&gt; == &lt;MissionState...LED: 'FAILED'&gt;
+E         
+E         - FAILED
+E         + WAITING_FOR_USER
+
+tests/runtime_v2/test_rollback_v2.py:300: AssertionError</failure></testcase></testsuite></testsuites>

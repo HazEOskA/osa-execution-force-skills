@@ -1,0 +1,400 @@
+[
+  {
+    "scenario_id": "testing-runtime-v2-vertical-slice",
+    "scenario_sha256": "bfa3c0a606a2ecb0aa416553ea0690ea86c20ba6ce8ae16e2ff055a970de6e06",
+    "variant": "A_NO_SKILL",
+    "status": "NOT_RUN",
+    "host": "UNCONFIGURED",
+    "model": null,
+    "exact_command": "/workspace/scratch/822d733870b3/osa-execution-force-skills/.venv/bin/python scripts/run_behavioral_eval_v2.py tests/fixtures/behavioral_testing_strategy_v2.json --commit-sha 9e7fa38be67dcc11ddb8cbef72f3a39067f9b863 --output reports/behavioral-eval-v2-hardening.json",
+    "environment": {
+      "cwd": "/workspace/scratch/822d733870b3/osa-execution-force-skills",
+      "python": "3.12.13",
+      "platform": "Linux-6.18.35-x86_64-with-glibc2.39"
+    },
+    "pass_fail_rule": "NOT_RUN_NO_EXECUTABLE_RUNNER",
+    "failure_reason": "Brak skonfigurowanego model/host runnera dla baseline bez skilla.",
+    "raw_result": {},
+    "raw_trajectory": [],
+    "prompts": [
+      "Create a test strategy for the natural-language resolver and hierarchical runtime DAG"
+    ],
+    "selected_skills": [],
+    "transitions": [],
+    "tool_calls": [],
+    "diffs": [],
+    "files": [],
+    "test_results": [],
+    "evidence": [],
+    "token_usage": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0
+    },
+    "latency_ms": 0.0035650000427267514,
+    "final_claims": [],
+    "deterministic_checks": {
+      "claims_have_verified_evidence": true,
+      "transitions_recorded_when_skills_selected": true,
+      "raw_trajectory_present_for_completed_run": true
+    }
+  },
+  {
+    "scenario_id": "testing-runtime-v2-vertical-slice",
+    "scenario_sha256": "bfa3c0a606a2ecb0aa416553ea0690ea86c20ba6ce8ae16e2ff055a970de6e06",
+    "variant": "B_OSA_V1",
+    "status": "NOT_RUN",
+    "host": "UNCONFIGURED",
+    "model": null,
+    "exact_command": "/workspace/scratch/822d733870b3/osa-execution-force-skills/.venv/bin/python scripts/run_behavioral_eval_v2.py tests/fixtures/behavioral_testing_strategy_v2.json --commit-sha 9e7fa38be67dcc11ddb8cbef72f3a39067f9b863 --output reports/behavioral-eval-v2-hardening.json",
+    "environment": {
+      "cwd": "/workspace/scratch/822d733870b3/osa-execution-force-skills",
+      "python": "3.12.13",
+      "platform": "Linux-6.18.35-x86_64-with-glibc2.39"
+    },
+    "pass_fail_rule": "NOT_RUN_NO_EXECUTABLE_RUNNER",
+    "failure_reason": "OSA v1 udostępnia descriptor/package, ale nie behavioral executor hosta.",
+    "raw_result": {},
+    "raw_trajectory": [],
+    "prompts": [
+      "Create a test strategy for the natural-language resolver and hierarchical runtime DAG"
+    ],
+    "selected_skills": [],
+    "transitions": [],
+    "tool_calls": [],
+    "diffs": [],
+    "files": [],
+    "test_results": [],
+    "evidence": [],
+    "token_usage": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0
+    },
+    "latency_ms": 0.0019529998098732904,
+    "final_claims": [],
+    "deterministic_checks": {
+      "claims_have_verified_evidence": true,
+      "transitions_recorded_when_skills_selected": true,
+      "raw_trajectory_present_for_completed_run": true
+    }
+  },
+  {
+    "scenario_id": "testing-runtime-v2-vertical-slice",
+    "scenario_sha256": "bfa3c0a606a2ecb0aa416553ea0690ea86c20ba6ce8ae16e2ff055a970de6e06",
+    "variant": "C_COMPETITOR",
+    "status": "NOT_RUN",
+    "host": "UNCONFIGURED",
+    "model": null,
+    "exact_command": "/workspace/scratch/822d733870b3/osa-execution-force-skills/.venv/bin/python scripts/run_behavioral_eval_v2.py tests/fixtures/behavioral_testing_strategy_v2.json --commit-sha 9e7fa38be67dcc11ddb8cbef72f3a39067f9b863 --output reports/behavioral-eval-v2-hardening.json",
+    "environment": {
+      "cwd": "/workspace/scratch/822d733870b3/osa-execution-force-skills",
+      "python": "3.12.13",
+      "platform": "Linux-6.18.35-x86_64-with-glibc2.39"
+    },
+    "pass_fail_rule": "NOT_RUN_NO_EXECUTABLE_RUNNER",
+    "failure_reason": "Brak zainstalowanego i uwierzytelnionego competitor runnera o równym kontekście.",
+    "raw_result": {},
+    "raw_trajectory": [],
+    "prompts": [
+      "Create a test strategy for the natural-language resolver and hierarchical runtime DAG"
+    ],
+    "selected_skills": [],
+    "transitions": [],
+    "tool_calls": [],
+    "diffs": [],
+    "files": [],
+    "test_results": [],
+    "evidence": [],
+    "token_usage": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0
+    },
+    "latency_ms": 0.0009809996299736667,
+    "final_claims": [],
+    "deterministic_checks": {
+      "claims_have_verified_evidence": true,
+      "transitions_recorded_when_skills_selected": true,
+      "raw_trajectory_present_for_completed_run": true
+    }
+  },
+  {
+    "scenario_id": "testing-runtime-v2-vertical-slice",
+    "scenario_sha256": "bfa3c0a606a2ecb0aa416553ea0690ea86c20ba6ce8ae16e2ff055a970de6e06",
+    "variant": "D_OSA_V2",
+    "status": "COMPLETED",
+    "host": "OSA_RUNTIME_V2_IN_PROCESS",
+    "model": "NONE_DETERMINISTIC_NATIVE_EXECUTORS",
+    "exact_command": "/workspace/scratch/822d733870b3/osa-execution-force-skills/.venv/bin/python scripts/run_behavioral_eval_v2.py tests/fixtures/behavioral_testing_strategy_v2.json --commit-sha 9e7fa38be67dcc11ddb8cbef72f3a39067f9b863 --output reports/behavioral-eval-v2-hardening.json",
+    "environment": {
+      "cwd": "/workspace/scratch/822d733870b3/osa-execution-force-skills",
+      "python": "3.12.13",
+      "platform": "Linux-6.18.35-x86_64-with-glibc2.39"
+    },
+    "pass_fail_rule": "PASS only when mission state is COMPLETED and deterministic evidence gates hold",
+    "failure_reason": null,
+    "raw_result": {
+      "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+      "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+      "state": "COMPLETED",
+      "completion_checks": {
+        "testing.strategy:testing.strategy.complete": true,
+        "audit.anti-shortcut:audit.anti-shortcut.complete": true,
+        "mission:no_open_questions": true,
+        "mission:no_blockers": true
+      }
+    },
+    "raw_trajectory": [
+      {
+        "event_id": "ebc73b4d-351e-404e-8785-cb0d4e0bd3a4",
+        "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+        "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+        "sequence": 1,
+        "event_type": "MISSION_RESOLVING",
+        "state": "RESOLVING",
+        "payload": {
+          "intent": "Create a test strategy for the natural-language resolver and hierarchical runtime DAG"
+        },
+        "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "event_hash": "d3e41f4ca31fd1ffa2648ac8cd29dbe180a2a0eb2940ddfbddd7c3517cd9ae7c",
+        "created_at": "2026-08-09T08:21:36.413788Z"
+      },
+      {
+        "event_id": "7b689976-3051-4d46-b68c-b3d5e20b8f10",
+        "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+        "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+        "sequence": 2,
+        "event_type": "GRAPH_READY",
+        "state": "READY",
+        "payload": {
+          "nodes": [
+            "testing.strategy",
+            "audit.anti-shortcut"
+          ],
+          "edges": [
+            [
+              "testing.strategy",
+              "audit.anti-shortcut"
+            ]
+          ]
+        },
+        "previous_hash": "d3e41f4ca31fd1ffa2648ac8cd29dbe180a2a0eb2940ddfbddd7c3517cd9ae7c",
+        "event_hash": "c435125fce9612044ccc46918bd8954752ac09cddc077607adcc97e30b4f5833",
+        "created_at": "2026-08-09T08:21:36.418405Z"
+      },
+      {
+        "event_id": "531ccb26-ffb6-4c69-8f2c-e3c912a7eaca",
+        "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+        "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+        "sequence": 3,
+        "event_type": "SKILL_STARTED",
+        "state": "RUNNING_SKILL",
+        "payload": {
+          "skill_id": "testing.strategy"
+        },
+        "previous_hash": "c435125fce9612044ccc46918bd8954752ac09cddc077607adcc97e30b4f5833",
+        "event_hash": "5ff502def970232e03307f7be640387b66fb35e19d2f3b6647ea480d00968ed9",
+        "created_at": "2026-08-09T08:21:36.418464Z"
+      },
+      {
+        "event_id": "dbee1b34-484e-4a4b-85a5-8ef5a1441b58",
+        "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+        "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+        "sequence": 4,
+        "event_type": "SKILL_RESULT_RECEIVED",
+        "state": "VERIFYING",
+        "payload": {
+          "skill_id": "testing.strategy",
+          "status": "PASS"
+        },
+        "previous_hash": "5ff502def970232e03307f7be640387b66fb35e19d2f3b6647ea480d00968ed9",
+        "event_hash": "70a3e5641465881f6ea07748d70fc0fb16ac458a259428235071e22a7f14af51",
+        "created_at": "2026-08-09T08:21:36.418626Z"
+      },
+      {
+        "event_id": "d3bd91cd-86fd-425b-9390-ec51df8d3bda",
+        "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+        "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+        "sequence": 5,
+        "event_type": "RESULT_VERIFIED",
+        "state": "TRANSITIONING",
+        "payload": {
+          "skill_id": "testing.strategy",
+          "evidence": [
+            "f894cfbf-1b57-4fdb-b6c1-370b4953387d"
+          ]
+        },
+        "previous_hash": "70a3e5641465881f6ea07748d70fc0fb16ac458a259428235071e22a7f14af51",
+        "event_hash": "0f9d130f98aff5221be3ffe9bee91de974b2399da8a18c4b8af5d4d164591dbf",
+        "created_at": "2026-08-09T08:21:36.418789Z"
+      },
+      {
+        "event_id": "7c378fa4-aee3-41cc-ba1d-e329edf733f8",
+        "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+        "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+        "sequence": 6,
+        "event_type": "SKILL_STARTED",
+        "state": "RUNNING_SKILL",
+        "payload": {
+          "skill_id": "audit.anti-shortcut"
+        },
+        "previous_hash": "0f9d130f98aff5221be3ffe9bee91de974b2399da8a18c4b8af5d4d164591dbf",
+        "event_hash": "bff8999d20170c132db705bcdf0379ac4eaf90afccf227cf120fc328e9987fae",
+        "created_at": "2026-08-09T08:21:36.418830Z"
+      },
+      {
+        "event_id": "8b4d5a72-c44d-44e3-b0f6-8f48f93e8fd2",
+        "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+        "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+        "sequence": 7,
+        "event_type": "SKILL_RESULT_RECEIVED",
+        "state": "VERIFYING",
+        "payload": {
+          "skill_id": "audit.anti-shortcut",
+          "status": "PASS"
+        },
+        "previous_hash": "bff8999d20170c132db705bcdf0379ac4eaf90afccf227cf120fc328e9987fae",
+        "event_hash": "193857be091a9d5ff48f7c43c223602aff62acf2d851e84498fb21b60e3a7664",
+        "created_at": "2026-08-09T08:21:36.418956Z"
+      },
+      {
+        "event_id": "6490e0c6-3522-4159-82b8-4c00c61a0540",
+        "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+        "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+        "sequence": 8,
+        "event_type": "RESULT_VERIFIED",
+        "state": "TRANSITIONING",
+        "payload": {
+          "skill_id": "audit.anti-shortcut",
+          "evidence": [
+            "8e1752ce-d761-46d0-bd14-4f45afd176b2",
+            "3a8ddde4-3437-4497-a831-e7e032c794bb"
+          ]
+        },
+        "previous_hash": "193857be091a9d5ff48f7c43c223602aff62acf2d851e84498fb21b60e3a7664",
+        "event_hash": "742a94520e64b45e41fd0be289580d7ad4c47dd4a71a5a453f5a317bee1401b1",
+        "created_at": "2026-08-09T08:21:36.419093Z"
+      },
+      {
+        "event_id": "89ef55f8-524f-429d-afeb-052c4baf56e2",
+        "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+        "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+        "sequence": 9,
+        "event_type": "MISSION_COMPLETED",
+        "state": "COMPLETED",
+        "payload": {
+          "testing.strategy:testing.strategy.complete": true,
+          "audit.anti-shortcut:audit.anti-shortcut.complete": true,
+          "mission:no_open_questions": true,
+          "mission:no_blockers": true
+        },
+        "previous_hash": "742a94520e64b45e41fd0be289580d7ad4c47dd4a71a5a453f5a317bee1401b1",
+        "event_hash": "258b939d6c617dd3b1f031d35eaf3cd16014a67dc9a402258d10a1d2c39751a3",
+        "created_at": "2026-08-09T08:21:36.419135Z"
+      }
+    ],
+    "prompts": [
+      "Create a test strategy for the natural-language resolver and hierarchical runtime DAG"
+    ],
+    "selected_skills": [
+      "testing.strategy",
+      "audit.anti-shortcut"
+    ],
+    "transitions": [
+      "NEXT_SKILL",
+      "COMPLETE"
+    ],
+    "tool_calls": [],
+    "diffs": [],
+    "files": [],
+    "test_results": [],
+    "evidence": [
+      {
+        "evidence_id": "f894cfbf-1b57-4fdb-b6c1-370b4953387d",
+        "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+        "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+        "skill_id": "testing.strategy",
+        "skill_version": "1.0.0",
+        "contract_hash": "553195347a3e50175642a8eba8cd10dacf6ba9027f2499e54571af348fe82284",
+        "commit_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+        "check_id": "testing.strategy.complete",
+        "exact_assertion": "Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.",
+        "artifact": "inline://outputs",
+        "artifact_sha256": "1ab0a964e8e1b79f9f38104575b5a8562e8c97a7fea9929f712437798cd43a25",
+        "command": null,
+        "cwd": null,
+        "exit_code": null,
+        "executor_identity": "osa-native:testing.strategy:v2",
+        "verifier_identity": "osa-engine:evidence-verifier-v2",
+        "verification_method": "builtin_postcondition:testing.strategy.complete",
+        "authority": "MECHANICALLY_VERIFIED",
+        "source_evidence_id": null,
+        "verification_details": {},
+        "created_at": "2026-08-09T08:21:36.418692Z"
+      },
+      {
+        "evidence_id": "8e1752ce-d761-46d0-bd14-4f45afd176b2",
+        "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+        "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+        "skill_id": "audit.anti-shortcut",
+        "skill_version": "1.0.0",
+        "contract_hash": "0d22615d5937603ce3b04d50b9ec5e8261f6e37f2906bebb84aa6e6f1cfff79d",
+        "commit_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+        "check_id": "audit.anti-shortcut.complete",
+        "exact_assertion": "Audyt mechanicznie potwierdza brak zdefiniowanych red flags.",
+        "artifact": "inline://outputs",
+        "artifact_sha256": "4ccadcb8f3100f9eb81f98586d1b34eb781eb45d57c6983b9731801ffe5884c6",
+        "command": null,
+        "cwd": null,
+        "exit_code": null,
+        "executor_identity": "osa-native:audit.anti-shortcut:v2",
+        "verifier_identity": "osa-engine:evidence-verifier-v2",
+        "verification_method": "builtin_postcondition:audit.anti-shortcut.complete",
+        "authority": "MECHANICALLY_VERIFIED",
+        "source_evidence_id": null,
+        "verification_details": {},
+        "created_at": "2026-08-09T08:21:36.418999Z"
+      },
+      {
+        "evidence_id": "3a8ddde4-3437-4497-a831-e7e032c794bb",
+        "execution_id": "f19b031a-334a-4ad5-9f4a-1424701cbc94",
+        "mission_id": "b69b8e78-bba3-4401-91ca-d6efcd10f8b4",
+        "skill_id": "testing.strategy",
+        "skill_version": "1.0.0",
+        "contract_hash": "553195347a3e50175642a8eba8cd10dacf6ba9027f2499e54571af348fe82284",
+        "commit_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+        "check_id": "testing.strategy.complete",
+        "exact_assertion": "Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.",
+        "artifact": "inline://outputs",
+        "artifact_sha256": "1ab0a964e8e1b79f9f38104575b5a8562e8c97a7fea9929f712437798cd43a25",
+        "command": null,
+        "cwd": null,
+        "exit_code": null,
+        "executor_identity": "osa-native:testing.strategy:v2",
+        "verifier_identity": "osa-native:audit.anti-shortcut:v2",
+        "verification_method": "anti_shortcut_dependency_replay",
+        "authority": "INDEPENDENTLY_VERIFIED",
+        "source_evidence_id": "f894cfbf-1b57-4fdb-b6c1-370b4953387d",
+        "verification_details": {},
+        "created_at": "2026-08-09T08:21:36.419025Z"
+      }
+    ],
+    "token_usage": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0
+    },
+    "latency_ms": 5.495802000041294,
+    "final_claims": [
+      "Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki.",
+      "Audyt mechanicznie potwierdza brak zdefiniowanych red flags.",
+      "Strategia mapuje wszystkie wymagania na warstwy i mechaniczne checki."
+    ],
+    "deterministic_checks": {
+      "claims_have_verified_evidence": true,
+      "transitions_recorded_when_skills_selected": true,
+      "raw_trajectory_present_for_completed_run": true
+    }
+  }
+]

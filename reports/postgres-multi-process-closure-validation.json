@@ -1,0 +1,171 @@
+{
+  "schema_version": "2.0",
+  "validation_id": "postgres-multi-process-closure-attempt-20260809",
+  "generated_at": "2026-08-09T10:57:54Z",
+  "verdict": {
+    "postgres_multi_process": "UNKNOWN",
+    "resume_recovery": "VERIFIED",
+    "runtime_v2_core": "PARTIAL",
+    "osa_skill_system_unchanged": "PARTIAL",
+    "sota_claim_unchanged": "UNSUPPORTED"
+  },
+  "repository": {
+    "name": "HazEOskA/osa-execution-force-skills",
+    "branch": "feat/skill-runtime-v2",
+    "starting_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+    "final_head_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+    "worktree_clean_at_start": false,
+    "preexisting_changes_preserved": true,
+    "code_changed_by_this_attempt": false,
+    "pushed": false,
+    "merged": false
+  },
+  "postgresql_environment": {
+    "server_started": false,
+    "server_version": null,
+    "dsn_redacted": null,
+    "postgres_binaries": [],
+    "listening_ports": [],
+    "configured_database_environment_variables": [],
+    "container_runtimes": [],
+    "container_sockets": [],
+    "cached_postgres_images": [],
+    "local_postgres_package_candidates": [],
+    "local_postgres_archives_or_binaries": [],
+    "repo_supported_ephemeral_mechanism": null,
+    "psycopg_driver_version": "3.3.4",
+    "external_credentials_used": false,
+    "emulation_used": false,
+    "sqlite_used_as_postgresql_proof": false,
+    "reason": "No PostgreSQL server, binary, listener, DSN, Docker/Podman runtime or socket, cached image, package candidate, source archive, or repository-supported ephemeral PostgreSQL mechanism was available."
+  },
+  "probe": {
+    "harness": "probes/test_postgres_resume_multiprocess.py",
+    "verifier": "scripts/verify_postgres_resume_concurrency_v2.py",
+    "raw_result_artifact": "reports/postgres-resume-concurrency-v2-closure-attempt.json",
+    "raw_result_sha256": "c3527189db163d55bea6b111b9d34d11cb79a54b32b017f5cae60402961ecb04",
+    "command": "python3 scripts/verify_postgres_resume_concurrency_v2.py --output reports/postgres-resume-concurrency-v2-closure-attempt.json",
+    "exit_code": 2,
+    "status": "UNKNOWN",
+    "real_postgresql_executed": false
+  },
+  "required_proof": {
+    "simultaneous_claim": "NOT_RUN",
+    "single_active_lease": "NOT_RUN",
+    "worker_a_generation_1": "NOT_RUN",
+    "worker_a_crash_before_completion": "NOT_RUN",
+    "db_clock_expiry": "NOT_RUN",
+    "worker_b_takeover_new_generation": "NOT_RUN",
+    "stale_worker_commit_rejected": "NOT_RUN",
+    "explicit_stale_worker_event": "NOT_RUN",
+    "single_accepted_transition": "NOT_RUN",
+    "no_duplicate_evidence_promotion": "NOT_RUN",
+    "idempotent_response_replay": "NOT_RUN",
+    "event_hash_chain_valid": "NOT_RUN",
+    "final_mission_state_consistent": "NOT_RUN",
+    "postgres_transaction_isolation_prevents_double_claim": "NOT_RUN"
+  },
+  "execution_evidence": {
+    "process_ids": [],
+    "worker_identities": [],
+    "lease_ids": [],
+    "lease_generations": [],
+    "database_clock_timestamps": [],
+    "transaction_outcomes": [],
+    "stale_worker_rejections": [],
+    "final_mission_state": null,
+    "event_count": null,
+    "evidence_count": null,
+    "hash_chain_verification": "NOT_RUN",
+    "note": "These fields are intentionally empty because no real PostgreSQL process was available. Harness-declared identities and SQLite evidence were not relabeled as PostgreSQL evidence."
+  },
+  "validation": [
+    {
+      "command": ".venv/bin/pytest -q tests/runtime_v2/test_resume_v2.py --junitxml=reports/postgres-closure-resume.junit.xml",
+      "exit_code": 1,
+      "result": "ENVIRONMENT_FAILURE_AFTER_9_TESTS",
+      "evidence": "reports/postgres-closure-resume.junit.xml",
+      "evidence_sha256": "973509ca6b8c558ecbe9e735330ab7981fac39559f03d16dbdd6322f6236577f",
+      "detail": "Ignored .venv lacked a valid python launcher; child process could not import FastAPI. Runtime code was not implicated and the failed artifact was preserved."
+    },
+    {
+      "command": ".venv/bin/pytest -q tests/runtime_v2/test_resume_v2.py --junitxml=reports/postgres-closure-resume-retry.junit.xml",
+      "exit_code": 0,
+      "result": "16 passed, 0 failed, 0 skipped",
+      "evidence": "reports/postgres-closure-resume-retry.junit.xml",
+      "evidence_sha256": "d3b33ce03617cb507fce044b032d76173ea52061e9309f3f103cf7652937f2d5"
+    },
+    {
+      "command": ".venv/bin/pytest -q --junitxml=reports/postgres-closure-full-pytest.junit.xml",
+      "exit_code": 0,
+      "result": "184 passed, 0 failed, 0 skipped",
+      "evidence": "reports/postgres-closure-full-pytest.junit.xml",
+      "evidence_sha256": "024834d6f07dd8cdc495d205e7ce91a7a80a7e8ef905eb5c30bb1b1b34a1a9b0"
+    },
+    {
+      "command": ".venv/bin/pytest tests --ignore=tests/acceptance -q --cov=app --cov-report=term --cov-report=json:reports/postgres-closure-coverage.json --cov-fail-under=95",
+      "exit_code": 0,
+      "result": "95.0251256281407 percent; 3782/3980 statements",
+      "evidence": "reports/postgres-closure-coverage.json",
+      "evidence_sha256": "ab3ce5fd833967346a642b0aa31409fe768098cbb682b52ab28b56e30b0590e7"
+    },
+    {
+      "command": ".venv/bin/ruff check .",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": ".venv/bin/ruff format --check .",
+      "exit_code": 0,
+      "result": "118 files already formatted"
+    },
+    {
+      "command": ".venv/bin/mypy app scripts/evaluate_router_development_v2.py scripts/evaluate_router_generalization_v2.py scripts/verify_postgres_resume_concurrency_v2.py",
+      "exit_code": 0,
+      "result": "18 source files, no issues"
+    },
+    {
+      "command": ".venv/bin/python -m compileall -q app scripts tests probes",
+      "exit_code": 0,
+      "result": "PASS"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "result": "PASS"
+    }
+  ],
+  "frozen_holdout": {
+    "path": "tests/fixtures/router_generalization_v2.json",
+    "sha256": "14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb",
+    "modified_by_this_attempt": false,
+    "evaluated_by_this_attempt": false
+  },
+  "guarantee": {
+    "name": "AT_MOST_ONE_ACCEPTED_TRANSITION_WITH_IDEMPOTENT_RESPONSE_REPLAY",
+    "status_in_this_attempt": "NOT_REPROVEN_ON_POSTGRESQL",
+    "exactly_once_external_side_effects_claimed": false
+  },
+  "files_created_by_this_attempt": [
+    "reports/postgres-resume-concurrency-v2-closure-attempt.json",
+    "reports/postgres-closure-resume.junit.xml",
+    "reports/postgres-closure-resume-retry.junit.xml",
+    "reports/postgres-closure-full-pytest.junit.xml",
+    "reports/postgres-closure-coverage.json",
+    "reports/postgres-multi-process-closure-validation.json"
+  ],
+  "cleanup": {
+    "postgres_instance_created": false,
+    "container_created": false,
+    "external_resource_created": false,
+    "cleanup_required": false,
+    "ignored_local_venv_launcher_repaired": true
+  },
+  "remaining_unknowns_in_scope": [
+    "Real PostgreSQL two-process simultaneous claim",
+    "PostgreSQL lease expiry using DB clock",
+    "PostgreSQL crash takeover and stale commit rejection",
+    "PostgreSQL idempotent retry and competing recovery claim",
+    "PostgreSQL event/evidence integrity after takeover"
+  ]
+}

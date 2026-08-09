@@ -1,0 +1,159 @@
+{
+  "corpus_kind": "CURATED_REPOSITORY_GROUNDED_GENERALIZATION_V1",
+  "corpus_path": "tests/fixtures/router_generalization_v2.json",
+  "corpus_sha256": "14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb",
+  "frozen_before_first_evaluation": true,
+  "evaluation_policy": "BLIND_SINGLE_RUN_AFTER_DEVELOPMENT_FREEZE",
+  "resolver_freeze_manifest": "reports/resolver-development-freeze-v2.json",
+  "resolver_freeze_sha256": "2d18555ec0c5fb7038d9e5dd770a0cf925f9511df076ac576596ca78a9755887",
+  "metrics": {
+    "total": 48,
+    "top1_accuracy": 0.71875,
+    "topk_accuracy": 0.875,
+    "invocation_recall": 0.8125,
+    "false_invocation_rate": 0.3125,
+    "abstention_quality": 0.7708333333333334,
+    "ask_user_quality": 0.0,
+    "routing_determinism": 1.0,
+    "conflict_resolution_accuracy": 0.0,
+    "ambiguity_handling": 0.8,
+    "failures": [
+      {
+        "case_id": "gen-audit-001",
+        "expected": [
+          "audit.anti-shortcut"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": null,
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "gen-sandbox-001",
+        "expected": [
+          "agents.sandbox-execution"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [],
+        "actual_abstain": true,
+        "expected_action": null,
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "gen-observability-001",
+        "expected": [
+          "observability.execution-tracing"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "observability.execution-tracing",
+          "agents.sandbox-execution",
+          "god-layer.mission-command"
+        ],
+        "actual_abstain": true,
+        "expected_action": null,
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "gen-command-001",
+        "expected": [
+          "god-layer.mission-command"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "god-layer.mission-command",
+          "tools.capability-broker"
+        ],
+        "actual_abstain": true,
+        "expected_action": null,
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "gen-misleading-001",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "git.source-of-truth"
+        ],
+        "actual_abstain": false,
+        "expected_action": null,
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "gen-misleading-002",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.production"
+        ],
+        "actual_abstain": false,
+        "expected_action": null,
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "gen-insufficient-001",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "backend.platform-engineering"
+        ],
+        "actual_abstain": false,
+        "expected_action": null,
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "gen-multi-002",
+        "expected": [
+          "legacy.codebase-cartography",
+          "testing.strategy"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "observability.execution-tracing"
+        ],
+        "actual_abstain": true,
+        "expected_action": null,
+        "actual_action": "ABSTAIN"
+      },
+      {
+        "case_id": "gen-conflict-001",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "release.production"
+        ],
+        "actual_abstain": false,
+        "expected_action": null,
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "gen-conflict-002",
+        "expected": [],
+        "expected_abstain": true,
+        "actual_top3": [
+          "migration.zero-downtime",
+          "database.data-architecture"
+        ],
+        "actual_abstain": false,
+        "expected_action": null,
+        "actual_action": "INVOKE"
+      },
+      {
+        "case_id": "gen-close-002",
+        "expected": [
+          "audit.anti-shortcut"
+        ],
+        "expected_abstain": false,
+        "actual_top3": [
+          "testing.strategy",
+          "distributed-systems.design",
+          "product.execution-design"
+        ],
+        "actual_abstain": true,
+        "expected_action": null,
+        "actual_action": "ABSTAIN"
+      }
+    ]
+  }
+}

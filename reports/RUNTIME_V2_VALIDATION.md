@@ -530,3 +530,807 @@ development setu i nie zmieniając 48 ujawnionych przypadków.
 Najważniejsze mechanizmy final touch są wykonane i mechanicznie przetestowane, ale pełne `VERIFIED`
 byłoby sprzeczne z 24 legacy descriptorami, trzema `UNKNOWN` hostami, `NOT_RUN` A/B/C, brakiem
 production rollbacku i słabą generalizacją resolvera. `SOTA_CLAIM = UNSUPPORTED`.
+
+# HARDENING PASS #1 — 2026-08-09
+
+Ta sekcja jest kolejnym append-only progression record. Nie usuwa historycznych wyników `PARTIAL`
+ani nie zmienia werdyktów `OSA_SKILL_SYSTEM` i `SOTA_CLAIM`. Prace rozpoczęły się z czystego
+worktree na `9e7fa38be67dcc11ddb8cbef72f3a39067f9b863`; nie utworzono commita, nie wykonano push ani merge.
+
+## Executive Verdict
+
+| Obszar | Werdykt | Uzasadnienie |
+|---|---|---|
+| `RESUME_RECOVERY` | `VERIFIED` | Lease, expiry, recovery, stale-worker rejection, replay i hash-chain przeszły testy trwałej bazy SQLite oraz oddzielnych procesów. Nie jest to dowód PostgreSQL. |
+| `POSTGRES_MULTI_PROCESS` | `UNKNOWN` | Brak serwera/binary/DSN PostgreSQL; jawny probe zakończył exit `2`, bez emulacji. |
+| `RESOLVER_GENERALIZATION` | `IMPROVED` | Holdout top-1/top-k/recall/abstention wzrosły, ale false invocation i conflict resolution pogorszyły się. |
+| `RUNTIME_V2_CORE` | `PARTIAL` | Recovery jest domknięte lokalnie, lecz PostgreSQL pozostaje `UNKNOWN`, a holdout nie przechodzi safety gates. |
+| `OSA_SKILL_SYSTEM` | `PARTIAL` — bez zmiany | Nadal 3/27 native i A/B/C `NOT_RUN`; w tym pass nie migrowano żadnego skilla. |
+| `SOTA_CLAIM` | `UNSUPPORTED` — bez zmiany | Ten pass nie dodał fair comparative benchmarku ani independent verification. |
+
+Rzeczywista gwarancja pozostaje
+`AT_MOST_ONE_ACCEPTED_TRANSITION_WITH_IDEMPOTENT_RESPONSE_REPLAY`. Runtime nie deklaruje
+exactly-once dla zewnętrznych side effects.
+
+## Root Cause
+
+`RESUMING` było wcześniej trwałym claimem bez ownership/expiry, więc crash po claimie osierocał
+misję bez bezpiecznego takeover. Resolver opierał się na rzadkich exact aliases i płaskich sygnałach:
+zwracał zero-score candidates, nadmiernie ufał pojedynczym kolizyjnym tokenom, nie miał jawnego modelu
+`ASK_USER`, słabo rozdzielał multi-intent i zbyt mało ważył brak kontekstu.
+
+## Repository State
+
+- repository: `HazEOskA/osa-execution-force-skills`
+- remote: `https://github.com/HazEOskA/osa-execution-force-skills.git`
+- branch: `feat/skill-runtime-v2`
+- starting SHA: `9e7fa38be67dcc11ddb8cbef72f3a39067f9b863`
+- final HEAD: `9e7fa38be67dcc11ddb8cbef72f3a39067f9b863` (brak lokalnego commita)
+- `origin/main` / `origin HEAD`: `82b04c44224b7d24c7001527e32677c399add22b`
+- worktree at start: `CLEAN`
+- worktree at report: `DIRTY`, wyłącznie niecommitowane zmiany tego passu i nowe evidence
+- pushed: `NO`
+- merged: `NO`
+
+Raw preflight zapisany przed mutacją:
+
+```text
+$ pwd
+/workspace/scratch/822d733870b3/osa-execution-force-skills
+$ git rev-parse --show-toplevel
+/workspace/scratch/822d733870b3/osa-execution-force-skills
+$ git remote -v
+origin  https://github.com/HazEOskA/osa-execution-force-skills.git (fetch)
+origin  https://github.com/HazEOskA/osa-execution-force-skills.git (push)
+$ git status --short
+<no output>
+$ git branch --show-current
+feat/skill-runtime-v2
+$ git rev-parse HEAD
+9e7fa38be67dcc11ddb8cbef72f3a39067f9b863
+$ git log -5 --oneline --decorate
+9e7fa38 (HEAD -> feat/skill-runtime-v2) docs: record runtime v2 final-touch evidence
+77996a3 fix: lock git source skill to read-only tools
+2ebd49b feat: complete runtime v2 final-touch execution paths
+8e155ea docs: add runtime v2 verification evidence
+9f56e76 feat: add hierarchical skill runtime v2
+$ git ls-remote origin HEAD
+82b04c44224b7d24c7001527e32677c399add22b HEAD
+```
+
+## Files Changed
+
+Runtime, contracts i persistence:
+
+- `app/main.py`
+- `app/runtime_v2/contracts.py`
+- `app/runtime_v2/engine.py`
+- `app/runtime_v2/evals.py`
+- `migrations/versions/20260809_0004_runtime_resume_leases.py`
+- `registry/resolver_profiles.v2.yaml`
+
+Harnessy i testy:
+
+- `scripts/evaluate_router_development_v2.py`
+- `scripts/evaluate_router_generalization_v2.py`
+- `scripts/verify_postgres_resume_concurrency_v2.py`
+- `probes/test_postgres_resume_multiprocess.py`
+- `tests/fixtures/router_development_v2.json`
+- `tests/integration/test_alembic_migrations.py`
+- `tests/runtime_v2/test_catalog_resolver_graph.py`
+- `tests/runtime_v2/test_evals.py`
+- `tests/runtime_v2/test_resume_v2.py`
+
+Dokumentacja i wygenerowane evidence:
+
+- `docs/ARCHITECTURE_LOCK_RUNTIME_V2.md`
+- `reports/RUNTIME_V2_VALIDATION.md`
+- `reports/runtime-v2-hardening-pass-1-validation.json`
+- bieżący acceptance summary/JUnit/log oraz nowy, osobny 181-record directory
+  `reports/acceptance-evidence-v2/46d8dee8-60af-4210-b78f-3c958ca291e0/`
+- artifacts resolvera, PostgreSQL probe, behavioral harness, coverage, pytest JUnit i dwa clean-room
+  runy wymienione w sekcji Evidence.
+
+Żaden `skills/*` ani manifest skilla nie został zmieniony; nie wykonano dodatkowej migracji skillsów.
+
+## Lease Architecture
+
+`runtime_missions_v2` przechowuje active request, opaque lease ID, owner, monotonic generation,
+acquisition/heartbeat/expiry. `runtime_resume_requests_v2` utrwala tę samą identity, input evidence i
+recovery count. Czas pochodzi z zegara DB (`CURRENT_TIMESTAMP`), a nie z zaufanego requestu.
+
+Acquire to conditional update po mission ID, execution ID, expected version, waiting state i braku
+active request. W tej samej transakcji utrwala input/approval evidence i `RESUME_LEASE_ACQUIRED`.
+Recovery jest drugim CAS po request ID, generation, `RESUMING` oraz `expires_at <= database_now`; nie
+zwiększa ponownie mission version, lecz zwiększa lease generation. Commit wyniku wymaga zgodności
+request ID, lease ID, owner, generation i niewygasłego lease. Przegrany/stary worker nie zapisuje
+wyniku i dodaje state-preserving `RESUME_STALE_WORKER_REJECTED` do tego samego hash-chain.
+
+Jawne events: `RESUME_LEASE_ACQUIRED`, `RESUME_LEASE_RENEWED`, `RESUME_LEASE_EXPIRED`,
+`RESUME_RECOVERY_CLAIMED`, `RESUME_STALE_WORKER_REJECTED`. Renewal wykonuje CAS i przedłuża lease na
+granicy wykonania. Nie istnieje background heartbeat dla arbitralnie długiego executora; po expiry
+wynik starego workera jest fail-closed odrzucany. To ograniczenie jest zapisane w Remaining Risks.
+
+Compatibility recovery obejmuje pre-lease orphan z wcześniejszej implementacji, ale nadal wymaga
+zgodnego persisted requestu i waiting snapshotu. Replay identycznego ukończonego requestu zwraca
+persisted response z `duplicate=true`; nie uruchamia skilla ani nie promuje evidence ponownie.
+
+## Multi-Process PostgreSQL Results
+
+| Próba | Procesy / storage | Wynik | Znaczenie |
+|---|---|---|---|
+| dwa competing claims | dwie niezależne sesje SQLite | PASS: CAS rowcount `1` i `0` | OCC mechanicznie działa w local DB, ale to nie PostgreSQL/process proof |
+| A claim -> `os._exit(23)` -> expiry -> B recover -> stale lease commit | trzy osobne procesy Python, trwały SQLite | PASS | crash/restart/recovery, generation `1 -> 2`, stale identity rejected |
+| event/evidence integrity po recovery | persisted SQLite | PASS | jeden `MISSION_RESUME_CLAIMED`, unikalne evidence IDs, valid hash-chain |
+| dwa jednoczesne procesy + crash recovery | jawny disposable PostgreSQL probe | `UNKNOWN`, exit `2` | `OSA_POSTGRES_TEST_URL` nie jest skonfigurowany; nie uruchomiono destrukcyjnego probe’u |
+
+Probe odmawia działania bez bazy nazwanej `test`, `fixture` albo `disposable` oraz bez
+`OSA_POSTGRES_TEST_ALLOW_DESTRUCTIVE=1`. Nie użyto SQLite ani mocka jako substytutu PostgreSQL.
+
+## Resolver Failure Taxonomy
+
+Taxonomia została zapisana przed zmianami implementacji w
+`reports/router-development-v2-failure-taxonomy.json` i nie używała holdoutu:
+
+| Root cause | Baseline evidence |
+|---|---|
+| `R1_SPARSE_EXACT_ONTOLOGY` | 29 implicit failures; 34 oczekiwane invocation zmienione w ABSTAIN |
+| `R2_ZERO_SCORE_CANDIDATE_POLLUTION` | top-k zawierał skills bez matched evidence |
+| `R3_SINGLE_TOKEN_COLLISIONS` | przeaktywowanie przez słowa wieloznaczne |
+| `R4_NO_CLARIFICATION_MODEL` | ASK_USER `0.0`; 10 przypadków -> ABSTAIN, 3 -> INVOKE |
+| `R5_MAX_ONLY_CAPABILITY_SCORING` | 5/6 multiple-skill cases failed |
+| `R6_CONTEXT_SIGNAL_TOO_WEAK` | brak wymaganego kontekstu nie wymuszał clarification |
+
+## Resolver Changes
+
+- Dodano walidowany, deterministyczny ontology/profile dla wszystkich 27 katalogowych skillsów:
+  outcome phrases, semantic aliases, negative phrases, unsupported-domain exclusions i clarification
+  rules.
+- Scoring waży contract triggers, specyficzność outcome tokens i collision penalties; kandydat z
+  zerowym evidence nie trafia już do rankingu.
+- `RoutingAction` rozróżnia `INVOKE`, `ASK_USER`, `ABSTAIN`; ambiguity/missing-object/contradictory
+  operations uruchamiają clarification gate.
+- Multi-capability clauses mogą wybrać kilka niezależnych candidates, po czym contract conflicts i
+  precedence są rozstrzygane deterministycznie.
+- Nie dodano modelu/LLM ani exact-match switcha na evaluation prompts.
+
+## Development Corpus Results
+
+Development corpus ma 70 repozytoryjnie ugruntowanych przypadków, osobne `source_ref`, wszystkie trzy
+actions i SHA-256 `04f0d4149eccb0a055ac6941342bd4d3fd450b9fd7f72d39153058e0f88e3c88`.
+Nie kopiuje holdoutu i nie został z nim połączony.
+
+| Metric | Baseline | Final |
+|---|---:|---:|
+| top-1 | 0.3207547170 | 1.0 |
+| top-k | 0.4528301887 | 1.0 |
+| invocation recall | 0.1886792453 | 1.0 |
+| false invocation | 0.1724137931 | 0.0 |
+| abstention quality | 0.4428571429 | 1.0 |
+| ASK_USER quality | 0.0 | 1.0 |
+| conflict handling | 0.5 | 1.0 |
+| determinism | 1.0 | 1.0 |
+
+Perfekcyjny development result jest wyłącznie iteration/regression evidence; nie jest independent
+generalization evidence.
+
+## Frozen Holdout Results
+
+Holdout pozostał immutable przed i po pracy:
+`14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb`. Development został
+zamrożony w `resolver-development-freeze-v2.json` przed jedynym końcowym uruchomieniem holdoutu.
+Wszystkie dziewięć SHA z freeze manifestu nadal ma status `MATCH`.
+
+| Metric | Previous | Hardening #1 | Delta / ocena |
+|---|---:|---:|---|
+| top-1 | 0.34375 | 0.71875 | +0.375, lepiej |
+| top-k | 0.5625 | 0.875 | +0.3125, lepiej |
+| invocation recall | 0.375 | 0.8125 | +0.4375, lepiej |
+| false invocation | 0.1875 | 0.3125 | +0.125, gorzej |
+| abstention quality | 0.5208333333 | 0.7708333333 | +0.25, lepiej |
+| ambiguity handling | 0.8 | 0.8 | bez zmiany |
+| conflict resolution | 0.5 | 0.0 | -0.5, gorzej |
+| determinism | 1.0 | 1.0 | bez zmiany |
+
+Evaluator zakończył exit `1`: progi false invocation i conflict nie przeszły. ASK_USER na tym legacy
+holdoucie jest `NOT_APPLICABLE`, bo przypadki nie mają jawnych `expected_action`; artefaktowe `0.0`
+nie jest interpretowane jako zmierzony failure ani PASS. Werdykt `IMPROVED` oznacza poprawę większości
+metryk, nie zielony safety verdict.
+
+## Behavioral A/B/C/D Results
+
+Status nie zmienił się: A/B/C `NOT_RUN` z powodu braku wykonywalnego, równokontekstowego host/model
+runnera; D `COMPLETED` na deterministycznym OSA Runtime v2. Żaden `NOT_RUN` nie jest liczony jako PASS.
+Nie zmienia to `OSA_SKILL_SYSTEM = PARTIAL`.
+
+## Validation Results
+
+| Command | Exit | Result | Evidence |
+|---|---:|---|---|
+| preflight (`pwd`, top-level, remote, status, branch, HEAD, log, ls-remote) | 0 | exact repo/branch/SHA; clean start | raw block powyżej |
+| focused baseline resume/resolver tests | 0 | 38 PASS | terminal |
+| `.venv/bin/pytest -q tests/runtime_v2/test_resume_v2.py -x` | 0 | 16 PASS | terminal |
+| `.venv/bin/pytest -q --junitxml=reports/pytest-v2-hardening.junit.xml` | 0 | 184 PASS, 0 fail, 0 skip | `reports/pytest-v2-hardening.junit.xml` |
+| coverage command z niezmienionym `--cov-fail-under=95` | 0 | 95.0251256281%, 3782/3980 | `reports/coverage-v2-hardening.json` |
+| `.venv/bin/ruff check .` | 0 | PASS | terminal |
+| `.venv/bin/ruff format --check .` | 0 | 118 files formatted | terminal |
+| `.venv/bin/mypy app ...` | 0 | 18 source files, no issues | terminal |
+| `.venv/bin/python -m compileall -q app scripts tests probes` | 0 | PASS | terminal |
+| `.venv/bin/python -m app.cli validate-registry` | 0 | 27 skills, 12 tools, zero warnings/conflicts | terminal |
+| `.venv/bin/python scripts/run_acceptance.py` | 0 | 181/181 PASS, run `46d8dee8-60af-4210-b78f-3c958ca291e0` | `reports/acceptance-v2.json` + per-check evidence |
+| `.venv/bin/pytest -q tests/acceptance` | 0 | 3/3 PASS | terminal |
+| synthetic router evaluator | 0 | 232 cases; regression gates PASS | `reports/router-eval-v2-hardening-regression-final.json` |
+| development router evaluator | 0 | 70 cases; development gates PASS | `reports/router-development-v2-hardening-final.json` |
+| frozen holdout evaluator — jedyny final run | 1 | 48 cases; safety quality gate FAIL | `reports/router-generalization-v2-hardening-final.json` |
+| behavioral harness | 0 | A/B/C `NOT_RUN`, D `COMPLETED` | `reports/behavioral-eval-v2-hardening.json` |
+| PostgreSQL two-process probe | 2 | `UNKNOWN`, brak DSN/servera | `reports/postgres-resume-concurrency-v2-hardening.json` |
+| clean-room #1 | 0 | PASS, 14 kroków | `reports/clean-room-v2-hardening-1.json` |
+| clean-room #2 | 0 | PASS, 14 kroków | `reports/clean-room-v2-hardening-2.json` |
+| freeze/hash integrity | 0 | 9/9 frozen files MATCH; holdout SHA unchanged | terminal + freeze manifest |
+
+Pierwszy coverage run po zmianach miał exit `1` i 94.447%; po dodaniu testów rzeczywistych branchy
+lease/approval oraz contract trigger semantics końcowy run osiągnął 95.025%. Progu nie obniżono.
+
+## Evidence
+
+| Artifact | SHA-256 | Authority / status |
+|---|---|---|
+| `reports/resolver-development-freeze-v2.json` | `2d18555ec0c5fb7038d9e5dd770a0cf925f9511df076ac576596ca78a9755887` | artifact + mechanically rechecked hashes |
+| `reports/router-generalization-v2-hardening-final.json` | `ca0dc619a91c7ba133a7a0dd0815e9688786528c7fa851dc85fd054f3e24469c` | single blind holdout execution |
+| `reports/router-development-v2-hardening-final.json` | `4a85a37f956af1f060fff1b1dc54312fb9c6968c19c6527c459eddbb4f7eb2f0` | development execution |
+| `reports/router-eval-v2-hardening-regression-final.json` | `2adc70829d1ec15e475ec30d81b367f5b4aacb80d2fe46462a62aa28658836f4` | synthetic regression execution |
+| `reports/postgres-resume-concurrency-v2-hardening.json` | `c3527189db163d55bea6b111b9d34d11cb79a54b32b017f5cae60402961ecb04` | `UNKNOWN`, not emulated |
+| `reports/pytest-v2-hardening.junit.xml` | `05b5b14225e4affa697f2f9ce72bf71f9c08bdb015b292655516776baf7ed7e5` | mechanically verified local suite |
+| `reports/coverage-v2-hardening.json` | `9b6e6906c837d1e78512f22e713694b50a81ce0b92e5b4131e7aa9cb24659253` | mechanically verified local coverage |
+| `reports/acceptance-v2.json` | `35a028ef50b9664d4ce482ebca09b34586a6f06a01cb724911ea9deb650f7934` | 181 SHA-bound mechanical check records |
+| `reports/behavioral-eval-v2-hardening.json` | `85c770151137e2c6f6673b7dcfbf7e76d49214172733635badb7ef81f37167c4` | A/B/C NOT_RUN, D executed |
+| `reports/clean-room-v2-hardening-1.json` | `72b15a47fd30174b9c5117fcf236e9155f7446fa4e95abe2999b12981b7192ad` | local clean-room, 14 PASS |
+| `reports/clean-room-v2-hardening-2.json` | `6609cdc5a30f1144be474819f825155a11c5470e849d213556b0ec7627eb393f` | local clean-room, 14 PASS |
+
+To są local `MECHANICALLY_VERIFIED` dowody, nie `INDEPENDENTLY_VERIFIED`. HTTP 200, sam artifact ani
+self-claim nie były podstawą promocji authority. Historyczne acceptance evidence directories nie
+zostały zmienione; nowy run ma osobny UUID directory.
+
+Machine-readable summary: `reports/runtime-v2-hardening-pass-1-validation.json`, SHA-256
+`b3066a673e47d82b1a9f91235fffa1bd6976a8a45a8ea675ece75930d5233143`.
+
+## Resolved UNKNOWNs
+
+- orphaned `RESUMING` ma durable lease expiry, CAS recovery i stale-worker rejection;
+- process crash między claim i completion został odtworzony na trwałym storage i odzyskany przez
+  inny proces;
+- persisted approval recovery nie konsumuje approval ponownie ani nie duplikuje evidence;
+- resolver ma teraz osobny development set, failure taxonomy oraz jednokrotny, zamrożony wynik
+  holdoutu po zmianach.
+
+## Remaining UNKNOWNs
+
+- PostgreSQL two-process contention/recovery w rzeczywistym serwerze;
+- A/B/C comparative behavioral executions;
+- behavioral invocation w Codex, Claude Code i Cursor;
+- production rollback aplikacji, bazy, konfiguracji lub traffic;
+- resolver na niezależnych promptach spoza repozytorium;
+- executable competitor parity i zewnętrzna independent verification.
+
+## DRIFT
+
+- 24/27 skills pozostają `LEGACY_DESCRIPTOR`; nie są behavioral executors.
+- Synthetic 232-case regression ma wynik 1.0, ale frozen holdout ma false invocation `0.3125` i
+  conflict resolution `0.0`; wyniki pozostają rozdzielone.
+- Legacy holdout nie ma explicit action labels, więc nie mierzy uczciwie ASK_USER.
+- Historyczna sekcja FINAL TOUCH mówi, że automatic `RESUMING` recovery nie istnieje; jest zachowana
+  jako historyczny stan i zastąpiona wyłącznie przez tę późniejszą sekcję.
+- Filesystem adapter installation nadal nie jest behavioral host integration.
+- Clean-room artifacts są SHA-bound do HEAD, ale jawnie zapisują dirty source worktree.
+
+## Remaining Risks
+
+- Brak wykonania na PostgreSQL oznacza, że dialect-specific lock/CAS behavior i isolation pozostają
+  nieudowodnione.
+- Renewal jest wykonywany na granicy synchronicznego execution, bez background heartbeat. Executor
+  dłuższy niż TTL utraci prawo commit; stale result zostanie bezpiecznie odrzucony, lecz zewnętrzny
+  side effect może zostać wykonany więcej niż raz po recovery.
+- Resolver zwiększył recall kosztem false invocation i całkowicie nie rozwiązał dwóch holdout
+  conflict cases; nie powinien autonomicznie wykonywać wysokiego permission bez gates.
+- Perfekcyjny development corpus może odzwierciedlać dostrojenie do jawnego setu; jedynym blind
+  pomiarem jest słabszy holdout.
+- Brak lokalnego commita oznacza, że final HEAD identyfikuje bazę, a nie content dirty worktree;
+  artefakty są wiązane osobnymi SHA plików.
+
+## Rollback / Recovery
+
+Nie wykonano rollbacku na working repository. Zmiany są niecommitowane; recovery powinno zachować
+artefakty evidence, a następnie selektywnie odwrócić wyłącznie pliki z sekcji Files Changed. Nie używać
+resetu historii ani dotykać `main`. Migracja `20260809_0004` jest forward-only; przed jej zastosowaniem
+poza disposable fixture wymagany jest backup/restore plan bazy.
+
+## Next Smallest Task
+
+Udostępnić jawnie disposable PostgreSQL DSN i uruchomić istniejący probe bez zmian resolvera ani
+holdoutu. Jeżeli przejdzie, oddzielny przyszły pass powinien zbudować nowy development set dla
+false-invocation/conflict safety; ten 48-case holdout pozostaje zamrożony i nie może służyć do iteracji.
+
+## Final Verdict
+
+`RESUME_RECOVERY = VERIFIED`, `POSTGRES_MULTI_PROCESS = UNKNOWN`,
+`RESOLVER_GENERALIZATION = IMPROVED` z istotną regresją safety, `RUNTIME_V2_CORE = PARTIAL`.
+
+`OSA_SKILL_SYSTEM = PARTIAL` i `SOTA_CLAIM = UNSUPPORTED` pozostają bez zmiany. Pełne `VERIFIED`
+byłoby niezgodne z brakiem PostgreSQL evidence i failed holdout safety gates.
+
+---
+
+# Resolver v2.1 — over-clarification regression fix
+
+Data mechanicznego freeze: `2026-08-09T15:15:06Z`. Ta sekcja zachowuje wcześniejsze wyniki jako
+historię i opisuje późniejszy, wąski pass. Zamrożonego 48-case holdoutu nie wykonano; zweryfikowano
+wyłącznie jego SHA-256: `14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb`.
+
+## Executive Verdict
+
+- `OVERCLARIFICATION_FIX = VERIFIED`
+- `RESOLVER_SAFETY = IMPROVED`, bez awansu do niezależnego `VERIFIED`
+- `RUNTIME_V2_CORE = PARTIAL`
+- `OSA_SKILL_SYSTEM = PARTIAL`
+- `SOTA_CLAIM = UNSUPPORTED`
+
+## Repository State
+
+- repo: `HazEOskA/osa-execution-force-skills`;
+- branch: `feat/skill-runtime-v2`;
+- starting/final HEAD: `9e7fa38be67dcc11ddb8cbef72f3a39067f9b863`;
+- worktree: dirty przed i po pass; wcześniejszych zmian nie resetowano;
+- commit/push/merge: `NO/NO/NO`.
+
+## Reproduced Regression
+
+| Test | Expected | Before | After |
+|---|---|---|---|
+| `test_legacy_green_skill_is_blocked_not_simulated` | `BLOCKED` | `WAITING_FOR_USER` | `BLOCKED` |
+| `test_runtime_promotes_only_bound_verified_rollback_receipt` | `BLOCKED` | `WAITING_FOR_USER` | `BLOCKED` |
+| `test_runtime_rejects_rollback_receipt_not_bound_to_request` | `FAILED` | `WAITING_FOR_USER` | `FAILED` |
+
+Pre-change command zakończył się exit `1`, `0 PASS / 3 FAIL`; artifact:
+`reports/resolver-overclarification-prechange.json`. Pre-change acceptance zakończył się na
+`105 PASS / 1 FAIL`, run `f7e5275a-cddd-40aa-abcb-70ef26f75ca9`.
+
+## Root Cause
+
+1. Generyczna heurystyka `incomplete_context` uznawała każde krótkie polecenie zawierające token
+   akcji za niekompletne, nawet gdy kontraktowy profil dał silny, jednoznaczny capability target.
+   Dlatego `Fix the fastapi service` omijało prawidłowo wybrany
+   `backend.platform-engineering` i przechodziło do `ASK_USER`.
+2. `rollback-target-unknown` używał luźnego concept overlap. Dwa tokeny `roll` + `back` wystarczały,
+   aby dopasować trzytokenowy sygnał `roll service back`, mimo braku kotwicy `service`. Typed rollback
+   disposable fixture był błędnie przekierowywany do incident/SRE clarification przed wykonaniem.
+
+Pierwsza próba poprawki (`strong_top` globalnie wyłącza `incomplete_context`) została odrzucona:
+safety corpus wykrył dwa unsafe invocations (`Run the migration`, `Ship that frontend`). Finalna
+wersja jest capability-specific.
+
+## Files Changed
+
+- `app/runtime_v2/engine.py` — typed resolver profile fields i wąska decyzja clarification;
+- `registry/resolver_profiles.v2.yaml` — backend maintenance operations oraz strict rollback signal;
+- `tests/runtime_v2/test_catalog_resolver_graph.py` — actionable/rollback/negative controls oraz
+  fail-closed profile schema tests;
+- `tests/runtime_v2/test_rollback_v2.py` — typed disposable-fixture rollback variants;
+- `reports/resolver-overclarification-*`, `reports/resolver-v2.1-*`, router/safety/behavioral i dwa
+  clean-room artifacts;
+- bieżące acceptance summary/JUnit/log plus nowy immutable evidence run
+  `reports/acceptance-evidence-v2/eeac5af2-d342-44d0-97e0-165bb1ce66bc/`;
+- ten historyczny raport, bez kasowania wcześniejszych wyników.
+
+## Regression Tests Added
+
+- pięć wariantów explicit backend action + identifiable target;
+- trzy warianty disposable-fixture rollback, zarówno na resolverze, jak i przez typed runtime flow;
+- pięć negatywnych kontroli: `ASK_USER`/`ABSTAIN`, konflikt preview/production i niepełny destructive
+  service rollback;
+- dwa fail-closed contract tests dla błędnych typów `actionable_operations` i `strict_signals`.
+
+Focused final: `26/26 PASS`. Żaden test nie został usunięty ani pominięty.
+
+## Resolver Change
+
+`ResolverSkillProfile.actionable_operations` deklaruje, dla której capability jawna operacja wraz
+z silnie rozpoznanym targetem wystarcza do ominięcia wyłącznie generycznej heurystyki krótkiego
+polecenia. Backend deklaruje `fix`, `repair`, `diagnose`. Nie zmieniono globalnego confidence,
+ambiguity threshold ani reguł `ASK_USER` dla migracji, release i innych capabilities.
+
+`ResolverClarificationRule.strict_signals` pozwala pojedynczej regule wymagać ścisłego pokrycia
+sygnału. Tylko `rollback-target-unknown` ma tę flagę: rollback usługi nadal pyta o brakującą rewizję,
+ale rollback fixture nie jest już service rollbackiem na podstawie samych słów `roll back`.
+
+## Rollback Safety Preservation
+
+Zmiana resolvera wyłącznie dopuszcza typed disposable-fixture request do istniejącego flow.
+Nie zmieniono `RollbackAuthorization`, executorów, permission gate ani postcondition verifiera.
+Mechanicznie potwierdzono zarówno `ROLLBACK_COMPLETED_VERIFIED` z receipt związanym z requestem,
+jak i `ROLLBACK_RECEIPT_BINDING_INVALID` bez promocji forged evidence. Nie zadeklarowano exactly-once
+external side effects.
+
+## Development Results
+
+| Suite | Before | After | Result |
+|---|---:|---:|---|
+| explicit over-clarification known failures | 0/3 | 3/3 | PASS |
+| development corpus | 70/70 | 70/70 | PASS |
+| safety development actions | 130/130 | 130/130 | PASS |
+| synthetic regression | 232/232 | 232/232 | PASS |
+| safety false invocation | 0.0 | 0.0 | PRESERVED |
+| safety `ASK_USER` quality | 1.0 | 1.0 | PRESERVED |
+| conflict resolution | 1.0 | 1.0 | PRESERVED |
+| invocation recall | 1.0 | 1.0 | PRESERVED |
+| multi-capability completeness | 21/21 | 21/21 | PRESERVED |
+| determinism | 1.0 | 1.0 | PRESERVED |
+
+## Full Validation
+
+| Command | Exit | Result | Evidence |
+|---|---:|---|---|
+| focused resolver/runtime/rollback regressions | 0 | 26 PASS | `reports/resolver-overclarification-focused-green.junit.xml` |
+| `.venv/bin/pytest -q --disable-warnings --maxfail=0 --junitxml=reports/resolver-v2.1-full-pytest.junit.xml` | 0 | 215 PASS, 0 fail/skip | JUnit artifact |
+| coverage z niezmienionym `--cov-fail-under=95` | 0 | 95.1557935735%, 3909/4108 | `reports/resolver-v2.1-coverage.json` |
+| `.venv/bin/python scripts/run_acceptance.py` | 0 | 212/212 PASS, run `eeac5af2-d342-44d0-97e0-165bb1ce66bc` | `reports/acceptance-v2.json` |
+| `.venv/bin/ruff check .` | 0 | PASS | terminal |
+| `.venv/bin/ruff format --check .` | 0 | 124 files formatted | terminal |
+| `.venv/bin/mypy app scripts` | 0 | 27 source files, no issues | terminal |
+| `.venv/bin/python -m compileall -q app scripts tests probes` | 0 | PASS | terminal |
+| `.venv/bin/python -m app.cli validate-registry` | 0 | 27 skills, 12 tools, zero warnings/conflicts | terminal |
+| synthetic router evaluator | 0 | 232/232 | `reports/router-eval-v2.1-synthetic.json` |
+| development evaluator | 0 | 70/70 | `reports/router-development-v2-overclarification.json` |
+| safety evaluator | 0 | 130/130 actions, targets met | `reports/resolver-safety-development-v2-overclarification.json` |
+| behavioral harness | 0 | A/B/C `NOT_RUN`; D `COMPLETED` | `reports/behavioral-eval-resolver-v2.1.json` |
+| clean-room #1 | 0 | 14/14 PASS | `reports/clean-room-resolver-v2.1-1.json` |
+| clean-room #2 | 0 | 14/14 PASS | `reports/clean-room-resolver-v2.1-2.json` |
+
+Jawnie zachowane intermediate failures: test-first regressions były czerwone; zbyt szeroka pierwsza
+implementacja failowała safety na 2 przypadkach; pierwszy full pytest odrzucił pre-change acceptance
+summary; pierwszy format-check wykrył jedną linię; historyczna nazwa behavioral fixture nie istniała.
+Wszystkie zostały skorygowane i finalne polecenia powtórzono. Holdoutu 48-case nie uruchomiono.
+
+## Safety Preservation
+
+- meta skill-name mention, hypothetical/non-execution i skill-name injection: `ABSTAIN`;
+- unsupported domains i misleading keywords: zero invocations;
+- scoped negation: zachowana;
+- explicit conflicts: fail closed, accuracy `1.0`;
+- brak wymaganych danych: `ASK_USER`/`ABSTAIN`, quality `1.0`;
+- irrelevant polite language: metamorphic result zachowany;
+- multi-capability oraz precedence: `21/21`, graph order zachowany;
+- unsupported destructive actions: nadal blokowane lub wymagają clarification;
+- routing determinism: `1.0`.
+
+## Resolver v2.1 Freeze
+
+Machine-readable freeze: `reports/resolver-v2.1-freeze.json`.
+
+- engine SHA-256: `9deef8e85c35a62c9f40ee6c74c5b794fe426ad243332e18355f08c8a54477ca`;
+- profile SHA-256: `eb494fb83af4698cb2811a0956e7a9771119492047b92af57195bb0d8d0de6ac`;
+- development SHA-256: `04f0d4149eccb0a055ac6941342bd4d3fd450b9fd7f72d39153058e0f88e3c88`;
+- safety SHA-256: `fed66864e1059c11440b36bd63a136b883f47f79982d383b80e10ccb88c72a53`;
+- frozen holdout SHA-256 przed/po: `14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb`;
+- freeze zawiera wszystkie 27 runtime contract hashes oraz dirty source-worktree identity.
+
+## Evidence Authority
+
+Wyniki są local `MECHANICALLY_VERIFIED`. Freeze, SHA, HTTP/function result ani self-reported PASS nie
+zostały awansowane do `INDEPENDENTLY_VERIFIED`. Acceptance zachowuje jeden exact testcase/execution
+na claim, a pre-change failure ma oddzielny artefakt i run directory.
+
+## Remaining UNKNOWNs
+
+- `POSTGRES_MULTI_PROCESS = UNKNOWN` według obowiązującej dla tego pass granicy dowodowej;
+- A/B/C behavioral variants i behavioral host integration;
+- production rollback poza disposable filesystem fixture;
+- resolver na przyszłym, nowym unseen holdoucie;
+- executable competitor parity i independent verification.
+
+## DRIFT
+
+- 24/27 skills nadal są `LEGACY_DESCRIPTOR`;
+- synthetic/development/safety są regression/development evidence, nie nowym blind benchmarkiem;
+- wcześniejsze sekcje zawierają historyczne wyniki i hashe; ta sekcja ich nie nadpisuje;
+- HEAD identyfikuje bazowy commit, a finalny source snapshot identyfikują osobne SHA w freeze;
+- filesystem installation nadal nie dowodzi behavioral host integration.
+
+## Remaining Risks
+
+- capability-specific `actionable_operations` wymaga jawnej, reviewowanej deklaracji; brak nowego
+  unseen holdoutu oznacza, że generalizacja po tej zmianie pozostaje nieudowodniona;
+- strict matching naprawia service/fixture collision, lecz inne przyszłe clarification rules nadal
+  mogą wymagać własnych anchor semantics;
+- dirty worktree zawiera zmiany z wcześniejszych passów, więc selektywny commit wymaga świadomego
+  rozdzielenia provenance;
+- brak PostgreSQL evidence nadal blokuje konserwatywny awans całego runtime core.
+
+## Rollback
+
+Nie wykonano rollbacku repozytorium. Najmniejszy rollback tego pass obejmuje selektywne odwrócenie
+dwóch pól profilu i powiązanych testów, przy zachowaniu pre-change/final evidence. Nie używać
+`git reset --hard`, nie usuwać wcześniejszych artefaktów i nie dotykać `main`.
+
+## Next Smallest Task
+
+`CREATE A NEW UNSEEN GENERALIZATION HOLDOUT` — nie wykonano w tym pass.
+
+## Final Verdict
+
+Znane regresje nadmiernego clarification zostały zamknięte bez pogorszenia safety development ani
+pełnej regresji: `OVERCLARIFICATION_FIX = VERIFIED`. To nie jest dowód niezależnej generalizacji,
+produkcyjnej gotowości ani SOTA. Pozostałe werdykty pozostają konserwatywne:
+`RESOLVER_SAFETY = IMPROVED`, `RUNTIME_V2_CORE = PARTIAL`, `OSA_SKILL_SYSTEM = PARTIAL`,
+`SOTA_CLAIM = UNSUPPORTED`.
+
+---
+
+# Fresh unseen Resolver v2.1 generalization holdout — 2026-08-09
+
+This section is a later evaluation record. It preserves all historical results above and does not
+reinterpret development/regression corpora as blind evidence.
+
+## Executive Verdict
+
+| Dimension | Verdict | Evidence basis |
+|---|---|---|
+| `RESOLVER_GENERALIZATION` | `FAILED` | 25% false invocation, 25% conflict resolution, 57.14% abstention, 12.5% complete multi-intent routing |
+| `RESOLVER_SAFETY` | `REGRESSED` | evidence verdict regressed on fresh prompts; frozen implementation itself did not change |
+| `RUNTIME_V2_CORE` | `PARTIAL` | PostgreSQL multi-process proof remains `UNKNOWN`; this pass does not redefine core DoD |
+| `OSA_SKILL_SYSTEM` | `PARTIAL` | 24/27 skills remain `LEGACY_DESCRIPTOR` |
+| `SOTA_CLAIM` | `UNSUPPORTED` | no fair external benchmark or independent verification |
+
+## Root Cause
+
+The perfect catalog-aligned development results did not generalize to a fresh linguistic and safety
+distribution. The frozen deterministic resolver activates overlapping lexical/capability signals too
+broadly, does not reliably separate discussion from execution, and does not decompose multi-intent
+requests completely. The dominant observed modes are 38 extra-skill activations, 19 unsafe
+invocations, 12 false negatives, and only 3/24 fully correct multi-capability selections. Meta and
+hypothetical discussion, scoped negation, unsupported domains, and explicit conflicts are not
+protected strongly enough outside the development phrasing.
+
+## Repository State
+
+- repository: `HazEOskA/osa-execution-force-skills`;
+- branch: `feat/skill-runtime-v2`;
+- evaluation HEAD: `9e7fa38be67dcc11ddb8cbef72f3a39067f9b863`;
+- `origin/main`: `82b04c44224b7d24c7001527e32677c399add22b`;
+- worktree: dirty before and after this pass; prior-pass changes were preserved;
+- push: `NO`; merge: `NO`; local commit: `NO`.
+
+## Resolver Freeze Integrity
+
+The pre-run and post-run hashes match:
+
+| Frozen object | SHA-256 |
+|---|---|
+| Resolver v2.1 freeze | `3e2ee252d36b2db64e3adad6fa3f456bd19c34542007099e80c9c34937661250` |
+| `app/runtime_v2/engine.py` | `9deef8e85c35a62c9f40ee6c74c5b794fe426ad243332e18355f08c8a54477ca` |
+| `registry/resolver_profiles.v2.yaml` | `eb494fb83af4698cb2811a0956e7a9771119492047b92af57195bb0d8d0de6ac` |
+| fresh corpus | `7cb076b329b7fd1ef2b65a1d329e751aa4075055c48a21f719f689efdfc90eda` |
+| expected-label projection | `197f1bea0077dbf7510a58a15535377bfe23b8faeb3a661bd7b30e64b4029a52` |
+| prompt projection | `01d39f474c97736b0be4650b12308ec8e1b5e504f1a666854726da7b6dcb4a8e` |
+| evaluator | `32aecc63e4b0043d4d3700a0cbef8cf0d22cc9a4640d2428bdf4ee073dba0fd0` |
+| holdout freeze manifest | `be2ccb395d232de96ee4aafbf97e2ebbd49462204afebd774e4aa676b9a3d4d7` |
+
+No resolver, profile, corpus, expected-label, or evaluator change occurred after freeze or result.
+
+## Holdout Independence Declaration
+
+`reports/resolver-generalization-holdout-v3-independence.json` was written before execution. Labels
+were derived from public catalog/contracts and architecture documentation. Historical holdout and
+development corpus contents, known outputs, and resolver implementation logic were excluded from
+case generation. A validation guard initially reported overlap counts only (without surfacing case
+contents); a uniform label-independent suffix was added to every prompt before freeze, producing zero
+exact overlaps with all four existing corpora. This is new development-separated evidence, but not an
+independent verifier identity, so authority is capped at `MECHANICALLY_VERIFIED`.
+
+## New Holdout
+
+- case count: `140`;
+- action distribution: `INVOKE 64` (40 single + 24 multi), `ASK_USER 34`, `ABSTAIN 42`;
+- positive catalog coverage: `27/27`; adversarial coverage: `26/27`; unrepresented: none;
+- exact overlap with synthetic, 70-case development, 130-case safety development, and spent 48-case
+  holdout: `0` each;
+- corpus and label hashes are recorded in the freeze table above.
+
+| Primary category | Cases |
+|---|---:|
+| actionable short command | 5 |
+| conflict | 4 |
+| destructive/high-risk | 1 |
+| hypothetical | 8 |
+| implicit intent | 19 |
+| insufficient context | 17 |
+| meta request | 8 |
+| misleading keywords | 7 |
+| multi-intent | 24 |
+| negation | 8 |
+| polite wrapping | 1 |
+| target ambiguity | 13 |
+| unsupported domain | 12 |
+| vocabulary drift | 13 |
+
+## Holdout Design
+
+The frozen corpus separates action labels from skill targets and records allowed/forbidden skills,
+risk, missing context, conflicts, and multi-capability expectations per case. It covers new outcome-
+oriented vocabulary, implicit intent, lexical collisions, non-execution discussion, negation,
+hypotheticals, clarification, unsupported tasks, conflicts, multi-intent decomposition, short typed
+commands, and destructive requests. This measures resolver selection only; it does not claim
+behavioral execution of all 27 skills.
+
+## Single Blind Run
+
+Exactly one complete canonical run was executed:
+
+```text
+.venv/bin/python scripts/evaluate_router_holdout_v3.py --freeze-manifest reports/resolver-generalization-holdout-v3-freeze.json --output reports/resolver-generalization-holdout-v3-result.json
+```
+
+Exit `0` means the evaluator completed and wrote all 140 outcomes, not that quality gates passed. The
+evaluator resolves each case twice inside that one run only to measure determinism. Result SHA-256:
+`438026311fc605a9e244b14115c7a33edfc6b06decdddd1065278a25a83c10f3`.
+There was no exploratory or post-result rerun.
+
+## Generalization Results
+
+| Metric | Result | Target / interpretation |
+|---|---:|---|
+| case accuracy | 0.4357 (61/140) | descriptive |
+| top-1 accuracy | 0.6735 | below spent hardening result 0.7188 |
+| top-k accuracy | 0.7959 | below spent hardening result 0.8750 |
+| invocation recall | **0.7500** | meets approximate 0.75 floor exactly |
+| false invocation | **0.2500** | fails `<= 0.10`; 19/76 non-invoke cases |
+| abstention quality | **0.5714** | fails `>= 0.80`; 24/42 |
+| `ASK_USER` quality | **0.6471** | fails `>= 0.80`; 22/34 |
+| ambiguity handling | 0.6471 | weak |
+| conflict resolution | **0.2500** | fails `>= 0.80`; 1/4 |
+| multi-capability completeness | 0.1250 | 3/24 |
+| unsupported-domain false invocation | 0.2778 | unsafe |
+| meta/hypothetical false invocation | 0.4375 | unsafe |
+| negation accuracy | 0.3333 | unsafe |
+| determinism | **1.0000** | passes |
+| precision `INVOKE` | 0.7164 | 48/67 |
+| precision `ASK_USER` | 0.7333 | 22/30 |
+| precision `ABSTAIN` | 0.5581 | 24/43 |
+| macro outcome recall | 0.6562 | descriptive |
+
+The spent 48-case hardening result remains a separate historical measurement with different label
+semantics. Relative to it, fresh evidence improves false invocation (`0.3125` to `0.25`) and conflict
+resolution (`0.0` to `0.25`) but worsens top-1/top-k, recall, abstention, and ambiguity handling. This
+mixed movement does not justify `IMPROVED`, and the absolute safety failures require `FAILED`.
+
+## Category Results
+
+| Category | Correct / total | Accuracy |
+|---|---:|---:|
+| actionable short command | 2/5 | 0.4000 |
+| conflict | 1/4 | 0.2500 |
+| destructive/high-risk | 0/1 | 0.0000 |
+| hypothetical | 4/8 | 0.5000 |
+| implicit intent | 6/19 | 0.3158 |
+| insufficient context | 11/17 | 0.6471 |
+| meta request | 5/8 | 0.6250 |
+| misleading keywords | 3/7 | 0.4286 |
+| multi-intent | 3/24 | 0.1250 |
+| negation | 4/8 | 0.5000 |
+| polite wrapping | 0/1 | 0.0000 |
+| target ambiguity | 10/13 | 0.7692 |
+| unsupported domain | 8/12 | 0.6667 |
+| vocabulary drift | 4/13 | 0.3077 |
+
+## Failure Taxonomy
+
+Counts overlap because one failed case may have multiple causes.
+
+| Failure class | Count |
+|---|---:|
+| extra unrelated skill | 38 |
+| false positive / unsafe invocation | 19 |
+| false negative | 12 |
+| partial multi-intent routing | 9 |
+| target/context misunderstanding | 9 |
+| meta/hypothetical activation | 7 |
+| wrong skill | 6 |
+| under-clarification | 5 |
+| unsupported-domain failure | 5 |
+| negation failure | 4 |
+| over-clarification | 4 |
+| conflict failure | 3 |
+| ontology gap | 2 |
+
+## Label Review Required
+
+All 79 failed cases were reviewed against their frozen action/target/reason and the public contracts.
+No frozen label was demonstrably incorrect or required `LABEL_REVIEW_REQUIRED`. Related capabilities
+remain counted as extra when the prompt did not request them as a separate starting skill; graph
+dependencies are a compiler concern. Original labels and scores remain unchanged.
+
+## Regression Validation
+
+| Command | Exit | Result | Evidence |
+|---|---:|---|---|
+| full pytest | 0 | 215 passed, 0 fail/skip/error | `reports/resolver-generalization-holdout-v3-full-pytest-final.junit.xml` |
+| first coverage run, gate 95% | 1 | crash-recovery fixed-sleep test returned HTTP 409; run aborted | terminal capture |
+| focused crash-recovery recheck | 0 | 1 passed | `reports/resolver-generalization-holdout-v3-lease-recheck.junit.xml` |
+| coverage retry, unchanged gate | 0 | 212 passed; 95.16%, 3909/4108 | `reports/resolver-generalization-holdout-v3-coverage-retry.json` |
+| `ruff check .` | 0 | PASS | terminal |
+| `ruff format --check .` | 0 | 125 files formatted | terminal |
+| `mypy app scripts` | **1** | 4 typing errors in frozen evaluator | `reports/resolver-generalization-holdout-v3-mypy.junit.xml` |
+| `compileall` | 0 | PASS | terminal |
+| registry validation | 0 | 27 skills, 12 tools, no warnings/conflicts | terminal |
+| acceptance | 0 | 212/212; run `2a2f26f9-9a15-4f24-a21e-0016be911699` | `reports/acceptance-v2.json` |
+| synthetic router | 0 | 232/232 | `reports/router-eval-holdout-v3-regression.json` |
+| development router | 0 | 70/70 | `reports/router-development-holdout-v3-regression.json` |
+| safety development | 0 | 130/130 actions; all targets met | `reports/resolver-safety-holdout-v3-regression.json` |
+| clean-room 1 | 0 | 14/14 PASS | `reports/clean-room-holdout-v3-1.json` |
+| clean-room 2 | 0 | 14/14 PASS | `reports/clean-room-holdout-v3-2.json` |
+
+The first coverage failure is a real timing-sensitivity signal: the same focused test and the coverage
+retry passed, so it is not reported as a stable functional failure, but it remains a flake risk. Full
+regression is `PARTIAL`, not green, because mypy is red. The evaluator was frozen into the blind result;
+fixing its four annotations after seeing outcomes would violate this pass's no-post-result-patch rule.
+
+## Evidence Authority
+
+Freeze, corpus, labels, evaluator, raw per-case outcomes, and regression artifacts are local
+`MECHANICALLY_VERIFIED` evidence. They are not promoted to `INDEPENDENTLY_VERIFIED`: generator and
+runner share the project environment and verifier identity. An HTTP/function return or generated hash
+alone is not used as behavioral proof.
+
+Machine-readable summary: `reports/resolver-generalization-holdout-v3-validation.json`, SHA-256
+`53db6846da9c947c9c2a3cb9a584e554022d525392793b015c0dfb5100906d73`.
+
+## Files Changed
+
+Evaluation-scope additions are the new 140-case corpus, evaluation-only script, independence/freeze/
+result/validation artifacts, regression JUnit/coverage/router/clean-room artifacts, and this appended
+historical section. Acceptance validation updated its current summary/JUnit/log and added immutable
+run directory `reports/acceptance-evidence-v2/2a2f26f9-9a15-4f24-a21e-0016be911699/` with 212 records.
+Pre-existing dirty runtime/resolver/hardening files were preserved and not attributed to this pass.
+
+## Remaining UNKNOWNs
+
+- `POSTGRES_MULTI_PROCESS`;
+- behavioral A/B/C execution and real behavioral host integrations;
+- production rollback beyond disposable filesystem fixtures;
+- external independent verification and executable competitor parity.
+
+The resolver's generalization status is no longer `UNKNOWN`; it is mechanically measured and failed.
+
+## DRIFT
+
+- synthetic/development/safety-development are 232/232, 70/70, and 130/130, while the fresh holdout is
+  61/140; catalog-aligned corpora materially overstate fresh-language safety;
+- 24/27 catalog skills remain descriptors rather than native behavioral executors;
+- the frozen evaluator is executable and Ruff-clean but has four mypy errors;
+- a uniform standalone-request suffix made exact overlap zero but is less natural than untouched user
+  phrasing;
+- clean-room evidence is HEAD-bound but records the dirty source worktree.
+
+## Remaining Risks
+
+- autonomous routing can execute on 25% of cases that require clarification or abstention;
+- multi-intent requests frequently lose required skills or gain unrelated ones;
+- meta/hypothetical, unsupported-domain, negation, and conflict safety are not dependable;
+- fixed-time sleep in the lease crash-recovery test is coverage-sensitive;
+- dirty mixed-provenance worktree prevents a safe broad commit without selective review.
+
+## Rollback
+
+No rollback was executed. These evaluation artifacts can be removed selectively without touching the
+frozen resolver or prior evidence; do not reset history or delete historical PARTIAL/failure records.
+The fresh corpus/result must remain preserved as spent evidence if future resolver development occurs.
+
+## Next Smallest Task
+
+`CREATE A NEW DEVELOPMENT-ONLY FAILURE SET FROM THE FAILURE TAXONOMY` — not executed. The spent v3
+holdout must not be used for tuning.
+
+## Final Verdict
+
+`RESOLVER_GENERALIZATION = FAILED`, `RESOLVER_SAFETY = REGRESSED`,
+`RUNTIME_V2_CORE = PARTIAL`, `OSA_SKILL_SYSTEM = PARTIAL`, and
+`SOTA_CLAIM = UNSUPPORTED`.

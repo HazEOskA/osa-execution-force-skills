@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-23D07A72D69DBC9A",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_resume_v2::test_process_crash_after_lease_is_recovered_by_new_process_and_stale_commit_loses' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "2a2f26f9-9a15-4f24-a21e-0016be911699",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_resume_v2::test_process_crash_after_lease_is_recovered_by_new_process_and_stale_commit_loses",
+    "duration_seconds": 3.677
+  },
+  "artifact": "reports/acceptance-evidence-v2/2a2f26f9-9a15-4f24-a21e-0016be911699/0107-23d07a72d69dbc9a.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "80a3ebc301cc799335801f3a1319de088678ddbf37c0b160a0686fe09e2e022f",
+  "commit_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

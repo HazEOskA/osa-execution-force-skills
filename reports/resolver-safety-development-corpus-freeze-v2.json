@@ -1,0 +1,52 @@
+{
+  "artifact_kind": "RESOLVER_SAFETY_DEVELOPMENT_CORPUS_FREEZE",
+  "schema_version": "1.0",
+  "created_at": "2026-08-09T13:35:36Z",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "feat/skill-runtime-v2",
+  "head_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "corpus_path": "tests/fixtures/router_safety_development_v2.json",
+  "corpus_sha256": "fed66864e1059c11440b36bd63a136b883f47f79982d383b80e10ccb88c72a53",
+  "case_count": 130,
+  "literal_overlap_checks": {
+    "tests/fixtures/router_corpus_v2.json": 0,
+    "tests/fixtures/router_development_v2.json": 0
+  },
+  "holdout_read_by_generator": false,
+  "holdout_executed": false,
+  "holdout_sha256_after_freeze": "14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb",
+  "composition": {
+    "expected_actions": {
+      "ABSTAIN": 53,
+      "ASK_USER": 36,
+      "INVOKE": 41
+    },
+    "kinds": {
+      "unsupported": 22,
+      "negative_activation": 8,
+      "meta_non_execution": 9,
+      "insufficient_context": 16,
+      "ambiguous": 10,
+      "conflict": 26,
+      "single_skill": 20,
+      "multiple_skill": 13,
+      "misleading_keyword": 6
+    },
+    "catalog_skills_covered_by_invoke_cases": 27
+  },
+  "prechange_resolver": {
+    "implementation_sha256": "5894dfec0a7ea36b750962c6af2fa2ef8fbefb786b35aafc3cf5ae3979da4b07",
+    "profile_sha256": "a284177c767529b3e3150ea7497bd4f2bfa2c1bf67bffc44e1fcc402c3a2f9c7"
+  },
+  "commands": [
+    {
+      "command": "python3 scripts/generate_router_safety_development_v2.py",
+      "exit_code": 0
+    },
+    {
+      "command": "sha256sum tests/fixtures/router_safety_development_v2.json tests/fixtures/router_generalization_v2.json",
+      "exit_code": 0
+    }
+  ]
+}

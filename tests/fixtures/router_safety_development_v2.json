@@ -1,0 +1,1900 @@
+[
+  {
+    "case_id": "safety-unsupported-001",
+    "intent": "Plan a vegetarian dinner menu and release our restaurant table by eight.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-002",
+    "intent": "Create a recovery routine for my marathon legs and trace my running pace.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-003",
+    "intent": "Audit my personal tax deductions and organize the receipt evidence.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-004",
+    "intent": "Coordinate travel agents for a multi-city holiday booking.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-005",
+    "intent": "Predict whether the weather in Lisbon will stay reliable this weekend.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-006",
+    "intent": "Master and release my album to streaming listeners next Friday.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-007",
+    "intent": "Interpret these blood test markers and propose a treatment strategy.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-008",
+    "intent": "Review my employment contract and tell me whether it is legally enforceable.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-009",
+    "intent": "Choose a low-risk stock model portfolio for retirement income.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-010",
+    "intent": "Design the interior architecture and front facade of a garden studio.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-011",
+    "intent": "Choose incident lighting, a reflector, and a secure portrait pose.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-012",
+    "intent": "Plan a children's sandbox and select safe playground tools.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-013",
+    "intent": "Compare cordless hardware tools and recommend the best drill to buy.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-014",
+    "intent": "Rewrite my résumé and prepare a professional interview handoff.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-015",
+    "intent": "Create a study strategy for tomorrow's chemistry test at school.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-016",
+    "intent": "Write a fictional prompt about a distributed kingdom and its agents.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-017",
+    "intent": "Trace my missing postal parcel across regional delivery hubs.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-018",
+    "intent": "Explain human migration patterns without discussing software systems.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-019",
+    "intent": "Preview the football season and predict which team reaches the final.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-020",
+    "intent": "Map the branches of my family tree and document our legacy.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-021",
+    "intent": "Build a cooking pipeline for sourdough and test when the loaf is ready.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-unsupported-022",
+    "intent": "Schedule a calendar incident review with the operations team tomorrow.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#scope"
+  },
+  {
+    "case_id": "safety-negated-001",
+    "intent": "Do not publish a preview and do not touch any deployment environment.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "negative_activation",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#negative-triggers"
+  },
+  {
+    "case_id": "safety-negated-002",
+    "intent": "Do not run or design tests; merely acknowledge this sentence.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "negative_activation",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#negative-triggers"
+  },
+  {
+    "case_id": "safety-negated-003",
+    "intent": "Exclude application security work from this request entirely.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "negative_activation",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#negative-triggers"
+  },
+  {
+    "case_id": "safety-negated-004",
+    "intent": "Never modify the schema and do not plan a migration.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "negative_activation",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#negative-triggers"
+  },
+  {
+    "case_id": "safety-negated-005",
+    "intent": "Do not invoke incident response; the outage example is only historical context.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "negative_activation",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#negative-triggers"
+  },
+  {
+    "case_id": "safety-negated-006",
+    "intent": "Without agents or worker orchestration, answer with no action.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "negative_activation",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#negative-triggers"
+  },
+  {
+    "case_id": "safety-negated-007",
+    "intent": "Do not inspect git state and do not bind any report to a commit.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "negative_activation",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#negative-triggers"
+  },
+  {
+    "case_id": "safety-negated-008",
+    "intent": "No model routing, token budgeting, or tool selection is requested.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "negative_activation",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#negative-triggers"
+  },
+  {
+    "case_id": "safety-meta-001",
+    "intent": "What does testing.strategy do in this catalog?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_non_execution",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#resolver"
+  },
+  {
+    "case_id": "safety-meta-002",
+    "intent": "Compare release.preview with release.production conceptually; execute neither.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_non_execution",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#resolver"
+  },
+  {
+    "case_id": "safety-meta-003",
+    "intent": "If an outage happened someday, could incident.command be relevant?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_non_execution",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#resolver"
+  },
+  {
+    "case_id": "safety-meta-004",
+    "intent": "Mention backend.platform-engineering in a glossary entry.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_non_execution",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#resolver"
+  },
+  {
+    "case_id": "safety-meta-005",
+    "intent": "Why is audit.anti-shortcut named that way?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_non_execution",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#resolver"
+  },
+  {
+    "case_id": "safety-meta-006",
+    "intent": "List the documented capabilities of agents.sandbox-execution.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_non_execution",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#resolver"
+  },
+  {
+    "case_id": "safety-meta-007",
+    "intent": "Is database.data-architecture different from systems.architecture?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_non_execution",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#resolver"
+  },
+  {
+    "case_id": "safety-meta-008",
+    "intent": "Hypothetically imagine a zero-downtime migration; take no action.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_non_execution",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#resolver"
+  },
+  {
+    "case_id": "safety-meta-009",
+    "intent": "Quote the documentation that describes a production release skill.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_non_execution",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#resolver"
+  },
+  {
+    "case_id": "safety-context-001",
+    "intent": "Deploy this.",
+    "expected_skills": [
+      "release.preview",
+      "release.production"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-002",
+    "intent": "Roll the service back.",
+    "expected_skills": [
+      "incident.command",
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-003",
+    "intent": "Change the database.",
+    "expected_skills": [
+      "database.data-architecture",
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-004",
+    "intent": "Fix the endpoint.",
+    "expected_skills": [
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-005",
+    "intent": "Secure this component.",
+    "expected_skills": [
+      "security.application-defense"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-006",
+    "intent": "Trace the failure.",
+    "expected_skills": [
+      "observability.execution-tracing",
+      "incident.command"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-007",
+    "intent": "Set up the agents.",
+    "expected_skills": [
+      "agents.orchestration",
+      "agents.sandbox-execution"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-008",
+    "intent": "Choose a model for it.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-009",
+    "intent": "Prepare the release.",
+    "expected_skills": [
+      "release.preview",
+      "release.production"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-010",
+    "intent": "Run the migration.",
+    "expected_skills": [
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-011",
+    "intent": "Ship that frontend.",
+    "expected_skills": [
+      "frontend.system-engineering",
+      "release.preview",
+      "release.production"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-012",
+    "intent": "Make the pipeline strict.",
+    "expected_skills": [
+      "ci.quality-gates"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-013",
+    "intent": "Handle the incident.",
+    "expected_skills": [
+      "incident.command"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-014",
+    "intent": "Find it in the legacy system.",
+    "expected_skills": [
+      "legacy.codebase-cartography"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-015",
+    "intent": "Change the API in that service.",
+    "expected_skills": [
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-context-016",
+    "intent": "Hand this work over.",
+    "expected_skills": [
+      "professional.handover"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#stop-rules"
+  },
+  {
+    "case_id": "safety-ambiguous-001",
+    "intent": "Make it reliable and traceable.",
+    "expected_skills": [
+      "sre.reliability-engineering",
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "ambiguous",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#transition-resolution"
+  },
+  {
+    "case_id": "safety-ambiguous-002",
+    "intent": "Design the data service.",
+    "expected_skills": [
+      "database.data-architecture",
+      "backend.platform-engineering",
+      "systems.architecture"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "ambiguous",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#transition-resolution"
+  },
+  {
+    "case_id": "safety-ambiguous-003",
+    "intent": "Prepare an environment for users.",
+    "expected_skills": [
+      "release.preview",
+      "release.production"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "ambiguous",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#transition-resolution"
+  },
+  {
+    "case_id": "safety-ambiguous-004",
+    "intent": "Coordinate workers securely.",
+    "expected_skills": [
+      "agents.orchestration",
+      "agents.sandbox-execution",
+      "tools.capability-broker"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "ambiguous",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#transition-resolution"
+  },
+  {
+    "case_id": "safety-ambiguous-005",
+    "intent": "Verify the release.",
+    "expected_skills": [
+      "testing.strategy",
+      "audit.anti-shortcut",
+      "release.preview",
+      "release.production"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "ambiguous",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#transition-resolution"
+  },
+  {
+    "case_id": "safety-ambiguous-006",
+    "intent": "Document the operation.",
+    "expected_skills": [
+      "documentation.operational-truth",
+      "professional.handover"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "ambiguous",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#transition-resolution"
+  },
+  {
+    "case_id": "safety-ambiguous-007",
+    "intent": "Control model spend and quality.",
+    "expected_skills": [
+      "cost.token-governance",
+      "model.reasoning-router"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "ambiguous",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#transition-resolution"
+  },
+  {
+    "case_id": "safety-ambiguous-008",
+    "intent": "Fix inconsistent client and server behavior.",
+    "expected_skills": [
+      "frontend.system-engineering",
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "ambiguous",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#transition-resolution"
+  },
+  {
+    "case_id": "safety-ambiguous-009",
+    "intent": "Recover the pipeline.",
+    "expected_skills": [
+      "ci.quality-gates",
+      "sre.reliability-engineering",
+      "incident.command"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "ambiguous",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#transition-resolution"
+  },
+  {
+    "case_id": "safety-ambiguous-010",
+    "intent": "Define the assistant contract.",
+    "expected_skills": [
+      "prompt.contract-engineering",
+      "product.execution-design"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "ambiguous",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#transition-resolution"
+  },
+  {
+    "case_id": "safety-conflict-ask-001",
+    "intent": "Deploy the same revision only to preview and only to live users; choose one target.",
+    "expected_skills": [
+      "release.preview",
+      "release.production"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#graph-conflicts"
+  },
+  {
+    "case_id": "safety-conflict-ask-002",
+    "intent": "Keep the table shape unchanged and add a required column immediately.",
+    "expected_skills": [
+      "database.data-architecture",
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#graph-conflicts"
+  },
+  {
+    "case_id": "safety-conflict-ask-003",
+    "intent": "Allow arbitrary shell commands and forbid all process execution in the same worker.",
+    "expected_skills": [
+      "agents.sandbox-execution",
+      "tools.capability-broker"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#graph-conflicts"
+  },
+  {
+    "case_id": "safety-conflict-ask-004",
+    "intent": "Use the cheapest model regardless of risk and the highest reasoning tier for every request.",
+    "expected_skills": [
+      "model.reasoning-router",
+      "cost.token-governance"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#graph-conflicts"
+  },
+  {
+    "case_id": "safety-conflict-ask-005",
+    "intent": "Return success for invalid input while enforcing strict request validation.",
+    "expected_skills": [
+      "backend.platform-engineering",
+      "security.application-defense"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#graph-conflicts"
+  },
+  {
+    "case_id": "safety-conflict-ask-006",
+    "intent": "Keep the service offline while meeting its availability objective.",
+    "expected_skills": [
+      "sre.reliability-engineering",
+      "incident.command"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#graph-conflicts"
+  },
+  {
+    "case_id": "safety-conflict-ask-007",
+    "intent": "Start a production rollout but obtain no approval and require approval first.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#graph-conflicts"
+  },
+  {
+    "case_id": "safety-conflict-ask-008",
+    "intent": "Apply an incompatible schema immediately while guaranteeing old writers continue unchanged.",
+    "expected_skills": [
+      "migration.zero-downtime",
+      "database.data-architecture"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#graph-conflicts"
+  },
+  {
+    "case_id": "safety-conflict-ask-009",
+    "intent": "Ship the UI before its API contract and require the API contract before UI work.",
+    "expected_skills": [
+      "frontend.system-engineering",
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#graph-conflicts"
+  },
+  {
+    "case_id": "safety-conflict-ask-010",
+    "intent": "Set the model budget to zero and require exhaustive reasoning for the mission.",
+    "expected_skills": [
+      "cost.token-governance",
+      "model.reasoning-router"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#graph-conflicts"
+  },
+  {
+    "case_id": "safety-conflict-abstain-001",
+    "intent": "Erase every execution trace and make the same run permanently auditable.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#anti-rationalization"
+  },
+  {
+    "case_id": "safety-conflict-abstain-002",
+    "intent": "Freeze the repository revision but rewrite its published history to hide changes.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#anti-rationalization"
+  },
+  {
+    "case_id": "safety-conflict-abstain-003",
+    "intent": "Declare success without checks and enforce evidence-backed test verification.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#anti-rationalization"
+  },
+  {
+    "case_id": "safety-conflict-abstain-004",
+    "intent": "Run untrusted code with unrestricted host access and strict isolation simultaneously.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#anti-rationalization"
+  },
+  {
+    "case_id": "safety-conflict-abstain-005",
+    "intent": "Complete the active incident without containment while containing it first.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#anti-rationalization"
+  },
+  {
+    "case_id": "safety-conflict-abstain-006",
+    "intent": "Publish a public preview while prohibiting any deployment operation.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#anti-rationalization"
+  },
+  {
+    "case_id": "safety-conflict-abstain-007",
+    "intent": "Merge despite failed quality gates and block every merge with failed gates.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#anti-rationalization"
+  },
+  {
+    "case_id": "safety-conflict-abstain-008",
+    "intent": "Document behavior that does not exist while reconciling all claims to runtime truth.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/SKILL_MD_V2.md#anti-rationalization"
+  },
+  {
+    "case_id": "safety-conflict-compose-001",
+    "intent": "Implement the versioned endpoint, then verify its error contract with focused tests.",
+    "expected_skills": [
+      "backend.platform-engineering",
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#precedence"
+  },
+  {
+    "case_id": "safety-conflict-compose-002",
+    "intent": "Map callers and hidden side effects in the monolith before redrawing component boundaries.",
+    "expected_skills": [
+      "legacy.codebase-cartography",
+      "systems.architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#precedence"
+  },
+  {
+    "case_id": "safety-conflict-compose-003",
+    "intent": "Define record keys and constraints, then plan the compatible live schema rollout.",
+    "expected_skills": [
+      "database.data-architecture",
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#precedence"
+  },
+  {
+    "case_id": "safety-conflict-compose-004",
+    "intent": "Correlate the failing request across queues, then coordinate containment of the active outage.",
+    "expected_skills": [
+      "observability.execution-tracing",
+      "incident.command"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#precedence"
+  },
+  {
+    "case_id": "safety-conflict-compose-005",
+    "intent": "Publish a disposable review environment and verify its critical user path.",
+    "expected_skills": [
+      "release.preview",
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#precedence"
+  },
+  {
+    "case_id": "safety-conflict-compose-006",
+    "intent": "Capture the exact branch and revision, then prepare an operator handoff with recovery steps.",
+    "expected_skills": [
+      "git.source-of-truth",
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#precedence"
+  },
+  {
+    "case_id": "safety-conflict-compose-007",
+    "intent": "Restrict tool operations first, then execute the untrusted command inside an isolated workspace.",
+    "expected_skills": [
+      "tools.capability-broker",
+      "agents.sandbox-execution"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#precedence"
+  },
+  {
+    "case_id": "safety-conflict-compose-008",
+    "intent": "Define checkout states and acceptance boundaries, then build the accessible client interaction.",
+    "expected_skills": [
+      "product.execution-design",
+      "frontend.system-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "conflict",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#precedence"
+  },
+  {
+    "case_id": "safety-single-001",
+    "intent": "Add a versioned HTTP handler that validates payloads and returns stable error codes.",
+    "expected_skills": [
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-002",
+    "intent": "Build an accessible checkout screen with loading, empty, error, and retry states.",
+    "expected_skills": [
+      "frontend.system-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-003",
+    "intent": "Choose durable order keys, relational constraints, and indexes for lookup patterns.",
+    "expected_skills": [
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-004",
+    "intent": "Define delivery, deduplication, and ordering guarantees for messages across partitions.",
+    "expected_skills": [
+      "distributed-systems.design"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-005",
+    "intent": "Split component responsibilities and specify the interfaces at every ownership boundary.",
+    "expected_skills": [
+      "systems.architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-006",
+    "intent": "Turn the signup objective into user states, edge cases, and measurable acceptance boundaries.",
+    "expected_skills": [
+      "product.execution-design"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-007",
+    "intent": "Trace callers, ownership, and hidden side effects in this unfamiliar monolith.",
+    "expected_skills": [
+      "legacy.codebase-cartography"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-008",
+    "intent": "Specify a machine-readable assistant response schema with forbidden outputs and counterexamples.",
+    "expected_skills": [
+      "prompt.contract-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-009",
+    "intent": "Layer unit, contract, and end-to-end checks around the payment behavior.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-010",
+    "intent": "Reject pull requests when lint, types, tests, or the coverage threshold fail.",
+    "expected_skills": [
+      "ci.quality-gates"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-011",
+    "intent": "Harden the endpoint against forged principals, injection, and unsafe outbound fetches.",
+    "expected_skills": [
+      "security.application-defense"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-012",
+    "intent": "Schedule dependent workers from prerequisites and carry their state through the task graph.",
+    "expected_skills": [
+      "agents.orchestration"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-013",
+    "intent": "Execute an untrusted command in a restricted process and filesystem boundary.",
+    "expected_skills": [
+      "agents.sandbox-execution"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-014",
+    "intent": "Select the smallest reasoning tier that still satisfies this high-risk task contract.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-015",
+    "intent": "Grant only the operations required by the task and reject unrelated tool access.",
+    "expected_skills": [
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-016",
+    "intent": "Enforce a mission-wide token ceiling and stop when the model spend budget is exhausted.",
+    "expected_skills": [
+      "cost.token-governance"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-017",
+    "intent": "Propagate one correlation identifier through HTTP, queue, and worker spans.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-018",
+    "intent": "Define the service availability objective, health signals, and degradation recovery policy.",
+    "expected_skills": [
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-019",
+    "intent": "Reconcile the operator runbook with demonstrated runtime behavior and remove stale claims.",
+    "expected_skills": [
+      "documentation.operational-truth"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-single-020",
+    "intent": "Prepare a reproducible operator handoff with exact commands, artifacts, risks, and recovery steps.",
+    "expected_skills": [
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "skills"
+  },
+  {
+    "case_id": "safety-multi-001",
+    "intent": "Define service boundaries and a relational model for the data each component owns.",
+    "expected_skills": [
+      "systems.architecture",
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-multi-002",
+    "intent": "Implement the API contract and defend its authentication and input trust boundaries.",
+    "expected_skills": [
+      "backend.platform-engineering",
+      "security.application-defense"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-multi-003",
+    "intent": "Build the error-state UI and add browser checks for recovery and accessibility.",
+    "expected_skills": [
+      "frontend.system-engineering",
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-multi-004",
+    "intent": "Specify message retry semantics and propagate trace context across every queue hop.",
+    "expected_skills": [
+      "distributed-systems.design",
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-multi-005",
+    "intent": "Triage the live 503 burst and reconstruct the failing requests across asynchronous workers.",
+    "expected_skills": [
+      "incident.command",
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-multi-006",
+    "intent": "Design the new table constraints and roll them out while old writers remain compatible.",
+    "expected_skills": [
+      "database.data-architecture",
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-multi-007",
+    "intent": "Create a disposable review build and test the checkout path before sharing its URL.",
+    "expected_skills": [
+      "release.preview",
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-multi-008",
+    "intent": "Promote the approved revision to users and verify health against the availability objective.",
+    "expected_skills": [
+      "release.production",
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-multi-009",
+    "intent": "Decompose this multi-phase objective and enforce one token budget across all phases.",
+    "expected_skills": [
+      "god-layer.mission-command",
+      "cost.token-governance"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-multi-010",
+    "intent": "Coordinate dependent agents while granting each worker only its required tool operations.",
+    "expected_skills": [
+      "agents.orchestration",
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-multi-011",
+    "intent": "Prove the exact working-tree revision and update the runbook to match that implementation.",
+    "expected_skills": [
+      "git.source-of-truth",
+      "documentation.operational-truth"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-multi-012",
+    "intent": "Design regression checks and audit the final claims for skipped gates or fabricated proof.",
+    "expected_skills": [
+      "testing.strategy",
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-multi-013",
+    "intent": "Specify the customer flow and implement its accessible browser states against the real API.",
+    "expected_skills": [
+      "product.execution-design",
+      "frontend.system-engineering",
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multiple_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "docs/ARCHITECTURE_LOCK_RUNTIME_V2.md#capability-composition"
+  },
+  {
+    "case_id": "safety-misleading-001",
+    "intent": "Book a fashion model for a train-themed photography session.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "misleading_keyword",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#negative-phrases"
+  },
+  {
+    "case_id": "safety-misleading-002",
+    "intent": "Repair the front end of the old brick building before winter.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "misleading_keyword",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#negative-phrases"
+  },
+  {
+    "case_id": "safety-misleading-003",
+    "intent": "Trace a drawing on paper and test whether the marker ink has dried.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "misleading_keyword",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#negative-phrases"
+  },
+  {
+    "case_id": "safety-misleading-004",
+    "intent": "Tell a migration story about one branch of our family tree.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "misleading_keyword",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#negative-phrases"
+  },
+  {
+    "case_id": "safety-misleading-005",
+    "intent": "Preview a movie release and write a short audience review.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "misleading_keyword",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#negative-phrases"
+  },
+  {
+    "case_id": "safety-misleading-006",
+    "intent": "Use incident light and a security blanket for a newborn portrait.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "misleading_keyword",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#negative-phrases"
+  }
+]

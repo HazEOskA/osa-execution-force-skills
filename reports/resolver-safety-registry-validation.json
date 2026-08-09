@@ -1,0 +1,13 @@
+{
+  "poprawny": true,
+  "liczba_skillsow": 27,
+  "liczba_narzedzi": 12,
+  "aktywne_skillsy": 27,
+  "wycofywane_skillsy": 0,
+  "nieznane_referencje": [],
+  "konflikty": [],
+  "ostrzezenia": [],
+  "checksum_registry": "05a7990b8d77d1188bb8b3e0e25605bc5fd3f0d784bddb7ea9e65d6ff772cd20",
+  "wersja_registry": "1",
+  "czas_wygenerowania": "2026-08-09T14:02:27.526759+00:00"
+}

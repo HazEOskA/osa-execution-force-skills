@@ -149,15 +149,37 @@ def test_alembic_migruje_pusta_baze_i_jest_idempotentny(tmp_path):
     command.upgrade(config, "head")
     restarted = sqlite3.connect(database)
     assert restarted.execute("SELECT result FROM evidence").fetchone() == ("PASS",)
-    assert restarted.execute("SELECT version_num FROM alembic_version").fetchone() == ("20260808_0003",)
+    assert restarted.execute("SELECT version_num FROM alembic_version").fetchone() == ("20260809_0004",)
     mission_columns = {
         row[1] for row in restarted.execute("PRAGMA table_info(runtime_missions_v2)").fetchall()
     }
     assert {"version", "transitions", "environment", "requested_operation", "updated_at"} <= (mission_columns)
+    assert {
+        "active_resume_request_id",
+        "resume_lease_id",
+        "resume_lease_owner",
+        "resume_lease_generation",
+        "resume_lease_acquired_at",
+        "resume_lease_heartbeat_at",
+        "resume_lease_expires_at",
+    } <= mission_columns
     evidence_columns = {
         row[1] for row in restarted.execute("PRAGMA table_info(runtime_evidence_v2)").fetchall()
     }
     assert "verification_details" in evidence_columns
+    resume_columns = {
+        row[1] for row in restarted.execute("PRAGMA table_info(runtime_resume_requests_v2)").fetchall()
+    }
+    assert {
+        "input_evidence_id",
+        "lease_id",
+        "lease_owner",
+        "lease_generation",
+        "lease_acquired_at",
+        "lease_heartbeat_at",
+        "lease_expires_at",
+        "recovery_count",
+    } <= resume_columns
     restarted.close()
 
 

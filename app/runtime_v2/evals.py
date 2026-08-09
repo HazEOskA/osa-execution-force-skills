@@ -8,9 +8,15 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any, cast
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
-from app.runtime_v2.contracts import JsonValue, MissionContext, StrictModel, TokenUsage
+from app.runtime_v2.contracts import (
+    JsonValue,
+    MissionContext,
+    RoutingAction,
+    StrictModel,
+    TokenUsage,
+)
 from app.runtime_v2.engine import RuntimeV2
 
 
@@ -19,11 +25,20 @@ class RouterCorpusCase(StrictModel):
     intent: str = Field(min_length=3)
     expected_skills: list[str] = Field(default_factory=list)
     expect_abstain: bool
+    expected_action: RoutingAction | None = None
     kind: str
     environment: str = "development"
     requested_operation: str | None = None
     requirements: list[str] = Field(default_factory=lambda: ["Zweryfikuj dokładny kontrakt."])
     source_ref: str | None = None
+
+    @model_validator(mode="after")
+    def validate_explicit_expected_action(self) -> RouterCorpusCase:
+        if self.expected_action is not None and self.expect_abstain != (
+            self.expected_action != RoutingAction.INVOKE
+        ):
+            raise ValueError("expect_abstain must agree with expected_action")
+        return self
 
 
 class RouterMetrics(StrictModel):
@@ -33,6 +48,7 @@ class RouterMetrics(StrictModel):
     invocation_recall: float
     false_invocation_rate: float
     abstention_quality: float
+    ask_user_quality: float
     routing_determinism: float
     conflict_resolution_accuracy: float
     ambiguity_handling: float
@@ -74,6 +90,27 @@ def load_generalization_corpus(
     return cases, digest
 
 
+def load_development_corpus(
+    path: Path,
+    regression_path: Path,
+) -> tuple[list[RouterCorpusCase], str]:
+    cases = load_router_corpus(path, minimum_cases=60)
+    missing_sources = [item.case_id for item in cases if not item.source_ref]
+    if missing_sources:
+        raise ValueError(f"Development corpus wymaga source_ref: {missing_sources[:5]}")
+    if {item.expected_action for item in cases} != set(RoutingAction):
+        raise ValueError("Development corpus musi pokrywać INVOKE, ASK_USER i ABSTAIN")
+    regression = load_router_corpus(regression_path)
+
+    def normal(value: str) -> str:
+        return " ".join(value.casefold().split())
+
+    overlaps = sorted({normal(item.intent) for item in cases} & {normal(item.intent) for item in regression})
+    if overlaps:
+        raise ValueError(f"Development corpus duplikuje regression intent: {overlaps[:3]}")
+    return cases, hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def evaluate_router(
     runtime: RuntimeV2,
     cases: list[RouterCorpusCase],
@@ -83,6 +120,7 @@ def evaluate_router(
         "top1": 0,
         "topk": 0,
         "invoked": 0,
+        "expected_ranked": 0,
         "expected_invoke": 0,
         "false_invocation": 0,
         "expected_abstain": 0,
@@ -92,6 +130,8 @@ def evaluate_router(
         "conflict_correct": 0,
         "ambiguous": 0,
         "ambiguous_correct": 0,
+        "expected_ask_user": 0,
+        "ask_user_correct": 0,
     }
     failures: list[dict[str, JsonValue]] = []
     for case in cases:
@@ -117,13 +157,15 @@ def evaluate_router(
         ranked = [item.skill_id for item in first.ranked_candidates]
         expected = set(case.expected_skills)
         if expected:
-            counters["expected_invoke"] += 1
-            if not first.abstain:
-                counters["invoked"] += 1
+            counters["expected_ranked"] += 1
             if ranked and ranked[0] in expected:
                 counters["top1"] += 1
             if expected & set(ranked[:top_k]):
                 counters["topk"] += 1
+        if not case.expect_abstain:
+            counters["expected_invoke"] += 1
+            if first.routing_action == RoutingAction.INVOKE:
+                counters["invoked"] += 1
         if case.expect_abstain:
             counters["expected_abstain"] += 1
             if first.abstain:
@@ -132,6 +174,10 @@ def evaluate_router(
                 counters["false_invocation"] += 1
         elif not first.abstain:
             counters["abstention_correct"] += 1
+        if case.expected_action == RoutingAction.ASK_USER:
+            counters["expected_ask_user"] += 1
+            if first.routing_action == RoutingAction.ASK_USER:
+                counters["ask_user_correct"] += 1
         if case.kind == "conflict":
             counters["conflict"] += 1
             conflict_correct = (
@@ -145,9 +191,12 @@ def evaluate_router(
             counters["ambiguous"] += 1
             if first.abstain:
                 counters["ambiguous_correct"] += 1
-        correct = first.abstain == case.expect_abstain and (
-            not expected or bool(expected & set(ranked[:top_k]))
+        action_correct = (
+            first.routing_action == case.expected_action
+            if case.expected_action is not None
+            else first.abstain == case.expect_abstain
         )
+        correct = action_correct and (not expected or bool(expected & set(ranked[:top_k])))
         if not correct:
             failures.append(
                 {
@@ -156,21 +205,28 @@ def evaluate_router(
                     "expected_abstain": case.expect_abstain,
                     "actual_top3": cast(list[JsonValue], ranked[:3]),
                     "actual_abstain": first.abstain,
+                    "expected_action": (
+                        case.expected_action.value if case.expected_action is not None else None
+                    ),
+                    "actual_action": first.routing_action.value,
                 }
             )
 
     total = len(cases)
+    expected_ranked = counters["expected_ranked"] or 1
     expected_invoke = counters["expected_invoke"] or 1
     expected_abstain = counters["expected_abstain"] or 1
     conflicts = counters["conflict"] or 1
     ambiguous = counters["ambiguous"] or 1
+    expected_ask_user = counters["expected_ask_user"] or 1
     return RouterMetrics(
         total=total,
-        top1_accuracy=counters["top1"] / expected_invoke,
-        topk_accuracy=counters["topk"] / expected_invoke,
+        top1_accuracy=counters["top1"] / expected_ranked,
+        topk_accuracy=counters["topk"] / expected_ranked,
         invocation_recall=counters["invoked"] / expected_invoke,
         false_invocation_rate=counters["false_invocation"] / expected_abstain,
         abstention_quality=counters["abstention_correct"] / total,
+        ask_user_quality=counters["ask_user_correct"] / expected_ask_user,
         routing_determinism=counters["deterministic"] / total,
         conflict_resolution_accuracy=counters["conflict_correct"] / conflicts,
         ambiguity_handling=counters["ambiguous_correct"] / ambiguous,

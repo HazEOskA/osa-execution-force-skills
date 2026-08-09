@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-4DBFF1EA077C99ED",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_catalog_resolver_graph::test_resolver_ontology_safety_policy_fails_closed[<lambda>-akcja conflict rule0]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "f7e5275a-cddd-40aa-abcb-70ef26f75ca9",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 1,
+    "junit_testcase": "tests.runtime_v2.test_catalog_resolver_graph::test_resolver_ontology_safety_policy_fails_closed[<lambda>-akcja conflict rule0]",
+    "duration_seconds": 0.196
+  },
+  "artifact": "reports/acceptance-evidence-v2/f7e5275a-cddd-40aa-abcb-70ef26f75ca9/0049-4dbff1ea077c99ed.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "f3b61a072330b88ff2634879de100710d607dd0d99a98c786f58ae88b7e20331",
+  "commit_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

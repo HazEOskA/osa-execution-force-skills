@@ -1,0 +1,65 @@
+{
+  "recorded_before_resolver_implementation_change": true,
+  "development_corpus_sha256": "04f0d4149eccb0a055ac6941342bd4d3fd450b9fd7f72d39153058e0f88e3c88",
+  "frozen_holdout_used": false,
+  "baseline_artifact": "reports/router-development-v2-hardening-baseline.json",
+  "baseline_metrics": {
+    "top1_accuracy": 0.32075471698113206,
+    "topk_accuracy": 0.4528301886792453,
+    "invocation_recall": 0.18867924528301888,
+    "false_invocation_rate": 0.1724137931034483,
+    "abstention_quality": 0.44285714285714284,
+    "ask_user_quality": 0.0,
+    "conflict_resolution_accuracy": 0.5,
+    "routing_determinism": 1.0
+  },
+  "failures_by_kind": {
+    "implicit": 29,
+    "multiple_skill": 5,
+    "ambiguous": 6,
+    "insufficient_context": 5,
+    "ask_user": 1,
+    "conflict": 2,
+    "negative_activation": 1,
+    "misleading_keyword": 2
+  },
+  "action_confusion": {
+    "INVOKE_to_ABSTAIN": 34,
+    "INVOKE_to_INVOKE_wrong_ranking": 2,
+    "ASK_USER_to_ABSTAIN": 10,
+    "ASK_USER_to_INVOKE": 3,
+    "ABSTAIN_to_INVOKE": 2
+  },
+  "root_causes": [
+    {
+      "id": "R1_SPARSE_EXACT_ONTOLOGY",
+      "evidence": "29 implicit failures and 34 intended invocations converted to ABSTAIN",
+      "cause": "Capability aliases describe names, not observable task outcomes; phrase matching is exact and legacy positive triggers inherit the same sparse aliases."
+    },
+    {
+      "id": "R2_ZERO_SCORE_CANDIDATE_POLLUTION",
+      "evidence": "Many failures return agents.orchestration, agents.sandbox-execution, backend.platform-engineering in top-3 with no matched evidence",
+      "cause": "The ranking returns the entire catalog, including zero-score candidates ordered by skill ID, so top-k evidence is not meaningful."
+    },
+    {
+      "id": "R3_SINGLE_TOKEN_COLLISIONS",
+      "evidence": "Pytest conference and incident-light photography invoked technical skills",
+      "cause": "any_terms and lexical overlap can activate on one overloaded token without supporting outcome or domain features."
+    },
+    {
+      "id": "R4_NO_CLARIFICATION_MODEL",
+      "evidence": "ASK_USER quality is 0.0; ten ASK_USER cases became ABSTAIN and three became INVOKE",
+      "cause": "ASK_USER is inferred only from a narrow score tie; the resolver has no contract-driven ambiguity, missing-object, or conflicting-operation features."
+    },
+    {
+      "id": "R5_MAX_ONLY_CAPABILITY_SCORING",
+      "evidence": "Five of six multiple-skill cases failed",
+      "cause": "Only the maximum alias score contributes per skill and selected skills must sit in a narrow global margin; independent capability clauses are not decomposed."
+    },
+    {
+      "id": "R6_CONTEXT_SIGNAL_TOO_WEAK",
+      "evidence": "An explicit 'Test this properly' request with empty requirements invoked testing.strategy",
+      "cause": "Missing required context subtracts only 0.15 and cannot change routing action to ASK_USER."
+    }
+  ]
+}

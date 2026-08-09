@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-4E74D3377B3E6ACA",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_contracts::test_trigger_token_usage_i_memory_patch_sa_rygorystyczne' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "46d8dee8-60af-4210-b78f-3c958ca291e0",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_contracts::test_trigger_token_usage_i_memory_patch_sa_rygorystyczne",
+    "duration_seconds": 0.0
+  },
+  "artifact": "reports/acceptance-evidence-v2/46d8dee8-60af-4210-b78f-3c958ca291e0/0045-4e74d3377b3e6aca.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "d53182fe5f901ef4b6ba17aae99fa35293814e5d0b1e34160cf32221c3d330e3",
+  "commit_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "artifact_kind": "RESOLVER_V2_1_FREEZE",
+  "created_at": "2026-08-09T15:15:06Z",
+  "authority": "MECHANICALLY_VERIFIED",
+  "independent_verification": false,
+  "repository": {
+    "name": "HazEOskA/osa-execution-force-skills",
+    "branch": "feat/skill-runtime-v2",
+    "head_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+    "working_tree_clean": false,
+    "committed_by_this_pass": false,
+    "pushed": false,
+    "merged": false,
+    "source_tracked_diff_sha256": "0475d155f3820243902b7844fd29563e75368488e6b8613f66f2796d52acde28",
+    "source_untracked_manifest_sha256": "86f58b8bf3462a87891a688e3c5a2eb4222a015ce65724214d705263963dc3fa"
+  },
+  "resolver_files": {
+    "app/runtime_v2/engine.py": "9deef8e85c35a62c9f40ee6c74c5b794fe426ad243332e18355f08c8a54477ca",
+    "registry/resolver_profiles.v2.yaml": "eb494fb83af4698cb2811a0956e7a9771119492047b92af57195bb0d8d0de6ac",
+    "registry/capabilities.v2.yaml": "047f4d586841dcb79e7da619afa33fad1753d43393a1fc98f3647b535b2637d5",
+    "registry/skills.registry.yaml": "4e9856306230dbaaad2cd8df6ca80d37170360e1446cf579dadc6f6c99b83ff0"
+  },
+  "catalog_contract_hashes": {
+    "agents.orchestration": "0852a1c1db04d69d9f39d4a0c8fb042753525a4c3dbfdbc695ac426c9dc42fce",
+    "agents.sandbox-execution": "b400ea3c179564ab0940fa9d0f4e68a93960bde3429c80b69479ede079394394",
+    "audit.anti-shortcut": "0d22615d5937603ce3b04d50b9ec5e8261f6e37f2906bebb84aa6e6f1cfff79d",
+    "backend.platform-engineering": "58ae1fc425af2e3c52a9e23e9b3c61345f862798879daeb1cc2800dfc9e4a96d",
+    "ci.quality-gates": "5dd9ea0e131cdfa319ec9b4c530fc89669f602515b3a1067984aef101c08ca39",
+    "cost.token-governance": "e3bdfd312f27ac55167a78d35f028a5c2deab2f1724c8240233b8b265ac911c3",
+    "database.data-architecture": "a4a4f7342773c78010d03dee6cca81792b96cdcf1e51f8a520a95391e8bf8ceb",
+    "distributed-systems.design": "8ab5e89e6d371cf363c44a40b9e656d8eb301152e0bcb58856f7b74862da8242",
+    "documentation.operational-truth": "0e59da71a269aed9221a6a8147e883cea975359e64dde8cdfb44745cd6e845ff",
+    "frontend.system-engineering": "9c9437d6fd71f1242c281053392504659de3e8731aea9306769147ee2edb4b54",
+    "git.source-of-truth": "65272afd19449f8d41ec92701d641f693c7d282de4fa923078764ee1c6c2fe75",
+    "god-layer.mission-command": "1a723fb421b23c598cbeffefc6fe416568fa7493d74464c871af61892b8d0183",
+    "incident.command": "dbff95146afcd3d390d128187df1637ae897000c6232fa2c756d8977da19d8b6",
+    "legacy.codebase-cartography": "118b50ece9c0d4e104c1b786c52f746494c7531d1570f36c7e4a6273f2d3ad14",
+    "migration.zero-downtime": "900d523757327299e7f8bb9f4d3b7eac61c996f5cc38209b72bf416b60325547",
+    "model.reasoning-router": "4a1c99607d1430de52d4c572098aa759e66bcbd80b1be1f6d6beb7da88cf5602",
+    "observability.execution-tracing": "5991b03889cd81fae81acda3ccda1f65600682bd21ed044bd083e182c7e53242",
+    "product.execution-design": "cecad8281d95a5a8da04fe396b848706ae6b6c11edec92d35233c76b688eca4d",
+    "professional.handover": "3d8fc146b9473240c959238fa7e46ba400ab17ac482a7bb3869efd401e5ef9a0",
+    "prompt.contract-engineering": "21d7a8386a4bfbcb6446a4df417ab3963c7ca4b8c13062d0068ac2da6728d047",
+    "release.preview": "57ea740622c353d9d53e22c86ca496daf7fb13822f762c7c04a5e4564a098bc6",
+    "release.production": "ebefd8363522101d62d84cd1bfa5b0e1930fde40f1adba185bdaf90c94ead35d",
+    "security.application-defense": "4758a42a922f34db9fe7e0e7cb3f3ce7115d15e837dcce2461245fb6fbc4a52e",
+    "sre.reliability-engineering": "ef7ec6dcfc86c6c64375383da4d00a86c22581e4290685edd367db168d8f79f3",
+    "systems.architecture": "4e676dcf66a152aa3ccfc653c9686a7837cb2cde0c4492046935804d9267671e",
+    "testing.strategy": "553195347a3e50175642a8eba8cd10dacf6ba9027f2499e54571af348fe82284",
+    "tools.capability-broker": "16875318e38eaf951a54081b605798be1f1914a492062465065b92b408d226bb"
+  },
+  "corpora": {
+    "synthetic_232": {
+      "path": "tests/fixtures/router_corpus_v2.json",
+      "sha256": "9834a659b273185154196bb405f0a8776b65828b676b2a07662ee1dcdb115f92"
+    },
+    "development_70": {
+      "path": "tests/fixtures/router_development_v2.json",
+      "sha256": "04f0d4149eccb0a055ac6941342bd4d3fd450b9fd7f72d39153058e0f88e3c88"
+    },
+    "safety_development_130": {
+      "path": "tests/fixtures/router_safety_development_v2.json",
+      "sha256": "fed66864e1059c11440b36bd63a136b883f47f79982d383b80e10ccb88c72a53"
+    },
+    "spent_holdout_48": {
+      "path": "tests/fixtures/router_generalization_v2.json",
+      "sha256": "14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d83a4662deb",
+      "executed_in_this_pass": false,
+      "policy": "SHA_INTEGRITY_ONLY"
+    }
+  },
+  "regression_tests": {
+    "tests/runtime_v2/test_catalog_resolver_graph.py": "1bfddb99c8f52df0bc87f23634edde9cf8eeab6568ca55f4fe72472826e4b4fc",
+    "tests/runtime_v2/test_rollback_v2.py": "2e1f642254d58bf798da79edf8556e36e97eea0ab3a82a5fbf89841b6861826e"
+  },
+  "validation": [
+    {
+      "command": ".venv/bin/pytest -q --disable-warnings --maxfail=0 --junitxml=reports/resolver-v2.1-full-pytest.junit.xml",
+      "exit_code": 0,
+      "result": "215 passed, 0 failed, 0 skipped",
+      "artifact": "reports/resolver-v2.1-full-pytest.junit.xml",
+      "artifact_sha256": "27ff3b72e91a4d7ee2f9c597fc52fe8d86353423407e456d2a9f0f44f273ac71"
+    },
+    {
+      "command": ".venv/bin/pytest tests --ignore=tests/acceptance -q --disable-warnings --maxfail=0 --cov=app --cov-report=term-missing --cov-report=json:reports/resolver-v2.1-coverage.json --cov-fail-under=95",
+      "exit_code": 0,
+      "result": "95.1557935735151 percent, 3909/4108 statements",
+      "artifact": "reports/resolver-v2.1-coverage.json",
+      "artifact_sha256": "de60f6f447de048aee9d9a6881ac7abea14fd2dc2e0a63de71f28e242e6aca15"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_acceptance.py",
+      "exit_code": 0,
+      "result": "212/212 PASS, 0 FAIL",
+      "run_id": "eeac5af2-d342-44d0-97e0-165bb1ce66bc",
+      "artifact": "reports/acceptance-v2.json",
+      "artifact_sha256": "312c0e5b9701cb0ca01a61b87a9f92bb22c1cdd6642d15b3eb3f83c23bcccb6b"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_v2.py --output reports/router-eval-v2.1-synthetic.json",
+      "exit_code": 0,
+      "result": "232/232 regression cases; all configured gates PASS",
+      "artifact": "reports/router-eval-v2.1-synthetic.json",
+      "artifact_sha256": "2adc70829d1ec15e475ec30d81b367f5b4aacb80d2fe46462a62aa28658836f4"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_development_v2.py --output reports/router-development-v2-overclarification.json",
+      "exit_code": 0,
+      "result": "70/70; all metrics 1.0",
+      "artifact": "reports/router-development-v2-overclarification.json",
+      "artifact_sha256": "4a85a37f956af1f060fff1b1dc54312fb9c6968c19c6527c459eddbb4f7eb2f0"
+    },
+    {
+      "command": ".venv/bin/python scripts/evaluate_router_safety_v2.py --phase final --output reports/resolver-safety-development-v2-overclarification.json",
+      "exit_code": 0,
+      "result": "130/130 actions; false invocation 0.0; ASK_USER 1.0; conflicts 1.0; recall 1.0; multi 21/21; determinism 1.0",
+      "artifact": "reports/resolver-safety-development-v2-overclarification.json",
+      "artifact_sha256": "126e6d5824a8d75476f3071d8fa8d3db95cc9bb2d25620023e635b952da86c1f"
+    },
+    {
+      "command": ".venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/mypy app scripts && .venv/bin/python -m compileall -q app scripts tests probes && .venv/bin/python -m app.cli validate-registry",
+      "exit_code": 0,
+      "result": "all static and registry gates PASS; 27 skills, 12 tools, no warnings or conflicts"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_behavioral_eval_v2.py tests/fixtures/behavioral_testing_strategy_v2.json --output reports/behavioral-eval-resolver-v2.1.json --commit-sha 9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+      "exit_code": 0,
+      "result": "A/B/C NOT_RUN; D COMPLETED",
+      "artifact": "reports/behavioral-eval-resolver-v2.1.json",
+      "artifact_sha256": "4d2812dd3830a218cb1d92a7063758cc392c7163217314dfca3e2e7c35cd7aa5"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_clean_room.py --json-output reports/clean-room-resolver-v2.1-1.json --markdown-output reports/clean-room-resolver-v2.1-1.md",
+      "exit_code": 0,
+      "result": "14/14 PASS",
+      "artifact": "reports/clean-room-resolver-v2.1-1.json",
+      "artifact_sha256": "9ddad5ff65e92a36c86f7c2ca8dcfcbb29d2a5159a3462ad045f8ea1cf0f4a8c"
+    },
+    {
+      "command": ".venv/bin/python scripts/run_clean_room.py --json-output reports/clean-room-resolver-v2.1-2.json --markdown-output reports/clean-room-resolver-v2.1-2.md",
+      "exit_code": 0,
+      "result": "14/14 PASS",
+      "artifact": "reports/clean-room-resolver-v2.1-2.json",
+      "artifact_sha256": "4e2ea37dab7a1159482bb843cb95030122b882e294a20aa9b521be8a6736d275"
+    }
+  ],
+  "prechange_evidence": {
+    "artifact": "reports/resolver-overclarification-prechange.json",
+    "sha256": "3b5b35bcce92fe688a0759822529cf35d02e8aa902ebb225a0f9ce9dd6b76af1",
+    "result": "3/3 known regressions reproduced; acceptance 105 PASS then 1 FAIL"
+  },
+  "verdicts": {
+    "OVERCLARIFICATION_FIX": "VERIFIED",
+    "RESOLVER_SAFETY": "IMPROVED",
+    "RUNTIME_V2_CORE": "PARTIAL",
+    "OSA_SKILL_SYSTEM": "PARTIAL",
+    "SOTA_CLAIM": "UNSUPPORTED"
+  }
+}

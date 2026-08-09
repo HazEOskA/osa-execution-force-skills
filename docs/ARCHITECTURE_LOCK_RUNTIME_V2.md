@@ -389,6 +389,49 @@ Skill nie modyfikuje repozytorium, nie wykonuje checkout/reset/fetch/pull/commit
 własnego evidence do poziomu independent. Brak ścieżki, brak repo Git albo rozbieżność replay daje
 `BLOCKED`/`FAILED`, nigdy PASS.
 
+## 22. Hardening Pass #1 addendum — RESUMING lease authority
+
+`RESUMING` jest nadal stanem tej samej maszyny `MissionRuntime`, ale jego storage ownership jest
+czasowe i jawnie typowane. Rekord misji przechowuje aktywny `resume_request_id`, losowy `lease_id`,
+`lease_owner`, monotoniczny `lease_generation`, czas acquisition/heartbeat/expiry oraz niezmieniony
+`execution_id`. Czas autorytatywny pochodzi z bazy danych. `mission_version` zwiększa się dokładnie
+raz przy zaakceptowanym przejściu `WAITING_* -> RESUMING`; recovery zmienia generację lease, a nie
+udaje drugiego przejścia misji.
+
+Acquire, consumed approval, input evidence i `RESUME_LEASE_ACQUIRED` są zatwierdzane w jednej
+transakcji. Recovery wymaga tego samego idempotency key i identycznego request hash, uprawnionego
+actor identity, tej samej misji/execution/version oraz wygasłego lease. CAS obejmuje request ID,
+lease ID, owner i generation. Zwycięzca zapisuje `RESUME_LEASE_EXPIRED` i
+`RESUME_RECOVERY_CLAIMED`; aktywny lease nie może zostać przejęty. Renewal zachowuje generation i
+jest dozwolony tylko aktualnemu, niewygasłemu właścicielowi.
+
+Commit rezultatu jest osobnym CAS na pełnej tożsamości lease i wymaga niewygasłego terminu. Stary
+worker nie może zapisać transitions, events ani evidence; odrzucenie jest append-only eventem
+`RESUME_STALE_WORKER_REJECTED`. Operacyjne eventy `RESUME_LEASE_RENEWED`,
+`RESUME_LEASE_EXPIRED`, `RESUME_RECOVERY_CLAIMED`, `RESUME_STALE_WORKER_REJECTED` i
+`MISSION_RESUME_CLAIMED` są zamkniętym zbiorem audytowych self-loopów: nie zmieniają stanu, ale
+muszą kontynuować ten sam sequence/hash chain. Inne self-loopy pozostają zabronione.
+
+Gwarancja pozostaje dokładnie
+`AT_MOST_ONE_ACCEPTED_TRANSITION_WITH_IDEMPOTENT_RESPONSE_REPLAY`. Lease nie zapewnia exactly-once
+dla zewnętrznych efektów rozpoczętych przed crashem. Executor/adaptor musi projektować własną
+idempotencję efektów; stale worker rejection chroni wyłącznie autorytatywny commit misji.
+
+## 23. Hardening Pass #1 addendum — resolver ontology i routing action
+
+Capability tree pozostaje hierarchią wyboru, a `registry/resolver_profiles.v2.yaml` jest
+deterministycznym metadata contractem routingu, nie nowym skillem ani modelem. Każdy katalogowy skill
+ma outcome phrases i negative phrases; katalog bez pełnego pokrycia jest odrzucany. Resolver używa
+ważonych contract triggers, capability aliases, outcome token specificity, lexical collision
+penalties, unsupported-domain exclusions i jawnych clarification rules.
+
+Wynik rozróżnia `INVOKE`, `ASK_USER` oraz `ABSTAIN`. `ASK_USER` oznacza rozpoznany obszar z
+nierozstrzygniętym celem, targetem albo konfliktem; `ABSTAIN` oznacza unsupported domain, negatywną
+aktywację lub brak wystarczającego sygnału. Kandydaci o zerowym score nie są dodawani do top-k.
+Kilka niezależnych, silnych outcome signals może utworzyć multi-capability selection, po czym nadal
+obowiązują contract conflicts i graph compiler. Resolver jest mierzony osobno na synthetic
+regression, jawnym development corpus oraz jednokrotnym frozen holdout; wyników nie wolno scalać.
+
 ## 22. Final Touch addendum — typed filesystem rollback
 
 Runtime może podłączyć istniejący `RuntimeAdapter.przywroc` wyłącznie dla jawnego typu

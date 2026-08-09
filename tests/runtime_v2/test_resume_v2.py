@@ -5,6 +5,8 @@ import json
 import os
 import subprocess
 import sys
+import time
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -16,11 +18,16 @@ from sqlalchemy.pool import StaticPool
 from app.main import (
     Approval,
     Base,
+    ResumeMissionV2In,
     RuntimeEvidenceV2,
     RuntimeExecutionEventV2,
     RuntimeMissionV2,
+    RuntimeResumeLease,
     RuntimeResumeRequestV2,
+    _acquire_runtime_resume_lease,
     _load_runtime_snapshot,
+    _persist_runtime_resume_result,
+    _record_stale_resume_worker,
     app,
     get_db,
     get_runtime_v2,
@@ -135,6 +142,57 @@ def _user_resume(waiting: dict, *, key: str = "resume-user-valid-0001") -> dict:
     }
 
 
+def _acquire_user_lease_without_execution(
+    db: Session,
+    waiting: dict,
+    payload: dict,
+    *,
+    owner: str = "osa:worker-a",
+    lease_seconds: int = 30,
+) -> RuntimeResumeLease:
+    mission_id = waiting["context"]["mission_id"]
+    item = db.get(RuntimeMissionV2, mission_id)
+    snapshot = _load_runtime_snapshot(db, item)
+    command = MissionResumeCommand(
+        kind=ResumeInputKind.USER_RESPONSE,
+        expected_mission_version=payload["expected_mission_version"],
+        expected_execution_id=payload["expected_execution_id"],
+        idempotency_key=payload["idempotency_key"],
+        user_response=UserResponseInput.model_validate(payload["user_response"]),
+    )
+    runtime = get_runtime_v2()
+    prepared = runtime.prepare_resume(snapshot, command)
+    canonical_payload = ResumeMissionV2In.model_validate(payload).model_dump(mode="json")
+    request_hash = hashlib.sha256(
+        json.dumps(
+            canonical_payload,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
+    record = RuntimeResumeRequestV2(
+        mission_id=mission_id,
+        idempotency_key=payload["idempotency_key"],
+        request_hash=request_hash,
+        expected_mission_version=payload["expected_mission_version"],
+        expected_execution_id=payload["expected_execution_id"],
+        kind="USER_RESPONSE",
+        actor_id="osa",
+        status="IN_PROGRESS",
+    )
+    db.add(record)
+    db.flush()
+    return _acquire_runtime_resume_lease(
+        db,
+        item,
+        record,
+        prepared,
+        owner,
+        lease_seconds=lease_seconds,
+    )
+
+
 def _wait_for_git_approval(client: TestClient, git_fixture: tuple[Path, str, str]) -> dict:
     repository, branch, commit_sha = git_fixture
     response = client.post(
@@ -210,7 +268,7 @@ def test_valid_waiting_for_user_resume_is_durable_idempotent_and_chained(
     payload = _user_resume(waiting)
 
     resumed = resume_client.post(f"/api/v2/missions/{mission_id}/resume", headers=HEADERS, json=payload)
-    assert resumed.status_code == 200
+    assert resumed.status_code == 200, resumed.text
     body = resumed.json()
     assert body["state"] == "COMPLETED"
     assert body["mission_version"] == 2
@@ -378,6 +436,70 @@ def test_valid_approval_resume_binds_actor_prevents_reuse_and_runs_git_once(
     assert "ponowne użycie" in rejected.text
 
 
+def test_approval_resume_recovers_after_worker_failure_without_reconsuming_approval(
+    resume_client: TestClient,
+    resume_db: Session,
+    git_fixture: tuple[Path, str, str],
+    monkeypatch: pytest.MonkeyPatch,
+):
+    _, _, commit_sha = git_fixture
+    waiting = _wait_for_git_approval(resume_client, git_fixture)
+    mission_id = waiting["context"]["mission_id"]
+    token, operation_hash = _issue_git_approval(resume_client, commit_sha)
+    payload = _approval_resume(
+        waiting,
+        token,
+        operation_hash,
+        key="resume-approval-worker-failure-recovery",
+    )
+    original_resume = RuntimeV2.resume
+
+    def fail_after_atomic_claim(self: RuntimeV2, *args, **kwargs):
+        raise StateTransitionError("injected worker failure after durable approval claim")
+
+    monkeypatch.setattr(RuntimeV2, "resume", fail_after_atomic_claim)
+    failed = resume_client.post(
+        f"/api/v2/missions/{mission_id}/resume",
+        headers=HEADERS | {"X-OSA-Worker-ID": "approval-worker-a"},
+        json=payload,
+    )
+    assert failed.status_code == 409, failed.text
+    assert failed.json()["detail"]["code"] == "RESUME_FAILED_AFTER_ATOMIC_CLAIM"
+
+    mission = resume_db.get(RuntimeMissionV2, mission_id)
+    request = resume_db.scalar(
+        select(RuntimeResumeRequestV2).where(RuntimeResumeRequestV2.mission_id == mission_id)
+    )
+    approval = resume_db.get(Approval, request.approval_id)
+    assert mission.state == "RESUMING"
+    assert request.status == "RECOVERY_REQUIRED"
+    assert approval is not None and approval.consumed_at is not None
+
+    expired_at = datetime.now(UTC) - timedelta(seconds=5)
+    mission.resume_lease_expires_at = expired_at
+    request.lease_expires_at = expired_at
+    resume_db.commit()
+    monkeypatch.setattr(RuntimeV2, "resume", original_resume)
+
+    recovered = resume_client.post(
+        f"/api/v2/missions/{mission_id}/resume",
+        headers=HEADERS | {"X-OSA-Worker-ID": "approval-worker-b"},
+        json=payload,
+    )
+    assert recovered.status_code == 200, recovered.text
+    body = recovered.json()
+    assert body["state"] == "COMPLETED"
+    assert body["resume"]["recovered"] is True
+    assert body["resume"]["lease_generation"] == 2
+    assert sum(item["event_type"] == "MISSION_RESUME_CLAIMED" for item in body["events"]) == 1
+    assert sum(item["check_id"] == "runtime.resume.approval-binding" for item in body["evidence"]) == 1
+    assert resume_db.get(Approval, approval.id).consumed_at == approval.consumed_at
+    resume_db.expire_all()
+    RuntimeV2.verify_snapshot_integrity(
+        _load_runtime_snapshot(resume_db, resume_db.get(RuntimeMissionV2, mission_id))
+    )
+
+
 def test_wrong_input_cannot_resume_approval_wait(
     resume_client: TestClient,
     git_fixture: tuple[Path, str, str],
@@ -438,6 +560,151 @@ def test_two_competing_optimistic_claims_have_one_winner(
     finally:
         first.close()
         second.close()
+
+
+def test_expired_resuming_lease_is_recovered_and_stale_worker_commit_is_audited(
+    resume_client: TestClient,
+    resume_db: Session,
+):
+    waiting = _wait_for_user(resume_client)
+    payload = _user_resume(waiting, key="resume-expired-lease-recovery")
+    mission_id = waiting["context"]["mission_id"]
+    worker_a = _acquire_user_lease_without_execution(resume_db, waiting, payload)
+
+    leased = resume_db.get(RuntimeMissionV2, mission_id)
+    request = resume_db.scalar(
+        select(RuntimeResumeRequestV2).where(RuntimeResumeRequestV2.mission_id == mission_id)
+    )
+    assert leased.state == "RESUMING"
+    assert leased.resume_lease_owner == "osa:worker-a"
+    assert leased.resume_lease_generation == 1
+    assert request.input_evidence_id is not None
+    before_recovery_events = resume_db.scalars(
+        select(RuntimeExecutionEventV2)
+        .where(RuntimeExecutionEventV2.mission_id == mission_id)
+        .order_by(RuntimeExecutionEventV2.sequence)
+    ).all()
+    assert before_recovery_events[-1].event_type == "RESUME_LEASE_ACQUIRED"
+    active_lease = resume_client.post(
+        f"/api/v2/missions/{mission_id}/resume",
+        headers=HEADERS | {"X-OSA-Worker-ID": "worker-b-too-early"},
+        json=payload,
+    )
+    assert active_lease.status_code == 409, active_lease.text
+    active_detail = active_lease.json()["detail"]
+    assert isinstance(active_detail, dict), active_lease.text
+    assert active_detail["code"] == "RESUME_LEASE_ACTIVE"
+
+    expired_at = datetime.now(UTC) - timedelta(seconds=5)
+    resume_db.execute(
+        update(RuntimeMissionV2)
+        .where(RuntimeMissionV2.id == mission_id)
+        .values(resume_lease_expires_at=expired_at)
+    )
+    resume_db.execute(
+        update(RuntimeResumeRequestV2)
+        .where(RuntimeResumeRequestV2.id == request.id)
+        .values(lease_expires_at=expired_at)
+    )
+    resume_db.commit()
+
+    recovered = resume_client.post(
+        f"/api/v2/missions/{mission_id}/resume",
+        headers=HEADERS | {"X-OSA-Worker-ID": "worker-b"},
+        json=payload,
+    )
+    assert recovered.status_code == 200
+    body = recovered.json()
+    assert body["state"] == "COMPLETED"
+    assert body["resume"]["recovered"] is True
+    assert body["resume"]["lease_generation"] == 2
+    event_types = [item["event_type"] for item in body["events"]]
+    assert event_types.count("RESUME_LEASE_ACQUIRED") == 1
+    assert event_types.count("RESUME_LEASE_EXPIRED") == 1
+    assert event_types.count("RESUME_RECOVERY_CLAIMED") == 1
+    assert event_types.count("RESUME_LEASE_RENEWED") == 1
+    assert event_types.count("MISSION_RESUME_CLAIMED") == 1
+    assert len({item["event_id"] for item in body["events"]}) == len(body["events"])
+    assert len({item["evidence_id"] for item in body["evidence"]}) == len(body["evidence"])
+    assert sum(item["check_id"] == "runtime.resume.user-response" for item in body["evidence"]) == 1
+
+    completed_item = resume_db.get(RuntimeMissionV2, mission_id)
+    completed_snapshot = _load_runtime_snapshot(resume_db, completed_item)
+    with pytest.raises(StateTransitionError, match="stale worker"):
+        _persist_runtime_resume_result(
+            resume_db,
+            completed_item,
+            completed_snapshot,
+            request,
+            body,
+            worker_a,
+            prior_event_ids={item.event_id for item in completed_snapshot.events},
+            prior_evidence_ids={item.evidence_id for item in completed_snapshot.evidence},
+        )
+    _record_stale_resume_worker(
+        resume_db,
+        mission_id,
+        worker_a,
+        "delayed worker A attempted commit after recovery",
+    )
+    audited = _load_runtime_snapshot(resume_db, resume_db.get(RuntimeMissionV2, mission_id))
+    RuntimeV2.verify_snapshot_integrity(audited)
+    assert audited.events[-1].event_type == "RESUME_STALE_WORKER_REJECTED"
+    assert sum(item.event_type == "MISSION_RESUME_CLAIMED" for item in audited.events) == 1
+    assert len({item.evidence_id for item in audited.evidence}) == len(audited.evidence)
+
+
+def test_pre_lease_resuming_orphan_has_compatibility_recovery_path(
+    resume_client: TestClient,
+    resume_db: Session,
+):
+    waiting = _wait_for_user(resume_client)
+    payload = _user_resume(waiting, key="resume-legacy-unleased-orphan")
+    canonical_payload = ResumeMissionV2In.model_validate(payload).model_dump(mode="json")
+    request_hash = hashlib.sha256(
+        json.dumps(
+            canonical_payload,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
+    mission_id = waiting["context"]["mission_id"]
+    record = RuntimeResumeRequestV2(
+        mission_id=mission_id,
+        idempotency_key=payload["idempotency_key"],
+        request_hash=request_hash,
+        expected_mission_version=waiting["mission_version"],
+        expected_execution_id=waiting["context"]["execution_id"],
+        kind="USER_RESPONSE",
+        actor_id="osa",
+        status="FAILED",
+        response={"state": "RESUMING", "recovery_required": True},
+        completed_at=datetime.now(UTC),
+    )
+    resume_db.add(record)
+    resume_db.execute(
+        update(RuntimeMissionV2)
+        .where(RuntimeMissionV2.id == mission_id)
+        .values(state="RESUMING", version=waiting["mission_version"] + 1)
+    )
+    resume_db.commit()
+
+    recovered = resume_client.post(
+        f"/api/v2/missions/{mission_id}/resume",
+        headers=HEADERS | {"X-OSA-Worker-ID": "legacy-recovery-worker"},
+        json=payload,
+    )
+    assert recovered.status_code == 200, recovered.text
+    body = recovered.json()
+    assert body["state"] == "COMPLETED"
+    assert body["resume"]["recovered"] is True
+    recovery_event = next(item for item in body["events"] if item["event_type"] == "RESUME_RECOVERY_CLAIMED")
+    assert recovery_event["payload"]["legacy_unleased_orphan"] is True
+    assert sum(item["event_type"] == "MISSION_RESUME_CLAIMED" for item in body["events"]) == 1
+    RuntimeV2.verify_snapshot_integrity(
+        _load_runtime_snapshot(resume_db, resume_db.get(RuntimeMissionV2, mission_id))
+    )
 
 
 def test_wait_then_resume_survives_real_python_process_restart(tmp_path: Path):
@@ -512,6 +779,210 @@ with TestClient(app) as client:
     assert result["state"] == "COMPLETED"
     assert result["mission_version"] == 2
     assert [item["event_type"] for item in result["events"]].count("MISSION_RESUME_CLAIMED") == 1
+
+
+def test_process_crash_after_lease_is_recovered_by_new_process_and_stale_commit_loses(
+    tmp_path: Path,
+):
+    database = tmp_path / "crash-recovery.sqlite3"
+    crash_record = tmp_path / "worker-a-lease.json"
+    environment = os.environ.copy()
+    environment["OSA_DATABASE_URL"] = f"sqlite:///{database}"
+    environment["OSA_RESUME_LEASE_SECONDS"] = "1"
+    environment["OSA_CRASH_RECORD"] = str(crash_record)
+    environment["PYTHONPATH"] = str(ROOT)
+    acquire_script = r"""
+import hashlib
+import json
+import os
+from pathlib import Path
+from fastapi.testclient import TestClient
+from app.main import (
+    RuntimeMissionV2, RuntimeResumeRequestV2, ResumeMissionV2In, SessionLocal,
+    _acquire_runtime_resume_lease, _load_runtime_snapshot, app, get_runtime_v2,
+)
+from app.runtime_v2.contracts import MissionResumeCommand, ResumeInputKind, UserResponseInput
+
+headers = {"Authorization": "Bearer development-only-actions-key-change-me"}
+with TestClient(app) as client:
+    response = client.post(
+        "/api/v2/missions/run",
+        headers=headers,
+        json={
+            "task": "Create a test strategy for crashed lease recovery",
+            "goal": "Recover the accepted mission transition after worker death",
+            "context": {"requirements": []},
+        },
+    )
+    response.raise_for_status()
+    waiting = response.json()
+payload = {
+    "expected_mission_version": waiting["mission_version"],
+    "expected_execution_id": waiting["context"]["execution_id"],
+    "idempotency_key": "resume-process-crash-recovery",
+    "user_response": {
+        "actor_id": "osa",
+        "answers": {"testing-requirements": ["recover after worker process death"]},
+    },
+}
+value = ResumeMissionV2In.model_validate(payload)
+canonical = value.model_dump(mode="json")
+request_hash = hashlib.sha256(
+    json.dumps(canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+).hexdigest()
+db = SessionLocal()
+item = db.get(RuntimeMissionV2, waiting["context"]["mission_id"])
+snapshot = _load_runtime_snapshot(db, item)
+command = MissionResumeCommand(
+    kind=ResumeInputKind.USER_RESPONSE,
+    expected_mission_version=value.expected_mission_version,
+    expected_execution_id=value.expected_execution_id,
+    idempotency_key=value.idempotency_key,
+    user_response=UserResponseInput.model_validate(value.user_response.model_dump()),
+)
+prepared = get_runtime_v2().prepare_resume(snapshot, command)
+record = RuntimeResumeRequestV2(
+    mission_id=item.id,
+    idempotency_key=value.idempotency_key,
+    request_hash=request_hash,
+    expected_mission_version=value.expected_mission_version,
+    expected_execution_id=value.expected_execution_id,
+    kind="USER_RESPONSE",
+    actor_id="osa",
+    status="IN_PROGRESS",
+)
+db.add(record)
+db.flush()
+lease = _acquire_runtime_resume_lease(
+    db, item, record, prepared, "osa:worker-a-process", lease_seconds=1
+)
+Path(os.environ["OSA_CRASH_RECORD"]).write_text(
+    json.dumps(
+        {
+            "mission_id": item.id,
+            "payload": payload,
+            "request_id": lease.request_id,
+            "lease_id": lease.lease_id,
+            "owner": lease.owner,
+            "generation": lease.generation,
+            "acquired_at": lease.acquired_at.isoformat(),
+            "expires_at": lease.expires_at.isoformat(),
+        },
+        separators=(",", ":"),
+    ),
+    encoding="utf-8",
+)
+os._exit(23)
+"""
+    crashed = subprocess.run(
+        [sys.executable, "-c", acquire_script],
+        cwd=ROOT,
+        env=environment,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert crashed.returncode == 23
+    saved = json.loads(crash_record.read_text(encoding="utf-8"))
+    time.sleep(1.2)
+
+    environment["OSA_CRASH_PAYLOAD"] = json.dumps(saved, separators=(",", ":"))
+    recovery_script = r"""
+import json
+import os
+from fastapi.testclient import TestClient
+from app.main import app
+
+saved = json.loads(os.environ["OSA_CRASH_PAYLOAD"])
+headers = {
+    "Authorization": "Bearer development-only-actions-key-change-me",
+    "X-OSA-Worker-ID": "worker-b-process",
+}
+with TestClient(app) as client:
+    response = client.post(
+        f"/api/v2/missions/{saved['mission_id']}/resume",
+        headers=headers,
+        json=saved["payload"],
+    )
+    response.raise_for_status()
+    print(json.dumps(response.json(), separators=(",", ":")))
+"""
+    recovered = subprocess.run(
+        [sys.executable, "-c", recovery_script],
+        cwd=ROOT,
+        env=environment,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    recovered_body = json.loads(recovered.stdout.strip().splitlines()[-1])
+    assert recovered_body["state"] == "COMPLETED"
+    assert recovered_body["resume"]["recovered"] is True
+
+    stale_script = r"""
+import json
+import os
+from datetime import datetime
+from app.main import (
+    RuntimeMissionV2, RuntimeResumeLease, RuntimeResumeRequestV2, SessionLocal,
+    _load_runtime_snapshot, _persist_runtime_resume_result, _record_stale_resume_worker,
+)
+from app.runtime_v2.engine import StateTransitionError
+
+saved = json.loads(os.environ["OSA_CRASH_PAYLOAD"])
+db = SessionLocal()
+item = db.get(RuntimeMissionV2, saved["mission_id"])
+snapshot = _load_runtime_snapshot(db, item)
+record = db.get(RuntimeResumeRequestV2, saved["request_id"])
+lease = RuntimeResumeLease(
+    request_id=saved["request_id"],
+    lease_id=saved["lease_id"],
+    owner=saved["owner"],
+    generation=saved["generation"],
+    acquired_at=datetime.fromisoformat(saved["acquired_at"]),
+    expires_at=datetime.fromisoformat(saved["expires_at"]),
+)
+try:
+    _persist_runtime_resume_result(
+        db,
+        item,
+        snapshot,
+        record,
+        {"state": "COMPLETED"},
+        lease,
+        prior_event_ids={event.event_id for event in snapshot.events},
+        prior_evidence_ids={evidence.evidence_id for evidence in snapshot.evidence},
+    )
+except StateTransitionError as exc:
+    _record_stale_resume_worker(db, item.id, lease, str(exc))
+    print("STALE_REJECTED")
+else:
+    raise SystemExit("stale worker commit unexpectedly succeeded")
+"""
+    stale = subprocess.run(
+        [sys.executable, "-c", stale_script],
+        cwd=ROOT,
+        env=environment,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert stale.stdout.strip().splitlines()[-1] == "STALE_REJECTED"
+
+    verification_engine = create_engine(f"sqlite:///{database}")
+    verification_session = sessionmaker(bind=verification_engine, expire_on_commit=False)()
+    try:
+        final_item = verification_session.get(RuntimeMissionV2, saved["mission_id"])
+        final = _load_runtime_snapshot(verification_session, final_item)
+        RuntimeV2.verify_snapshot_integrity(final)
+        event_types = [item.event_type for item in final.events]
+        assert event_types.count("RESUME_RECOVERY_CLAIMED") == 1
+        assert event_types.count("MISSION_RESUME_CLAIMED") == 1
+        assert event_types.count("RESUME_STALE_WORKER_REJECTED") == 1
+        assert len({item.evidence_id for item in final.evidence}) == len(final.evidence)
+    finally:
+        verification_session.close()
+        verification_engine.dispose()
 
 
 def _direct_user_command(waiting, answers, *, key="direct-resume-command"):

@@ -71,6 +71,12 @@ class TransitionType(StrEnum):
     ABORT = "ABORT"
 
 
+class RoutingAction(StrEnum):
+    INVOKE = "INVOKE"
+    ASK_USER = "ASK_USER"
+    ABSTAIN = "ABSTAIN"
+
+
 class EvidenceAuthority(StrEnum):
     CLAIMED = "CLAIMED"
     ARTIFACT_PRESENT = "ARTIFACT_PRESENT"
@@ -546,6 +552,7 @@ class ResolveResult(StrictModel):
     conflicts: list[str]
     precedence: list[str]
     effective_permission: Permission
+    routing_action: RoutingAction
     abstain: bool
     reason: str
     routing_evidence: list[str] = Field(default_factory=list)

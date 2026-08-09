@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="0.486" timestamp="2026-08-09T16:58:48.218165+02:00" hostname="7e78b118398b"><testcase classname="tests.runtime_v2.test_rollback_v2" name="test_typed_fixture_rollback_variants_do_not_wait_for_optional_clarification[Create a test strategy and roll back the disposable fixture on failure]" time="0.135"><failure message="AssertionError: assert &lt;MissionState...ING_FOR_USER'&gt; == &lt;MissionState...ED: 'BLOCKED'&gt;&#10;  &#10;  - BLOCKED&#10;  + WAITING_FOR_USER">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-12/test_typed_fixture_rollback_va0')
+original_intent = 'Create a test strategy and roll back the disposable fixture on failure'
+
+    @pytest.mark.parametrize(
+        "original_intent",
+        [
+            "Create a test strategy and roll back the disposable fixture on failure",
+            (
+                "Run the test strategy and restore disposable fixture fixture-alpha with the "
+                "filesystem rollback adapter on failure"
+            ),
+            (
+                "Design regression checks; if they fail, roll back disposable filesystem fixture "
+                "fixture-beta using its rollback_id"
+            ),
+        ],
+    )
+    def test_typed_fixture_rollback_variants_do_not_wait_for_optional_clarification(
+        tmp_path: Path,
+        original_intent: str,
+    ):
+        _, request = _rollback_fixture(tmp_path, key="rollback-resolver-regression")
+        runtime = _runtime_with_rollback(request, TypedRollbackExecutor())
+        result = runtime.run(_mission_context(original_intent))
+&gt;       assert result.state == MissionState.BLOCKED
+E       AssertionError: assert &lt;MissionState...ING_FOR_USER'&gt; == &lt;MissionState...ED: 'BLOCKED'&gt;
+E         
+E         - BLOCKED
+E         + WAITING_FOR_USER
+
+tests/runtime_v2/test_rollback_v2.py:313: AssertionError</failure></testcase><testcase classname="tests.runtime_v2.test_rollback_v2" name="test_typed_fixture_rollback_variants_do_not_wait_for_optional_clarification[Run the test strategy and restore disposable fixture fixture-alpha with the filesystem rollback adapter on failure]" time="0.132" /><testcase classname="tests.runtime_v2.test_rollback_v2" name="test_typed_fixture_rollback_variants_do_not_wait_for_optional_clarification[Design regression checks; if they fail, roll back disposable filesystem fixture fixture-beta using its rollback_id]" time="0.114"><failure message="AssertionError: assert &lt;MissionState...ING_FOR_USER'&gt; == &lt;MissionState...ED: 'BLOCKED'&gt;&#10;  &#10;  - BLOCKED&#10;  + WAITING_FOR_USER">tmp_path = PosixPath('/tmp/pytest-of-root/pytest-12/test_typed_fixture_rollback_va2')
+original_intent = 'Design regression checks; if they fail, roll back disposable filesystem fixture fixture-beta using its rollback_id'
+
+    @pytest.mark.parametrize(
+        "original_intent",
+        [
+            "Create a test strategy and roll back the disposable fixture on failure",
+            (
+                "Run the test strategy and restore disposable fixture fixture-alpha with the "
+                "filesystem rollback adapter on failure"
+            ),
+            (
+                "Design regression checks; if they fail, roll back disposable filesystem fixture "
+                "fixture-beta using its rollback_id"
+            ),
+        ],
+    )
+    def test_typed_fixture_rollback_variants_do_not_wait_for_optional_clarification(
+        tmp_path: Path,
+        original_intent: str,
+    ):
+        _, request = _rollback_fixture(tmp_path, key="rollback-resolver-regression")
+        runtime = _runtime_with_rollback(request, TypedRollbackExecutor())
+        result = runtime.run(_mission_context(original_intent))
+&gt;       assert result.state == MissionState.BLOCKED
+E       AssertionError: assert &lt;MissionState...ING_FOR_USER'&gt; == &lt;MissionState...ED: 'BLOCKED'&gt;
+E         
+E         - BLOCKED
+E         + WAITING_FOR_USER
+
+tests/runtime_v2/test_rollback_v2.py:313: AssertionError</failure></testcase></testsuite></testsuites>

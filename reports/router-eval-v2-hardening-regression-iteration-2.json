@@ -1,0 +1,66 @@
+{
+  "total": 232,
+  "top1_accuracy": 0.9947916666666666,
+  "topk_accuracy": 1.0,
+  "invocation_recall": 0.9947916666666666,
+  "false_invocation_rate": 0.0,
+  "abstention_quality": 0.9956896551724138,
+  "ask_user_quality": 0.0,
+  "routing_determinism": 1.0,
+  "conflict_resolution_accuracy": 1.0,
+  "ambiguity_handling": 1.0,
+  "failures": [
+    {
+      "case_id": "positive-testing.strategy-5",
+      "expected": [
+        "testing.strategy"
+      ],
+      "expected_abstain": false,
+      "actual_top3": [
+        "testing.strategy"
+      ],
+      "actual_abstain": true,
+      "expected_action": "INVOKE",
+      "actual_action": "ASK_USER"
+    },
+    {
+      "case_id": "ambiguous-1",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [
+        "frontend.system-engineering",
+        "legacy.codebase-cartography"
+      ],
+      "actual_abstain": true,
+      "expected_action": "ABSTAIN",
+      "actual_action": "ASK_USER"
+    },
+    {
+      "case_id": "ambiguous-2",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ABSTAIN",
+      "actual_action": "ASK_USER"
+    },
+    {
+      "case_id": "ambiguous-5",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ABSTAIN",
+      "actual_action": "ASK_USER"
+    },
+    {
+      "case_id": "insufficient-3",
+      "expected": [],
+      "expected_abstain": true,
+      "actual_top3": [],
+      "actual_abstain": true,
+      "expected_action": "ABSTAIN",
+      "actual_action": "ASK_USER"
+    }
+  ]
+}

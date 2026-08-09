@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-901482FFD6B07303",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_catalog_resolver_graph::test_resolver_ontology_safety_policy_fails_closed[<lambda>-negation_markers]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "eeac5af2-d342-44d0-97e0-165bb1ce66bc",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_catalog_resolver_graph::test_resolver_ontology_safety_policy_fails_closed[<lambda>-negation_markers]",
+    "duration_seconds": 0.164
+  },
+  "artifact": "reports/acceptance-evidence-v2/eeac5af2-d342-44d0-97e0-165bb1ce66bc/0060-901482ffd6b07303.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "bede89b096627640b8c72b729d2931bb8979ef582317db7074bbe3a56bfbdbaa",
+  "commit_sha": "9e7fa38be67dcc11ddb8cbef72f3a39067f9b863",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}
