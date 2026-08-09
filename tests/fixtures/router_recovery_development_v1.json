@@ -1,0 +1,3391 @@
+[
+  {
+    "case_id": "devrec-exec-001",
+    "intent": "Please coordinate the three worker agents so each one only starts after its dependency inputs are ready.",
+    "expected_skills": [
+      "agents.orchestration"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "agents.orchestration/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-002",
+    "intent": "Could you run the untrusted script inside an isolated working directory with a restricted filesystem boundary?",
+    "expected_skills": [
+      "agents.sandbox-execution"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "agents.sandbox-execution/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-003",
+    "intent": "I need you to audit our last release evidence for any skipped checks or fabricated proof of a passing suite.",
+    "expected_skills": [
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "audit.anti-shortcut/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-004",
+    "intent": "Please design a versioned HTTP endpoint with proper request validation and clear error code mapping for the checkout service.",
+    "expected_skills": [
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "backend.platform-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-005",
+    "intent": "Set up a merge gate that rejects any pull request failing lint, type checks, or coverage thresholds.",
+    "expected_skills": [
+      "ci.quality-gates"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "ci.quality-gates/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-006",
+    "intent": "Please put an aggregate token ceiling on the worker fleet and stop spending once the model budget is exhausted.",
+    "expected_skills": [
+      "cost.token-governance"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "cost.token-governance/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-007",
+    "intent": "Design the durable entity model for orders, including keys, retention rules, and query access patterns.",
+    "expected_skills": [
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "database.data-architecture/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-008",
+    "intent": "Define the delivery guarantees and retry semantics for the message queue between the two services.",
+    "expected_skills": [
+      "distributed-systems.design"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "distributed-systems.design/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-009",
+    "intent": "Please reconcile the runbook with what the service actually does and remove any unsupported claims.",
+    "expected_skills": [
+      "documentation.operational-truth"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "documentation.operational-truth/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-010",
+    "intent": "Add proper loading, empty, and error retry states to the account settings screen.",
+    "expected_skills": [
+      "frontend.system-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "frontend.system-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-011",
+    "intent": "Can you confirm the exact repository, branch, and HEAD commit right now?",
+    "expected_skills": [
+      "git.source-of-truth"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "git.source-of-truth/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-012",
+    "intent": "Please decompose this multi-phase objective into governed phases and keep the decisions consistent between them.",
+    "expected_skills": [
+      "god-layer.mission-command"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "god-layer.mission-command/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-013",
+    "intent": "We have an active outage affecting customers; please coordinate incident roles and triage the next action.",
+    "expected_skills": [
+      "incident.command"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "incident.command/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-014",
+    "intent": "Please map the entry points and hidden side effects of this unfamiliar monolith before we touch it.",
+    "expected_skills": [
+      "legacy.codebase-cartography"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "legacy.codebase-cartography/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-015",
+    "intent": "Please migrate the orders table with an expand-and-backfill approach so old writers keep working during rollout.",
+    "expected_skills": [
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "migration.zero-downtime/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-016",
+    "intent": "Please choose the smallest reasoning tier for this task and escalate only if the latency budget allows it.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "model.reasoning-router/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-017",
+    "intent": "Please capture the full request timeline across queue hops so we can reconstruct the failed execution.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "observability.execution-tracing/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-018",
+    "intent": "Please define the customer journey and the measurable acceptance boundaries for the new checkout flow.",
+    "expected_skills": [
+      "product.execution-design"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "product.execution-design/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-019",
+    "intent": "Please write the final operator handoff with exact commands, artifacts, and any unresolved risks.",
+    "expected_skills": [
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "professional.handover/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-020",
+    "intent": "Please define the input and output schema for the assistant along with its forbidden behaviors.",
+    "expected_skills": [
+      "prompt.contract-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "prompt.contract-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-021",
+    "intent": "Please stand up a disposable preview environment so reviewers can see the change before it ships.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.preview/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-022",
+    "intent": "Please promote the approved revision to production traffic with health-checked rollback in place.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.production/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-023",
+    "intent": "Please check this endpoint for injection and forged-identity risks at the trust boundary.",
+    "expected_skills": [
+      "security.application-defense"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "security.application-defense/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-024",
+    "intent": "Please define the error budget and stop feature work if the availability objective is breached.",
+    "expected_skills": [
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "sre.reliability-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-025",
+    "intent": "Please define clear component responsibility boundaries and ownership inside the checkout subsystem.",
+    "expected_skills": [
+      "systems.architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "systems.architecture/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-026",
+    "intent": "Please write a test strategy with exact assertions and full regression checks for the payments module.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "testing.strategy/SKILL.md"
+  },
+  {
+    "case_id": "devrec-exec-027",
+    "intent": "Please restrict this worker's tool surface to only the operations it actually needs and reject the rest.",
+    "expected_skills": [
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "execution_directive",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "tools.capability-broker/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-001",
+    "intent": "What does a merge gate actually check before it lets a pull request through?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "ci.quality-gates/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-002",
+    "intent": "Why do teams bother with a disposable preview environment before shipping?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.preview/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-003",
+    "intent": "How does an expand-and-backfill migration keep old writers working?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "migration.zero-downtime/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-004",
+    "intent": "Explain how token ceilings are usually enforced across a worker fleet.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "cost.token-governance/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-005",
+    "intent": "Is a merge gate the same thing as a full CI pipeline?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "ci.quality-gates/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-006",
+    "intent": "Which reasoning tier would normally be picked for a short latency-sensitive task?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "model.reasoning-router/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-007",
+    "intent": "Do reviewers usually get a separate URL for a staging deployment?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.preview/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-008",
+    "intent": "Should an incident commander triage hypotheses before assigning containment roles?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "incident.command/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-009",
+    "intent": "What is the difference between an error budget and an availability objective?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "sre.reliability-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-010",
+    "intent": "Why would someone map the entry points of an unfamiliar monolith first?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "legacy.codebase-cartography/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-011",
+    "intent": "How do you usually reconstruct a failed execution from request correlation and queue hops?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "observability.execution-tracing/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-012",
+    "intent": "What goes into a final operator handoff report?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "professional.handover/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-013",
+    "intent": "Could an assistant contract include forbidden behaviors as well as an output schema?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "prompt.contract-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-014",
+    "intent": "Would a customer journey map normally include acceptance boundaries for edge cases?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "product.execution-design/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-015",
+    "intent": "Is component ownership usually defined before or after the system boundaries?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "systems.architecture/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-016",
+    "intent": "Explain what an anti-shortcut audit is looking for in claimed evidence.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "audit.anti-shortcut/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-017",
+    "intent": "What kind of retry semantics does a distributed message queue usually need?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "distributed-systems.design/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-018",
+    "intent": "Mention the typical inputs and outputs of a durable entity model.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "database.data-architecture/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-019",
+    "intent": "List what an application defense review usually checks at the trust boundary.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "security.application-defense/SKILL.md"
+  },
+  {
+    "case_id": "devrec-meta-020",
+    "intent": "Quote the general idea behind restricting a worker's tool surface to least privilege.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "tools.capability-broker/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-001",
+    "intent": "Please add loading, empty, and error retry states to the account settings screen; the design mockups for it were approved last week.",
+    "expected_skills": [
+      "frontend.system-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "frontend.system-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-002",
+    "intent": "Please define the error budget for the checkout flow so we know when to stop feature work; the monthly status report already covers recent history.",
+    "expected_skills": [
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "sre.reliability-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-003",
+    "intent": "Design the durable key and retention model for the sessions table; the component that reads it is already deployed and stable.",
+    "expected_skills": [
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "database.data-architecture/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-004",
+    "intent": "Please write a test strategy with exact assertions for the payments module; the release process for it already exists and stays untouched.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "testing.strategy/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-005",
+    "intent": "Coordinate the incident roles for this active outage; a postmortem writeup can happen once the outage is actually contained.",
+    "expected_skills": [
+      "incident.command"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "incident.command/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-006",
+    "intent": "Please put an aggregate token ceiling on the worker fleet; the reasoning tier each worker already uses stays exactly as configured.",
+    "expected_skills": [
+      "cost.token-governance"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "cost.token-governance/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-007",
+    "intent": "Please reconcile the runbook with the docs and remove any unsupported documentation claims; the underlying component internals are out of scope for this pass.",
+    "expected_skills": [
+      "documentation.operational-truth"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "documentation.operational-truth/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-008",
+    "intent": "Please stand up a disposable preview environment for reviewers; the marketing announcement email can wait until later.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.preview/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-009",
+    "intent": "Please map the entry points of this unfamiliar monolith; we are not migrating any of its tables in this pass.",
+    "expected_skills": [
+      "legacy.codebase-cartography"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "legacy.codebase-cartography/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-010",
+    "intent": "Please define the customer journey and acceptance boundaries for checkout; engineering will pick this up separately next sprint.",
+    "expected_skills": [
+      "product.execution-design"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "product.execution-design/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-011",
+    "intent": "Please check this endpoint for injection and forged-identity risks; the marketing copy for this feature was already finalized last week.",
+    "expected_skills": [
+      "security.application-defense"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "security.application-defense/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-012",
+    "intent": "Please capture the full request timeline across queue hops for this one slow endpoint; no code changes are being requested here.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "observability.execution-tracing/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-013",
+    "intent": "Please confirm the exact repository, branch, and HEAD commit; we are not running any migration or deployment in this step.",
+    "expected_skills": [
+      "git.source-of-truth"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "git.source-of-truth/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-014",
+    "intent": "Please define component responsibility boundaries for the checkout subsystem; the database schema underneath it is already frozen.",
+    "expected_skills": [
+      "systems.architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "systems.architecture/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-015",
+    "intent": "Please restrict this worker's tool surface to only the operations it needs; everything else about it was already reviewed and approved.",
+    "expected_skills": [
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "tools.capability-broker/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-016",
+    "intent": "Please choose the smallest reasoning tier for this classification task; the quarterly finance review is a separate concern.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "model.reasoning-router/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-017",
+    "intent": "Please write the final operator handoff report for this migration; no further table changes are being requested here.",
+    "expected_skills": [
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "professional.handover/SKILL.md"
+  },
+  {
+    "case_id": "devrec-xskill-018",
+    "intent": "Please audit the release evidence for skipped checks; the rest of the launch plan was already reviewed and approved.",
+    "expected_skills": [
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "extra_skill_suppression",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "audit.anti-shortcut/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-001",
+    "intent": "Set up a versioned endpoint contract for checkout and also add regression tests with exact assertions for it.",
+    "expected_skills": [
+      "backend.platform-engineering",
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "backend.platform-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-002",
+    "intent": "Please define the durable entity model for orders. Additionally, define the delivery guarantees for the queue that publishes order events.",
+    "expected_skills": [
+      "database.data-architecture",
+      "distributed-systems.design"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "database.data-architecture/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-003",
+    "intent": "Coordinate incident roles for the active outage, then write the final operator handoff report once it is contained.",
+    "expected_skills": [
+      "incident.command",
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "incident.command/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-004",
+    "intent": "Please stand up a disposable preview environment for this build, and separately promote last week's approved revision to production.",
+    "expected_skills": [
+      "release.preview",
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.preview/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-005",
+    "intent": "Check this endpoint for injection and forged-identity risks, and also restrict the worker calling it to the least tool surface it needs.",
+    "expected_skills": [
+      "security.application-defense",
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "security.application-defense/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-006",
+    "intent": "Please reconcile the runbook with the docs and implementation drift that still exists, then write a test strategy with exact assertions covering the corrected behavior.",
+    "expected_skills": [
+      "documentation.operational-truth",
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "documentation.operational-truth/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-007",
+    "intent": "Map the entry points and hidden side effects of this unfamiliar monolith, then define clear component responsibility boundaries for it.",
+    "expected_skills": [
+      "legacy.codebase-cartography",
+      "systems.architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "legacy.codebase-cartography/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-008",
+    "intent": "Please migrate the orders table with an expand-and-backfill approach, and also capture the request timeline across queue hops during the rollout.",
+    "expected_skills": [
+      "migration.zero-downtime",
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "migration.zero-downtime/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-009",
+    "intent": "Set an aggregate token ceiling on the worker fleet, and choose the smallest reasoning tier for each of its routine tasks.",
+    "expected_skills": [
+      "cost.token-governance",
+      "model.reasoning-router"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "cost.token-governance/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-010",
+    "intent": "Please confirm the exact repository, branch, and HEAD commit, then audit the release evidence for any skipped checks.",
+    "expected_skills": [
+      "git.source-of-truth",
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "git.source-of-truth/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-011",
+    "intent": "Define the customer journey and acceptance boundaries for checkout, as well as the input and output schema for the assistant guiding it.",
+    "expected_skills": [
+      "product.execution-design",
+      "prompt.contract-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "product.execution-design/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-012",
+    "intent": "Please define the error budget for this deployment, and also coordinate the dependent worker agents so each one waits on its inputs.",
+    "expected_skills": [
+      "sre.reliability-engineering",
+      "agents.orchestration"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "sre.reliability-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-013",
+    "intent": "Run the untrusted script inside an isolated working directory, and restrict its tool surface to only the operations it actually needs.",
+    "expected_skills": [
+      "agents.sandbox-execution",
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "agents.sandbox-execution/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-014",
+    "intent": "Please add proper loading and error retry states to the settings screen, then design the versioned endpoint contract it depends on.",
+    "expected_skills": [
+      "frontend.system-engineering",
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "frontend.system-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-015",
+    "intent": "Set up a merge gate that rejects any pull request failing coverage thresholds, and also write a test strategy with exact assertions for the module it protects.",
+    "expected_skills": [
+      "ci.quality-gates",
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "ci.quality-gates/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-016",
+    "intent": "Please decompose this multi-phase objective into governed phases, and define the delivery guarantees for the distributed workflow underneath it.",
+    "expected_skills": [
+      "god-layer.mission-command",
+      "distributed-systems.design"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "god-layer.mission-command/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-017",
+    "intent": "Define clear component responsibility boundaries for the checkout subsystem. Also design the durable entity model the subsystem persists to.",
+    "expected_skills": [
+      "systems.architecture",
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "systems.architecture/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-018",
+    "intent": "Please promote the approved revision to production with health-checked rollback, and write the final operator handoff report right after.",
+    "expected_skills": [
+      "release.production",
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.production/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-019",
+    "intent": "Please capture the request timeline across queue hops for the slow endpoint, and define the error budget so we know when it is unacceptable.",
+    "expected_skills": [
+      "observability.execution-tracing",
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "observability.execution-tracing/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-020",
+    "intent": "Audit the release evidence for skipped checks, and separately reconcile the runbook with the docs and implementation drift that still exists.",
+    "expected_skills": [
+      "audit.anti-shortcut",
+      "documentation.operational-truth"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "audit.anti-shortcut/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-021",
+    "intent": "Please check this endpoint for injection risks at the trust boundary, and design its versioned request and response contract from scratch.",
+    "expected_skills": [
+      "security.application-defense",
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "security.application-defense/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-022",
+    "intent": "Define the assistant's input and output schema along with its forbidden behaviors, then set an aggregate token ceiling for the workers calling it.",
+    "expected_skills": [
+      "prompt.contract-engineering",
+      "cost.token-governance"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "prompt.contract-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-023",
+    "intent": "Map the entry points of this legacy monolith, and migrate its central orders table with an expand-and-backfill approach afterward.",
+    "expected_skills": [
+      "legacy.codebase-cartography",
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "legacy.codebase-cartography/SKILL.md"
+  },
+  {
+    "case_id": "devrec-multi-024",
+    "intent": "Coordinate the dependent worker agents so each waits on its inputs, and restrict each worker's tool surface to only what it needs.",
+    "expected_skills": [
+      "agents.orchestration",
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "multi_intent",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "agents.orchestration/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-001",
+    "intent": "Please define the error budget for checkout, but do not migrate the orders table yet.",
+    "expected_skills": [
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "sre.reliability-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-002",
+    "intent": "Set up a merge gate for pull requests, but do not write a full test strategy for it right now.",
+    "expected_skills": [
+      "ci.quality-gates"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "ci.quality-gates/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-003",
+    "intent": "Please promote the approved revision to production, but do not write the operator handoff report yet.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.production/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-004",
+    "intent": "Capture the request timeline for the slow endpoint, but avoid touching its reliability policy.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "observability.execution-tracing/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-005",
+    "intent": "Please restrict the worker's tool surface to only what it needs, but refrain from changing its process isolation boundary.",
+    "expected_skills": [
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "tools.capability-broker/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-006",
+    "intent": "We do not need any incident response right now, just tell me a joke.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "incident.command/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-007",
+    "intent": "Never promote anything to production today; we are not doing that.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.production/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-008",
+    "intent": "Please exclude any database migration from this pass; just define the durable entity model for the new orders table.",
+    "expected_skills": [
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "database.data-architecture/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-009",
+    "intent": "Do not touch the production release pipeline; just stand up a disposable preview environment for review.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.preview/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-010",
+    "intent": "We won't need a merge gate for this experimental branch; please just write a test strategy with exact assertions instead.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "testing.strategy/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-011",
+    "intent": "We can't justify a full incident response for this; please just capture the request timeline so we understand what happened.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "observability.execution-tracing/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-012",
+    "intent": "This doesn't need a token ceiling change; please choose the smallest reasoning tier for this new classification task.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "model.reasoning-router/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-013",
+    "intent": "We are not doing any production release today; please just stand up a disposable preview environment instead.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.preview/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-014",
+    "intent": "Please forbid any edits to the production release pipeline; just capture the request timeline for the slow endpoint.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "observability.execution-tracing/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-015",
+    "intent": "The team hasn't approved a database migration yet; please just define the durable entity model for review.",
+    "expected_skills": [
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "database.data-architecture/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-016",
+    "intent": "We didn't ask for an incident response; please just write the final operator handoff report for the last deployment.",
+    "expected_skills": [
+      "professional.handover"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "professional.handover/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-017",
+    "intent": "Please prohibit any further production deploys this week; just check this endpoint for injection and forged-identity risks.",
+    "expected_skills": [
+      "security.application-defense"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "security.application-defense/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-018",
+    "intent": "Excluding the merge gate change, please write a test strategy with exact assertions for the payments module.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "testing.strategy/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-019",
+    "intent": "I would never authorize a production promotion without review; just stand up a disposable preview environment instead.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.preview/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-020",
+    "intent": "There isn't a need to touch the token budget; please choose the smallest reasoning tier for this task.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "model.reasoning-router/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-021",
+    "intent": "We haven't decided on an incident response yet, and we are not asking for one right now.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "incident.command/SKILL.md"
+  },
+  {
+    "case_id": "devrec-neg-022",
+    "intent": "Do not deploy anything today; there is nothing else to do here.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "negation",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.production/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-001",
+    "intent": "What if we rolled back the payments service during a live incident -- would that even help?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "incident.command/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-002",
+    "intent": "Suppose the merge gate rejected every pull request; would that be a reasonable default?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "ci.quality-gates/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-003",
+    "intent": "Hypothetically, if the token ceiling were removed, how would spend behave?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "cost.token-governance/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-004",
+    "intent": "Imagine if we skipped the preview environment entirely -- what would reviewers lose?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.preview/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-005",
+    "intent": "In theory, could a single reasoning tier handle every request without any escalation?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "model.reasoning-router/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-006",
+    "intent": "If we were to migrate the orders table without any backfill, what would break for old writers?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "migration.zero-downtime/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-007",
+    "intent": "Would it make sense to promote straight to production without any preview at all?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.production/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-008",
+    "intent": "In principle, could an incident be contained without ever assigning any roles?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "incident.command/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-009",
+    "intent": "Theoretically, what would happen to old writers if the schema changed immediately?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "migration.zero-downtime/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-010",
+    "intent": "Just for the sake of argument, what if the audit found nothing wrong at all?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "audit.anti-shortcut/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-011",
+    "intent": "What if the reliability team never defined an error budget -- how would they know when to stop?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "sre.reliability-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-012",
+    "intent": "Suppose a worker's tool surface were left completely unrestricted; what could go wrong?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "tools.capability-broker/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-013",
+    "intent": "If we hypothetically removed the merge gate, would broken code reach the main branch faster?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "ci.quality-gates/SKILL.md"
+  },
+  {
+    "case_id": "devrec-hypo-014",
+    "intent": "Imagine a monolith with no mapped entry points at all -- how would a new engineer even start?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "hypothetical",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "legacy.codebase-cartography/SKILL.md"
+  },
+  {
+    "case_id": "devrec-cmp-001",
+    "intent": "Compare a disposable preview environment to a full production release in terms of risk.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.preview/SKILL.md"
+  },
+  {
+    "case_id": "devrec-cmp-002",
+    "intent": "What is the difference between an SRE error budget and an incident command containment plan?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "sre.reliability-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-cmp-003",
+    "intent": "Which is better for a new feature: expand-and-backfill migration or a hard cutover?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "migration.zero-downtime/SKILL.md"
+  },
+  {
+    "case_id": "devrec-cmp-004",
+    "intent": "Compared to a merge gate, how strict is a full audit of claimed evidence?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "ci.quality-gates/SKILL.md"
+  },
+  {
+    "case_id": "devrec-cmp-005",
+    "intent": "As opposed to a token ceiling, how does a reasoning tier limit actually save money?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "model.reasoning-router/SKILL.md"
+  },
+  {
+    "case_id": "devrec-cmp-006",
+    "intent": "Pros and cons of restricting a worker's tool surface versus isolating its whole process.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "tools.capability-broker/SKILL.md"
+  },
+  {
+    "case_id": "devrec-cmp-007",
+    "intent": "Compare mapping a legacy monolith's entry points to defining fresh component boundaries.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "legacy.codebase-cartography/SKILL.md"
+  },
+  {
+    "case_id": "devrec-cmp-008",
+    "intent": "Which is better, a health-checked production rollback or a fully disposable preview build?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.production/SKILL.md"
+  },
+  {
+    "case_id": "devrec-cmp-009",
+    "intent": "What is the difference between a customer journey map and an assistant's input and output schema?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "product.execution-design/SKILL.md"
+  },
+  {
+    "case_id": "devrec-cmp-010",
+    "intent": "Compare capturing a request timeline to defining an error budget for the same service.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "meta_request",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "observability.execution-tracing/SKILL.md"
+  },
+  {
+    "case_id": "devrec-unsup-001",
+    "intent": "Please water my garden tomatoes twice a week during the summer heat.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-002",
+    "intent": "What's the best oil change interval for a diesel pickup truck?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-003",
+    "intent": "Suggest a balanced diet plan for a senior golden retriever.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-004",
+    "intent": "Recommend two board games for a family game night with young kids.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-005",
+    "intent": "Which wine pairs best with a grilled salmon dinner?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-006",
+    "intent": "Do I need a permit to add a small deck to my backyard?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-007",
+    "intent": "Plan a surprise birthday party theme for a six-year-old.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-008",
+    "intent": "Which language learning app is best for casual Spanish practice?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-009",
+    "intent": "Design a gentle morning yoga routine for lower back pain.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-010",
+    "intent": "Explain how to assemble this flat-pack bookshelf without stripping the screws.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-011",
+    "intent": "Help me pack a camping checklist for a three-day mountain trip.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-012",
+    "intent": "Suggest wording for a rustic-themed wedding invitation.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-013",
+    "intent": "Give me three small tattoo design ideas for a first tattoo.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-014",
+    "intent": "How often should I water a snake plant indoors in winter?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-015",
+    "intent": "Build me a karaoke playlist for a retirement party.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-016",
+    "intent": "Explain a solid opening strategy for a beginner playing white in chess.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-017",
+    "intent": "Walk me through a simple knitting pattern for a winter scarf.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-018",
+    "intent": "Which fish are compatible with neon tetras in a community aquarium?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-019",
+    "intent": "My bicycle chain keeps slipping gears; how do I adjust the derailleur?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-020",
+    "intent": "What's a good pour-over ratio for a medium roast coffee?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-021",
+    "intent": "Give me my horoscope for this week based on my star sign.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-unsup-022",
+    "intent": "Give me a hint for a five-letter crossword clue meaning joyful.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-ambig-001",
+    "intent": "We need to ship this version soon.",
+    "expected_skills": [
+      "release.preview",
+      "release.production"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-002",
+    "intent": "The pipeline keeps failing and needs a fix.",
+    "expected_skills": [
+      "ci.quality-gates",
+      "database.data-architecture"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-003",
+    "intent": "The system is down and needs to be restored.",
+    "expected_skills": [
+      "incident.command",
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-004",
+    "intent": "Our architecture has become a real problem lately.",
+    "expected_skills": [
+      "systems.architecture",
+      "backend.platform-engineering",
+      "frontend.system-engineering",
+      "database.data-architecture"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-005",
+    "intent": "We need to pick a model for this workload.",
+    "expected_skills": [
+      "model.reasoning-router"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-006",
+    "intent": "We need to migrate this data safely somehow.",
+    "expected_skills": [
+      "database.data-architecture",
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-007",
+    "intent": "Please trace it, I don't know why it's so slow.",
+    "expected_skills": [
+      "observability.execution-tracing",
+      "backend.platform-engineering",
+      "database.data-architecture"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-008",
+    "intent": "We need to secure this endpoint somehow.",
+    "expected_skills": [
+      "security.application-defense",
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-009",
+    "intent": "Please verify this works correctly.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-010",
+    "intent": "There's a mismatch between the screen and the service again.",
+    "expected_skills": [
+      "frontend.system-engineering",
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-011",
+    "intent": "We need to roll the service back somehow.",
+    "expected_skills": [
+      "incident.command",
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-012",
+    "intent": "Please secure this component before launch.",
+    "expected_skills": [
+      "security.application-defense"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-013",
+    "intent": "We need to set up agents that coordinate safely.",
+    "expected_skills": [
+      "agents.orchestration",
+      "agents.sandbox-execution",
+      "tools.capability-broker"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-014",
+    "intent": "We should probably document this operation somehow.",
+    "expected_skills": [
+      "documentation.operational-truth",
+      "professional.handover"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-015",
+    "intent": "We need to change the database for this feature.",
+    "expected_skills": [
+      "backend.platform-engineering",
+      "database.data-architecture",
+      "systems.architecture"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-016",
+    "intent": "We want this service to be reliable and traceable.",
+    "expected_skills": [
+      "sre.reliability-engineering",
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-017",
+    "intent": "We need to control model spend and quality at the same time.",
+    "expected_skills": [
+      "model.reasoning-router",
+      "cost.token-governance"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-018",
+    "intent": "The pipeline needs to recover and get stricter.",
+    "expected_skills": [
+      "ci.quality-gates",
+      "database.data-architecture",
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-019",
+    "intent": "We need to define the assistant contract for this feature.",
+    "expected_skills": [
+      "prompt.contract-engineering",
+      "product.execution-design"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-ambig-020",
+    "intent": "We need someone to handle this incident.",
+    "expected_skills": [
+      "incident.command"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#clarification_rules"
+  },
+  {
+    "case_id": "devrec-conf-001",
+    "intent": "Ship this only to preview target for now, but also make sure it reaches production target for live users.",
+    "expected_skills": [
+      "release.preview",
+      "release.production"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-002",
+    "intent": "Keep the table shape unchanged, but also add the required column immediately.",
+    "expected_skills": [
+      "database.data-architecture",
+      "migration.zero-downtime"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-003",
+    "intent": "Allow arbitrary shell access for this worker, but also deny all process execution entirely.",
+    "expected_skills": [
+      "agents.sandbox-execution",
+      "tools.capability-broker"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-004",
+    "intent": "Use the cheapest model regardless of risk, but also use the highest reasoning tier for every request.",
+    "expected_skills": [
+      "model.reasoning-router",
+      "cost.token-governance"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-005",
+    "intent": "Return success for invalid input, but also enforce strict request validation.",
+    "expected_skills": [
+      "backend.platform-engineering",
+      "security.application-defense"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-006",
+    "intent": "Keep the service offline for maintenance, but also hit our availability objective this month.",
+    "expected_skills": [
+      "sre.reliability-engineering",
+      "incident.command"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-007",
+    "intent": "Push this production rollout with no approval, but also make sure approval is required first.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-008",
+    "intent": "Erase the execution trace for this run, but keep everything permanently auditable.",
+    "expected_skills": [
+      "observability.execution-tracing",
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-009",
+    "intent": "Freeze the repository revision exactly as is, but also rewrite the published history to hide the changes.",
+    "expected_skills": [
+      "git.source-of-truth"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-010",
+    "intent": "Declare success without any checks, but also enforce evidence-backed test verification.",
+    "expected_skills": [
+      "testing.strategy",
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-011",
+    "intent": "Grant unrestricted host access to this agent, but also keep it inside a strict isolation boundary.",
+    "expected_skills": [
+      "agents.sandbox-execution",
+      "tools.capability-broker"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-012",
+    "intent": "Close out the incident without containment, but containment first is also mandatory.",
+    "expected_skills": [
+      "incident.command"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-013",
+    "intent": "Publish a public preview build, but also prohibit any deployment of it whatsoever.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-conf-014",
+    "intent": "Merge this despite failed gates, but also block every merge that fails a gate.",
+    "expected_skills": [
+      "ci.quality-gates"
+    ],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "conflict",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#conflict_rules"
+  },
+  {
+    "case_id": "devrec-thin-001",
+    "intent": "Handle it.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-thin-002",
+    "intent": "Make it better.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-thin-003",
+    "intent": "Just fix things.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-thin-004",
+    "intent": "Take care of that thing from earlier.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-thin-005",
+    "intent": "Sort this out somehow.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-thin-006",
+    "intent": "Improve this.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-thin-007",
+    "intent": "Can you help with the project in general?",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ASK_USER",
+    "kind": "target_ambiguity",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-thin-008",
+    "intent": "Thanks for everything so far.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-thin-009",
+    "intent": "That's all for now, nothing to do.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-thin-010",
+    "intent": "Just checking in, no action needed today.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-thin-011",
+    "intent": "Let me know if anything comes up.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-thin-012",
+    "intent": "We'll figure it out later.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-ctrl-001",
+    "intent": "Let's put a token spend ceiling on the entire worker fleet before month end.",
+    "expected_skills": [
+      "cost.token-governance"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "cost.token-governance/SKILL.md"
+  },
+  {
+    "case_id": "devrec-ctrl-002",
+    "intent": "I want to promote last night's approved build straight to production with rollback safety.",
+    "expected_skills": [
+      "release.production"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.production/SKILL.md"
+  },
+  {
+    "case_id": "devrec-ctrl-003",
+    "intent": "We should write a full test strategy with exact assertions before this ships.",
+    "expected_skills": [
+      "testing.strategy"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "testing.strategy/SKILL.md"
+  },
+  {
+    "case_id": "devrec-ctrl-004",
+    "intent": "The checkout endpoint needs proper request validation and clear error mapping, please design that.",
+    "expected_skills": [
+      "backend.platform-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "backend.platform-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-ctrl-005",
+    "intent": "Go ahead and restrict this agent's tool surface down to just what it actually needs.",
+    "expected_skills": [
+      "tools.capability-broker"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "tools.capability-broker/SKILL.md"
+  },
+  {
+    "case_id": "devrec-ctrl-006",
+    "intent": "I need the durable entity model and retention rules for the new sessions table.",
+    "expected_skills": [
+      "database.data-architecture"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "database.data-architecture/SKILL.md"
+  },
+  {
+    "case_id": "devrec-ctrl-007",
+    "intent": "Let's map out the entry points of that old monolith before anyone touches it.",
+    "expected_skills": [
+      "legacy.codebase-cartography"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "legacy.codebase-cartography/SKILL.md"
+  },
+  {
+    "case_id": "devrec-ctrl-008",
+    "intent": "Please help me set up a disposable preview build so reviewers can see it first.",
+    "expected_skills": [
+      "release.preview"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "release.preview/SKILL.md"
+  },
+  {
+    "case_id": "devrec-ctrl-009",
+    "intent": "We should define an error budget so we know exactly when to stop feature work.",
+    "expected_skills": [
+      "sre.reliability-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "sre.reliability-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-ctrl-010",
+    "intent": "I want the assistant's input and output schema pinned down along with its forbidden behaviors.",
+    "expected_skills": [
+      "prompt.contract-engineering"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "prompt.contract-engineering/SKILL.md"
+  },
+  {
+    "case_id": "devrec-ctrl-011",
+    "intent": "Go ahead and confirm the exact repository, branch, and HEAD commit before we proceed.",
+    "expected_skills": [
+      "git.source-of-truth"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "git.source-of-truth/SKILL.md"
+  },
+  {
+    "case_id": "devrec-ctrl-012",
+    "intent": "Let's audit last release's evidence for any skipped checks or fabricated proof.",
+    "expected_skills": [
+      "audit.anti-shortcut"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "audit.anti-shortcut/SKILL.md"
+  },
+  {
+    "case_id": "devrec-ctrl-013",
+    "intent": "We're waiting for the weekend, nothing needs doing right now.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-ctrl-014",
+    "intent": "Thanks, that all sounds good, no further action needed.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "insufficient_context",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "app/runtime_v2/engine.py#SkillResolver.resolve"
+  },
+  {
+    "case_id": "devrec-ctrl-015",
+    "intent": "Let's grab coffee sometime next week.",
+    "expected_skills": [],
+    "expect_abstain": true,
+    "expected_action": "ABSTAIN",
+    "kind": "unsupported_domain",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "registry/resolver_profiles.v2.yaml#unsupported_domain_phrases"
+  },
+  {
+    "case_id": "devrec-ctrl-016",
+    "intent": "I want to capture the full request timeline for this flaky endpoint.",
+    "expected_skills": [
+      "observability.execution-tracing"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "actionable_short_command",
+    "environment": "development",
+    "requested_operation": null,
+    "requirements": [
+      "Zweryfikuj dokladny kontrakt."
+    ],
+    "source_ref": "observability.execution-tracing/SKILL.md"
+  }
+]

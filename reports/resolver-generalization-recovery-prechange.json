@@ -1,0 +1,140 @@
+{
+  "artifact_kind": "RESOLVER_GENERALIZATION_RECOVERY_PRECHANGE_TAXONOMY",
+  "schema_version": "1.0",
+  "created_at": "2026-08-09T20:06:20Z",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "claude/runtime-v2-resolver-recovery-a5tn42",
+  "imported_branch": "feat/skill-runtime-v2",
+  "imported_head_sha": "352cd573f1b9f593658fe32ee3990d26485012b0",
+  "single_run_holdout_policy_respected": true,
+  "holdout_reexecuted_for_this_artifact": false,
+  "holdout_prompts_copied_into_development": false,
+  "resolver_implementation_prechange": {
+    "path": "app/runtime_v2/engine.py",
+    "sha256": "9deef8e85c35a62c9f40ee6c74c5b794fe426ad243332e18355f08c8a54477ca",
+    "matches_v2_1_freeze": true,
+    "unchanged_since_v3_holdout_run": true
+  },
+  "resolver_profile_prechange": {
+    "path": "registry/resolver_profiles.v2.yaml",
+    "sha256": "eb494fb83af4698cb2811a0956e7a9771119492047b92af57195bb0d8d0de6ac",
+    "matches_v2_1_freeze": true,
+    "unchanged_since_v3_holdout_run": true
+  },
+  "source_evidence": {
+    "verdict_document": "reports/resolver-generalization-holdout-v3-validation.json",
+    "verdict_document_sha256_at_read": "will differ from post-hoc rehash; verdicts field quoted verbatim below",
+    "raw_result_document": "reports/resolver-generalization-holdout-v3-result.json",
+    "verdicts_quoted": {
+      "resolver_generalization": "FAILED",
+      "resolver_safety": "REGRESSED",
+      "runtime_v2_core": "PARTIAL",
+      "osa_skill_system": "PARTIAL",
+      "sota_claim": "UNSUPPORTED"
+    },
+    "holdout_case_count": 140,
+    "holdout_case_accuracy": 0.4357142857142857,
+    "holdout_top1_accuracy": 0.673469387755102,
+    "holdout_topk_accuracy": 0.7959183673469388,
+    "holdout_invocation_recall": 0.75,
+    "holdout_false_invocation_rate": 0.25,
+    "holdout_abstention_quality": 0.5714285714285714,
+    "holdout_ask_user_quality": 0.6470588235294118,
+    "holdout_conflict_resolution": 0.25,
+    "holdout_multi_capability_completeness": 0.125,
+    "holdout_negation_accuracy": 0.3333333333333333,
+    "holdout_unsupported_domain_false_invocation": 0.2777777777777778,
+    "holdout_meta_hypothetical_false_invocation": 0.4375,
+    "holdout_determinism": 1.0,
+    "failure_taxonomy_counts": {
+      "extra unrelated skill": 38,
+      "false positive / unsafe invocation": 19,
+      "false negative": 12,
+      "partial multi-intent routing": 9,
+      "target/context misunderstanding": 9,
+      "meta/hypothetical activation": 7,
+      "wrong skill": 6,
+      "under-clarification": 5,
+      "unsupported-domain failure": 5,
+      "negation failure": 4,
+      "over-clarification": 4,
+      "conflict failure": 3,
+      "ontology gap": 2
+    }
+  },
+  "architectural_root_cause_analysis": {
+    "method": "Static read of app/runtime_v2/engine.py SkillResolver.resolve() (lines ~811-1242) and registry/resolver_profiles.v2.yaml, cross-referenced against the failure_taxonomy_counts above. No individual v3 prompt text was used; only aggregate category names and the resolver's own control flow were inspected.",
+    "findings": [
+      {
+        "id": "RC-1-extra-skill-no-independent-evidence",
+        "maps_to_failure_classes": ["extra unrelated skill", "wrong skill", "false positive / unsafe invocation"],
+        "observed_count_in_holdout": 38,
+        "description": "SkillResolver.resolve() builds `strong_pool` from ANY candidate within `selection_margin` (2.25, or 6.0 when a connector word is present) of the top score and marks it 'strong' purely from whole-utterance vocabulary/alias/trigger overlap. `composition_pool = [*strong_pool, *decomposed_skills][:3]` then unions this score-proximity pool with genuinely clause-decomposed skills. This means a second or third skill can enter the INVOKE set solely because its profile phrases share vocabulary with the request, even when no distinct clause of the request asked for that capability's operation. This is exactly 'semantic relation alone activates an additional skill' called out in the task brief.",
+        "code_location": "app/runtime_v2/engine.py: SkillResolver.resolve(), `strong_pool` / `composition_pool` construction"
+      },
+      {
+        "id": "RC-2-meta-hypothetical-narrow-detection",
+        "maps_to_failure_classes": ["meta/hypothetical activation", "false positive / unsafe invocation"],
+        "observed_count_in_holdout": 7,
+        "description": "`meta_skill_question` only fires when the LITERAL skill_id string (e.g. 'database.data-architecture') appears verbatim in the task AND the normalised text starts with one of ~9 hardcoded question words. `non_execution_phrases` is a 14-entry exact-phrase list (what does, why is, hypothetically, compare, conceptually, ...). Natural discussion/comparison/hypothetical phrasing that does not use the literal skill id or one of those 14 exact phrases (the overwhelming majority of real phrasings) is invisible to this gate and falls through to ordinary vocabulary scoring, which can still cross the INVOKE bar.",
+        "code_location": "app/runtime_v2/engine.py: SkillResolver.resolve(), `meta_skill_question` / `non_execution_matches`; registry/resolver_profiles.v2.yaml: non_execution_phrases"
+      },
+      {
+        "id": "RC-3-negation-contraction-and-clause-granularity-bug",
+        "maps_to_failure_classes": ["negation failure", "partial multi-intent routing"],
+        "observed_count_in_holdout": 4,
+        "description": "`_normalise()` tokenises with `re.findall(r'[a-z0-9]+', ...)`, which turns \"don't\" into two tokens ('don','t') -- neither 'do not' nor 'dont'. Every negation_markers entry ('do not', 'never', 'exclude', ...) is matched with `\\b{marker}\\b` against this normalised text, so contracted negation ( don't / won't / can't / shouldn't / isn't / doesn't ) never matches any marker and silently loses its negation. Separately, `_negated_segments()` splits only on sentence punctuation `[.;!?]`, coarser than the comma/connector-level splitting `_intent_clauses()` uses for decomposition, so a negation marker inside one comma-separated clause of a multi-clause sentence can swallow unrelated later clauses into its 'tail', or vice versa lose scope at a semicolon that a real sentence doesn't have.",
+        "code_location": "app/runtime_v2/engine.py: _normalise(), _negated_segments()"
+      },
+      {
+        "id": "RC-4-decomposition-gated-on-whole-utterance-contradiction",
+        "maps_to_failure_classes": ["partial multi-intent routing", "negation failure", "false negative"],
+        "observed_count_in_holdout": 9,
+        "description": "Clause decomposition is skipped entirely when `contradicted` is true, where `contradicted` is computed from whether the WHOLE-UTTERANCE top-ranked candidate has any matched_negative signal. A request with one negated clause and one independent valid clause (e.g. 'roll back the service, but do not touch the database migration') can have its single best whole-utterance candidate hit a negative signal, which blocks decomposition of the OTHER, unnegated clause -- turning a legitimate single-capability invocation into a full ABSTAIN.",
+        "code_location": "app/runtime_v2/engine.py: SkillResolver.resolve(), decomposition `if` guard"
+      },
+      {
+        "id": "RC-5-multi-capability-completeness-crowded-out",
+        "maps_to_failure_classes": ["partial multi-intent routing"],
+        "observed_count_in_holdout": 9,
+        "note": "multi_capability_completeness metric was 3/24 = 0.125",
+        "description": "Because `composition_pool` is `[*strong_pool, *decomposed_skills][:3]` and strong_pool entries are listed FIRST, a request with 2-3 genuine independent clauses can have its decomposed_skills entries pushed past the `[:3]` cap by unrelated high-scoring strong_pool members, or have a strong_pool member silently substitute for a real clause's intended skill because both score similarly on raw vocabulary.",
+        "code_location": "app/runtime_v2/engine.py: SkillResolver.resolve(), `composition_pool` construction"
+      },
+      {
+        "id": "RC-6-connector-set-too-narrow-for-decomposition-trigger",
+        "maps_to_failure_classes": ["partial multi-intent routing", "false negative"],
+        "description": "`_intent_clauses()` splits only on {and then, then, before, while, after, plus, oraz, and, ',', ';', '+'}. Multi-intent phrasing using a period between two imperative sentences, or connectors like 'also', 'additionally', 'next', 'as well', 'separately', is never segmented, so `multi_connector` (the gate that even allows decomposition) can be false for a genuinely compound two-intent request, leaving it to whole-utterance scoring only.",
+        "code_location": "app/runtime_v2/engine.py: _intent_clauses(), multi_connector regex"
+      },
+      {
+        "id": "RC-7-required-context-not-a-hard-ask-user-gate",
+        "maps_to_failure_classes": ["under-clarification", "target/context misunderstanding"],
+        "observed_count_in_holdout": 5,
+        "description": "SkillContractV2.required_context is a structural, per-skill declared list of MissionContext paths a skill needs before it can run meaningfully. In resolve(), `missing_context` is computed but only used as a small (-0.05 per field) score penalty, never as a hard routing gate. A request that plausibly names a supported capability but omits information that contract.required_context marks as required can still reach strong_top and INVOKE instead of ASK_USER, even though the task brief's own definition of ASK_USER ('a supported execution intent is plausible, but REQUIRED execution context is missing') maps directly onto this already-declared contract field.",
+        "code_location": "app/runtime_v2/engine.py: SkillResolver.resolve(), `missing_context` / raw_score penalty; app/runtime_v2/contracts.py: SkillContractV2.required_context"
+      },
+      {
+        "id": "RC-8-unsupported-domain-is-a-pure-blacklist-with-no-positive-evidence-floor",
+        "maps_to_failure_classes": ["unsupported-domain failure", "false positive / unsafe invocation"],
+        "observed_count_in_holdout": 5,
+        "description": "unsupported_domain_phrases in registry/resolver_profiles.v2.yaml is a flat 34-entry list of hand-picked off-catalog topic phrases, matched via loose `_concept_matches` (as little as 2 overlapping stemmed tokens). This is exactly the 'endless blacklist of external domains' pattern the task brief asks NOT to rely on: any off-catalog domain not already enumerated is invisible to this gate, and the gate's only role is negative (block a listed domain) -- there is no positive-side structural signal such as 'how much of this request's vocabulary is actually catalog vocabulary at all'.",
+        "code_location": "registry/resolver_profiles.v2.yaml: unsupported_domain_phrases; app/runtime_v2/engine.py: `unsupported_matches`"
+      }
+    ],
+    "explicitly_not_the_cause": [
+      "The resolver's top-level INVOKE / ASK_USER / ABSTAIN decision tree in SkillResolver.resolve() (unsupported/non-execution/contradicted -> ABSTAIN; conflict rules -> ASK_USER/ABSTAIN; clarification/ambiguous/vague/incomplete_context -> ASK_USER; strong_top -> INVOKE; else -> ABSTAIN) already matches the ASK_USER-vs-ABSTAIN semantics described in docs/ARCHITECTURE_LOCK_RUNTIME_V2.md section 23 and in this task's instructions. The measured ask_user_quality (0.647) and abstention_quality (0.571) gaps are treated as downstream symptoms of RC-1..RC-8 feeding bad signals into an otherwise sound decision tree, not a defect in the tree's shape itself."
+    ]
+  },
+  "planned_fix_summary": [
+    "RC-1 / RC-5: remove strong_pool (score-proximity) as a source of ADDITIONAL invoked skills; a non-decomposed request selects exactly its single top strong candidate, multi-capability selection comes exclusively from clause decomposition where each clause independently reaches INVOKE for that skill.",
+    "RC-2: replace literal-skill-id + 9-word-regex meta-question detection with a structural execution-intent classifier (directive/imperative/request-modal patterns as positive evidence of execution intent; interrogative/hypothetical/comparison sentence frames as negative evidence) that does not depend on the skill id or an enumerable phrase list.",
+    "RC-3: expand common English negation contractions before tokenisation so 'don't/won't/can't/...' normalise to their two-word form and match existing markers; re-scope negation segmentation to the same fine-grained clause boundaries decomposition already uses.",
+    "RC-4: drop the whole-utterance `contradicted` gate on decomposition; negation scope is already re-evaluated per clause by the recursive resolve() call, so the outer gate only suppressed legitimate independent clauses.",
+    "RC-6: broaden the connector set used to decide whether a request is compound enough to attempt decomposition (periods between imperative clauses; also/additionally/next/separately/as well as).",
+    "RC-7: make missing required_context on the sole strong candidate a hard ASK_USER outcome instead of a soft score penalty, reusing the already-declared contract field (no new vocabulary).",
+    "RC-8: add a single computed structural signal -- the fraction of a request's semantic tokens that are NOT present anywhere in the catalog's own outcome/alias/trigger vocabulary -- as a fail-closed floor under strong_top, instead of growing the unsupported_domain_phrases list further."
+  ],
+  "anti_overfit_commitment": "None of the planned fixes add v3-specific literal phrases, case IDs, or expected wording. All eight are structural/control-flow changes to SkillResolver.resolve() and its helper functions, or reuse of an already-declared contract field (required_context). The one phrase-list touch (RC-3's negation markers) is a small, closed grammatical class (avoid/skip/without/refrain from/stop), not a per-domain enumeration."
+}

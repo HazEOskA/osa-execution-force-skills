@@ -146,7 +146,7 @@ def overlap_counts(prompts: set[str]) -> dict[str, int]:
         source = json.loads(path.read_text(encoding="utf-8"))
         raw_cases = source.get("cases", []) if isinstance(source, dict) else source
         existing = {
-            normal_prompt(item.get("intent", item.get("prompt", "")))
+            normal_prompt(str(item.get("intent", item.get("prompt", ""))))
             for item in raw_cases
             if isinstance(item, dict)
         }
@@ -260,9 +260,9 @@ def evaluate(cases: list[dict[str, Any]]) -> tuple[dict[str, Any], list[dict[str
 
     runtime = RuntimeV2()
     results: list[dict[str, Any]] = []
-    action_expected = Counter()
-    action_actual = Counter()
-    action_correct = Counter()
+    action_expected: Counter[str] = Counter()
+    action_actual: Counter[str] = Counter()
+    action_correct: Counter[str] = Counter()
     top1_correct = 0
     topk_correct = 0
     ranked_applicable = 0

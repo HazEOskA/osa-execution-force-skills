@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-88BE08B0369E4D87",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_catalog_resolver_graph::test_catalog_odrzuca_drift_i_nieznane_referencje[skill_id-other.skill-DRIFT]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "b27733ae-437d-4d55-8930-b5c9d077b0ee",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_catalog_resolver_graph::test_catalog_odrzuca_drift_i_nieznane_referencje[skill_id-other.skill-DRIFT]",
+    "duration_seconds": 0.218
+  },
+  "artifact": "reports/acceptance-evidence-v2/b27733ae-437d-4d55-8930-b5c9d077b0ee/0029-88be08b0369e4d87.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "91e1b030353285b47153697c461c7472ceff1d505435680ce7d22abb75269c16",
+  "commit_sha": "352cd573f1b9f593658fe32ee3990d26485012b0",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

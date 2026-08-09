@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-03D14468866FAA46",
+  "exact_assertion": "Testcase JUnit 'tests.test_installer::test_dry_run_nie_zapisuje_instalacji' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "b27733ae-437d-4d55-8930-b5c9d077b0ee",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.test_installer::test_dry_run_nie_zapisuje_instalacji",
+    "duration_seconds": 0.151
+  },
+  "artifact": "reports/acceptance-evidence-v2/b27733ae-437d-4d55-8930-b5c9d077b0ee/0196-03d14468866faa46.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "91e1b030353285b47153697c461c7472ceff1d505435680ce7d22abb75269c16",
+  "commit_sha": "352cd573f1b9f593658fe32ee3990d26485012b0",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

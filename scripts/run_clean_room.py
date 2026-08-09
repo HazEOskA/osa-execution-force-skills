@@ -105,7 +105,13 @@ def main(argv: list[str] | None = None) -> int:
     working_tree_clean = tree_status.returncode == 0 and not tree_status.stdout.strip()
     with tempfile.TemporaryDirectory(prefix="osa-clean-room-") as temp_name:
         temp = Path(temp_name)
-        build_python = Path(sys.base_prefix) / ("python.exe" if os.name == "nt" else "bin/python")
+        # sys.base_prefix, not sys.executable: on a system with multiple
+        # Python versions sharing one prefix (e.g. Debian's /usr with both
+        # python3.11 and python3.12 under /usr/bin), base_prefix/bin/python
+        # resolves to whichever version happens to be the "python3" default,
+        # not necessarily the interpreter actually running this venv. Use
+        # the currently running interpreter directly instead.
+        build_python = Path(sys.executable)
         build_source = temp / "source"
         shutil.copytree(
             ROOT,

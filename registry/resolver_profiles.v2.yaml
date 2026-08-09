@@ -58,6 +58,23 @@ negation_markers:
   - prohibit
   - prohibiting
   - forbid
+  - avoid
+  - refrain from
+  - have not
+  - has not
+  - had not
+  - will not
+  - would not
+  - can not
+  - could not
+  - should not
+  - is not
+  - are not
+  - was not
+  - were not
+  - must not
+  - does not
+  - did not
 
 incomplete_action_terms:
   - deploy
@@ -138,6 +155,7 @@ clarification_rules:
     signals: [coordinate workers securely, set up agents]
     disambiguators: [dependency graph, worker dependencies, dependency inputs, isolated process, tool policy, filesystem boundary]
     candidate_skills: [agents.orchestration, agents.sandbox-execution, tools.capability-broker]
+    strict_signals: true
   - id: documentation-output-unknown
     signals: [document operation, hand work over]
     disambiguators: [runbook, operator guide, final report, exact commands, recovery steps]
@@ -146,6 +164,7 @@ clarification_rules:
     signals: [design data service, change database]
     disambiguators: [endpoint contract, table constraints, component boundary, access pattern]
     candidate_skills: [backend.platform-engineering, database.data-architecture, systems.architecture]
+    strict_signals: true
   - id: reliability-tracing-scope-unknown
     signals: [reliable and traceable, trace failure]
     disambiguators: [slo, health check, correlation id, queue hop, span]

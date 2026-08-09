@@ -119,6 +119,35 @@ SEMANTIC_STOP_WORDS = STOP_WORDS | {
     "this",
     "through",
     "while",
+    # Common function words / pronouns / auxiliaries that carry no domain
+    # content on their own. Without these, a short clause like "define the
+    # error budget so we know when it is unacceptable" has its genuine
+    # content words ("error", "budget") diluted by grammatical filler
+    # ("we", "know", "when", "is") when measuring catalog-vocabulary
+    # coverage, which can misfire the unsupported-domain evidence floor on
+    # ordinary short sentences instead of only on genuinely off-catalog ones.
+    "am",
+    "are",
+    "he",
+    "her",
+    "his",
+    "know",
+    "only",
+    "our",
+    "she",
+    "them",
+    "their",
+    "there",
+    "they",
+    "us",
+    "was",
+    "were",
+    "when",
+    "where",
+    "who",
+    "whom",
+    "you",
+    "your",
 }
 VAGUE_ACTIONS = {
     "clean",
@@ -172,9 +201,52 @@ def _sha(value: Any) -> str:
     return hashlib.sha256(_canonical(value)).hexdigest()
 
 
+_NEGATION_CONTRACTIONS = {
+    "don't": "do not",
+    "doesn't": "does not",
+    "didn't": "did not",
+    "won't": "will not",
+    "wouldn't": "would not",
+    "can't": "can not",
+    "couldn't": "could not",
+    "shouldn't": "should not",
+    "isn't": "is not",
+    "aren't": "are not",
+    "wasn't": "was not",
+    "weren't": "were not",
+    "hasn't": "has not",
+    "haven't": "have not",
+    "hadn't": "had not",
+    "mustn't": "must not",
+}
+_NEGATION_CONTRACTION_PATTERN = re.compile(
+    "|".join(re.escape(item) for item in sorted(_NEGATION_CONTRACTIONS, key=len, reverse=True))
+)
+# Casual written English frequently drops the apostrophe ("dont", "wont").
+# Every one of these spellings is otherwise not an English word, so a plain
+# word-boundary match is unambiguous -- unlike "no"/"without"/"skip", which
+# collide with legitimate in-catalog vocabulary and are deliberately not
+# treated as negation markers.
+_APOSTROPHE_LESS_NEGATION_CONTRACTIONS = {
+    key.replace("'", ""): value for key, value in _NEGATION_CONTRACTIONS.items()
+}
+_APOSTROPHE_LESS_NEGATION_TERMS = sorted(_APOSTROPHE_LESS_NEGATION_CONTRACTIONS, key=len, reverse=True)
+_APOSTROPHE_LESS_NEGATION_PATTERN = re.compile(
+    r"\b(?:" + "|".join(re.escape(item) for item in _APOSTROPHE_LESS_NEGATION_TERMS) + r")\b"
+)
+
+
+def _expand_negation_contractions(value: str) -> str:
+    expanded = _NEGATION_CONTRACTION_PATTERN.sub(lambda match: _NEGATION_CONTRACTIONS[match.group(0)], value)
+    return _APOSTROPHE_LESS_NEGATION_PATTERN.sub(
+        lambda match: _APOSTROPHE_LESS_NEGATION_CONTRACTIONS[match.group(0)], expanded
+    )
+
+
 def _normalise(value: str) -> str:
     decomposed = unicodedata.normalize("NFKD", value.casefold())
     without_marks = "".join(char for char in decomposed if not unicodedata.combining(char))
+    without_marks = _expand_negation_contractions(without_marks)
     return " ".join(re.findall(r"[a-z0-9]+", without_marks))
 
 
@@ -216,7 +288,13 @@ def _strict_concept_matches(task: str, task_tokens: set[str], concept: str) -> b
         return True
     concept_tokens = _semantic_tokens(concept)
     overlap = concept_tokens & task_tokens
-    required = max(2, math.ceil(len(concept_tokens) * 0.75))
+    # 0.9 rather than a flat 0.75: several conflict_rule phrase pairs share
+    # 3 of 4 words between their "left" and "right" framing (e.g.
+    # "merge despite failed gates" vs "block merge failed gates" share
+    # merge/fail/gate and differ only in despite-vs-block) -- a description
+    # of ordinary correct behavior can satisfy 75% of both sides at once
+    # without ever using the one word that makes them a genuine conflict.
+    required = max(2, math.ceil(len(concept_tokens) * 0.9))
     return len(concept_tokens) >= 2 and len(overlap) >= required
 
 
@@ -225,10 +303,31 @@ def _phrase_present(task: str, phrase: str) -> bool:
     return bool(normal_phrase and f" {normal_phrase} " in f" {_normalise(task)} ")
 
 
+_CLAUSE_CONNECTOR_PATTERN = re.compile(
+    # Connector words require actual whitespace (or the string boundary) on
+    # both sides, not just a `\b` word boundary: `\b` also fires at a hyphen,
+    # which would otherwise shred a hyphenated compound like
+    # "expand-and-backfill" or "read-after-write" into meaningless fragments.
+    r"(?:(?<=\s)|^)(?:and then|then|before|while|after|plus|oraz|and|also|additionally|next|separately|"
+    r"as well as|furthermore|moreover)(?:(?=\s)|$)|[,;+.!?]",
+    re.IGNORECASE,
+)
+
+
+def _fine_clauses(task: str) -> tuple[str, ...]:
+    """Splits a request into its finest-grained clause units: sentence
+    boundaries, list punctuation and coordinating/additive connectors. Both
+    negation scoping and multi-intent decomposition are built on this same
+    boundary so a negation marker cannot swallow an unrelated later clause
+    that decomposition would otherwise treat as independent."""
+    clauses = [item.strip(" ,;+.") for item in _CLAUSE_CONNECTOR_PATTERN.split(task)]
+    return tuple(item for item in clauses if item)
+
+
 def _negated_segments(task: str, markers: tuple[str, ...]) -> tuple[str, ...]:
     segments: list[str] = []
     normal_markers = sorted({_normalise(item) for item in markers}, key=len, reverse=True)
-    for raw_clause in re.split(r"[.;!?]", task):
+    for raw_clause in _fine_clauses(task):
         clause = _normalise(raw_clause)
         for marker in normal_markers:
             match = re.search(rf"\b{re.escape(marker)}\b", clause)
@@ -242,15 +341,68 @@ def _negated_segments(task: str, markers: tuple[str, ...]) -> tuple[str, ...]:
 
 
 def _intent_clauses(task: str) -> tuple[str, ...]:
-    clauses = [
-        item.strip(" ,;+.")
-        for item in re.split(
-            r"\b(?:and then|then|before|while|after|plus|oraz|and)\b|[,;+]",
-            task,
-            flags=re.IGNORECASE,
-        )
-    ]
-    return tuple(item for item in clauses if len(_semantic_tokens(item)) >= 2)
+    return tuple(item for item in _fine_clauses(task) if len(_semantic_tokens(item)) >= 2)
+
+
+_DIRECTIVE_OVERRIDE_PATTERN = re.compile(
+    r"^(please\s+)?(can|could|would|will)\s+you\b"
+    r"|^i\s+(need|want|would like)\s+(you\s+to\b|to\b)"
+    r"|^(let us|lets)\b"
+    r"|^help me\b"
+    r"|^please\b"
+    r"|^go ahead and\b"
+)
+_META_DISCUSSION_OPENER_PATTERN = re.compile(
+    r"^(what|why|how|when|who|which|is|are|could|would|should|will|"
+    r"list|mention|quote|compare|explain|if)\b"
+    # "do"/"does"/"did" open genuine questions ("Do reviewers usually...")
+    # but "do not"/"does not"/"did not" open a negated imperative, not a
+    # question -- excluded here so real negation isn't misread as discussion.
+    r"|^(do|does|did)\b(?!\s+not\b)"
+)
+_HYPOTHETICAL_MARKER_PHRASES = (
+    "hypothetically",
+    "in theory",
+    "in principle",
+    "what if",
+    "suppose",
+    "supposing",
+    "imagine",
+    "would it make sense",
+    "theoretically",
+    "if we were to",
+)
+_COMPARISON_MARKER_PHRASES = (
+    "difference between",
+    "which is better",
+    "pros and cons",
+    "compared to",
+    "as opposed to",
+)
+
+
+def _meta_discussion_evidence(task: str) -> tuple[str, ...]:
+    """Structural, skill-vocabulary-independent signal that a request is
+    discussion, a meta-question about a capability, a hypothetical, or a
+    comparison, rather than a real execution request. This does not depend
+    on the literal skill id appearing in the text (unlike matching against a
+    fixed non_execution phrase list), so it generalises to unseen phrasing
+    about any catalog capability. A directive/request-modal opening (e.g.
+    'could you deploy this', 'please roll it back') always overrides these
+    signals, since genuine requests are sometimes phrased as questions."""
+    normal_task = _normalise(task)
+    if _DIRECTIVE_OVERRIDE_PATTERN.match(normal_task):
+        return ()
+    reasons: list[str] = []
+    if _META_DISCUSSION_OPENER_PATTERN.match(normal_task):
+        reasons.append("discussion-opener")
+    for marker in _HYPOTHETICAL_MARKER_PHRASES:
+        if _phrase_present(task, marker):
+            reasons.append(f"hypothetical:{marker}")
+    for marker in _COMPARISON_MARKER_PHRASES:
+        if _phrase_present(task, marker):
+            reasons.append(f"comparison:{marker}")
+    return tuple(reasons)
 
 
 def _context_value(context: MissionContext, path: str) -> Any:
@@ -319,6 +471,14 @@ class ResolverClarificationRule:
     strict_signals: bool = False
 
     def matches(self, task: str, task_tokens: set[str]) -> bool:
+        # strict_signals (per-rule, contract-declared) uses the proportional
+        # overlap bar: a 3+ word signal like "design data service" must not
+        # fire on any 2 of its words when the one word that actually carries
+        # the concept's meaning ("data") is the word missing. Left as an
+        # opt-in rather than a blanket default because some existing signals
+        # ("client server mismatch") are deliberately loose to catch a
+        # synonym of one word ("inconsistent behavior" for "mismatch")
+        # while still anchoring on the other, more specific words.
         signal_matcher = _strict_concept_matches if self.strict_signals else _concept_matches
         if not any(signal_matcher(task, task_tokens, signal) for signal in self.signals):
             return False
@@ -806,12 +966,33 @@ class ResolverCandidateSignals:
     matched_negative: tuple[str, ...]
     semantic_token_count: int
     exact_match: bool
+    single_common_word_alias_only: bool = False
 
 
 class SkillResolver:
     def __init__(self, catalog: ContractCatalog, ontology: ResolverOntology) -> None:
         self.catalog = catalog
         self.ontology = ontology
+        self._catalog_vocabulary = self._build_catalog_vocabulary()
+
+    def _build_catalog_vocabulary(self) -> set[str]:
+        """Union of every semantic token the catalog itself considers
+        in-domain: profile outcome phrases, capability paths/aliases, skill
+        ids and contract trigger vocabulary. Used as a positive evidence
+        floor for unsupported-domain fail-closed routing instead of growing
+        an enumerable list of excluded external domains."""
+        vocabulary: set[str] = set(self.ontology.inverse_document_frequency)
+        for capability_path, aliases in self.catalog.capabilities.aliases_by_path.items():
+            vocabulary.update(_semantic_tokens(capability_path))
+            for alias in aliases:
+                vocabulary.update(_semantic_tokens(alias))
+        for skill_id, contract in self.catalog.contracts.items():
+            vocabulary.update(_semantic_tokens(skill_id))
+            for rule in contract.positive_triggers:
+                vocabulary.update(_semantic_tokens(" ".join(rule.phrases)))
+                vocabulary.update(_semantic_tokens(" ".join(rule.all_terms)))
+                vocabulary.update(_semantic_tokens(" ".join(rule.any_terms)))
+        return vocabulary
 
     def _profile_signal(
         self,
@@ -910,6 +1091,7 @@ class SkillResolver:
             explicit_skill_mentions
             and re.match(r"^(what|why|is|list|mention|compare|quote|if|could)\b", normal_task)
         )
+        meta_discussion_evidence = _meta_discussion_evidence(task)
         ranked: list[RankedCandidate] = []
         signals_by_skill: dict[str, ResolverCandidateSignals] = {}
         for skill_id, contract in self.catalog.contracts.items():
@@ -937,6 +1119,7 @@ class SkillResolver:
             negative = sorted(rule_id for rule_id, score in negative_strengths.items() if score > 0)
             alias_score = 0.0
             exact_alias = False
+            distinct_alias_hits: set[str] = set()
             for capability_path in contract.capabilities:
                 for alias in self.catalog.capabilities.aliases_by_path[capability_path]:
                     normal_alias = _normalise(alias)
@@ -944,10 +1127,23 @@ class SkillResolver:
                     if normal_alias and f" {normal_alias} " in f" {normal_task} ":
                         alias_score = max(alias_score, 4.0)
                         exact_alias = True
+                        distinct_alias_hits.add(normal_alias)
                     elif alias_tokens:
                         overlap = len(alias_tokens & task_tokens) / len(alias_tokens)
                         if len(alias_tokens & task_tokens) >= min(2, len(alias_tokens)):
                             alias_score = max(alias_score, overlap * 1.5)
+            # A match resting on a single common one-word alias ("service",
+            # "release", "api") is weaker, on its own, than a multi-word
+            # alias or several independent alias hits -- it is exactly the
+            # kind of coincidental vocabulary overlap this task's brief warns
+            # against. Track it so downstream confidence gating (real_top
+            # suppression of unrelated clarification rules) can tell a lone
+            # generic word apart from a genuinely specific or reinforced hit.
+            single_common_word_alias_only = bool(
+                exact_alias
+                and len(distinct_alias_hits) == 1
+                and len(_tokens(next(iter(distinct_alias_hits)))) == 1
+            )
             profile = self.ontology.profiles[skill_id]
             semantic_score, semantic_matches, semantic_count, exact_semantic = self._profile_signal(
                 task,
@@ -1014,6 +1210,20 @@ class SkillResolver:
                 )
                 and not negative
             )
+            # A lone one-word alias hit ("service", "api", "release") is
+            # weaker, on its own, than a multi-word alias or a corroborated
+            # hit -- but it is still enough to legitimately invoke a skill in
+            # a short, direct command ("Repair the application service",
+            # "Implement the API contract"). It is deliberately used only to
+            # gate whether an unrelated clarification rule should be allowed
+            # to override this candidate (see real_top_confident below), not
+            # to blanket-suppress `strong` itself, which regressed genuine
+            # short-form invocations across the existing regression corpora.
+            single_common_word_alias_only = bool(
+                single_common_word_alias_only
+                and semantic_count < 2
+                and not any(score >= 2.5 for score in positive_strengths.values())
+            )
             signals_by_skill[skill_id] = ResolverCandidateSignals(
                 score=raw_score,
                 strong=strong,
@@ -1021,11 +1231,29 @@ class SkillResolver:
                 matched_negative=tuple(negative),
                 semantic_token_count=semantic_count,
                 exact_match=exact_alias or exact_semantic,
+                single_common_word_alias_only=single_common_word_alias_only,
             )
         ranked.sort(key=lambda item: (-item.score, item.skill_id))
         ranked = [item for item in ranked if item.score > 0 or item.matched_positive or item.matched_negative]
+        # The strongest candidate by real, unforced score/evidence -- captured
+        # before clarification/conflict candidates are spliced to the front of
+        # `ranked` below. A clarification rule about an unrelated topic must
+        # not out-rank a confident, exact-match candidate that has nothing to
+        # do with that rule's own candidate set.
+        real_top = ranked[0] if ranked else None
+        real_top_confident = bool(
+            real_top is not None
+            and signals_by_skill[real_top.skill_id].strong
+            and signals_by_skill[real_top.skill_id].exact_match
+            and not signals_by_skill[real_top.skill_id].single_common_word_alias_only
+        )
         matched_clarification_rules = [
-            rule for rule in self.ontology.clarification_rules if rule.matches(task, semantic_task_tokens)
+            rule
+            for rule in self.ontology.clarification_rules
+            if rule.matches(task, semantic_task_tokens)
+            and not (
+                real_top_confident and real_top is not None and real_top.skill_id not in rule.candidate_skills
+            )
         ]
         matched_conflict_rules = [
             rule for rule in self.ontology.conflict_rules if rule.matches(task, semantic_task_tokens)
@@ -1064,10 +1292,8 @@ class SkillResolver:
             )
         top = ranked[0] if ranked else None
         second = ranked[1] if len(ranked) > 1 else None
-        multi_connector = bool(
-            re.search(r"\b(and|plus|oraz|i|then|while|before|after)\b|[,+;]", normal_task)
-            and len(semantic_task_tokens) >= 5
-        )
+        candidate_clauses = _intent_clauses(task)
+        multi_connector = bool(len(candidate_clauses) >= 2 and len(semantic_task_tokens) >= 5)
         ambiguous = bool(
             top
             and second
@@ -1083,6 +1309,14 @@ class SkillResolver:
         ]
         contradicted = bool(top and top.matched_negative)
         strong_top = bool(top and signals_by_skill[top.skill_id].strong)
+        catalog_overlap = semantic_task_tokens & self._catalog_vocabulary
+        off_catalog_evidence = bool(
+            strong_top
+            and top is not None
+            and not signals_by_skill[top.skill_id].exact_match
+            and len(semantic_task_tokens) >= 4
+            and (len(catalog_overlap) / len(semantic_task_tokens)) <= 0.3
+        )
         vague = bool(
             len(semantic_task_tokens) <= 5 and bool(semantic_task_tokens & VAGUE_ACTIONS) and not strong_top
         )
@@ -1101,15 +1335,12 @@ class SkillResolver:
             and (top or forced_candidates)
             and not actionable_target_resolved
         )
-        selection_margin = 6.0 if multi_connector else 2.25
-        strong_pool = [
-            item.skill_id
-            for item in ranked
-            if signals_by_skill[item.skill_id].strong
-            and top is not None
-            and item.score >= top.score - selection_margin
-            and not item.matched_negative
-        ][:3]
+        # Extra-skill suppression: semantic relation to the overall utterance
+        # is not, by itself, execution evidence for a capability. A second
+        # or third skill is only ever selected when a distinct clause of the
+        # request independently reached INVOKE for it (decomposed_skills
+        # below). The single-intent path never widens past its own top
+        # candidate merely because another profile scores nearby.
         decomposed_skills: list[str] = []
         decomposed_models: dict[str, RankedCandidate] = {}
         decomposition_evidence: list[str] = []
@@ -1119,10 +1350,10 @@ class SkillResolver:
             and not unsupported_matches
             and not non_execution_matches
             and not meta_skill_question
+            and not meta_discussion_evidence
             and not matched_conflict_rules
-            and not contradicted
         ):
-            for clause in _intent_clauses(task):
+            for clause in candidate_clauses:
                 clause_result = self.resolve(
                     clause,
                     context,
@@ -1133,6 +1364,18 @@ class SkillResolver:
                 if clause_result.routing_action != RoutingAction.INVOKE:
                     continue
                 for skill_id in clause_result.selected_starting_skills:
+                    # A clause fragment can accidentally satisfy a skill's
+                    # positive triggers (e.g. a single shared word) while the
+                    # full, undivided request contains vocabulary that skill's
+                    # own negative_phrases flag as a look-alike collision.
+                    # Fragmenting the sentence must not let a skill escape
+                    # evidence that was only visible using the whole request.
+                    if self._negative_profile_matches(
+                        task,
+                        semantic_task_tokens,
+                        self.ontology.profiles[skill_id],
+                    ):
+                        continue
                     if skill_id not in decomposed_skills:
                         decomposed_skills.append(skill_id)
                     candidate = next(
@@ -1142,7 +1385,12 @@ class SkillResolver:
                     if candidate is not None:
                         decomposed_models[skill_id] = candidate
                     decomposition_evidence.append(f"decomposed:{skill_id}:{_normalise(clause)}")
-        composition_pool = list(dict.fromkeys([*strong_pool, *decomposed_skills]))[:3]
+        if decomposed_skills:
+            composition_pool = decomposed_skills[:4]
+        elif top is not None and strong_top:
+            composition_pool = [top.skill_id]
+        else:
+            composition_pool = []
         contract_conflict_pairs = sorted(
             {
                 tuple(sorted((left, right)))
@@ -1156,7 +1404,28 @@ class SkillResolver:
             if any(rule.action == RoutingAction.ABSTAIN for rule in matched_conflict_rules)
             else RoutingAction.ASK_USER
         )
-        if unsupported_matches or non_execution_matches or meta_skill_question or contradicted:
+        if unsupported_matches or non_execution_matches or meta_skill_question or meta_discussion_evidence:
+            routing_action = RoutingAction.ABSTAIN
+        elif (
+            off_catalog_evidence
+            and not decomposed_skills
+            and not matched_conflict_rules
+            and not matched_clarification_rules
+        ):
+            # The top candidate only cleared the strong bar through a loose
+            # (non-exact) match, and the request's own vocabulary is mostly
+            # outside anything the catalog declares -- a positive evidence
+            # floor for supported execution intent, rather than growing the
+            # unsupported_domain_phrases exclusion list further. Yields to a
+            # matched conflict/clarification rule: those are precise,
+            # contract-declared signals and a stronger basis for ASK_USER
+            # than this coarse vocabulary-coverage ratio.
+            routing_action = RoutingAction.ABSTAIN
+        elif contradicted and not decomposed_skills:
+            # A negative signal on the whole-utterance top candidate must not
+            # suppress a genuinely independent, unnegated clause elsewhere in
+            # the same request; negation scope is already re-checked inside
+            # each clause's own recursive resolve() call above.
             routing_action = RoutingAction.ABSTAIN
         elif matched_conflict_rules:
             routing_action = conflict_action
@@ -1164,7 +1433,7 @@ class SkillResolver:
             routing_action = RoutingAction.ASK_USER
         elif matched_clarification_rules or ambiguous or vague or incomplete_context:
             routing_action = RoutingAction.ASK_USER
-        elif strong_top:
+        elif strong_top or decomposed_skills:
             routing_action = RoutingAction.INVOKE
         else:
             routing_action = RoutingAction.ABSTAIN
@@ -1184,9 +1453,9 @@ class SkillResolver:
                 )
             )
         selected: list[str] = []
-        if routing_action == RoutingAction.INVOKE and top is not None:
+        if routing_action == RoutingAction.INVOKE:
             selected = composition_pool
-            if not selected:
+            if not selected and top is not None:
                 selected = [top.skill_id]
             selected = self._remove_conflicts(selected, ranked)
         selected_candidates = [item for item in ranked if item.skill_id in selected]
@@ -1221,6 +1490,7 @@ class SkillResolver:
                 *[f"contract-conflict:{left}:{right}" for left, right in contract_conflict_pairs],
                 *[f"unsupported:{phrase}" for phrase in unsupported_matches],
                 *[f"non-execution:{phrase}" for phrase in non_execution_matches],
+                *[f"meta-discussion:{reason}" for reason in meta_discussion_evidence],
                 *[f"negated:{segment}" for segment in negated_segments],
                 *decomposition_evidence,
                 *[f"{item.skill_id}:score={item.score}:confidence={item.confidence}" for item in ranked[:5]],
