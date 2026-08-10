@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-E35A4715F0890B88",
+  "exact_assertion": "Testcase JUnit 'tests.security.test_security::test_rate_limiter_ma_ruchome_okno' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "235b7e5b-6f88-4f5b-b8be-1c2acc6c1263",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.security.test_security::test_rate_limiter_ma_ruchome_okno",
+    "duration_seconds": 0.001
+  },
+  "artifact": "reports/acceptance-evidence-v2/235b7e5b-6f88-4f5b-b8be-1c2acc6c1263/0150-e35a4715f0890b88.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "2619cbcad8f66bbfafc7087ae0d84ab2b6d8d42af14fa8a5c6e1a5e18576ce56",
+  "commit_sha": "183bdb6d40669098ed6f7dc0a3b1d2372560c5dd",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

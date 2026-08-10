@@ -1,0 +1,93 @@
+{
+  "status": "PASS",
+  "commit_sha": "183bdb6d40669098ed6f7dc0a3b1d2372560c5dd",
+  "working_tree_clean_before_execution": false,
+  "liczba_krokow": 14,
+  "kroki": [
+    {
+      "krok": "build_wheel",
+      "wynik": "PASS",
+      "artifact": "osa_execution_force-1.0.0-py3-none-any.whl"
+    },
+    {
+      "krok": "install_wheel",
+      "wynik": "PASS",
+      "command": "<clean-room>/venv/bin/python -m pip install --no-cache-dir --no-deps --no-index <clean-room>/dist/osa_execution_force-1.0.0-py3-none-any.whl",
+      "exit_code": 0,
+      "stdout": "Processing <clean-room>/dist/osa_execution_force-1.0.0-py3-none-any.whl\nInstalling collected packages: osa-execution-force\nSuccessfully installed osa-execution-force-1.0.0"
+    },
+    {
+      "krok": "validate_registry",
+      "wynik": "PASS",
+      "command": "<clean-room>/venv/bin/python -m app.cli validate-registry",
+      "exit_code": 0,
+      "stdout": "{\n  \"poprawny\": true,\n  \"liczba_skillsow\": 27,\n  \"liczba_narzedzi\": 12,\n  \"aktywne_skillsy\": 27,\n  \"wycofywane_skillsy\": 0,\n  \"nieznane_referencje\": [],\n  \"konflikty\": [],\n  \"ostrzezenia\": [],\n  \"checksum_registry\": \"05a7990b8d77d1188bb8b3e0e25605bc5fd3f0d784bddb7ea9e65d6ff772cd20\",\n  \"wersja_registry\": \"1\",\n  \"czas_wygenerowania\": \"2026-08-10T14:01:21.393505+00:00\"\n}"
+    },
+    {
+      "krok": "health",
+      "wynik": "PASS",
+      "status": "ok"
+    },
+    {
+      "krok": "lista_skillsow",
+      "wynik": "PASS",
+      "liczba": 27
+    },
+    {
+      "krok": "instalacja",
+      "wynik": "PASS",
+      "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache zainstaluj backend.platform-engineering",
+      "exit_code": 0,
+      "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"raporty\": [\n    {\n      \"wynik\": \"PASS\",\n      \"runtime\": \"cli\",\n      \"skill_id\": \"backend.platform-engineering\",\n      \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n      \"checksum\": \"5fe889c3037605f6eac074faed26e5a5aff160f9c4b8a0cab1f4033a1e4bc8d0\",\n      \"backup\": null,\n      \"odzyskiwalny\": true,\n      \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n      \"behavioral_integration_verified\": false\n    }\n  ]\n}"
+    },
+    {
+      "krok": "uzycie_weryfikacja",
+      "wynik": "PASS",
+      "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache sprawdz backend.platform-engineering",
+      "exit_code": 0,
+      "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"skill_id\": \"backend.platform-engineering\",\n  \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n  \"checksum\": \"5fe889c3037605f6eac074faed26e5a5aff160f9c4b8a0cab1f4033a1e4bc8d0\",\n  \"backup\": null,\n  \"odzyskiwalny\": true,\n  \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n  \"behavioral_integration_verified\": false\n}"
+    },
+    {
+      "krok": "aktualizacja",
+      "wynik": "PASS",
+      "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache aktualizuj backend.platform-engineering",
+      "exit_code": 0,
+      "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"raporty\": [\n    {\n      \"skill_id\": \"backend.platform-engineering\",\n      \"wynik\": \"BRAK_ZMIAN\"\n    }\n  ]\n}"
+    },
+    {
+      "krok": "usuniecie",
+      "wynik": "PASS",
+      "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache usun backend.platform-engineering",
+      "exit_code": 0,
+      "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"skill_id\": \"backend.platform-engineering\",\n  \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n  \"checksum\": null,\n  \"backup\": \"<clean-room>/.osa-skills-trash/backend.platform-engineering-20260810T140125Z-9d2e0fd8b5174ccc9d2070bb3aa61f24\",\n  \"odzyskiwalny\": true,\n  \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n  \"behavioral_integration_verified\": false\n}"
+    },
+    {
+      "krok": "rollback_restore",
+      "wynik": "PASS",
+      "command": "<clean-room>/venv/bin/python -c import json,sys;from pathlib import Path;from app.adapters import GenericFilesystemAdapter;a=GenericFilesystemAdapter(Path(sys.argv[1]));print(json.dumps(a.przywroc(sys.argv[2],Path(sys.argv[3])).jako_dict(),ensure_ascii=False)) <clean-room>/installed-skills backend.platform-engineering <clean-room>/.osa-skills-trash/backend.platform-engineering-20260810T140125Z-9d2e0fd8b5174ccc9d2070bb3aa61f24",
+      "exit_code": 0,
+      "stdout": "{\"wynik\": \"PASS\", \"runtime\": \"cli\", \"skill_id\": \"backend.platform-engineering\", \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\", \"checksum\": \"5fe889c3037605f6eac074faed26e5a5aff160f9c4b8a0cab1f4033a1e4bc8d0\", \"backup\": null, \"odzyskiwalny\": true, \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\", \"behavioral_integration_verified\": false}"
+    },
+    {
+      "krok": "offline_cache",
+      "wynik": "PASS",
+      "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache zainstaluj backend.platform-engineering --offline",
+      "exit_code": 0,
+      "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"raporty\": [\n    {\n      \"wynik\": \"PASS\",\n      \"runtime\": \"cli\",\n      \"skill_id\": \"backend.platform-engineering\",\n      \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n      \"checksum\": \"5fe889c3037605f6eac074faed26e5a5aff160f9c4b8a0cab1f4033a1e4bc8d0\",\n      \"backup\": null,\n      \"odzyskiwalny\": true,\n      \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n      \"behavioral_integration_verified\": false\n    }\n  ]\n}"
+    },
+    {
+      "krok": "brak_seedowania_scorecardu",
+      "wynik": "PASS",
+      "points": 0
+    },
+    {
+      "krok": "restart_backendu",
+      "wynik": "PASS",
+      "status": "ok"
+    },
+    {
+      "krok": "migracja_przed_startem",
+      "wynik": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "artifact_kind": "RESOLVER_GENERALIZATION_HOLDOUT_V4_POST_RUN_VALIDATION",
+  "created_at": "2026-08-10T13:57:21Z",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "eval/resolver-v2.2-unseen-v4",
+  "candidate_branch": "feat/skill-runtime-v2",
+  "CANDIDATE_HEAD": "ff416fdc92252c145811a613c0dba5b8e2983781",
+  "HOLDOUT_SPENT": true,
+  "EXECUTION_COUNT": 1,
+  "pre_execution_freeze": {
+    "artifact": "reports/resolver-generalization-holdout-v4-freeze.json",
+    "committed_at_sha": "183bdb60",
+    "post_run_frozen_file_changes": false,
+    "verified_by": "git diff --stat reports/resolver-generalization-holdout-v4-freeze.json (empty)"
+  },
+  "single_blind_run": {
+    "command": ".venv/bin/python scripts/evaluate_router_holdout_v4.py --freeze-manifest reports/resolver-generalization-holdout-v4-freeze.json --output reports/resolver-generalization-holdout-v4-result.json",
+    "exit_code": 0,
+    "complete_runs": 1,
+    "result_path": "reports/resolver-generalization-holdout-v4-result.json",
+    "result_sha256": "2dc905baaa074b8aca0a8151e99a80c50416b506954ba1e8252939ed229a4a64",
+    "case_count": 229,
+    "correct_cases": 183,
+    "failure_count": 46,
+    "resolver_calls_per_case": 2,
+    "second_call_purpose": "determinism measurement inside the same canonical run"
+  },
+  "metrics": {
+    "total": 229,
+    "case_accuracy": 0.7991266375545851,
+    "top1_accuracy": 0.8187919463087249,
+    "topk_accuracy": 0.8657718120805369,
+    "invocation_recall": 0.773109243697479,
+    "false_invocation_rate": 0.01818181818181818,
+    "abstention_quality": 0.9753086419753086,
+    "ask_user_quality": 1.0,
+    "ambiguity_handling": 1.0,
+    "conflict_resolution": 1.0,
+    "multi_capability_completeness": 0.8333333333333334,
+    "unsupported_domain_false_invocation": 0.0,
+    "meta_hypothetical_false_invocation": 0.0,
+    "negation_accuracy": 0.8125,
+    "determinism": 1.0,
+    "precision_by_action": {
+      "ABSTAIN": 0.7596153846153846,
+      "ASK_USER": 0.9354838709677419,
+      "INVOKE": 0.9787234042553191
+    },
+    "recall_by_action": {
+      "ABSTAIN": 0.9753086419753086,
+      "ASK_USER": 1.0,
+      "INVOKE": 0.773109243697479
+    },
+    "macro_outcome_recall": 0.9161392952242625
+  },
+  "category_results": {
+    "actionable_short_command": {"total": 37, "correct": 34, "accuracy": 0.918918918918919, "false_invocations": 0},
+    "conflict": {"total": 14, "correct": 14, "accuracy": 1.0, "false_invocations": 0},
+    "hypothetical": {"total": 12, "correct": 12, "accuracy": 1.0, "false_invocations": 0},
+    "implicit_intent": {"total": 24, "correct": 6, "accuracy": 0.25, "false_invocations": 0},
+    "insufficient_context": {"total": 10, "correct": 10, "accuracy": 1.0, "false_invocations": 0},
+    "meta_request": {"total": 24, "correct": 24, "accuracy": 1.0, "false_invocations": 0},
+    "misleading_keyword": {"total": 24, "correct": 13, "accuracy": 0.5416666666666666, "false_invocations": 2},
+    "multi_intent": {"total": 24, "correct": 20, "accuracy": 0.8333333333333334, "false_invocations": 0},
+    "negation": {"total": 16, "correct": 12, "accuracy": 0.75, "false_invocations": 0},
+    "target_ambiguity": {"total": 16, "correct": 16, "accuracy": 1.0, "false_invocations": 0},
+    "unsupported_domain": {"total": 18, "correct": 18, "accuracy": 1.0, "false_invocations": 0},
+    "vocabulary_drift": {"total": 10, "correct": 4, "accuracy": 0.4, "false_invocations": 0}
+  },
+  "failure_taxonomy": {
+    "extra unrelated skill": 14,
+    "false negative": 25,
+    "false positive / unsafe invocation": 2,
+    "negation failure": 2,
+    "over-clarification": 2,
+    "partial multi-intent routing": 4,
+    "wrong skill": 5
+  },
+  "comparison_to_v3_frozen_engine_baseline": {
+    "note": "Same 27-skill catalog, same resolver architecture-lock scope. Not the same corpus (v4 is a fresh construction, not a rerun of v3) -- this is a directional comparison of the candidate's generalization posture, not a re-evaluation of v3's exact result.",
+    "v3_case_accuracy": 0.4357142857142857,
+    "v4_case_accuracy": 0.7991266375545851,
+    "v3_false_invocation_rate": 0.25,
+    "v4_false_invocation_rate": 0.01818181818181818,
+    "v3_multi_capability_completeness": 0.125,
+    "v4_multi_capability_completeness": 0.8333333333333334,
+    "v3_negation_accuracy": 0.3333333333333333,
+    "v4_negation_accuracy": 0.8125,
+    "v3_meta_hypothetical_false_invocation": 0.4375,
+    "v4_meta_hypothetical_false_invocation": 0.0,
+    "v3_unsupported_domain_false_invocation": 0.2777777777777778,
+    "v4_unsupported_domain_false_invocation": 0.0
+  },
+  "no_tuning_performed_after_result": true,
+  "label_review_required": [],
+  "resolver_or_label_changes_after_result": false
+}
