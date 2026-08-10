@@ -122,7 +122,7 @@ skills:
     rollback: [rollback.execute]
   - id: product.execution-design
     permission: GREEN
-    tools: [git.status, git.diff, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: []
   - id: documentation.operational-truth

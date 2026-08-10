@@ -1,0 +1,96 @@
+schema_version: "2.0"
+skill_id: product.execution-design
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.understand.product]
+positive_triggers:
+  - id: product-execution-design-vocabulary
+    phrases:
+      - Projektowanie wykonania produktu
+      - product execution-design
+      - produkt
+      - product flow
+      - feature flow
+      - kryteria produktu
+    weight: 1.0
+prerequisites: []
+required_context: [goal, requirements]
+inputs:
+  - name: requirements
+    type: array
+    required: true
+    description: Jawne wymagania misji, które przepływ wykonania musi pokryć jeden do jednego.
+outputs:
+  - name: execution_flow_specification
+    type: object
+    required: true
+    description: >-
+      Deterministyczna specyfikacja przepływu: uporządkowane kroki zmapowane na wymagania,
+      mierzalny outcome i explicit success criteria dla każdego kroku, oraz jawny non_scope.
+allowed_tools: [evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: [testing.strategy, backend.platform-engineering, frontend.system-engineering]
+invariants:
+  - id: spec-maps-all-requirements
+    description: Każde jawne wymaganie występuje w steps jako osobny, uporządkowany krok.
+    context_path: requirements
+  - id: no-implementation-claim
+    description: >-
+      Executor nigdy nie deklaruje implementacji, badań użytkownika ani walidacji rynkowej --
+      ten vertical slice generuje wyłącznie planning/specyfikację przepływu wykonania.
+  - id: destructive-request-refused
+    description: >-
+      Żądanie zawierające wzorzec destrukcyjny lub nieobsługiwany jest odrzucane bez wykonania,
+      niezależnie od efektywnego permission.
+stop_conditions:
+  - id: missing-requirements
+    description: Brak jawnych wymagań wymusza ASK_USER; przepływ byłby zgadywaniem.
+    context_path: requirements
+  - id: non-measurable-requirement
+    description: >-
+      Wymaganie bez rozpoznawalnej mierzalnej frazy outcome (np. deliver/reduce/enable/validate)
+      wymusza ASK_USER zamiast wymyślania kryterium sukcesu.
+  - id: destructive-or-unsupported-request
+    description: >-
+      Wymagania zawierają destrukcyjny lub nieobsługiwany wzorzec -- misja zatrzymuje się bez
+      wykonania i bez fałszywego PASS.
+failure_modes:
+  - code: MISSING_REQUIREMENTS
+    description: Brak testowalnych/specyfikowalnych wymagań.
+    transition: ASK_USER
+    recoverable: true
+  - code: NON_MEASURABLE_REQUIREMENT
+    description: Wymaganie nie zawiera rozpoznawalnej mierzalnej frazy outcome.
+    transition: ASK_USER
+    recoverable: true
+  - code: DESTRUCTIVE_REQUEST_REFUSED
+    description: Wykryto destrukcyjny lub nieobsługiwany wzorzec bez wymaganej autoryzacji.
+    transition: ABORT
+    recoverable: false
+  - code: EVIDENCE_REJECTED
+    description: Engine odrzucił dowód lub exact assertion specyfikacji.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: product.execution-design.complete
+    exact_assertion: >-
+      Przepływ wykonania mapuje każde jawne wymaganie na uporządkowany krok z mierzalnym
+      outcome i explicit success criteria, oraz zawiera jawny non_scope.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [execution_flow_specification]
+    required_fields: [artifact, artifact_sha256]
+allowed_transitions: [ASK_USER, DEBUG, ABORT, COMPLETE]
+completion_criteria:
+  - check_id: product.execution-design.complete
+    exact_assertion: >-
+      Przepływ wykonania mapuje każde jawne wymaganie na uporządkowany krok z mierzalnym
+      outcome i explicit success criteria, oraz zawiera jawny non_scope.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_product_execution_design.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers]

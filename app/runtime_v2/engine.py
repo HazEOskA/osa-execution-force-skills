@@ -1749,6 +1749,31 @@ class EvidenceVerifier:
                 and bool(detected)
                 and spec.get("capability_scope") == "planning_and_specification_only"
             )
+        if check_id == "product.execution-design.complete":
+            spec = outputs.get("execution_flow_specification")
+            if not isinstance(spec, dict):
+                return False
+            requirements = spec.get("requirements")
+            steps = spec.get("steps")
+            non_scope = spec.get("non_scope")
+            if requirements != context.requirements or not context.requirements:
+                return False
+            if not isinstance(steps, list) or len(steps) != len(context.requirements):
+                return False
+            mapped = [item.get("requirement") for item in steps if isinstance(item, dict)]
+            if mapped != context.requirements:
+                return False
+            has_outcome_and_criteria = all(
+                isinstance(item, dict) and item.get("measurable_outcome") and item.get("success_criteria")
+                for item in steps
+            )
+            return (
+                has_outcome_and_criteria
+                and isinstance(non_scope, list)
+                and bool(non_scope)
+                and all(isinstance(item, str) for item in non_scope)
+                and spec.get("capability_scope") == "planning_and_specification_only"
+            )
         if check_id == "git.source-of-truth.snapshot-verified":
             snapshot = outputs.get("source_snapshot")
             if not isinstance(snapshot, dict) or not context.repository:
@@ -1921,11 +1946,11 @@ class ExecutorRegistry:
         return self._executors.get(skill_id)
 
 
-# Deterministic, mechanically-checkable vocabulary for the bounded first
-# vertical slice of backend.platform-engineering: planning/specification
-# only. Neither list claims to be exhaustive -- they are the fail-closed
-# floor, not a substitute for real approval/permission gates.
-_BACKEND_DESTRUCTIVE_PATTERNS: tuple[str, ...] = (
+# Deterministic, mechanically-checkable vocabulary shared by every bounded
+# planning/specification-only native executor (backend/frontend/product
+# vertical slices). Neither list claims to be exhaustive -- they are the
+# fail-closed floor, not a substitute for real approval/permission gates.
+_DESTRUCTIVE_REQUEST_PATTERNS: tuple[str, ...] = (
     "drop the database",
     "drop database",
     "drop all tables",
@@ -2030,7 +2055,7 @@ class BackendPlatformEngineeringExecutor:
         goal = str(context.get("goal") or "")
         original_intent = str(context.get("original_intent") or "")
         combined_text = " ".join([goal, original_intent, *(str(item) for item in requirements)])
-        if any(_phrase_present(combined_text, pattern) for pattern in _BACKEND_DESTRUCTIVE_PATTERNS):
+        if any(_phrase_present(combined_text, pattern) for pattern in _DESTRUCTIVE_REQUEST_PATTERNS):
             blocker = Blocker(
                 id="backend-destructive-request",
                 reason="Wymagania zawierają destrukcyjny lub nieobsługiwany wzorzec.",
@@ -2118,6 +2143,173 @@ class BackendPlatformEngineeringExecutor:
             transition_intent=TransitionIntent(
                 kind=TransitionType.COMPLETE,
                 reason="Specyfikacja zmiany backendowej jest kompletna i zmapowana na wymagania.",
+            ),
+        )
+
+
+_PRODUCT_OUTCOME_VOCABULARY: frozenset[str] = frozenset(
+    {
+        "deliver",
+        "achieve",
+        "complete",
+        "reduce",
+        "increase",
+        "decrease",
+        "enable",
+        "allow",
+        "support",
+        "provide",
+        "ensure",
+        "prevent",
+        "measure",
+        "track",
+        "launch",
+        "ship",
+        "validate",
+        "verify",
+        "test",
+        "improve",
+        "accelerate",
+        "automate",
+        "unblock",
+        "onboard",
+        "convert",
+        "retain",
+        "adopt",
+        "minimize",
+        "maximize",
+        "eliminate",
+    }
+)
+
+
+class ProductExecutionDesignExecutor:
+    """Bounded first vertical slice for product.execution-design.
+
+    CAN: turn explicit, non-empty, measurable requirements into a
+    deterministic execution flow specification (one ordered step per
+    requirement, each with a measurable-outcome pointer and explicit
+    success criteria, plus a jawny non_scope).
+    CANNOT: implement anything, conduct user research or market
+    validation, or claim a timeline/estimate -- this contract grants
+    only evidence.append.
+    """
+
+    identity = "osa-native:product.execution-design:v2"
+
+    def execute(self, context: dict[str, Any], contract: SkillContractV2) -> SkillResult:
+        requirements = context.get("requirements") or []
+        if not requirements:
+            from app.runtime_v2.contracts import Question
+
+            question = Question(
+                id="product-requirements",
+                text="Jakie dokładne, mierzalne wymagania ma spełniać przepływ wykonania?",
+                required_context_path="requirements",
+            )
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason="Brak jawnych wymagań; przepływ byłby zgadywaniem.",
+                ),
+                questions_for_user=[question],
+            )
+
+        goal = str(context.get("goal") or "")
+        original_intent = str(context.get("original_intent") or "")
+        combined_text = " ".join([goal, original_intent, *(str(item) for item in requirements)])
+        if any(_phrase_present(combined_text, pattern) for pattern in _DESTRUCTIVE_REQUEST_PATTERNS):
+            blocker = Blocker(
+                id="product-destructive-request",
+                reason="Wymagania zawierają destrukcyjny lub nieobsługiwany wzorzec.",
+                source_skill=contract.skill_id,
+            )
+            return SkillResult(
+                status=SkillStatus.FAILED,
+                memory_patch=MissionMemoryPatch(add_blockers=[blocker]),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Żądanie zawiera wzorzec destrukcyjny; misja zatrzymuje się bez wykonania.",
+                ),
+            )
+
+        non_measurable = [
+            requirement
+            for requirement in requirements
+            if not (_tokens(str(requirement)) & _PRODUCT_OUTCOME_VOCABULARY)
+        ]
+        if non_measurable:
+            from app.runtime_v2.contracts import Question
+
+            question = Question(
+                id="product-non-measurable-requirement",
+                text=(
+                    "Które mierzalne rezultaty (np. deliver/reduce/enable/validate) mają "
+                    "spełniać wymagania bez rozpoznawalnej frazy outcome?"
+                ),
+                required_context_path="requirements",
+            )
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason="Wymaganie nie zawiera rozpoznawalnej mierzalnej frazy outcome.",
+                ),
+                questions_for_user=[question],
+            )
+
+        steps: list[dict[str, Any]] = []
+        for index, requirement in enumerate(requirements):
+            requirement_text = str(requirement)
+            steps.append(
+                {
+                    "step_index": index + 1,
+                    "requirement": requirement_text,
+                    "measurable_outcome": f"verify:{index + 1}",
+                    "success_criteria": (
+                        f"Requirement {index + 1} is satisfied when the stated outcome is "
+                        "independently observed and evidenced."
+                    ),
+                }
+            )
+
+        spec: dict[str, Any] = {
+            "goal": goal,
+            "requirements": list(requirements),
+            "steps": steps,
+            "non_scope": [
+                "Nie zaimplementowano żadnej funkcjonalności.",
+                "Nie przeprowadzono badań użytkownika.",
+                "Nie przeprowadzono walidacji rynkowej.",
+                "Nie zadeklarowano harmonogramu ani estymacji.",
+            ],
+            "capability_scope": "planning_and_specification_only",
+        }
+        outputs: dict[str, JsonValue] = {"execution_flow_specification": cast(JsonValue, spec)}
+        assertion = next(
+            item.exact_assertion
+            for item in contract.evidence_requirements
+            if item.check_id == "product.execution-design.complete"
+        )
+        return SkillResult(
+            status=SkillStatus.PASS,
+            outputs=outputs,
+            evidence=[
+                EvidenceSubmission(
+                    check_id="product.execution-design.complete",
+                    exact_assertion=assertion,
+                    artifact="inline://outputs",
+                    artifact_sha256=_sha(outputs),
+                )
+            ],
+            memory_patch=MissionMemoryPatch(
+                add_decisions=["Przepływ wykonania został zmapowany na jawne, mierzalne wymagania."],
+                merge_known_facts={"product.execution-design.spec": cast(JsonValue, spec)},
+            ),
+            transition_intent=TransitionIntent(
+                kind=TransitionType.COMPLETE,
+                reason="Przepływ wykonania jest kompletny i zmapowany na wymagania.",
             ),
         )
 
@@ -2456,6 +2648,7 @@ class RuntimeV2:
             self.executors.register("audit.anti-shortcut", AntiShortcutExecutor())
             self.executors.register("git.source-of-truth", GitSourceTruthExecutor())
             self.executors.register("backend.platform-engineering", BackendPlatformEngineeringExecutor())
+            self.executors.register("product.execution-design", ProductExecutionDesignExecutor())
         if rollback_executor is DEFAULT_ROLLBACK_EXECUTOR:
             from app.runtime_v2.rollback import TypedRollbackExecutor
 

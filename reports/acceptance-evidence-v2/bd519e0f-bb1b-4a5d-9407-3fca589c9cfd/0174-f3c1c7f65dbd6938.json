@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-F3C1C7F65DBD6938",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_runtime_state_machine::test_runtime_waits_for_unresolved_graph_prerequisite' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "bd519e0f-bb1b-4a5d-9407-3fca589c9cfd",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_runtime_state_machine::test_runtime_waits_for_unresolved_graph_prerequisite",
+    "duration_seconds": 0.273
+  },
+  "artifact": "reports/acceptance-evidence-v2/bd519e0f-bb1b-4a5d-9407-3fca589c9cfd/0174-f3c1c7f65dbd6938.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "d3435f14c86cef0f1bfdd949eb1896f90946454cea1c9a6267a1b02381c20a2b",
+  "commit_sha": "bde90517caa3bd0e6ac19fda5ebf3f830b50973b",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

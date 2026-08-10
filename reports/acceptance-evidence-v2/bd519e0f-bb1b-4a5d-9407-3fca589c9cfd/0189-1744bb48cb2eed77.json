@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-1744BB48CB2EED77",
+  "exact_assertion": "Testcase JUnit 'tests.security.test_security::test_produkcja_fail_closed[changes2]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "bd519e0f-bb1b-4a5d-9407-3fca589c9cfd",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.security.test_security::test_produkcja_fail_closed[changes2]",
+    "duration_seconds": 0.001
+  },
+  "artifact": "reports/acceptance-evidence-v2/bd519e0f-bb1b-4a5d-9407-3fca589c9cfd/0189-1744bb48cb2eed77.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "d3435f14c86cef0f1bfdd949eb1896f90946454cea1c9a6267a1b02381c20a2b",
+  "commit_sha": "bde90517caa3bd0e6ac19fda5ebf3f830b50973b",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}
