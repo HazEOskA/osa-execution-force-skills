@@ -286,13 +286,14 @@ def test_permission_gate_stops_before_legacy_executor(runtime_v2, mission_contex
 
 
 def test_legacy_green_skill_is_blocked_not_simulated(runtime_v2, mission_context):
-    # backend.platform-engineering is native as of this migration; use a
+    # backend.platform-engineering, product.execution-design, and
+    # frontend.system-engineering are all native as of this batch; use a
     # still-LEGACY_DESCRIPTOR GREEN skill so this fail-closed check keeps
     # covering the executor-missing path it was written for.
-    mission_context.original_intent = "Build an accessible browser form with loading and error states."
+    mission_context.original_intent = "Define the component responsibility boundaries for this system."
     result = runtime_v2.run(mission_context)
     assert result.state == MissionState.BLOCKED
-    assert result.context.blockers[0].id == "executor-frontend.system-engineering"
+    assert result.context.blockers[0].id == "executor-systems.architecture"
 
 
 def test_executor_exception_bad_evidence_bad_patch_and_transition_fail_closed(mission_context):

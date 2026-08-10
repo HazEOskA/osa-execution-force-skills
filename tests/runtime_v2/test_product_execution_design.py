@@ -256,15 +256,15 @@ def test_natural_language_resolves_through_full_pipeline_to_completed():
 
 def test_a_still_legacy_skill_remains_executor_missing_after_this_migration():
     runtime = RuntimeV2()
-    contract = runtime.catalog["frontend.system-engineering"]
+    contract = runtime.catalog["systems.architecture"]
     assert contract.execution_mode == ExecutionMode.LEGACY_DESCRIPTOR
     context = MissionContext(
-        goal="Fix frontend",
-        original_intent="Build an accessible browser form with loading and error states.",
+        goal="Design system",
+        original_intent="Define the component responsibility boundaries for this system.",
     )
     result = runtime.run(context)
     assert result.state == MissionState.BLOCKED
-    assert result.context.blockers[0].id == "executor-frontend.system-engineering"
+    assert result.context.blockers[0].id == "executor-systems.architecture"
     assert result.events[-1].event_type == "EXECUTOR_MISSING"
 
 

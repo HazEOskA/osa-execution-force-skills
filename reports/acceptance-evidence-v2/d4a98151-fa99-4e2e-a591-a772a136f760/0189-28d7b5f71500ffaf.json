@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-28D7B5F71500FFAF",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_runtime_state_machine::test_transition_intent_wplywa_na_wybor_gotowego_skilla' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "d4a98151-fa99-4e2e-a591-a772a136f760",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_runtime_state_machine::test_transition_intent_wplywa_na_wybor_gotowego_skilla",
+    "duration_seconds": 0.249
+  },
+  "artifact": "reports/acceptance-evidence-v2/d4a98151-fa99-4e2e-a591-a772a136f760/0189-28d7b5f71500ffaf.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "47381f7fec34abc8cf91613496a982d5f0195bfc4a3be0b33d7d3ac81fe2ba0a",
+  "commit_sha": "18270e6715cd409d0994c93dd0b55481aeb16847",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

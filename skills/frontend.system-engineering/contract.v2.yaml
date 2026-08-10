@@ -1,0 +1,102 @@
+schema_version: "2.0"
+skill_id: frontend.system-engineering
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.implementation.frontend]
+positive_triggers:
+  - id: frontend-system-engineering-vocabulary
+    phrases:
+      - Inżynieria systemu frontendowego
+      - frontend system-engineering
+      - frontend
+      - ui
+      - interfejs
+      - react
+    weight: 1.0
+prerequisites: []
+required_context: [goal, requirements]
+inputs:
+  - name: requirements
+    type: array
+    required: true
+    description: Jawne wymagania misji, które specyfikacja zmiany frontendowej musi pokryć jeden do jednego.
+outputs:
+  - name: frontend_change_specification
+    type: object
+    required: true
+    description: >-
+      Deterministyczna specyfikacja zmiany frontendowej: change items zmapowane na wymagania,
+      wykryty target component UI, jawna lista non_actions i zakres wykonania.
+allowed_tools: [evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: [testing.strategy, backend.platform-engineering, security.application-defense]
+invariants:
+  - id: spec-maps-all-requirements
+    description: Każde jawne wymaganie występuje w change_items jako osobna, zmapowana pozycja.
+    context_path: requirements
+  - id: no-mutation-claim
+    description: >-
+      Executor nigdy nie deklaruje repository.write, tests.run ani deploy.preview -- ten
+      vertical slice generuje wyłącznie planning/specyfikację, nie wykonuje zmian.
+  - id: no-accessibility-verification-claim
+    description: >-
+      Executor nigdy nie deklaruje przeprowadzonej weryfikacji dostępności (a11y) --
+      tylko strukturalne zidentyfikowanie komponentu docelowego z tekstu wymagania.
+  - id: destructive-request-refused
+    description: >-
+      Żądanie zawierające wzorzec destrukcyjny lub nieobsługiwany jest odrzucane bez wykonania,
+      niezależnie od efektywnego permission.
+stop_conditions:
+  - id: missing-requirements
+    description: Brak jawnych wymagań wymusza ASK_USER; specyfikacja byłaby zgadywaniem.
+    context_path: requirements
+  - id: ambiguous-target
+    description: >-
+      Wymagania nie wskazują rozpoznawalnego komponentu frontendowego (formularz, widok,
+      komponent, stan, strona, itd.) -- wymusza ASK_USER zamiast zgadywania targetu.
+  - id: destructive-or-unsupported-request
+    description: >-
+      Wymagania zawierają destrukcyjny lub nieobsługiwany wzorzec -- misja zatrzymuje się bez
+      wykonania i bez fałszywego PASS.
+failure_modes:
+  - code: MISSING_REQUIREMENTS
+    description: Brak testowalnych/specyfikowalnych wymagań.
+    transition: ASK_USER
+    recoverable: true
+  - code: AMBIGUOUS_TARGET
+    description: Wymagania nie identyfikują rozpoznawalnego komponentu frontendowego.
+    transition: ASK_USER
+    recoverable: true
+  - code: DESTRUCTIVE_REQUEST_REFUSED
+    description: Wykryto destrukcyjny lub nieobsługiwany wzorzec bez wymaganej autoryzacji.
+    transition: ABORT
+    recoverable: false
+  - code: EVIDENCE_REJECTED
+    description: Engine odrzucił dowód lub exact assertion specyfikacji.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: frontend.system-engineering.complete
+    exact_assertion: >-
+      Specyfikacja zmiany frontendowej mapuje każde jawne wymaganie na change item, zawiera jawną
+      listę non_actions i nie deklaruje wykonania żadnej rzeczywistej modyfikacji repozytorium
+      ani weryfikacji dostępności.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [frontend_change_specification]
+    required_fields: [artifact, artifact_sha256]
+allowed_transitions: [ASK_USER, DEBUG, ABORT, COMPLETE]
+completion_criteria:
+  - check_id: frontend.system-engineering.complete
+    exact_assertion: >-
+      Specyfikacja zmiany frontendowej mapuje każde jawne wymaganie na change item, zawiera jawną
+      listę non_actions i nie deklaruje wykonania żadnej rzeczywistej modyfikacji repozytorium
+      ani weryfikacji dostępności.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_frontend_system_engineering.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers]

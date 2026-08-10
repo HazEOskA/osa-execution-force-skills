@@ -22,7 +22,7 @@ skills:
     rollback: [rollback.execute]
   - id: frontend.system-engineering
     permission: GREEN
-    tools: [repository.write, tests.run, deploy.preview, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: [rollback.execute]
   - id: database.data-architecture
