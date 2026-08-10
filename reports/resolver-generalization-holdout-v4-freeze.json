@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "artifact_kind": "RESOLVER_GENERALIZATION_HOLDOUT_V4_PRE_EXECUTION_FREEZE",
+  "created_at": "2026-08-10T13:55:34Z",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "branch": "eval/resolver-v2.2-unseen-v4",
+  "created_from_branch": "feat/skill-runtime-v2",
+  "CANDIDATE_HEAD": "ff416fdc92252c145811a613c0dba5b8e2983781",
+  "HOLDOUT_SPENT": false,
+  "EXECUTION_COUNT": 0,
+  "provenance_preflight": {
+    "head_matches_expected": true,
+    "artifacts_present": [
+      "reports/resolver-v2.2-generalization-recovery-freeze.json",
+      "tests/fixtures/router_recovery_development_v1.json"
+    ],
+    "resolver_file_hashes_match_v2_2_freeze": true,
+    "verdict": "PASSED"
+  },
+  "corpus_path": "tests/fixtures/router_generalization_holdout_v4.json",
+  "corpus_sha256": "5d7172ce7252895eaa7e7e81bc1509b6d81bd503252bb1138d9303539e7eabb2",
+  "expected_label_sha256": "fb271e7661edd21d5f08bece2ece65bce68e87391ea673e3d19ff8efd9834d68",
+  "prompt_sha256": "12b9eff39ce60d85063f3175b8dea652f1a9da9eae87f08d8a7f353d5dcb99d1",
+  "evaluator_sha256": "37c43b6b75a9b8b77d0bc3e25ec64ff788b24277947f48744b63d09ce461ba5f",
+  "engine_sha256": "6402da26bd74db60c479c979ef92704dd3415b5aa553ae7f600856cdc2c29c4c",
+  "profile_sha256": "25ccce87f45297cefdffe0d3c6b7b48542d24ab47d853cca5943f9cd9ba1a71e",
+  "capabilities_sha256": "047f4d586841dcb79e7da619afa33fad1753d43393a1fc98f3647b535b2637d5",
+  "skills_registry_sha256": "4e9856306230dbaaad2cd8df6ca80d37170360e1446cf579dadc6f6c99b83ff0",
+  "resolver_v2_2_freeze_sha256": "a939b2257769d91de477f5b4774a3cdfeb8d8ac26bf652e676fdfbc258a0ee95",
+  "corpus_construction_discipline": {
+    "case_count": 229,
+    "labels_derived_from": "registry/resolver_profiles.v2.yaml (outcome_phrases, aliases, clarification_rules, conflict_rules) and skill contract vocabulary reasoned about by hand",
+    "resolver_executed_during_construction": false,
+    "v3_holdout_prompts_read_or_paraphrased": false,
+    "v3_holdout_individual_failures_used": false,
+    "recovery_219_corpus_reused_or_paraphrased": false,
+    "exact_overlap_with_all_existing_fixture_corpora": {
+      "tests/fixtures/router_corpus_v2.json": 0,
+      "tests/fixtures/router_development_v2.json": 0,
+      "tests/fixtures/router_safety_development_v2.json": 0,
+      "tests/fixtures/router_generalization_v2.json": 0,
+      "tests/fixtures/router_generalization_holdout_v3.json": 0,
+      "tests/fixtures/router_recovery_development_v1.json": 0
+    },
+    "action_distribution": {"ABSTAIN": 81, "ASK_USER": 29, "INVOKE": 119},
+    "category_distribution": {
+      "actionable_short_command": 37,
+      "conflict": 14,
+      "hypothetical": 12,
+      "implicit_intent": 24,
+      "insufficient_context": 10,
+      "meta_request": 24,
+      "misleading_keyword": 24,
+      "multi_intent": 24,
+      "negation": 16,
+      "target_ambiguity": 16,
+      "unsupported_domain": 18,
+      "vocabulary_drift": 10
+    },
+    "positive_skill_coverage": "27/27 skills represented in at least one INVOKE expected_skill_ids or allowed_skill_ids",
+    "multi_capability_cases": 24,
+    "conflict_cases": 14
+  },
+  "single_run_policy": "ONE_CANONICAL_RUN; TWO RESOLVES PER CASE ONLY FOR DETERMINISM; NO RE-RUNS; NO LABEL CHANGES AFTER THIS FREEZE",
+  "exact_command_to_execute": ".venv/bin/python scripts/evaluate_router_holdout_v4.py --freeze-manifest reports/resolver-generalization-holdout-v4-freeze.json --output reports/resolver-generalization-holdout-v4-result.json",
+  "statement": "This artifact is written and committed to disk BEFORE the resolver is executed against tests/fixtures/router_generalization_holdout_v4.json for the first time. Only after this freeze may evaluation begin."
+}
