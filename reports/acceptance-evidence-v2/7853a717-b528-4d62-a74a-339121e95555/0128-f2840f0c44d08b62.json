@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-F2840F0C44D08B62",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_legacy_codebase_cartography::test_valid_task_maps_real_git_output_and_matches_path_hint' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "7853a717-b528-4d62-a74a-339121e95555",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_legacy_codebase_cartography::test_valid_task_maps_real_git_output_and_matches_path_hint",
+    "duration_seconds": 0.506
+  },
+  "artifact": "reports/acceptance-evidence-v2/7853a717-b528-4d62-a74a-339121e95555/0128-f2840f0c44d08b62.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "4d6e5e4cc40a861e11783722d14c13dbe3c033399feae29b6990fd330db8360d",
+  "commit_sha": "da7566221b52f80be56974aeab44eff930dc7cdf",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

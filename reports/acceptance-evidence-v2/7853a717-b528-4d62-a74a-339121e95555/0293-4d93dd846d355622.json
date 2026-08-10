@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-4D93DD846D355622",
+  "exact_assertion": "Testcase JUnit 'tests.test_migration::test_initial_migration_creates_complete_schema_and_append_only_trigger' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "7853a717-b528-4d62-a74a-339121e95555",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.test_migration::test_initial_migration_creates_complete_schema_and_append_only_trigger",
+    "duration_seconds": 0.025
+  },
+  "artifact": "reports/acceptance-evidence-v2/7853a717-b528-4d62-a74a-339121e95555/0293-4d93dd846d355622.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "4d6e5e4cc40a861e11783722d14c13dbe3c033399feae29b6990fd330db8360d",
+  "commit_sha": "da7566221b52f80be56974aeab44eff930dc7cdf",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

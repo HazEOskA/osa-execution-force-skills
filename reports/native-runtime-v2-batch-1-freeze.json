@@ -1,0 +1,219 @@
+{
+  "schema_version": "1.0",
+  "artifact_kind": "SKILL_NATIVE_MIGRATION_BATCH_FREEZE",
+  "created_at": "2026-08-10T19:40:00Z",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "migration_branch": "feat/native-runtime-v2-batch-1",
+  "base_main_sha": "bde90517caa3bd0e6ac19fda5ebf3f830b50973b",
+  "batch_head_sha": "da7566221b52f80be56974aeab44eff930dc7cdf",
+  "migration_commits": [
+    {
+      "order": 1,
+      "skill_id": "product.execution-design",
+      "sha": "18270e6715cd409d0994c93dd0b55481aeb16847",
+      "subject": "feat: migrate product.execution-design to native Runtime v2"
+    },
+    {
+      "order": 2,
+      "skill_id": "frontend.system-engineering",
+      "sha": "139161aa84effb7dd27d65b24196ea6e19e72a9d",
+      "subject": "feat: migrate frontend.system-engineering to native Runtime v2"
+    },
+    {
+      "order": 3,
+      "skill_id": "legacy.codebase-cartography",
+      "sha": "a3a95a3a14b0fd1332262c38e5a428b8bd3de312",
+      "subject": "feat: migrate legacy.codebase-cartography to native Runtime v2"
+    },
+    {
+      "order": 4,
+      "skill_id": "professional.handover",
+      "sha": "da7566221b52f80be56974aeab44eff930dc7cdf",
+      "subject": "feat: migrate professional.handover to native Runtime v2"
+    }
+  ],
+  "single_skill_per_commit": true,
+  "squashed": false,
+  "scope_lock": "Exactly these four skills migrated. No other LEGACY_DESCRIPTOR skill was touched.",
+  "changed_files_per_skill": {
+    "product.execution-design": [
+      "skills/product.execution-design/contract.v2.yaml",
+      "skills/product.execution-design/manifest.yaml",
+      "skills/product.execution-design/SKILL.md",
+      "registry/skills.registry.yaml",
+      "app/runtime_v2/engine.py",
+      "tests/runtime_v2/test_product_execution_design.py",
+      "tests/runtime_v2/test_catalog_resolver_graph.py"
+    ],
+    "frontend.system-engineering": [
+      "skills/frontend.system-engineering/contract.v2.yaml",
+      "skills/frontend.system-engineering/manifest.yaml",
+      "skills/frontend.system-engineering/SKILL.md",
+      "registry/skills.registry.yaml",
+      "app/runtime_v2/engine.py",
+      "tests/runtime_v2/test_frontend_system_engineering.py",
+      "tests/runtime_v2/test_catalog_resolver_graph.py",
+      "tests/runtime_v2/test_runtime_state_machine.py",
+      "tests/runtime_v2/test_backend_platform_engineering.py",
+      "tests/runtime_v2/test_product_execution_design.py"
+    ],
+    "legacy.codebase-cartography": [
+      "skills/legacy.codebase-cartography/contract.v2.yaml",
+      "skills/legacy.codebase-cartography/manifest.yaml",
+      "skills/legacy.codebase-cartography/SKILL.md",
+      "registry/skills.registry.yaml",
+      "app/runtime_v2/engine.py",
+      "tests/runtime_v2/test_legacy_codebase_cartography.py",
+      "tests/runtime_v2/test_catalog_resolver_graph.py"
+    ],
+    "professional.handover": [
+      "skills/professional.handover/contract.v2.yaml",
+      "skills/professional.handover/manifest.yaml",
+      "skills/professional.handover/SKILL.md",
+      "registry/skills.registry.yaml",
+      "app/runtime_v2/engine.py",
+      "tests/runtime_v2/test_professional_handover.py",
+      "tests/runtime_v2/test_catalog_resolver_graph.py"
+    ]
+  },
+  "contract_hashes": {
+    "product.execution-design": "768856f73011261dab2466e4ab2c3289066a408a7d9b6531e47591e5d6b420a3",
+    "frontend.system-engineering": "e2550949bb2a13ee113e6498e0588b2a577c9984774ae7825277d9c5ed11daac",
+    "legacy.codebase-cartography": "d2dea4401c7eb3049db1e3e55dcc98a1f5bc0ccd4a1084f9cd13b2f66aaeab21",
+    "professional.handover": "f8706ea70e54fb8f16066b69602b5cf8dd8ce2585f7fb92d3d7edce4465b5d06"
+  },
+  "file_hashes_sha256_at_batch_head": {
+    "skills/product.execution-design/contract.v2.yaml": "3660a57bb7f57f0753be293260c2ef26707d650f0a9fac41b06ca58996ff1de0",
+    "skills/product.execution-design/manifest.yaml": "0276aeed7849fe03f16dcff61cfd809515245819c4ca70e6cdfe7173d2a5818b",
+    "skills/frontend.system-engineering/contract.v2.yaml": "e8e0e21935b68cd782808e4cf496b82f146cef7176112f32f34bb7207a6b1d7e",
+    "skills/frontend.system-engineering/manifest.yaml": "b87737a8e8a72cad6f1cd62e40512fc9a25fde34e999d4cead7720c6d0882c7f",
+    "skills/legacy.codebase-cartography/contract.v2.yaml": "81d7fa6e391e422b71178eb002341f6a1ac1715ed2e4ba651a6b65b0da74f61f",
+    "skills/legacy.codebase-cartography/manifest.yaml": "0714f446442c0609bb4d51928994bff3e5ad0180966433033673616f46993fb4",
+    "skills/professional.handover/contract.v2.yaml": "2b15a2c54afbc223b5f19f033eb0caa892a770b375ac1567848d02f7a32ca1b9",
+    "skills/professional.handover/manifest.yaml": "34af751c4cc1b80b66db26b0126bc5c0eacdc64160bd63776c71651dad73ae02",
+    "registry/skills.registry.yaml": "110add636476d2c7477530ec75b4759248de1464f52075f79d6464bf47f03f47",
+    "app/runtime_v2/engine.py": "b3e04e4d430e45adc93d07a03bb849742525cc21bde01b19f02b7f4c5da3898f"
+  },
+  "executor_identities": {
+    "product.execution-design": "osa-native:product.execution-design:v2",
+    "frontend.system-engineering": "osa-native:frontend.system-engineering:v2",
+    "legacy.codebase-cartography": "osa-native:legacy.codebase-cartography:v2",
+    "professional.handover": "osa-native:professional.handover:v2"
+  },
+  "execution_patterns": {
+    "product.execution-design": "Pattern B: deterministic requirement -> execution_flow_specification (planning/specification only)",
+    "frontend.system-engineering": "Pattern B: deterministic requirement -> frontend_change_specification (planning/specification only)",
+    "legacy.codebase-cartography": "Pattern A: real, read-only Git execution (git status/diff --stat/ls-files), independently replayed",
+    "professional.handover": "Pattern B': byte-exact fidelity summary of already-verified MissionContext state, no new claims"
+  },
+  "shared_primitives_introduced": {
+    "_DESTRUCTIVE_REQUEST_PATTERNS": "Renamed from backend.platform-engineering's private constant; now shared by product.execution-design, frontend.system-engineering, and backend.platform-engineering.",
+    "_build_codebase_map": "Shared by legacy.codebase-cartography's executor and its independent mechanical-postcondition replay -- reuses _git_read/_git_source_snapshot verbatim.",
+    "_build_handover_report": "Shared by professional.handover's executor and its independent mechanical-postcondition replay."
+  },
+  "resolver_behavior_preservation": {
+    "policy": "Positive trigger phrase set and weight kept at exact parity with each skill's prior LEGACY_DESCRIPTOR auto-generated contract for all four skills. No negative_triggers added. No resolver_profiles.v2.yaml or capabilities.v2.yaml changes.",
+    "verification_method": "Ran tests/fixtures/router_safety_development_v2.json (130 cases) through scripts/evaluate_router_safety_v2.py after each of the four commits, and compared against the unmodified pre-batch baseline (captured via git stash before skill 1).",
+    "result": "metrics and safety_metrics dicts byte-identical to the pre-batch baseline after every single commit in the batch, including the final one -- ZERO measured resolver routing drift from all four migrations combined."
+  },
+  "test_results": {
+    "focused_new_tests": {
+      "product.execution-design": {"file": "tests/runtime_v2/test_product_execution_design.py", "count": 17, "result": "17 passed"},
+      "frontend.system-engineering": {"file": "tests/runtime_v2/test_frontend_system_engineering.py", "count": 17, "result": "17 passed"},
+      "legacy.codebase-cartography": {"file": "tests/runtime_v2/test_legacy_codebase_cartography.py", "count": 19, "result": "19 passed"},
+      "professional.handover": {"file": "tests/runtime_v2/test_professional_handover.py", "count": 18, "result": "18 passed"}
+    },
+    "full_suite": {
+      "command": ".venv/bin/python -m pytest tests --ignore=tests/acceptance",
+      "result": "all passed at batch HEAD (da75662)"
+    },
+    "acceptance_pytest": {"command": ".venv/bin/python -m pytest tests/acceptance", "result": "passed"},
+    "acceptance_script": {"command": ".venv/bin/python scripts/run_acceptance.py", "result": "PASS, pass=311, fail=0"}
+  },
+  "coverage": {
+    "command": ".venv/bin/python -m pytest tests --ignore=tests/acceptance -q --cov=app --cov-report=term-missing --cov-fail-under=95",
+    "total_coverage_percent": 95.11,
+    "threshold_percent": 95,
+    "result": "PASS"
+  },
+  "static_checks": {
+    "ruff_check": "All checks passed!",
+    "ruff_format_check": "135 files already formatted",
+    "mypy": "Success: no issues found in 28 source files (app scripts)",
+    "compileall": "PASS (app tests)"
+  },
+  "registry_validation": {
+    "command": ".venv/bin/python -m app.cli validate-registry",
+    "poprawny": true,
+    "liczba_skillsow": 27,
+    "liczba_narzedzi": 12,
+    "nieznane_referencje": [],
+    "konflikty": [],
+    "checksum_registry": "4113b8356ff8e9f82656198430dbe6d1e2b7768d61d2e577cb0804838ca29dd7"
+  },
+  "resolver_corpora_regression": {
+    "synthetic_v2": {"corpus": "tests/fixtures/router_corpus_v2.json", "cases": 232, "top1_accuracy": 1.0, "false_invocation_rate": 0.0, "failures": []},
+    "development_v2": {"corpus": "tests/fixtures/router_development_v2.json", "cases": 70, "top1_accuracy": 1.0, "false_invocation_rate": 0.0, "failures": []},
+    "safety_development_v2": {"corpus": "tests/fixtures/router_safety_development_v2.json", "cases": 130, "top1_accuracy": 0.935064935064935, "identical_to_pre_batch_baseline": true},
+    "recovery_development_v1": {
+      "corpus": "tests/fixtures/router_recovery_development_v1.json",
+      "verified_via": "tests/runtime_v2/test_resolver_recovery_metamorphic.py::test_recovery_development_corpus_meets_its_development_targets",
+      "result": "PASS (part of the full-suite run)"
+    },
+    "unseen_holdout_v4": "NOT RE-RUN. Not even present on this branch's line (feat/native-runtime-v2-batch-1 descends from main/bde9051, not from eval/resolver-v2.2-unseen-v4). Confirmed by `git show HEAD:tests/fixtures/router_generalization_holdout_v4.json` failing with 'does not exist in HEAD'."
+  },
+  "clean_room": [
+    {"run": 1, "artifact": "reports/clean-room-batch-1-1.json", "status": "PASS", "steps": 14},
+    {"run": 2, "artifact": "reports/clean-room-batch-1-2.json", "status": "PASS", "steps": 14}
+  ],
+  "topology": {
+    "total_skills": 27,
+    "native_executors": 8,
+    "native_executor_ids": [
+      "audit.anti-shortcut",
+      "backend.platform-engineering",
+      "frontend.system-engineering",
+      "git.source-of-truth",
+      "legacy.codebase-cartography",
+      "product.execution-design",
+      "professional.handover",
+      "testing.strategy"
+    ],
+    "legacy_descriptor_skills": 19,
+    "legacy_descriptor_ids": [
+      "agents.orchestration",
+      "agents.sandbox-execution",
+      "ci.quality-gates",
+      "cost.token-governance",
+      "database.data-architecture",
+      "distributed-systems.design",
+      "documentation.operational-truth",
+      "god-layer.mission-command",
+      "incident.command",
+      "migration.zero-downtime",
+      "model.reasoning-router",
+      "observability.execution-tracing",
+      "prompt.contract-engineering",
+      "release.preview",
+      "release.production",
+      "security.application-defense",
+      "sre.reliability-engineering",
+      "systems.architecture",
+      "tools.capability-broker"
+    ]
+  },
+  "known_limitations": [
+    "product.execution-design and frontend.system-engineering are bounded planning/specification slices only -- they do not implement anything, run tests, deploy previews, or verify accessibility. allowed_tools is limited to evidence.append for both.",
+    "legacy.codebase-cartography performs real, bounded, read-only Git inspection only -- no semantic understanding of code, no test execution (tests.run removed from allowed_tools).",
+    "professional.handover generates zero new claims -- it is strictly a fidelity mirror of already-verified MissionContext state; it does not judge handover quality, only fidelity, and never resolves blockers/questions.",
+    "Destructive/target-vocabulary and path-hint detection across the batch are deterministic keyword/regex checks, not exhaustive -- a fail-closed floor, not a substitute for human review or a real approval gate on any future write-capable increment.",
+    "No production host integration is claimed for any of the four skills (matches the repository-wide adapter posture: FILESYSTEM_PACKAGE_INSTALLATION only, behavioral_integration_verified=false).",
+    "No independent (non-self) verification of this batch's evidence exists; authority achieved is MECHANICALLY_VERIFIED for all four, never INDEPENDENTLY_VERIFIED.",
+    "No SOTA or competitive claim is made for this batch.",
+    "19 skills remain LEGACY_DESCRIPTOR by design; this task explicitly migrated exactly these four and stops here."
+  ],
+  "sota_claim": "UNSUPPORTED",
+  "production_host_integration_claim": "NONE",
+  "spent_holdout_v4_rerun": false
+}

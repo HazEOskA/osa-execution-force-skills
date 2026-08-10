@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-0C05D5D6E8FDCE0A",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_contracts::test_rollback_receipt_wymaga_operacji_pelnego_dowodu_i_niezaleznego_verifiera' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "7853a717-b528-4d62-a74a-339121e95555",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_contracts::test_rollback_receipt_wymaga_operacji_pelnego_dowodu_i_niezaleznego_verifiera",
+    "duration_seconds": 0.001
+  },
+  "artifact": "reports/acceptance-evidence-v2/7853a717-b528-4d62-a74a-339121e95555/0093-0c05d5d6e8fdce0a.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "4d6e5e4cc40a861e11783722d14c13dbe3c033399feae29b6990fd330db8360d",
+  "commit_sha": "da7566221b52f80be56974aeab44eff930dc7cdf",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}
