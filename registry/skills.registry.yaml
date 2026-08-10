@@ -112,7 +112,7 @@ skills:
     rollback: []
   - id: legacy.codebase-cartography
     permission: GREEN
-    tools: [git.status, git.diff, tests.run, evidence.append]
+    tools: [git.status, git.diff, evidence.append]
     forbidden: []
     rollback: []
   - id: migration.zero-downtime

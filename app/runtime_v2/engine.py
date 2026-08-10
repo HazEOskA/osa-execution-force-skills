@@ -454,6 +454,68 @@ def _git_source_snapshot(repository: str) -> dict[str, JsonValue]:
     }
 
 
+# A path hint is a fragment that looks like a repo-relative path (contains
+# at least one slash between path-safe characters), extracted from the raw
+# requirement text -- not the tokenised/stop-word-stripped form, since paths
+# routinely contain characters _tokens() would discard.
+_PATH_HINT_PATTERN = re.compile(r"[A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)+")
+
+
+def _extract_path_hints(text: str) -> list[str]:
+    return sorted(set(_PATH_HINT_PATTERN.findall(text)))
+
+
+def _build_codebase_map(repository: str, requirements: list[str]) -> dict[str, JsonValue]:
+    """Real, read-only Git inspection shared by the executor and its
+    independent mechanical-postcondition replay. No claim in the returned
+    map is ever inferred -- every field is the literal output of a Git
+    command against the resolved repository top-level."""
+    snapshot = _git_source_snapshot(repository)
+    top_level = Path(cast(str, snapshot["top_level"]))
+    diff_stat_raw = _git_read(top_level, "diff", "--stat") or ""
+    tracked_raw = _git_read(top_level, "ls-files") or ""
+    tracked_file_count = len([line for line in tracked_raw.splitlines() if line.strip()])
+    requested_areas: list[JsonValue] = []
+    for requirement in requirements:
+        hints = _extract_path_hints(str(requirement))
+        area_matches: dict[str, JsonValue] = {}
+        for hint in hints:
+            matched_raw = _git_read(top_level, "ls-files", "--", hint) or ""
+            area_matches[hint] = cast(
+                list[JsonValue],
+                [line for line in matched_raw.splitlines() if line.strip()],
+            )
+        requested_areas.append(
+            cast(
+                JsonValue,
+                {
+                    "requirement": str(requirement),
+                    "path_hints": cast(list[JsonValue], hints),
+                    "matches_by_hint": area_matches,
+                },
+            )
+        )
+    return {
+        "requested_path": snapshot["requested_path"],
+        "top_level": snapshot["top_level"],
+        "branch": snapshot["branch"],
+        "head_sha": snapshot["head_sha"],
+        "status_short": snapshot["status_short"],
+        "diff_stat": cast(list[JsonValue], diff_stat_raw.splitlines() if diff_stat_raw else []),
+        "tracked_file_count": tracked_file_count,
+        "requested_areas": cast(list[JsonValue], requested_areas),
+        "non_actions": cast(
+            list[JsonValue],
+            [
+                "Nie zmodyfikowano żadnych plików w repozytorium.",
+                "Nie uruchomiono testów.",
+                "Nie wykonano żadnej semantycznej analizy kodu poza realnym wynikiem Git.",
+            ],
+        ),
+        "capability_scope": "read_only_inspection_only",
+    }
+
+
 @dataclass(frozen=True)
 class ResolverSkillProfile:
     outcome_phrases: tuple[str, ...]
@@ -1797,6 +1859,38 @@ class EvidenceVerifier:
                 and bool(detected)
                 and spec.get("capability_scope") == "planning_and_specification_only"
             )
+        if check_id == "legacy.codebase-cartography.complete":
+            submitted = outputs.get("codebase_map")
+            if not isinstance(submitted, dict) or not context.repository:
+                return False
+            required = {
+                "requested_path",
+                "top_level",
+                "branch",
+                "head_sha",
+                "status_short",
+                "diff_stat",
+                "tracked_file_count",
+                "requested_areas",
+                "non_actions",
+                "capability_scope",
+            }
+            if not required <= set(submitted):
+                return False
+            try:
+                replay = _build_codebase_map(
+                    context.repository,
+                    [str(item) for item in context.requirements],
+                )
+            except (OSError, RuntimeV2Error, subprocess.SubprocessError):
+                return False
+            if submitted != replay:
+                return False
+            if context.branch and submitted.get("branch") != context.branch:
+                return False
+            if context.commit_sha and submitted.get("head_sha") != context.commit_sha:
+                return False
+            return True
         if check_id == "git.source-of-truth.snapshot-verified":
             snapshot = outputs.get("source_snapshot")
             if not isinstance(snapshot, dict) or not context.repository:
@@ -2507,6 +2601,113 @@ class FrontendSystemEngineeringExecutor:
         )
 
 
+class LegacyCodebaseCartographyExecutor:
+    """Real, read-only Pattern-A executor for legacy.codebase-cartography.
+
+    CAN: run real git status/diff --stat/ls-files against the resolved
+    repository and return an odtwarzalna (independently replayable) map.
+    CANNOT: write files, run tests, or claim a file "matches" a requirement
+    without a literal git ls-files hit -- unmatched path hints report an
+    empty list, never a guess.
+    """
+
+    identity = "osa-native:legacy.codebase-cartography:v2"
+
+    def execute(self, context: dict[str, Any], contract: SkillContractV2) -> SkillResult:
+        repository = context.get("repository")
+        if not isinstance(repository, str) or not repository.strip():
+            from app.runtime_v2.contracts import Question
+
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                questions_for_user=[
+                    Question(
+                        id="cartography-repository-path",
+                        text="Podaj lokalną ścieżkę istniejącego repozytorium Git.",
+                        required_context_path="repository",
+                    )
+                ],
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason="Bez lokalnej ścieżki read-only mapa repozytorium byłaby zgadywaniem.",
+                ),
+            )
+        requirements = [str(item) for item in (context.get("requirements") or [])]
+        try:
+            codebase_map = _build_codebase_map(repository, requirements)
+        except (OSError, RuntimeV2Error, subprocess.SubprocessError) as exc:
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                memory_patch=MissionMemoryPatch(
+                    add_blockers=[
+                        Blocker(
+                            id="cartography-repository-unavailable",
+                            reason=f"Nie można odczytać repozytorium: {exc}",
+                            source_skill=contract.skill_id,
+                        )
+                    ]
+                ),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Read-only Git preflight nie przeszedł.",
+                ),
+            )
+        expected_branch = context.get("branch")
+        expected_sha = context.get("commit_sha")
+        mismatches = []
+        if expected_branch and codebase_map["branch"] != expected_branch:
+            mismatches.append("branch")
+        if expected_sha and codebase_map["head_sha"] != expected_sha:
+            mismatches.append("commit_sha")
+        if mismatches:
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                outputs={"codebase_map": codebase_map},
+                memory_patch=MissionMemoryPatch(
+                    add_blockers=[
+                        Blocker(
+                            id="cartography-source-drift",
+                            reason=f"DRIFT oczekiwanego source of truth: {sorted(mismatches)}",
+                            source_skill=contract.skill_id,
+                        )
+                    ]
+                ),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Repozytorium nie zgadza się z zablokowanym branch/SHA.",
+                ),
+            )
+        outputs: dict[str, JsonValue] = {"codebase_map": codebase_map}
+        assertion = next(
+            item.exact_assertion
+            for item in contract.evidence_requirements
+            if item.check_id == "legacy.codebase-cartography.complete"
+        )
+        return SkillResult(
+            status=SkillStatus.PASS,
+            outputs=outputs,
+            evidence=[
+                EvidenceSubmission(
+                    check_id="legacy.codebase-cartography.complete",
+                    exact_assertion=assertion,
+                    artifact="inline://outputs",
+                    artifact_sha256=_sha(outputs),
+                    command="git status --short && git diff --stat && git ls-files",
+                    cwd=str(codebase_map["top_level"]),
+                    exit_code=0,
+                )
+            ],
+            memory_patch=MissionMemoryPatch(
+                add_decisions=["Mapa repozytorium potwierdzona read-only replayem Git."],
+                merge_known_facts={"legacy.codebase-cartography.map": codebase_map},
+            ),
+            transition_intent=TransitionIntent(
+                kind=TransitionType.COMPLETE,
+                reason="Mapa repozytorium jest kompletna i mechanicznie zweryfikowana.",
+            ),
+        )
+
+
 class TestingStrategyExecutor:
     identity = "osa-native:testing.strategy:v2"
 
@@ -2843,6 +3044,7 @@ class RuntimeV2:
             self.executors.register("backend.platform-engineering", BackendPlatformEngineeringExecutor())
             self.executors.register("product.execution-design", ProductExecutionDesignExecutor())
             self.executors.register("frontend.system-engineering", FrontendSystemEngineeringExecutor())
+            self.executors.register("legacy.codebase-cartography", LegacyCodebaseCartographyExecutor())
         if rollback_executor is DEFAULT_ROLLBACK_EXECUTOR:
             from app.runtime_v2.rollback import TypedRollbackExecutor
 

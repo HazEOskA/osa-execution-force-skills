@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-574BEFA1443FB809",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_catalog_resolver_graph::test_resolver_actionable_backend_target_does_not_require_optional_context[Repair the API service]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "207438c2-a997-43d5-b5dd-3673d383a400",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_catalog_resolver_graph::test_resolver_actionable_backend_target_does_not_require_optional_context[Repair the API service]",
+    "duration_seconds": 0.256
+  },
+  "artifact": "reports/acceptance-evidence-v2/207438c2-a997-43d5-b5dd-3673d383a400/0063-574befa1443fb809.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "08b1bb3fd6a52fb477f4ccc4551f42439660037b7ccaee7e9f4e177440f13cb1",
+  "commit_sha": "139161aa84effb7dd27d65b24196ea6e19e72a9d",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

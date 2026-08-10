@@ -1,0 +1,87 @@
+schema_version: "2.0"
+skill_id: legacy.codebase-cartography
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.understand.codebase]
+positive_triggers:
+  - id: legacy-codebase-cartography-vocabulary
+    phrases:
+      - Kartografia starszego kodu
+      - legacy codebase-cartography
+      - legacy
+      - codebase
+      - mapowanie kodu
+      - existing repository
+    weight: 1.0
+prerequisites: []
+required_context: [goal, repository, requirements, branch, commit_sha]
+inputs:
+  - name: repository
+    type: string
+    required: true
+    description: Lokalna ścieżka istniejącego repozytorium Git.
+  - name: requirements
+    type: array
+    required: false
+    description: Opcjonalne obszary zainteresowania; użyte wyłącznie jako path hints do git ls-files.
+outputs:
+  - name: codebase_map
+    type: object
+    required: true
+    description: >-
+      Odtwarzalna mapa repozytorium: branch, HEAD, status, diff --stat, liczba śledzonych plików
+      i realne dopasowania git ls-files dla path hints wyciągniętych z wymagań.
+allowed_tools: [git.status, git.diff, evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: [git.source-of-truth, systems.architecture]
+invariants:
+  - id: read-only-git
+    description: Executor używa wyłącznie komend Git bez mutacji repozytorium.
+  - id: no-invented-file-matches
+    description: >-
+      Executor nigdy nie twierdzi, że plik pasuje do wymagania bez realnego wyniku
+      git ls-files -- jeśli path hint nie ma dopasowań, matched_files jest pustą listą.
+  - id: exact-source-binding
+    description: Branch i HEAD muszą zgadzać się z MissionContext, jeśli zostały zablokowane.
+stop_conditions:
+  - id: repository-missing
+    description: Brak lokalnej ścieżki repozytorium wymusza ASK_USER.
+    context_path: repository
+  - id: source-drift
+    description: Rozbieżność branch lub SHA zatrzymuje misję bez modyfikacji.
+failure_modes:
+  - code: REPOSITORY_UNAVAILABLE
+    description: Ścieżka nie jest istniejącym repozytorium Git.
+    transition: ABORT
+    recoverable: true
+  - code: SOURCE_DRIFT
+    description: Odczytany branch lub HEAD nie zgadza się z zablokowanym kontekstem.
+    transition: ABORT
+    recoverable: false
+  - code: REPLAY_MISMATCH
+    description: Niezależny read-only replay nie odtworzył złożonej mapy repozytorium.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: legacy.codebase-cartography.complete
+    exact_assertion: >-
+      Read-only replay Git potwierdza dokładny branch, HEAD, status, diff --stat i dopasowania
+      git ls-files dla każdego path hint wyciągniętego z wymagań.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [codebase_map]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [ASK_USER, DEBUG, ABORT, COMPLETE]
+completion_criteria:
+  - check_id: legacy.codebase-cartography.complete
+    exact_assertion: >-
+      Read-only replay Git potwierdza dokładny branch, HEAD, status, diff --stat i dopasowania
+      git ls-files dla każdego path hint wyciągniętego z wymagań.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_legacy_codebase_cartography.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers]
