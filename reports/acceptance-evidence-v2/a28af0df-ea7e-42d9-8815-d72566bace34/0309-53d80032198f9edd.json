@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-53D80032198F9EDD",
+  "exact_assertion": "Testcase JUnit 'tests.test_registry_compiler::test_bledny_checksum_jest_odrzucany' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "a28af0df-ea7e-42d9-8815-d72566bace34",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.test_registry_compiler::test_bledny_checksum_jest_odrzucany",
+    "duration_seconds": 0.01
+  },
+  "artifact": "reports/acceptance-evidence-v2/a28af0df-ea7e-42d9-8815-d72566bace34/0309-53d80032198f9edd.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "9debf77ace0f17317cdd5eb820c129a4b35b5276fe95a7d2a203be66c7a982b0",
+  "commit_sha": "a3a95a3a14b0fd1332262c38e5a428b8bd3de312",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

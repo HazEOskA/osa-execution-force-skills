@@ -132,6 +132,6 @@ skills:
     rollback: []
   - id: professional.handover
     permission: GREEN
-    tools: [git.status, git.diff, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: []

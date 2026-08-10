@@ -1,0 +1,79 @@
+schema_version: "2.0"
+skill_id: professional.handover
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.release.handover]
+positive_triggers:
+  - id: professional-handover-vocabulary
+    phrases:
+      - Profesjonalne przekazanie
+      - professional handover
+      - handover
+      - handoff
+      - przekazanie
+      - raport końcowy
+    weight: 1.0
+prerequisites: []
+required_context:
+  [goal, completed_skills, evidence_refs, artifacts, decisions, blockers, open_questions]
+inputs: []
+outputs:
+  - name: handover_report
+    type: object
+    required: true
+    description: >-
+      Wierny, mechanicznie zweryfikowany raport przekazania zbudowany wyłącznie z już
+      istniejącego, zweryfikowanego stanu misji -- bez nowych claimów.
+allowed_tools: [evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: []
+invariants:
+  - id: fidelity-not-summarization
+    description: >-
+      handover_report odzwierciedla completed_skills, evidence_refs, artifacts, decisions,
+      blockers i open_questions z MissionContext dokładnie -- bez interpretacji, skracania
+      ani nowych claimów.
+    context_path: completed_skills
+  - id: no-new-claims
+    description: >-
+      Executor nie generuje nowego evidence o pracy innych skillów -- wyłącznie odczytuje i
+      wiernie odtwarza już zweryfikowany stan misji.
+  - id: no-resolution-side-effect
+    description: >-
+      Executor nigdy nie rozwiązuje blockers ani open_questions -- wyłącznie je raportuje.
+stop_conditions:
+  - id: nothing-completed
+    description: Brak completed_skills wymusza ASK_USER; nie ma czego przekazać.
+    context_path: completed_skills
+failure_modes:
+  - code: NOTHING_TO_HANDOVER
+    description: Brak ukończonych skillów w MissionContext.
+    transition: ASK_USER
+    recoverable: true
+  - code: EVIDENCE_REJECTED
+    description: Engine odrzucił dowód lub exact assertion raportu.
+    transition: ASK_USER
+    recoverable: true
+evidence_requirements:
+  - check_id: professional.handover.complete
+    exact_assertion: >-
+      Raport przekazania odzwierciedla completed_skills, evidence_refs, artifacts, decisions,
+      blockers i open_questions z MissionContext dokładnie, bez rozbieżności.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [handover_report]
+    required_fields: [artifact, artifact_sha256]
+allowed_transitions: [ASK_USER, COMPLETE]
+completion_criteria:
+  - check_id: professional.handover.complete
+    exact_assertion: >-
+      Raport przekazania odzwierciedla completed_skills, evidence_refs, artifacts, decisions,
+      blockers i open_questions z MissionContext dokładnie, bez rozbieżności.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_professional_handover.py
+context_write_paths: [add_decisions, merge_known_facts]

@@ -1891,6 +1891,19 @@ class EvidenceVerifier:
             if context.commit_sha and submitted.get("head_sha") != context.commit_sha:
                 return False
             return True
+        if check_id == "professional.handover.complete":
+            submitted = outputs.get("handover_report")
+            if not isinstance(submitted, dict) or not context.completed_skills:
+                return False
+            expected = _build_handover_report(
+                context.completed_skills,
+                context.evidence_refs,
+                [item.model_dump(mode="python") for item in context.artifacts],
+                context.decisions,
+                [item.model_dump(mode="python") for item in context.blockers],
+                [item.model_dump(mode="python") for item in context.open_questions],
+            )
+            return submitted == expected
         if check_id == "git.source-of-truth.snapshot-verified":
             snapshot = outputs.get("source_snapshot")
             if not isinstance(snapshot, dict) or not context.repository:
@@ -2708,6 +2721,97 @@ class LegacyCodebaseCartographyExecutor:
         )
 
 
+def _build_handover_report(
+    completed_skills: list[Any],
+    evidence_refs: list[Any],
+    artifacts: list[Any],
+    decisions: list[Any],
+    blockers: list[Any],
+    open_questions: list[Any],
+) -> dict[str, JsonValue]:
+    """Fidelity-only summary shared by the executor and its independent
+    mechanical-postcondition replay. Every field is a verbatim copy of
+    already-verified MissionContext state -- never a new claim, never a
+    resolution of a blocker or question."""
+    return {
+        "summary_of_completed_work": cast(list[JsonValue], list(completed_skills)),
+        "evidence_index": cast(list[JsonValue], list(evidence_refs)),
+        "artifacts_index": cast(list[JsonValue], list(artifacts)),
+        "decisions_log": cast(list[JsonValue], list(decisions)),
+        "open_risks": cast(list[JsonValue], list(blockers)),
+        "unresolved_questions": cast(list[JsonValue], list(open_questions)),
+        "capability_scope": "mission_state_fidelity_summary_only",
+    }
+
+
+class ProfessionalHandoverExecutor:
+    """Pattern-B' executor for professional.handover.
+
+    CAN: build a handover_report that is a byte-exact reflection of
+    already-verified MissionContext state (completed_skills, evidence_refs,
+    artifacts, decisions, blockers, open_questions).
+    CANNOT: generate new evidence about other skills' work, resolve
+    blockers or open_questions, or claim completion when nothing has been
+    completed yet.
+    """
+
+    identity = "osa-native:professional.handover:v2"
+
+    def execute(self, context: dict[str, Any], contract: SkillContractV2) -> SkillResult:
+        completed_skills = context.get("completed_skills") or []
+        if not completed_skills:
+            from app.runtime_v2.contracts import Question
+
+            question = Question(
+                id="handover-nothing-completed",
+                text="Żaden skill nie został jeszcze ukończony -- co dokładnie mam przekazać?",
+                required_context_path="completed_skills",
+            )
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason="Brak ukończonych skillów; raport przekazania byłby fabrykacją.",
+                ),
+                questions_for_user=[question],
+            )
+
+        report = _build_handover_report(
+            completed_skills,
+            context.get("evidence_refs") or [],
+            context.get("artifacts") or [],
+            context.get("decisions") or [],
+            context.get("blockers") or [],
+            context.get("open_questions") or [],
+        )
+        outputs: dict[str, JsonValue] = {"handover_report": cast(JsonValue, report)}
+        assertion = next(
+            item.exact_assertion
+            for item in contract.evidence_requirements
+            if item.check_id == "professional.handover.complete"
+        )
+        return SkillResult(
+            status=SkillStatus.PASS,
+            outputs=outputs,
+            evidence=[
+                EvidenceSubmission(
+                    check_id="professional.handover.complete",
+                    exact_assertion=assertion,
+                    artifact="inline://outputs",
+                    artifact_sha256=_sha(outputs),
+                )
+            ],
+            memory_patch=MissionMemoryPatch(
+                add_decisions=["Raport przekazania zbudowany z wiernego odwzorowania stanu misji."],
+                merge_known_facts={"professional.handover.report": cast(JsonValue, report)},
+            ),
+            transition_intent=TransitionIntent(
+                kind=TransitionType.COMPLETE,
+                reason="Raport przekazania jest kompletny i wiernie odwzorowuje stan misji.",
+            ),
+        )
+
+
 class TestingStrategyExecutor:
     identity = "osa-native:testing.strategy:v2"
 
@@ -3045,6 +3149,7 @@ class RuntimeV2:
             self.executors.register("product.execution-design", ProductExecutionDesignExecutor())
             self.executors.register("frontend.system-engineering", FrontendSystemEngineeringExecutor())
             self.executors.register("legacy.codebase-cartography", LegacyCodebaseCartographyExecutor())
+            self.executors.register("professional.handover", ProfessionalHandoverExecutor())
         if rollback_executor is DEFAULT_ROLLBACK_EXECUTOR:
             from app.runtime_v2.rollback import TypedRollbackExecutor
 

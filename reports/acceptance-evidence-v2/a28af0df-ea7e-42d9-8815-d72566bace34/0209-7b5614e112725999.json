@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-7B5614E112725999",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_resume_v2::test_runtime_resume_applies_only_controlled_user_context_paths[repository-/tmp/nonexistent-repository-for-resume]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "a28af0df-ea7e-42d9-8815-d72566bace34",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_resume_v2::test_runtime_resume_applies_only_controlled_user_context_paths[repository-/tmp/nonexistent-repository-for-resume]",
+    "duration_seconds": 0.302
+  },
+  "artifact": "reports/acceptance-evidence-v2/a28af0df-ea7e-42d9-8815-d72566bace34/0209-7b5614e112725999.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "9debf77ace0f17317cdd5eb820c129a4b35b5276fe95a7d2a203be66c7a982b0",
+  "commit_sha": "a3a95a3a14b0fd1332262c38e5a428b8bd3de312",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}
