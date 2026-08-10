@@ -247,7 +247,9 @@ def test_download_checksum_missing_skill_and_traversal(client, headers):
     assert response.headers["x-package-sha256"] == hashlib.sha256(response.content).hexdigest()
     assert checksum.json()["sha256_archiwum"] == response.headers["x-package-sha256"]
     with zipfile.ZipFile(BytesIO(response.content)) as archive:
-        assert archive.namelist() == ["SKILL.md", "manifest.yaml"]
+        # backend.platform-engineering is native as of this migration, so its
+        # package now also carries contract.v2.yaml alongside SKILL.md/manifest.
+        assert archive.namelist() == ["SKILL.md", "contract.v2.yaml", "manifest.yaml"]
 
     assert client.get("/api/v1/skills/brak.skill/download", headers=headers).status_code == 404
     traversal = client.get("/api/v1/skills/%2e%2e%2fsekret/download", headers=headers)

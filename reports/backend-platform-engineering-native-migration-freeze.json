@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0",
+  "artifact_kind": "SKILL_NATIVE_MIGRATION_FREEZE",
+  "created_at": "2026-08-10T18:15:00Z",
+  "authority": "MECHANICALLY_VERIFIED",
+  "repository": "HazEOskA/osa-execution-force-skills",
+  "migration_branch": "feat/native-backend-platform-engineering-v2",
+  "base_main_sha": "ff416fdc92252c145811a613c0dba5b8e2983781",
+  "migration_branch_head_sha": "COMPUTED_AFTER_THIS_COMMIT",
+  "migration_branch_head_sha_note": "This artifact is written and committed in the same commit as the code it describes, so it cannot self-reference its own resulting commit SHA. See `git rev-parse HEAD` on feat/native-backend-platform-engineering-v2 immediately after this commit, or the final report returned alongside this artifact.",
+  "target_skill": "backend.platform-engineering",
+  "migration": "LEGACY_DESCRIPTOR -> NATIVE",
+  "single_skill_scope_lock": "Exactly one skill migrated in this pass. No other LEGACY_DESCRIPTOR skill was touched.",
+  "changed_files": [
+    "skills/backend.platform-engineering/contract.v2.yaml",
+    "skills/backend.platform-engineering/manifest.yaml",
+    "skills/backend.platform-engineering/SKILL.md",
+    "registry/skills.registry.yaml",
+    "app/runtime_v2/engine.py",
+    "tests/runtime_v2/test_backend_platform_engineering.py",
+    "tests/runtime_v2/test_catalog_resolver_graph.py",
+    "tests/runtime_v2/test_runtime_state_machine.py",
+    "tests/test_backend.py",
+    "tests/test_installer.py"
+  ],
+  "file_hashes_sha256": {
+    "skills/backend.platform-engineering/contract.v2.yaml": "a5165e3d408d43f0d132a3e648747a5a208f257c9e4ee038ccb6ba26bed4ef79",
+    "skills/backend.platform-engineering/manifest.yaml": "22420e789980b57ea7511b3b9bb7b1aa8b0ead9615a7782c705d69255236d650",
+    "skills/backend.platform-engineering/SKILL.md": "489b592eab934495dc935b2a2f7ef1533b721872e87c91f38bf3423531dc1ff7",
+    "registry/skills.registry.yaml": "40ccb292d4f543d3bf2f95c6eaa0680eccee902da56c4a3d14bb7143ac5ab79c",
+    "app/runtime_v2/engine.py": "bd8230e0b96ab4f94a7e205e1945322823fc43892bae770e9ea68b1f50603a45"
+  },
+  "contract_hash": "47c3ed596169cc66724372a11d4bc6f7e10dd7e2e38615775c13eb513ae4afd8",
+  "executor_identity": "osa-native:backend.platform-engineering:v2",
+  "manifest_allowed_tools_narrowed": {
+    "before": ["repository.write", "tests.run", "database.migrate", "evidence.append"],
+    "after": ["evidence.append"],
+    "reason": "The bounded first vertical slice performs planning/specification only. Declaring write/test/migrate tools the executor never exercises would overclaim capability; narrowing follows the same discipline used for git.source-of-truth's prior LEGACY_DESCRIPTOR-to-NATIVE migration."
+  },
+  "resolver_behavior_preservation": {
+    "policy": "Positive trigger phrase set and weight kept at exact parity with the prior LEGACY_DESCRIPTOR auto-generated contract (same phrases: skill nazwa, id-with-space, and the four capability aliases backend/api/fastapi/service; same default weight 1.0). No negative_triggers added. capabilities path (mission.implementation.backend) unchanged. required_context extended by exactly one field (requirements) beyond the legacy default (goal), needed for the executor to receive requirements via _project_context.",
+    "verification_method": "Ran tests/fixtures/router_safety_development_v2.json (130 cases) through scripts/evaluate_router_safety_v2.py on both the unmodified base (git stash) and the migrated branch. Every metric, including invocation_distribution counts and missing_required_multi_selection_case_ids, was byte-identical between the two runs except resolver_implementation_sha256 (which necessarily differs because engine.py changed).",
+    "result": "ZERO measured resolver routing drift from this migration."
+  },
+  "test_results": {
+    "focused_new_tests": {
+      "file": "tests/runtime_v2/test_backend_platform_engineering.py",
+      "count": 18,
+      "result": "18 passed",
+      "covers": "A valid task, B missing requirements, C ambiguous target, D destructive/unsupported request, E evidence tampering rejection, F memory patch allow/deny, G transition correctness, H permission (no approval gate for GREEN), I executor exception fail-closed, J no false PASS / no self-claimed INDEPENDENTLY_VERIFIED, K full RuntimeV2.run() integration, L resolver->DAG->executor->evidence->final-state, plus an explicit check that a still-LEGACY_DESCRIPTOR skill (frontend.system-engineering) still fails closed with EXECUTOR_MISSING/BLOCKED."
+    },
+    "full_suite": {
+      "command": ".venv/bin/python -m pytest tests --ignore=tests/acceptance",
+      "result": "240 passed, 2 warnings in 73.91s"
+    },
+    "acceptance_pytest": {
+      "command": ".venv/bin/python -m pytest tests/acceptance",
+      "result": "passed"
+    },
+    "acceptance_script": {
+      "command": ".venv/bin/python scripts/run_acceptance.py",
+      "result": "PASS, pass=222, fail=0"
+    }
+  },
+  "coverage": {
+    "command": ".venv/bin/python -m pytest tests --ignore=tests/acceptance -q --cov=app --cov-report=term-missing --cov-fail-under=95",
+    "total_coverage_percent": 95.19,
+    "threshold_percent": 95,
+    "result": "PASS"
+  },
+  "static_checks": {
+    "ruff_check": "All checks passed!",
+    "ruff_format_check": "129 files already formatted",
+    "mypy": "Success: no issues found in 28 source files (app scripts)",
+    "compileall": "PASS (app tests)"
+  },
+  "registry_validation": {
+    "command": ".venv/bin/python -m app.cli validate-registry",
+    "poprawny": true,
+    "liczba_skillsow": 27,
+    "liczba_narzedzi": 12,
+    "nieznane_referencje": [],
+    "konflikty": [],
+    "checksum_registry": "c1779988877d73103542665415abcd4540228bbc35b11b2160f5514be1f76768"
+  },
+  "resolver_corpora_regression": {
+    "synthetic_v2": {
+      "corpus": "tests/fixtures/router_corpus_v2.json",
+      "cases": 232,
+      "top1_accuracy": 1.0,
+      "false_invocation_rate": 0.0,
+      "failures": []
+    },
+    "development_v2": {
+      "corpus": "tests/fixtures/router_development_v2.json",
+      "cases": 70,
+      "top1_accuracy": 1.0,
+      "false_invocation_rate": 0.0,
+      "failures": []
+    },
+    "safety_development_v2": {
+      "corpus": "tests/fixtures/router_safety_development_v2.json",
+      "cases": 130,
+      "top1_accuracy": 0.935064935064935,
+      "identical_to_unmodified_baseline": true,
+      "targets_met": true
+    },
+    "recovery_development_v1": {
+      "corpus": "tests/fixtures/router_recovery_development_v1.json",
+      "verified_via": "tests/runtime_v2/test_resolver_recovery_metamorphic.py::test_recovery_development_corpus_meets_its_development_targets",
+      "result": "PASS (part of the 240-test full suite run)"
+    },
+    "unseen_holdout_v4": "NOT RE-RUN. Spent (EXECUTION_COUNT=1, HOLDOUT_SPENT=true per reports/resolver-generalization-holdout-v4-validation.json). Out of scope for this migration task per explicit instruction."
+  },
+  "clean_room": [
+    {
+      "run": 1,
+      "artifact": "reports/clean-room-backend-native-1.json",
+      "status": "PASS",
+      "steps": 14
+    },
+    {
+      "run": 2,
+      "artifact": "reports/clean-room-backend-native-2.json",
+      "status": "PASS",
+      "steps": 14
+    }
+  ],
+  "topology": {
+    "total_skills": 27,
+    "native_executors": 4,
+    "native_executor_ids": [
+      "audit.anti-shortcut",
+      "backend.platform-engineering",
+      "git.source-of-truth",
+      "testing.strategy"
+    ],
+    "legacy_descriptor_skills": 23
+  },
+  "known_limitations": [
+    "Bounded first vertical slice: backend.platform-engineering produces a planning/specification artifact only. It does not write files, run tests, migrate a database, or deploy anything -- allowed_tools is limited to evidence.append.",
+    "Target-component detection and destructive-pattern detection are deterministic keyword-vocabulary checks, not exhaustive. They are a fail-closed floor, not a substitute for human review or a real approval/permission gate on a future write-capable increment.",
+    "No production host integration is claimed for this skill (matches the repository-wide adapter posture: FILESYSTEM_PACKAGE_INSTALLATION only, behavioral_integration_verified=false).",
+    "No independent (non-self) verification of this migration's evidence exists; authority achieved is MECHANICALLY_VERIFIED, never INDEPENDENTLY_VERIFIED, consistent with promote_independent requiring a genuinely distinct verifier identity.",
+    "No SOTA or competitive claim is made for this migration.",
+    "23 skills remain LEGACY_DESCRIPTOR by design; this task explicitly migrated exactly one and stops here."
+  ],
+  "sota_claim": "UNSUPPORTED",
+  "production_host_integration_claim": "NONE"
+}

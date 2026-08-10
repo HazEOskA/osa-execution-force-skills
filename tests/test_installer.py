@@ -132,7 +132,9 @@ def test_swieza_instalacja_i_lockfile(tmp_path):
     lock = service.lockfile.wczytaj()[package[0]["id"]]
     assert lock.runtime == "cli"
     assert lock.wynik_walidacji == "PASS"
-    assert lock.pliki == ["SKILL.md", "manifest.yaml"]
+    # backend.platform-engineering is native as of this migration, so its
+    # package now also carries contract.v2.yaml alongside SKILL.md/manifest.
+    assert lock.pliki == ["SKILL.md", "contract.v2.yaml", "manifest.yaml"]
 
 
 def test_reinstalacja_tego_samego_pakietu_nie_nadpisuje(tmp_path):

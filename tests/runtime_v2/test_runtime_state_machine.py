@@ -286,10 +286,13 @@ def test_permission_gate_stops_before_legacy_executor(runtime_v2, mission_contex
 
 
 def test_legacy_green_skill_is_blocked_not_simulated(runtime_v2, mission_context):
-    mission_context.original_intent = "Fix the fastapi service"
+    # backend.platform-engineering is native as of this migration; use a
+    # still-LEGACY_DESCRIPTOR GREEN skill so this fail-closed check keeps
+    # covering the executor-missing path it was written for.
+    mission_context.original_intent = "Build an accessible browser form with loading and error states."
     result = runtime_v2.run(mission_context)
     assert result.state == MissionState.BLOCKED
-    assert result.context.blockers[0].id == "executor-backend.platform-engineering"
+    assert result.context.blockers[0].id == "executor-frontend.system-engineering"
 
 
 def test_executor_exception_bad_evidence_bad_patch_and_transition_fail_closed(mission_context):

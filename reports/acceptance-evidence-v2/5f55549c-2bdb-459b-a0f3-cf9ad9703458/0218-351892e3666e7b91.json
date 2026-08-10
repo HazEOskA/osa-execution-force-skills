@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-351892E3666E7B91",
+  "exact_assertion": "Testcase JUnit 'tests.test_registry_compiler::test_niepoprawne_pola_manifestu_sa_odrzucane[runtime-value2-runtime]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "5f55549c-2bdb-459b-a0f3-cf9ad9703458",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.test_registry_compiler::test_niepoprawne_pola_manifestu_sa_odrzucane[runtime-value2-runtime]",
+    "duration_seconds": 0.007
+  },
+  "artifact": "reports/acceptance-evidence-v2/5f55549c-2bdb-459b-a0f3-cf9ad9703458/0218-351892e3666e7b91.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "798bee191e228fd8cfe9939676e373155494f10b54fc4bb962a5f2369ff98635",
+  "commit_sha": "ff416fdc92252c145811a613c0dba5b8e2983781",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

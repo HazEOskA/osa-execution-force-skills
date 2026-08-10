@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-B371A18F023BBC8B",
+  "exact_assertion": "Testcase JUnit 'tests.integration.test_deployment_contract::test_workflow_ma_wszystkie_lokalnie_weryfikowalne_bramy' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "5f55549c-2bdb-459b-a0f3-cf9ad9703458",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.integration.test_deployment_contract::test_workflow_ma_wszystkie_lokalnie_weryfikowalne_bramy",
+    "duration_seconds": 0.0
+  },
+  "artifact": "reports/acceptance-evidence-v2/5f55549c-2bdb-459b-a0f3-cf9ad9703458/0007-b371a18f023bbc8b.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "798bee191e228fd8cfe9939676e373155494f10b54fc4bb962a5f2369ff98635",
+  "commit_sha": "ff416fdc92252c145811a613c0dba5b8e2983781",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

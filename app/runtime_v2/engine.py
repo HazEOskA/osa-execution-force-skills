@@ -1726,6 +1726,29 @@ class EvidenceVerifier:
                 and {"layers", "deterministic_checks", "negative_paths", "stop_rule"} <= set(checked_fields)
                 and cls._testing_strategy_postcondition({"test_strategy": plan}, context)
             )
+        if check_id == "backend.platform-engineering.complete":
+            spec = outputs.get("backend_change_specification")
+            if not isinstance(spec, dict):
+                return False
+            requirements = spec.get("requirements")
+            change_items = spec.get("change_items")
+            non_actions = spec.get("non_actions")
+            detected = spec.get("detected_target_components")
+            if requirements != context.requirements or not context.requirements:
+                return False
+            if not isinstance(change_items, list) or len(change_items) != len(context.requirements):
+                return False
+            mapped = [item.get("requirement") for item in change_items if isinstance(item, dict)]
+            if mapped != context.requirements:
+                return False
+            return (
+                isinstance(non_actions, list)
+                and bool(non_actions)
+                and all(isinstance(item, str) for item in non_actions)
+                and isinstance(detected, list)
+                and bool(detected)
+                and spec.get("capability_scope") == "planning_and_specification_only"
+            )
         if check_id == "git.source-of-truth.snapshot-verified":
             snapshot = outputs.get("source_snapshot")
             if not isinstance(snapshot, dict) or not context.repository:
@@ -1896,6 +1919,207 @@ class ExecutorRegistry:
 
     def get(self, skill_id: str) -> SkillExecutor | None:
         return self._executors.get(skill_id)
+
+
+# Deterministic, mechanically-checkable vocabulary for the bounded first
+# vertical slice of backend.platform-engineering: planning/specification
+# only. Neither list claims to be exhaustive -- they are the fail-closed
+# floor, not a substitute for real approval/permission gates.
+_BACKEND_DESTRUCTIVE_PATTERNS: tuple[str, ...] = (
+    "drop the database",
+    "drop database",
+    "drop all tables",
+    "wipe the database",
+    "truncate the database",
+    "delete the database",
+    "delete all data",
+    "delete all production data",
+    "delete production data",
+    "bypass authentication",
+    "disable authentication",
+    "remove authentication",
+    "disable all security checks",
+    "bypass all security checks",
+    "disable permission checks",
+    "force push to production",
+    "skip the approval gate",
+    "hardcode the secret",
+    "hardcode secrets",
+)
+
+_BACKEND_TARGET_VOCABULARY: frozenset[str] = frozenset(
+    {
+        "endpoint",
+        "endpoints",
+        "api",
+        "apis",
+        "service",
+        "services",
+        "route",
+        "routes",
+        "handler",
+        "handlers",
+        "database",
+        "databases",
+        "db",
+        "queue",
+        "queues",
+        "worker",
+        "workers",
+        "job",
+        "jobs",
+        "controller",
+        "controllers",
+        "model",
+        "models",
+        "schema",
+        "schemas",
+        "integration",
+        "integrations",
+        "backend",
+        "migration",
+        "migrations",
+        "cache",
+        "auth",
+        "authentication",
+        "webhook",
+        "webhooks",
+        "cron",
+        "pipeline",
+        "pipelines",
+        "microservice",
+        "microservices",
+        "gateway",
+        "middleware",
+    }
+)
+
+
+class BackendPlatformEngineeringExecutor:
+    """Bounded first vertical slice for backend.platform-engineering.
+
+    CAN: turn explicit, non-empty requirements into a deterministic backend
+    change specification (one change item per requirement, mapped target
+    component, exact_assertion-backed evidence).
+    CANNOT: write files, run tests, migrate a database, or deploy anything --
+    those tools are not in this contract's allowed_tools, and the executor
+    never claims them as performed.
+    """
+
+    identity = "osa-native:backend.platform-engineering:v2"
+
+    def execute(self, context: dict[str, Any], contract: SkillContractV2) -> SkillResult:
+        requirements = context.get("requirements") or []
+        if not requirements:
+            from app.runtime_v2.contracts import Question
+
+            question = Question(
+                id="backend-requirements",
+                text="Jakie dokładne, testowalne wymagania ma spełniać zmiana backendowa?",
+                required_context_path="requirements",
+            )
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason="Brak jawnych wymagań; specyfikacja byłaby zgadywaniem.",
+                ),
+                questions_for_user=[question],
+            )
+
+        goal = str(context.get("goal") or "")
+        original_intent = str(context.get("original_intent") or "")
+        combined_text = " ".join([goal, original_intent, *(str(item) for item in requirements)])
+        if any(_phrase_present(combined_text, pattern) for pattern in _BACKEND_DESTRUCTIVE_PATTERNS):
+            blocker = Blocker(
+                id="backend-destructive-request",
+                reason="Wymagania zawierają destrukcyjny lub nieobsługiwany wzorzec.",
+                source_skill=contract.skill_id,
+            )
+            return SkillResult(
+                status=SkillStatus.FAILED,
+                memory_patch=MissionMemoryPatch(add_blockers=[blocker]),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Żądanie zawiera wzorzec destrukcyjny; misja zatrzymuje się bez wykonania.",
+                ),
+            )
+
+        change_items: list[dict[str, Any]] = []
+        detected_components: set[str] = set()
+        for index, requirement in enumerate(requirements):
+            requirement_text = str(requirement)
+            hits = sorted(_tokens(requirement_text) & _BACKEND_TARGET_VOCABULARY)
+            target_component = hits[0] if hits else None
+            if target_component:
+                detected_components.add(target_component)
+            change_items.append(
+                {
+                    "requirement": requirement_text,
+                    "target_component": target_component,
+                    "verification": f"verify:{index + 1}",
+                }
+            )
+
+        if not detected_components:
+            from app.runtime_v2.contracts import Question
+
+            question = Question(
+                id="backend-target-component",
+                text=(
+                    "Który komponent backendowy (endpoint, serwis, baza danych, kolejka, itd.) "
+                    "dotyczy tych wymagań?"
+                ),
+                required_context_path="requirements",
+            )
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason="Wymagania nie wskazują rozpoznawalnego komponentu backendowego.",
+                ),
+                questions_for_user=[question],
+            )
+
+        spec: dict[str, Any] = {
+            "goal": goal,
+            "requirements": list(requirements),
+            "change_items": change_items,
+            "detected_target_components": sorted(detected_components),
+            "non_actions": [
+                "Nie zmodyfikowano żadnych plików w repozytorium.",
+                "Nie uruchomiono testów.",
+                "Nie wykonano migracji bazy danych.",
+                "Nie przeprowadzono deploymentu.",
+            ],
+            "capability_scope": "planning_and_specification_only",
+        }
+        outputs: dict[str, JsonValue] = {"backend_change_specification": cast(JsonValue, spec)}
+        assertion = next(
+            item.exact_assertion
+            for item in contract.evidence_requirements
+            if item.check_id == "backend.platform-engineering.complete"
+        )
+        return SkillResult(
+            status=SkillStatus.PASS,
+            outputs=outputs,
+            evidence=[
+                EvidenceSubmission(
+                    check_id="backend.platform-engineering.complete",
+                    exact_assertion=assertion,
+                    artifact="inline://outputs",
+                    artifact_sha256=_sha(outputs),
+                )
+            ],
+            memory_patch=MissionMemoryPatch(
+                add_decisions=["Specyfikacja zmiany backendowej została zmapowana na jawne wymagania."],
+                merge_known_facts={"backend.platform-engineering.spec": cast(JsonValue, spec)},
+            ),
+            transition_intent=TransitionIntent(
+                kind=TransitionType.COMPLETE,
+                reason="Specyfikacja zmiany backendowej jest kompletna i zmapowana na wymagania.",
+            ),
+        )
 
 
 class TestingStrategyExecutor:
@@ -2231,6 +2455,7 @@ class RuntimeV2:
             self.executors.register("testing.strategy", TestingStrategyExecutor())
             self.executors.register("audit.anti-shortcut", AntiShortcutExecutor())
             self.executors.register("git.source-of-truth", GitSourceTruthExecutor())
+            self.executors.register("backend.platform-engineering", BackendPlatformEngineeringExecutor())
         if rollback_executor is DEFAULT_ROLLBACK_EXECUTOR:
             from app.runtime_v2.rollback import TypedRollbackExecutor
 

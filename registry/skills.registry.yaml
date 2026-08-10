@@ -17,7 +17,7 @@ skills:
     rollback: []
   - id: backend.platform-engineering
     permission: GREEN
-    tools: [repository.write, tests.run, database.migrate, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: [rollback.execute]
   - id: frontend.system-engineering
