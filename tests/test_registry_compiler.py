@@ -10,6 +10,7 @@ import yaml
 
 from app.registry_compiler import (
     RegistryError,
+    _pliki_pakietu,
     compile_registry,
     oblicz_checksum_pakietu,
     zbuduj_pakiet,
@@ -120,6 +121,53 @@ def test_poprawny_registry_i_checksum_sa_deterministyczne(tmp_path):
     assert first.checksum == second.checksum
     assert first.raport()["liczba_skillsow"] == 1
     assert first.raport()["aktywne_skillsy"] == 1
+
+
+def test_pliki_pakietu_sortuje_case_sensitive_posix_niezaleznie_od_platformy(tmp_path: Path) -> None:
+    """Pins the exact ordering bug that broke every package checksum on Windows.
+
+    SKILL.md and manifest.yaml only differ in case-sensitive vs. case-fold
+    comparison (ASCII 'S' < 'm', but case-folded 'm' < 's'), which is exactly
+    why pathlib.WindowsPath (case-insensitive) and pathlib.PosixPath
+    (case-sensitive) disagreed on package file order and therefore on the
+    resulting SHA-256. This test hard-pins the canonical POSIX order so a
+    regression back to a bare `sorted(Path, ...)` fails on any platform,
+    not just on Windows.
+    """
+    package = tmp_path / "skills" / "ordering.probe"
+    package.mkdir(parents=True)
+    (package / "SKILL.md").write_text("probe skill body\n", encoding="utf-8")
+    (package / "manifest.yaml").write_text(
+        f'schema_version: "1.0"\nid: ordering.probe\nchecksum_pakietu: "{"0" * 64}"\n',
+        encoding="utf-8",
+    )
+
+    order = [path.name for path in _pliki_pakietu(package)]
+
+    assert order == ["SKILL.md", "manifest.yaml"]
+
+
+def test_oblicz_checksum_pakietu_matches_known_good_value(tmp_path: Path) -> None:
+    """Known-answer test, independent of self-stamping.
+
+    zapisz_pakiet() computes-then-verifies its own checksum on whatever
+    machine runs the test, so it can never catch an ordering/platform
+    regression by itself. This pins oblicz_checksum_pakietu() against a
+    hash computed once against a fixed, minimal package -- any future
+    change to file ordering or byte canonicalization that alters the
+    algorithm's output will fail this test on every platform.
+    """
+    package = tmp_path / "skills" / "ordering.probe"
+    package.mkdir(parents=True)
+    (package / "SKILL.md").write_text("probe skill body\n", encoding="utf-8")
+    (package / "manifest.yaml").write_text(
+        f'schema_version: "1.0"\nid: ordering.probe\nchecksum_pakietu: "{"0" * 64}"\n',
+        encoding="utf-8",
+    )
+
+    assert (
+        oblicz_checksum_pakietu(package) == "96b6368598708daddf845d6e7f481d2c2890b267558b9656d1ee4ee409d1b79b"
+    )
 
 
 def test_duplikat_skilla_jest_odrzucany(tmp_path):

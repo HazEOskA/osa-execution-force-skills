@@ -194,7 +194,10 @@ def _index(records: Any, kind: str) -> dict[str, dict[str, Any]]:
 
 
 def _pliki_pakietu(katalog: Path) -> list[Path]:
-    pliki = sorted(path for path in katalog.rglob("*") if path.is_file())
+    pliki = sorted(
+        (path for path in katalog.rglob("*") if path.is_file()),
+        key=lambda path: path.relative_to(katalog).as_posix(),
+    )
     for path in pliki:
         relative = path.relative_to(katalog)
         if len(relative.parts) == 1:
