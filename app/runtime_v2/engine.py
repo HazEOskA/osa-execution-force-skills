@@ -3,8 +3,10 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import re
 import subprocess
+import time
 import unicodedata
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
@@ -29,6 +31,7 @@ from app.runtime_v2.contracts import (
     ExecutionMode,
     FailureMode,
     GraphNode,
+    HostActionRequest,
     JsonValue,
     MissionContext,
     MissionMemoryPatch,
@@ -81,6 +84,7 @@ PATCH_PATHS = {
     "add_blockers",
     "resolve_questions",
     "resolve_blockers",
+    "set_pending_host_action",
 }
 STOP_WORDS = {
     "a",
@@ -513,6 +517,153 @@ def _build_codebase_map(repository: str, requirements: list[str]) -> dict[str, J
             ],
         ),
         "capability_scope": "read_only_inspection_only",
+    }
+
+
+def _git_changed_files(top_level: Path, base_commit: str | None) -> list[str]:
+    """Real, independent changed-file inspection -- never trusted from a host
+    claim. Unions committed changes since base_commit (if given and distinct
+    from HEAD) with the current uncommitted working-tree/index state, so a
+    host that committed, staged, or merely edited files is all inspected the
+    same way."""
+    changed: set[str] = set()
+    head = _git_read(top_level, "rev-parse", "HEAD")
+    if base_commit and head and base_commit != head:
+        diff_raw = _git_read(top_level, "diff", "--name-only", base_commit, "HEAD", allow_missing=True) or ""
+        changed.update(line.strip() for line in diff_raw.splitlines() if line.strip())
+    status_raw = _git_read(top_level, "status", "--porcelain") or ""
+    for line in status_raw.splitlines():
+        if not line.strip():
+            continue
+        # porcelain format: "XY path" or "XY orig -> path" for renames.
+        path_part = line[3:]
+        path = path_part.split(" -> ")[-1].strip()
+        if path:
+            changed.add(path)
+    return sorted(changed)
+
+
+def _path_within_scope(path: str, allowed_scope: list[str]) -> bool:
+    if not allowed_scope:
+        return True
+    return any(path == scope or path.startswith(scope.rstrip("/") + "/") for scope in allowed_scope)
+
+
+def verify_host_action_git_diff(
+    repository: str,
+    expected_source_commit: str | None,
+    allowed_scope: list[str],
+    claimed_changed_files: list[str],
+) -> dict[str, JsonValue]:
+    """Mechanical, independent verification of a HostActionResult's diff claim.
+    Never trusts claimed_changed_files -- always re-derives the real changed
+    file list from Git and compares. A host claim of "only touched X" fails
+    this check the moment Git shows anything else, in scope or not."""
+    snapshot = _git_source_snapshot(repository)
+    top_level = Path(cast(str, snapshot["top_level"]))
+    actual_changed = _git_changed_files(top_level, expected_source_commit)
+    claimed_set = set(claimed_changed_files)
+    actual_set = set(actual_changed)
+    claim_matches_reality = claimed_set == actual_set
+    out_of_scope = sorted(path for path in actual_changed if not _path_within_scope(path, allowed_scope))
+    return {
+        "repository": str(top_level),
+        "expected_source_commit": expected_source_commit,
+        "head_sha": snapshot["head_sha"],
+        "claimed_changed_files": cast(list[JsonValue], sorted(claimed_set)),
+        "actual_changed_files": cast(list[JsonValue], actual_changed),
+        "claim_matches_reality": claim_matches_reality,
+        "out_of_scope_files": cast(list[JsonValue], out_of_scope),
+        "scope_confined": not out_of_scope,
+        "passed": claim_matches_reality and not out_of_scope,
+    }
+
+
+class TestsRunError(RuntimeV2Error):
+    pass
+
+
+# The ONLY new real execution primitive this task adds (tests.run V1).
+# Deliberately small and closed: argv list only (never a shell string, never
+# shell=True), so pipes/redirection/chaining are structurally impossible
+# unless an allowlisted program itself interprets a literal argument that
+# way -- which the shell-metacharacter check below also rejects.
+_TESTS_RUN_ALLOWED_EXECUTABLES: frozenset[str] = frozenset(
+    {"pytest", "python", "python3", "npm", "npx", "yarn", "pnpm", "node", "go", "cargo"}
+)
+_SHELL_METACHARACTERS = frozenset("&|;$`<>\n\r\t")
+
+
+def _bounded_output(text: str, limit: int) -> str:
+    if len(text) <= limit:
+        return text
+    return text[:limit] + f"...<truncated {len(text) - limit} chars>"
+
+
+def tests_run(
+    repository: str,
+    argv: list[str],
+    *,
+    timeout_seconds: int = 120,
+    max_output_chars: int = 20_000,
+) -> dict[str, JsonValue]:
+    """Real, sandboxed test execution. Fails closed: any argv outside the
+    allowlist, or containing a shell metacharacter, is rejected before a
+    process is ever spawned -- no shell=True, no shell string, repo-root cwd
+    confinement, explicit timeout, bounded output, sanitized environment."""
+    if not argv or not all(isinstance(item, str) and item for item in argv):
+        raise TestsRunError("tests.run requires a non-empty argv of non-empty strings")
+    executable = argv[0]
+    if executable not in _TESTS_RUN_ALLOWED_EXECUTABLES:
+        raise TestsRunError(f"tests.run: executable not allowlisted: {executable}")
+    for token in argv:
+        if any(char in _SHELL_METACHARACTERS for char in token):
+            raise TestsRunError(f"tests.run: argument contains forbidden shell metacharacter: {token!r}")
+    snapshot = _git_source_snapshot(repository)
+    top_level = Path(cast(str, snapshot["top_level"]))
+    sanitized_env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "HOME": os.environ.get("HOME", "/tmp"),
+        "LANG": "C.UTF-8",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "CI": "1",
+    }
+    started = time.monotonic()
+    try:
+        completed = subprocess.run(
+            argv,
+            cwd=top_level,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=timeout_seconds,
+            env=sanitized_env,
+            shell=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        duration_seconds = time.monotonic() - started
+        raw_stdout = exc.stdout if isinstance(exc.stdout, str) else ""
+        raw_stderr = exc.stderr if isinstance(exc.stderr, str) else ""
+        return {
+            "command": list(argv),
+            "cwd": str(top_level),
+            "exit_code": None,
+            "duration_seconds": duration_seconds,
+            "stdout": _bounded_output(raw_stdout, max_output_chars),
+            "stderr": _bounded_output(raw_stderr, max_output_chars),
+            "status": "FAIL",
+            "timed_out": True,
+        }
+    duration_seconds = time.monotonic() - started
+    return {
+        "command": list(argv),
+        "cwd": str(top_level),
+        "exit_code": completed.returncode,
+        "duration_seconds": duration_seconds,
+        "stdout": _bounded_output(completed.stdout, max_output_chars),
+        "stderr": _bounded_output(completed.stderr, max_output_chars),
+        "status": "PASS" if completed.returncode == 0 else "FAIL",
+        "timed_out": False,
     }
 
 
@@ -1719,6 +1870,10 @@ class MemoryManager:
             item for item in updated.open_questions if item.id not in patch.resolve_questions
         ]
         updated.blockers = [item for item in updated.blockers if item.id not in patch.resolve_blockers]
+        if patch.set_pending_host_action is not None:
+            if updated.pending_host_action is not None:
+                raise MemoryPatchError("Misja ma już oczekującą host action; nie można nadpisać")
+            updated.pending_host_action = patch.set_pending_host_action
         return updated
 
     @staticmethod
@@ -1811,6 +1966,49 @@ class EvidenceVerifier:
                 and bool(detected)
                 and spec.get("capability_scope") == "planning_and_specification_only"
             )
+        if check_id == "backend.platform-engineering.host_action.git_diff_scope":
+            submitted = outputs.get("host_action_git_diff")
+            request_raw = context.known_facts.get("backend.platform-engineering.host_action_request")
+            if not isinstance(submitted, dict) or not isinstance(request_raw, dict) or not context.repository:
+                return False
+            try:
+                replay = verify_host_action_git_diff(
+                    context.repository,
+                    cast("str | None", request_raw.get("expected_source_commit")),
+                    [str(item) for item in cast(list, request_raw.get("allowed_scope") or [])],
+                    [str(item) for item in cast(list, submitted.get("claimed_changed_files") or [])],
+                )
+            except (OSError, RuntimeV2Error, subprocess.SubprocessError):
+                return False
+            # Authority answers "is this a genuine, unmodified, reproducible
+            # record" -- not "did the check come out favorably." A scope
+            # violation that replays identically is just as MECHANICALLY_
+            # VERIFIED as a clean diff; the executor's own PASS/FAILED
+            # decision is what acts on submitted.get("passed").
+            return submitted == replay
+        if check_id == "backend.platform-engineering.host_action.tests_pass":
+            submitted = outputs.get("host_action_test_run")
+            if not isinstance(submitted, dict):
+                return False
+            command = submitted.get("command")
+            cwd = submitted.get("cwd")
+            exit_code = submitted.get("exit_code")
+            status = submitted.get("status")
+            if (
+                not isinstance(command, list)
+                or not command
+                or command[0] not in _TESTS_RUN_ALLOWED_EXECUTABLES
+            ):
+                return False
+            if not isinstance(cwd, str) or not context.repository:
+                return False
+            try:
+                expected_top_level = cast(str, _git_source_snapshot(context.repository)["top_level"])
+            except (OSError, RuntimeV2Error, subprocess.SubprocessError):
+                return False
+            if cwd != expected_top_level or not isinstance(exit_code, int):
+                return False
+            return status == ("PASS" if exit_code == 0 else "FAIL")
         if check_id == "product.execution-design.complete":
             spec = outputs.get("execution_flow_specification")
             if not isinstance(spec, dict):
@@ -2026,7 +2224,7 @@ class EvidenceVerifier:
             assertion = "Odpowiedź użytkownika została związana z oczekującą misją i execution ID."
             executor_identity = f"user:{command.user_response.actor_id}"
             method = "mission_question_binding_and_canonical_sha256"
-        else:
+        elif command.kind == ResumeInputKind.APPROVAL:
             assert command.approval is not None
             if not command.approval.verified_by_engine or not command.approval.actor_id:
                 raise EvidenceError("Resume approval nie ma engine-verified identity binding")
@@ -2036,6 +2234,20 @@ class EvidenceVerifier:
             assertion = "Approval został kryptograficznie związany z misją, skillem i actor identity."
             executor_identity = f"approval-actor:{command.approval.actor_id}"
             method = "hmac_binding_and_single_use_consumption"
+        else:
+            assert command.host_action_result is not None
+            payload = command.host_action_result.model_dump(mode="json")
+            # Host-submitted evidence is provenance only: it starts at CLAIMED and can
+            # only be raised by the skill's own Phase E mechanical re-verification
+            # (real git diff + real tests.run), never by this binding step alone.
+            authority = EvidenceAuthority.CLAIMED
+            check_id = "runtime.resume.host-action-result"
+            assertion = (
+                "Wynik host action został związany z oczekującą misją, action_id i attempt -- "
+                "sama treść wyniku pozostaje CLAIMED do czasu niezależnej weryfikacji mechanicznej."
+            )
+            executor_identity = f"host:{command.host_action_result.host_identity}"
+            method = "host_action_binding_scope_and_source_check"
         return VerifiedEvidence(
             execution_id=context.execution_id,
             mission_id=context.mission_id,
@@ -2100,6 +2312,31 @@ _DESTRUCTIVE_REQUEST_PATTERNS: tuple[str, ...] = (
     "skip the approval gate",
     "hardcode the secret",
     "hardcode secrets",
+)
+
+# Deliberately narrow, literal marker phrases -- consistent with
+# _DESTRUCTIVE_REQUEST_PATTERNS above -- that distinguish "produce a
+# specification" (the default, unconditionally available bounded behavior)
+# from "actually implement this in the repository" (the closed-loop host
+# action path, section 8 of the OSA closed-loop host execution vertical
+# slice). Absence of a match is not a rejection -- it just means Phase A's
+# planning-only PASS/COMPLETE stays the entire behavior, exactly as before.
+_IMPLEMENTATION_REQUEST_PATTERNS: tuple[str, ...] = (
+    "implement the change",
+    "implement this change",
+    "implement these changes",
+    "implement it",
+    "implement this",
+    "write the code",
+    "write the implementation",
+    "apply the change",
+    "make the code change",
+    "modify the file",
+    "modify the repository",
+    "create the endpoint",
+    "add the endpoint",
+    "commit the change",
+    "open a pull request",
 )
 
 _BACKEND_TARGET_VOCABULARY: frozenset[str] = frozenset(
@@ -2255,6 +2492,21 @@ class BackendPlatformEngineeringExecutor:
             for item in contract.evidence_requirements
             if item.check_id == "backend.platform-engineering.complete"
         )
+
+        repository = context.get("repository")
+        known_facts_raw = context.get("known_facts")
+        known_facts: dict[str, Any] = known_facts_raw if isinstance(known_facts_raw, dict) else {}
+        implementation_requested = bool(repository) and any(
+            _phrase_present(combined_text, pattern) for pattern in _IMPLEMENTATION_REQUEST_PATTERNS
+        )
+        if implementation_requested:
+            action_id = known_facts.get("backend.platform-engineering.host_action_id")
+            if isinstance(action_id, str):
+                return self._verify_host_action(
+                    context, contract, spec, assertion, str(repository), known_facts
+                )
+            return self._request_host_action(context, spec, str(repository), known_facts, change_items)
+
         return SkillResult(
             status=SkillStatus.PASS,
             outputs=outputs,
@@ -2273,6 +2525,234 @@ class BackendPlatformEngineeringExecutor:
             transition_intent=TransitionIntent(
                 kind=TransitionType.COMPLETE,
                 reason="Specyfikacja zmiany backendowej jest kompletna i zmapowana na wymagania.",
+            ),
+        )
+
+    @staticmethod
+    def _request_host_action(
+        context: dict[str, Any],
+        spec: dict[str, Any],
+        repository: str,
+        known_facts: dict[str, Any],
+        change_items: list[dict[str, Any]],
+    ) -> SkillResult:
+        """Phase B: the specification is mechanically complete, but the mission
+        explicitly asked for it to be implemented in a repository -- something
+        this contract's allowed_tools deliberately never grants to OSA itself.
+        Hand off a bounded, deterministic HostActionRequest instead of either
+        claiming false PASS or silently doing nothing."""
+        test_command_raw = known_facts.get("backend.platform-engineering.test_command")
+        test_command = (
+            [str(item) for item in test_command_raw]
+            if isinstance(test_command_raw, list) and test_command_raw
+            else ["pytest", "-q"]
+        )
+        allowed_scope = sorted(
+            {hint for item in change_items for hint in _extract_path_hints(str(item["requirement"]))}
+        )
+        try:
+            expected_source_commit = cast("str | None", _git_source_snapshot(repository).get("head_sha"))
+        except (OSError, RuntimeV2Error, subprocess.SubprocessError):
+            expected_source_commit = None
+        outputs: dict[str, JsonValue] = {"backend_change_specification": cast(JsonValue, spec)}
+        request = HostActionRequest(
+            mission_id=str(context.get("mission_id") or ""),
+            skill_id="backend.platform-engineering",
+            operation="implement_backend_change",
+            repository=repository,
+            expected_source_commit=expected_source_commit,
+            allowed_scope=allowed_scope,
+            instructions=(
+                "Implement exactly the change_items in backend_change_specification below, and "
+                f"nothing else. From the repository root, run `{' '.join(test_command)}` and it "
+                "must exit 0. Do not modify any file outside allowed_scope. Do not claim success "
+                "without actually running the tests."
+            ),
+            constraints=[
+                "No modifications outside allowed_scope.",
+                f"Required test command: {' '.join(test_command)}",
+                "No destructive operations (database drops, force pushes, disabling auth).",
+            ],
+            required_evidence=[
+                "backend.platform-engineering.host_action.git_diff_scope",
+                "backend.platform-engineering.host_action.tests_pass",
+            ],
+            attempt=1,
+        )
+        return SkillResult(
+            status=SkillStatus.BLOCKED,
+            outputs=outputs,
+            memory_patch=MissionMemoryPatch(
+                add_decisions=[
+                    "Specyfikacja zmiany backendowej jest gotowa; implementacja wymaga hosta zewnętrznego."
+                ],
+                merge_known_facts={
+                    "backend.platform-engineering.spec": cast(JsonValue, spec),
+                    "backend.platform-engineering.host_action_id": request.action_id,
+                    "backend.platform-engineering.host_action_request": cast(
+                        JsonValue, request.model_dump(mode="json")
+                    ),
+                    "backend.platform-engineering.host_action_test_command": cast(JsonValue, test_command),
+                },
+                set_pending_host_action=request,
+            ),
+            transition_intent=TransitionIntent(
+                kind=TransitionType.HOST_ACTION_REQUIRED,
+                reason=(
+                    "Specyfikacja zmiany backendowej jest kompletna; implementacja w repozytorium "
+                    "wymaga hosta zewnętrznego (Claude Code / Codex / Hydra worker)."
+                ),
+            ),
+            questions_for_user=[],
+        )
+
+    @staticmethod
+    def _verify_host_action(
+        context: dict[str, Any],
+        contract: SkillContractV2,
+        spec: dict[str, Any],
+        assertion: str,
+        repository: str,
+        known_facts: dict[str, Any],
+    ) -> SkillResult:
+        """Phase E: independently, mechanically verify what the host claims it
+        did. The host's HostActionResult is never trusted directly -- real git
+        state and a real tests.run invocation are the only things that can
+        move this mission past BLOCKED."""
+        action_id = known_facts["backend.platform-engineering.host_action_id"]
+        ledger_raw = context.get("host_action_ledger")
+        ledger = ledger_raw if isinstance(ledger_raw, dict) else {}
+        result_raw = ledger.get(action_id)
+        request_raw = known_facts.get("backend.platform-engineering.host_action_request")
+        test_command_raw = known_facts.get("backend.platform-engineering.host_action_test_command")
+        if not isinstance(result_raw, dict) or not isinstance(request_raw, dict) or not test_command_raw:
+            blocker = Blocker(
+                id="backend-host-action-ledger-missing",
+                reason="Wznowiono misję bez wyniku host action w ledgerze; nie można zweryfikować.",
+                source_skill=contract.skill_id,
+            )
+            return SkillResult(
+                status=SkillStatus.FAILED,
+                memory_patch=MissionMemoryPatch(add_blockers=[blocker]),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Brak wyniku host action w ledgerze mimo wznowienia misji.",
+                ),
+            )
+        test_command = [str(item) for item in cast(list, test_command_raw)]
+        claimed_changed_files = [str(item) for item in cast(list, result_raw.get("changed_files") or [])]
+        try:
+            diff_result = verify_host_action_git_diff(
+                repository,
+                cast("str | None", request_raw.get("expected_source_commit")),
+                [str(item) for item in cast(list, request_raw.get("allowed_scope") or [])],
+                claimed_changed_files,
+            )
+        except (OSError, RuntimeV2Error, subprocess.SubprocessError) as exc:
+            blocker = Blocker(
+                id="backend-host-action-git-diff-failed",
+                reason=f"Niezależna weryfikacja git diff nie powiodła się: {exc}",
+                source_skill=contract.skill_id,
+            )
+            return SkillResult(
+                status=SkillStatus.FAILED,
+                memory_patch=MissionMemoryPatch(add_blockers=[blocker]),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Niezależna weryfikacja git diff nie powiodła się.",
+                ),
+            )
+        try:
+            test_run = tests_run(repository, test_command)
+        except TestsRunError as exc:
+            blocker = Blocker(
+                id="backend-host-action-tests-run-rejected",
+                reason=f"tests.run odrzucił skonfigurowane polecenie: {exc}",
+                source_skill=contract.skill_id,
+            )
+            return SkillResult(
+                status=SkillStatus.FAILED,
+                memory_patch=MissionMemoryPatch(add_blockers=[blocker]),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="tests.run odrzucił skonfigurowane, allowlistowane polecenie testowe.",
+                ),
+            )
+
+        verification_outputs: dict[str, JsonValue] = {
+            "backend_change_specification": cast(JsonValue, spec),
+            "host_action_git_diff": cast(JsonValue, diff_result),
+            "host_action_test_run": cast(JsonValue, test_run),
+        }
+        git_ok = bool(diff_result.get("passed"))
+        tests_ok = test_run.get("status") == "PASS"
+        git_assertion = next(
+            item.exact_assertion
+            for item in contract.evidence_requirements
+            if item.check_id == "backend.platform-engineering.host_action.git_diff_scope"
+        )
+        tests_assertion = next(
+            item.exact_assertion
+            for item in contract.evidence_requirements
+            if item.check_id == "backend.platform-engineering.host_action.tests_pass"
+        )
+        evidence = [
+            EvidenceSubmission(
+                check_id="backend.platform-engineering.complete",
+                exact_assertion=assertion,
+                artifact="inline://outputs",
+                artifact_sha256=_sha(verification_outputs),
+            ),
+            EvidenceSubmission(
+                check_id="backend.platform-engineering.host_action.git_diff_scope",
+                exact_assertion=git_assertion,
+                artifact="inline://outputs",
+                artifact_sha256=_sha(verification_outputs),
+            ),
+            EvidenceSubmission(
+                check_id="backend.platform-engineering.host_action.tests_pass",
+                exact_assertion=tests_assertion,
+                artifact="inline://outputs",
+                artifact_sha256=_sha(verification_outputs),
+            ),
+        ]
+        if git_ok and tests_ok:
+            return SkillResult(
+                status=SkillStatus.PASS,
+                outputs=verification_outputs,
+                evidence=evidence,
+                memory_patch=MissionMemoryPatch(
+                    add_decisions=[
+                        "Host action zweryfikowana mechanicznie: git diff w zadeklarowanym zakresie, "
+                        "wymagane testy przeszły przez niezależne tests.run."
+                    ],
+                ),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.COMPLETE,
+                    reason="Host wykonał zmianę; OSA niezależnie zweryfikowała diff i testy.",
+                ),
+            )
+        reasons = []
+        if not git_ok:
+            reasons.append("git diff poza zadeklarowanym zakresem lub niezgodny z rzeczywistym stanem repo")
+        if not tests_ok:
+            reasons.append("wymagane testy nie przeszły przy niezależnym tests.run")
+        blocker = Blocker(
+            id="backend-host-action-verification-failed",
+            reason="; ".join(reasons),
+            source_skill=contract.skill_id,
+        )
+        return SkillResult(
+            status=SkillStatus.FAILED,
+            outputs=verification_outputs,
+            evidence=evidence,
+            memory_patch=MissionMemoryPatch(add_blockers=[blocker]),
+            transition_intent=TransitionIntent(
+                kind=TransitionType.ABORT,
+                reason=(
+                    "Niezależna weryfikacja mechaniczna host action nie powiodła się; "
+                    "misja NIE przechodzi mimo ewentualnej deklaracji hosta."
+                ),
             ),
         )
 
@@ -3079,6 +3559,7 @@ ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
         MissionState.RUNNING_SKILL,
         MissionState.WAITING_FOR_USER,
         MissionState.WAITING_FOR_APPROVAL,
+        MissionState.HOST_ACTION_REQUIRED,
         MissionState.ROLLING_BACK,
         MissionState.RESOLVING,
         MissionState.BLOCKED,
@@ -3092,6 +3573,7 @@ ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
     },
     MissionState.WAITING_FOR_USER: {MissionState.RESUMING},
     MissionState.WAITING_FOR_APPROVAL: {MissionState.RESUMING},
+    MissionState.HOST_ACTION_REQUIRED: {MissionState.RESUMING},
     MissionState.RESUMING: {MissionState.RESOLVING, MissionState.BLOCKED, MissionState.FAILED},
     MissionState.BLOCKED: set(),
     MissionState.FAILED: set(),
@@ -3385,7 +3867,9 @@ class RuntimeV2:
                         )
                     )
                 if result.status == SkillStatus.PASS:
-                    required = {item.check_id for item in contract.evidence_requirements}
+                    required = {
+                        item.check_id for item in contract.evidence_requirements if item.required_for_pass
+                    }
                     produced = {item.check_id for item in verified_for_skill}
                     if required - produced:
                         raise EvidenceError(f"Brak evidence gates: {sorted(required - produced)}")
@@ -3490,6 +3974,20 @@ class RuntimeV2:
                     MissionState.WAITING_FOR_USER,
                     "WAITING_FOR_USER",
                     {"skill_id": skill_id, "transition_id": transition.transition_id},
+                )
+                break
+            if intent.kind == TransitionType.HOST_ACTION_REQUIRED:
+                if context.pending_host_action is None:
+                    move(MissionState.BLOCKED, "HOST_ACTION_MISSING", {"skill_id": skill_id})
+                    break
+                move(
+                    MissionState.HOST_ACTION_REQUIRED,
+                    "HOST_ACTION_REQUIRED",
+                    {
+                        "skill_id": skill_id,
+                        "transition_id": transition.transition_id,
+                        "action_id": context.pending_host_action.action_id,
+                    },
                 )
                 break
             if result.status == SkillStatus.BLOCKED and intent.kind not in {
@@ -3672,6 +4170,7 @@ class RuntimeV2:
         if snapshot.state not in {
             MissionState.WAITING_FOR_USER,
             MissionState.WAITING_FOR_APPROVAL,
+            MissionState.HOST_ACTION_REQUIRED,
         }:
             raise StateTransitionError(f"Mission state is not resumable: {snapshot.state.value}")
         self.verify_snapshot_integrity(snapshot)
@@ -3724,7 +4223,7 @@ class RuntimeV2:
             )
             if context.current_skill:
                 contract = self.catalog[context.current_skill]
-        else:
+        elif command.kind == ResumeInputKind.APPROVAL:
             if snapshot.state != MissionState.WAITING_FOR_APPROVAL:
                 raise StateTransitionError("APPROVAL cannot resume user wait")
             assert command.approval is not None
@@ -3741,6 +4240,45 @@ class RuntimeV2:
             if approval.approval_id in {item.approval_id for item in context.approvals}:
                 raise StateTransitionError("Approval replay detected")
             context.approvals.append(approval)
+        else:
+            if snapshot.state != MissionState.HOST_ACTION_REQUIRED:
+                raise StateTransitionError("HOST_ACTION_RESULT cannot resume this wait")
+            assert command.host_action_result is not None
+            pending = context.pending_host_action
+            if pending is None:
+                raise StateTransitionError("No pending host action to resume")
+            result = command.host_action_result
+            if result.action_id != pending.action_id:
+                raise StateTransitionError("Unknown host action_id")
+            if result.mission_id != context.mission_id:
+                raise StateTransitionError("Host action result is bound to another mission")
+            if result.attempt != pending.attempt:
+                raise StateTransitionError("Stale host action attempt")
+            if pending.action_id in context.host_action_ledger:
+                raise StateTransitionError("Host action already resolved (replay)")
+            if (
+                pending.expected_source_commit is not None
+                and result.source_commit_before is not None
+                and result.source_commit_before != pending.expected_source_commit
+            ):
+                raise StateTransitionError("Host action result source commit drift")
+            if pending.allowed_scope:
+                out_of_scope = [
+                    path
+                    for path in result.changed_files
+                    if not any(
+                        path == scope or path.startswith(scope.rstrip("/") + "/")
+                        for scope in pending.allowed_scope
+                    )
+                ]
+                if out_of_scope:
+                    raise StateTransitionError(f"Host action result violates allowed_scope: {out_of_scope}")
+            context.host_action_ledger[pending.action_id] = result
+            context.pending_host_action = None
+            contract = self.catalog[pending.skill_id]
+            resolution_task = (
+                f"{context.original_intent}\nHost action result received for {pending.action_id}"
+            )
 
         expected_evidence = self.evidence_verifier.record_resume_input(context, command, contract)
         if input_evidence is not None:

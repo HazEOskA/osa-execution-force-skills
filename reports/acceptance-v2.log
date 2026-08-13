@@ -1,9 +1,44 @@
 $ python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q
-exit_code=0
+exit_code=1
 
-........................................................................ [ 23%]
-........................................................................ [ 46%]
-........................................................................ [ 69%]
-........................................................................ [ 92%]
-.......................                                                  [100%]
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+........................................................................ [ 82%]
+.............................................F
+=================================== FAILURES ===================================
+____________ test_oblicz_checksum_pakietu_matches_known_good_value _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-112/test_oblicz_checksum_pakietu_m0')
+
+    def test_oblicz_checksum_pakietu_matches_known_good_value(tmp_path: Path) -> None:
+        """Known-answer test, independent of self-stamping.
+    
+        zapisz_pakiet() computes-then-verifies its own checksum on whatever
+        machine runs the test, so it can never catch an ordering/platform
+        regression by itself. This pins oblicz_checksum_pakietu() against a
+        hash computed once against a fixed, minimal package -- any future
+        change to file ordering or byte canonicalization that alters the
+        algorithm's output will fail this test on every platform.
+        """
+        package = tmp_path / "skills" / "ordering.probe"
+        package.mkdir(parents=True)
+        (package / "SKILL.md").write_text("probe skill body\n", encoding="utf-8")
+        (package / "manifest.yaml").write_text(
+            f'schema_version: "1.0"\nid: ordering.probe\nchecksum_pakietu: "{"0" * 64}"\n',
+            encoding="utf-8",
+        )
+    
+>       assert (
+            oblicz_checksum_pakietu(package) == "96b6368598708daddf845d6e7f481d2c2890b267558b9656d1ee4ee409d1b79b"
+        )
+E       AssertionError: assert '10cba4512888...7f68597a451ee' == '96b636859870...e4ee409d1b79b'
+E         
+E         - 96b6368598708daddf845d6e7f481d2c2890b267558b9656d1ee4ee409d1b79b
+E         + 10cba4512888e73c550eb311cdff3b72c7a24a1c17595c147b87f68597a451ee
+
+tests/test_registry_compiler.py:168: AssertionError
 - generated xml file: /home/user/osa-execution-force-skills/reports/acceptance-v2.junit.xml -
+=========================== short test summary info ============================
+FAILED tests/test_registry_compiler.py::test_oblicz_checksum_pakietu_matches_known_good_value
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!

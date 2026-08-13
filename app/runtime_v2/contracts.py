@@ -52,6 +52,7 @@ class MissionState(StrEnum):
     TRANSITIONING = "TRANSITIONING"
     WAITING_FOR_USER = "WAITING_FOR_USER"
     WAITING_FOR_APPROVAL = "WAITING_FOR_APPROVAL"
+    HOST_ACTION_REQUIRED = "HOST_ACTION_REQUIRED"
     RESUMING = "RESUMING"
     ROLLING_BACK = "ROLLING_BACK"
     BLOCKED = "BLOCKED"
@@ -63,6 +64,7 @@ class TransitionType(StrEnum):
     NEXT_SKILL = "NEXT_SKILL"
     ASK_USER = "ASK_USER"
     REQUIRE_APPROVAL = "REQUIRE_APPROVAL"
+    HOST_ACTION_REQUIRED = "HOST_ACTION_REQUIRED"
     DEBUG = "DEBUG"
     ROLLBACK = "ROLLBACK"
     RETRY = "RETRY"
@@ -145,6 +147,12 @@ class EvidenceRequirement(StrictModel):
     minimum_authority: EvidenceAuthority = EvidenceAuthority.MECHANICALLY_VERIFIED
     required_outputs: list[str] = Field(default_factory=list)
     required_fields: list[str] = Field(default_factory=list)
+    # Registered check_ids are always eligible for submission/verification;
+    # this only controls whether every PASS from this skill must produce
+    # them. False marks a conditionally-relevant check (e.g. a host-action
+    # postcondition that only exists on the implementation path) without
+    # breaking the skill's other, unconditional PASS path.
+    required_for_pass: bool = True
 
 
 class CompletionCriterion(StrictModel):
@@ -255,6 +263,57 @@ class ApprovalGrant(StrictModel):
     actor_id: str | None = Field(default=None, min_length=1, max_length=128)
 
 
+class HostActionStatus(StrEnum):
+    """Host's own claim about how the requested action went. Provenance only --
+    Runtime v2 independently verifies before this claim can raise evidence
+    authority above CLAIMED."""
+
+    SUCCEEDED = "SUCCEEDED"
+    PARTIAL = "PARTIAL"
+    FAILED = "FAILED"
+
+
+class HostActionRequest(StrictModel):
+    """The smallest explicit, deterministic contract for work OSA hands off to
+    an external host agent (Claude Code, Codex, Hydra workers, ...). Bound to
+    exactly one mission/attempt via action_id."""
+
+    action_id: str = Field(default_factory=_id)
+    mission_id: str
+    skill_id: str
+    operation: str = Field(min_length=1, max_length=120)
+    repository: str = Field(min_length=1)
+    expected_source_commit: str | None = None
+    allowed_scope: list[str] = Field(default_factory=list)
+    instructions: str = Field(min_length=3)
+    constraints: list[str] = Field(default_factory=list)
+    required_evidence: list[str] = Field(min_length=1)
+    attempt: int = Field(default=1, ge=1)
+    created_at: datetime = Field(default_factory=_now)
+
+
+class HostActionResult(StrictModel):
+    """What the host claims it did to satisfy a HostActionRequest. Every field
+    here is CLAIMED provenance until Runtime v2 mechanically verifies it --
+    see EvidenceVerifier / RuntimeV2.prepare_resume for the HOST_ACTION_RESULT
+    resume path, which is the only place this claim can gain authority."""
+
+    action_id: str
+    mission_id: str
+    status: HostActionStatus
+    changed_files: list[str] = Field(default_factory=list)
+    artifacts: list[ArtifactRef] = Field(default_factory=list)
+    commands_run: list[str] = Field(default_factory=list)
+    test_results: list[dict[str, JsonValue]] = Field(default_factory=list)
+    stdout_ref: str | None = None
+    stderr_ref: str | None = None
+    source_commit_before: str | None = None
+    source_commit_after: str | None = None
+    host_identity: str = Field(min_length=1, max_length=160)
+    host_metadata: dict[str, JsonValue] = Field(default_factory=dict)
+    attempt: int = Field(default=1, ge=1)
+
+
 class Budget(StrictModel):
     maximum_tokens: int = Field(default=100_000, ge=0)
     maximum_cost: float | None = Field(default=None, ge=0)
@@ -296,6 +355,8 @@ class MissionContext(StrictModel):
     blockers: list[Blocker] = Field(default_factory=list)
     permissions: dict[str, Permission] = Field(default_factory=dict)
     approvals: list[ApprovalGrant] = Field(default_factory=list)
+    pending_host_action: HostActionRequest | None = None
+    host_action_ledger: dict[str, HostActionResult] = Field(default_factory=dict)
     budget: Budget = Field(default_factory=Budget)
     token_usage: TokenUsage = Field(default_factory=TokenUsage)
     next_candidates: list[str] = Field(default_factory=list)
@@ -321,6 +382,7 @@ class MissionMemoryPatch(StrictModel):
     add_blockers: list[Blocker] = Field(default_factory=list)
     resolve_questions: list[str] = Field(default_factory=list)
     resolve_blockers: list[str] = Field(default_factory=list)
+    set_pending_host_action: HostActionRequest | None = None
 
     def changed_paths(self) -> set[str]:
         values = self.model_dump()
@@ -458,6 +520,7 @@ class RollbackExecutionReceipt(StrictModel):
 class ResumeInputKind(StrEnum):
     USER_RESPONSE = "USER_RESPONSE"
     APPROVAL = "APPROVAL"
+    HOST_ACTION_RESULT = "HOST_ACTION_RESULT"
 
 
 class UserResponseInput(StrictModel):
@@ -472,14 +535,19 @@ class MissionResumeCommand(StrictModel):
     idempotency_key: str = Field(min_length=8, max_length=128)
     user_response: UserResponseInput | None = None
     approval: ApprovalGrant | None = None
+    host_action_result: HostActionResult | None = None
 
     @model_validator(mode="after")
     def exactly_one_bound_input(self) -> MissionResumeCommand:
-        if self.kind == ResumeInputKind.USER_RESPONSE:
-            if self.user_response is None or self.approval is not None:
-                raise ValueError("USER_RESPONSE wymaga wyłącznie user_response")
-        elif self.approval is None or self.user_response is not None:
-            raise ValueError("APPROVAL wymaga wyłącznie engine-verified approval")
+        bound = {
+            ResumeInputKind.USER_RESPONSE: self.user_response,
+            ResumeInputKind.APPROVAL: self.approval,
+            ResumeInputKind.HOST_ACTION_RESULT: self.host_action_result,
+        }
+        expected = bound[self.kind]
+        others = [value for key, value in bound.items() if key != self.kind]
+        if expected is None or any(value is not None for value in others):
+            raise ValueError(f"{self.kind.value} wymaga wyłącznie swojego własnego pola wejściowego")
         return self
 
 
@@ -512,9 +580,10 @@ class SkillResult(StrictModel):
         if self.status == SkillStatus.BLOCKED and not (
             self.questions_for_user
             or self.memory_patch.add_blockers
-            or self.transition_intent.kind == TransitionType.REQUIRE_APPROVAL
+            or self.transition_intent.kind
+            in {TransitionType.REQUIRE_APPROVAL, TransitionType.HOST_ACTION_REQUIRED}
         ):
-            raise ValueError("BLOCKED wymaga pytania, blockera albo approval gate")
+            raise ValueError("BLOCKED wymaga pytania, blockera, approval gate albo host action")
         return self
 
 

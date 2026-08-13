@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-0397131A4AE580DC",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_evals::test_generalization_corpus_i_jednorazowy_artifact_sa_zamrozone_bez_re_evaluacji' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "1e31eeda-8086-4b76-8da0-d13804b4a94a",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 1,
+    "junit_testcase": "tests.runtime_v2.test_evals::test_generalization_corpus_i_jednorazowy_artifact_sa_zamrozone_bez_re_evaluacji",
+    "duration_seconds": 0.002
+  },
+  "artifact": "reports/acceptance-evidence-v2/1e31eeda-8086-4b76-8da0-d13804b4a94a/0101-0397131a4ae580dc.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "7846c280fe718bfae7032e78f4ad7c575ba724934a0de7a79b6ad604842a2228",
+  "commit_sha": "40a6e6fae6ec1a563e7093c69306c4a2543e50cf",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}
