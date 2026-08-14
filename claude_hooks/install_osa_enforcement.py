@@ -8,6 +8,14 @@ removing anything OSA did not itself add. Every hook block this installer
 adds is recorded verbatim in ~/.claude/osa-enforcement/installed_manifest.json
 so `uninstall` can remove exactly those entries and nothing else.
 
+Bootstrap safety: adapter scripts are staged in a temporary directory and
+self-checked (each hook is actually invoked with a benign payload and must
+exit 0) *before* anything is activated. settings.json -- the file that
+actually turns enforcement on -- is written last, and only after the staged
+adapter directory has already been atomically swapped into place. Any
+failure before that point leaves the previous state (installed or not)
+completely untouched: there is no window where enforcement is half-wired.
+
 Subcommands: install, verify, uninstall.
 """
 
@@ -17,6 +25,7 @@ import argparse
 import json
 import os
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -24,9 +33,26 @@ from pathlib import Path
 ADAPTER_FILES = (
     "osa_gate_state.py",
     "osa_bash_classify.py",
+    "osa_mcp_tool_classify.py",
     "osa_pretooluse.py",
     "osa_posttooluse.py",
     "osa_stop.py",
+)
+
+# (script, benign self-check payload) -- these must round-trip through the
+# real hook entrypoint without crashing before install() will activate them.
+_SELF_CHECK_PAYLOADS: tuple[tuple[str, dict], ...] = (
+    ("osa_pretooluse.py", {"session_id": "osa-install-selfcheck", "tool_name": "Read", "tool_input": {}}),
+    (
+        "osa_posttooluse.py",
+        {
+            "session_id": "osa-install-selfcheck",
+            "tool_name": "Read",
+            "tool_input": {},
+            "tool_response": {"ok": True},
+        },
+    ),
+    ("osa_stop.py", {"session_id": "osa-install-selfcheck", "stop_hook_active": False}),
 )
 
 MANIFEST_VERSION = 1
@@ -39,6 +65,16 @@ def claude_home() -> Path:
     return Path.home() / ".claude"
 
 
+def _source_dir() -> Path:
+    """Directory the adapter scripts are staged FROM. Overridable so tests
+    can point install() at a deliberately-broken copy without touching the
+    real claude_hooks/ package."""
+    override = os.environ.get("OSA_ENFORCEMENT_SOURCE_DIR")
+    if override:
+        return Path(override)
+    return Path(__file__).resolve().parent
+
+
 def _settings_path(home: Path) -> Path:
     return home / "settings.json"
 
@@ -49,6 +85,10 @@ def _enforcement_dir(home: Path) -> Path:
 
 def _adapter_dir(home: Path) -> Path:
     return _enforcement_dir(home) / "adapter"
+
+
+def _staging_dir(home: Path) -> Path:
+    return _enforcement_dir(home) / ".adapter-staging"
 
 
 def _manifest_path(home: Path) -> Path:
@@ -102,23 +142,90 @@ def _entry_matches(entry: dict, matcher: str | None, command: str) -> bool:
     )
 
 
+def _stage_adapter_files(source_dir: Path, staging_dir: Path) -> list[str]:
+    """Copy ADAPTER_FILES into a fresh staging directory. Returns a list of
+    problems (empty on success); never touches the live adapter directory."""
+    if staging_dir.exists():
+        shutil.rmtree(staging_dir, ignore_errors=True)
+    staging_dir.mkdir(parents=True)
+    problems: list[str] = []
+    for filename in ADAPTER_FILES:
+        source = source_dir / filename
+        if not source.is_file():
+            problems.append(f"missing source adapter file: {filename}")
+            continue
+        try:
+            shutil.copy2(source, staging_dir / filename)
+        except OSError as exc:
+            problems.append(f"could not stage {filename}: {exc}")
+    return problems
+
+
+def _self_check_staged_adapter(staging_dir: Path) -> list[str]:
+    """Actually invoke each hook script (from staging, not live) with a
+    benign payload and require exit 0. This is what makes 'validate before
+    activate' real rather than a paper check."""
+    problems: list[str] = []
+    for filename, payload in _SELF_CHECK_PAYLOADS:
+        script = staging_dir / filename
+        if not script.is_file():
+            problems.append(f"{filename} missing from staged adapter; cannot self-check")
+            continue
+        try:
+            completed = subprocess.run(
+                [sys.executable, str(script)],
+                input=json.dumps(payload),
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            problems.append(f"{filename} failed to execute during self-check: {exc}")
+            continue
+        if completed.returncode != 0:
+            problems.append(f"{filename} self-check exited {completed.returncode}: {completed.stderr.strip()}")
+    return problems
+
+
 def install() -> int:
     home = claude_home()
     home.mkdir(parents=True, exist_ok=True)
     adapter_dir = _adapter_dir(home)
-    adapter_dir.mkdir(parents=True, exist_ok=True)
+    staging_dir = _staging_dir(home)
+    source_dir = _source_dir()
 
-    source_dir = Path(__file__).resolve().parent
-    for filename in ADAPTER_FILES:
-        shutil.copy2(source_dir / filename, adapter_dir / filename)
+    # Step 1: stage the adapter scripts somewhere inert -- nothing reads
+    # from here yet, so a partial/broken copy can never be half-active.
+    problems = _stage_adapter_files(source_dir, staging_dir)
+    if problems:
+        shutil.rmtree(staging_dir, ignore_errors=True)
+        print("REFUSING TO INSTALL: could not stage adapter files:")
+        for problem in problems:
+            print(f"  - {problem}")
+        return 1
 
+    # Step 2: validate the staged copy actually runs before it is ever
+    # wired into settings.json.
+    problems = _self_check_staged_adapter(staging_dir)
+    if problems:
+        shutil.rmtree(staging_dir, ignore_errors=True)
+        print("REFUSING TO INSTALL: adapter self-check failed; nothing was activated:")
+        for problem in problems:
+            print(f"  - {problem}")
+        return 1
+
+    # Step 3: prepare the settings.json merge fully in memory. Nothing on
+    # disk changes yet -- a bad existing settings.json aborts cleanly here.
     settings_path = _settings_path(home)
     try:
         settings = _load_json(settings_path)
     except json.JSONDecodeError as exc:
+        shutil.rmtree(staging_dir, ignore_errors=True)
         print(f"REFUSING TO INSTALL: {settings_path} is not valid JSON ({exc}); fix or remove it first.")
         return 1
     if not isinstance(settings, dict):
+        shutil.rmtree(staging_dir, ignore_errors=True)
         print(f"REFUSING TO INSTALL: {settings_path} does not contain a JSON object.")
         return 1
 
@@ -128,11 +235,21 @@ def install() -> int:
     for event, matcher, command in planned:
         event_list = hooks_section.setdefault(event, [])
         if not isinstance(event_list, list):
+            shutil.rmtree(staging_dir, ignore_errors=True)
             print(f"REFUSING TO INSTALL: settings.json hooks.{event} is not a list.")
             return 1
         if not any(_entry_matches(entry, matcher, command) for entry in event_list):
             event_list.append(_hook_block(command, matcher))
         installed_manifest_entries.append({"event": event, "matcher": matcher, "command": command})
+
+    # Step 4: activate. Swap the validated staging directory into place
+    # (single atomic rename), THEN -- and only then -- write settings.json,
+    # which is the one file that actually turns enforcement on. If the
+    # process dies between these two lines, the adapter directory exists
+    # but settings.json doesn't reference it yet, so nothing is gated.
+    if adapter_dir.exists():
+        shutil.rmtree(adapter_dir)
+    os.replace(staging_dir, adapter_dir)
 
     _atomic_write_json(settings_path, settings)
     _atomic_write_json(
@@ -194,6 +311,9 @@ def verify() -> int:
 def uninstall() -> int:
     home = claude_home()
     manifest_path = _manifest_path(home)
+    staging_dir = _staging_dir(home)
+    if staging_dir.exists():
+        shutil.rmtree(staging_dir, ignore_errors=True)
     if not manifest_path.is_file():
         print("Nothing to uninstall: no installed_manifest.json found.")
         return 0
