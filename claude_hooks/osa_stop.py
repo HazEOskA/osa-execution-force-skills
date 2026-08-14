@@ -55,6 +55,15 @@ def main() -> int:
     state = gate_state.load_state(session_id)
     if gate_state.resume_still_required(state):
         print(json.dumps({"decision": "block", "reason": build_block_reason(state)}))
+        return 0
+    # The session is finishing with no outstanding OSA business, so any
+    # unspent finalization authorization has outlived its purpose. Closing
+    # it here keeps the window tied to the work that earned it instead of
+    # lingering for whatever the session does next.
+    if gate_state.finalization_authorization(state) is not None:
+        spent = gate_state.consume_finalization(state)
+        spent["session_id"] = session_id
+        gate_state.save_state(spent)
     return 0
 
 

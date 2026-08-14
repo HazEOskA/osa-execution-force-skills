@@ -8,13 +8,22 @@ removing anything OSA did not itself add. Every hook block this installer
 adds is recorded verbatim in ~/.claude/osa-enforcement/installed_manifest.json
 so `uninstall` can remove exactly those entries and nothing else.
 
-Bootstrap safety: adapter scripts are staged in a temporary directory and
-self-checked (each hook is actually invoked with a benign payload and must
-exit 0) *before* anything is activated. settings.json -- the file that
-actually turns enforcement on -- is written last, and only after the staged
-adapter directory has already been atomically swapped into place. Any
-failure before that point leaves the previous state (installed or not)
-completely untouched: there is no window where enforcement is half-wired.
+Bootstrap safety, in order:
+
+    dependency preflight  (resolve a compatible interpreter, install, verify)
+      -> stage adapter scripts in a temporary directory
+      -> self-check them (each hook really runs, and must exit 0)
+      -> atomically swap the staged directory into place
+      -> write settings.json LAST
+      -> enforcement active
+
+The preflight comes first because activation is irreversible from inside a
+session: once PreToolUse is live it denies `pip install`, so an environment
+that was never prepared can never repair itself. The installer -- not a
+SessionStart hook running after the fact -- is what establishes the
+environment. Any failure at any stage leaves the previous state (installed
+or not) completely untouched: there is no window where enforcement is
+half-wired, and no path to an active-but-broken installation.
 
 Subcommands: install, verify, uninstall.
 """
@@ -29,6 +38,10 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import osa_bootstrap  # noqa: E402
 
 ADAPTER_FILES = (
     "osa_gate_state.py",
@@ -55,7 +68,7 @@ _SELF_CHECK_PAYLOADS: tuple[tuple[str, dict], ...] = (
     ("osa_stop.py", {"session_id": "osa-install-selfcheck", "stop_hook_active": False}),
 )
 
-MANIFEST_VERSION = 1
+MANIFEST_VERSION = 2
 
 
 def claude_home() -> Path:
@@ -118,15 +131,18 @@ def _hook_block(command: str, matcher: str | None) -> dict:
     return block
 
 
-def _planned_hooks(adapter_dir: Path) -> list[tuple[str, str | None, str]]:
+def _planned_hooks(adapter_dir: Path, interpreter: str) -> list[tuple[str, str | None, str]]:
     """Returns (event, matcher, command) tuples this installer manages.
     PreToolUse deliberately has NO matcher restriction -- it must see every
     tool call (including MCP tools like mcp__github__*), so the hook
     script's own classification logic decides, not a name-regex filter that
-    would silently exempt anything it doesn't literally name."""
-    pretooluse_cmd = f'python3 "{adapter_dir / "osa_pretooluse.py"}"'
-    posttooluse_cmd = f'python3 "{adapter_dir / "osa_posttooluse.py"}"'
-    stop_cmd = f'python3 "{adapter_dir / "osa_stop.py"}"'
+    would silently exempt anything it doesn't literally name.
+
+    The interpreter is the one the preflight resolved and verified, not a
+    bare `python3` that may not even satisfy the project's Python floor."""
+    pretooluse_cmd = f'"{interpreter}" "{adapter_dir / "osa_pretooluse.py"}"'
+    posttooluse_cmd = f'"{interpreter}" "{adapter_dir / "osa_posttooluse.py"}"'
+    stop_cmd = f'"{interpreter}" "{adapter_dir / "osa_stop.py"}"'
     return [
         ("PreToolUse", None, pretooluse_cmd),
         ("PostToolUse", None, posttooluse_cmd),
@@ -165,7 +181,7 @@ def _stage_adapter_files(source_dir: Path, staging_dir: Path) -> list[str]:
     return problems
 
 
-def _self_check_staged_adapter(staging_dir: Path) -> list[str]:
+def _self_check_staged_adapter(staging_dir: Path, interpreter: str | None = None) -> list[str]:
     """Actually invoke each hook script (from staging, not live) with a
     benign payload and require exit 0. This is what makes 'validate before
     activate' real rather than a paper check."""
@@ -177,7 +193,7 @@ def _self_check_staged_adapter(staging_dir: Path) -> list[str]:
             continue
         try:
             completed = subprocess.run(
-                [sys.executable, str(script)],
+                [interpreter or sys.executable, str(script)],
                 input=json.dumps(payload),
                 capture_output=True,
                 text=True,
@@ -195,6 +211,21 @@ def _self_check_staged_adapter(staging_dir: Path) -> list[str]:
 
 
 def install() -> int:
+    # Step 0: prepare and verify the environment BEFORE anything is staged
+    # or activated. Enforcement that is live in an environment missing the
+    # project's dependencies is a deadlock, not a partial success: the gate
+    # denies the very `pip install` that would fix it. Nothing on disk has
+    # been touched yet, so a failure here is a clean no-op.
+    bootstrap = osa_bootstrap.prepare_environment()
+    for action in bootstrap.actions:
+        print(f"  preflight: {action}")
+    if not bootstrap.ok or not bootstrap.interpreter:
+        print("REFUSING TO INSTALL: environment preflight failed; nothing was activated:")
+        for problem in bootstrap.problems:
+            print(f"  - {problem}")
+        return 1
+    interpreter = bootstrap.interpreter
+
     home = claude_home()
     home.mkdir(parents=True, exist_ok=True)
     adapter_dir = _adapter_dir(home)
@@ -213,7 +244,7 @@ def install() -> int:
 
     # Step 2: validate the staged copy actually runs before it is ever
     # wired into settings.json.
-    problems = _self_check_staged_adapter(staging_dir)
+    problems = _self_check_staged_adapter(staging_dir, interpreter)
     if problems:
         shutil.rmtree(staging_dir, ignore_errors=True)
         print("REFUSING TO INSTALL: adapter self-check failed; nothing was activated:")
@@ -236,7 +267,7 @@ def install() -> int:
         return 1
 
     hooks_section = settings.setdefault("hooks", {})
-    planned = _planned_hooks(adapter_dir)
+    planned = _planned_hooks(adapter_dir, interpreter)
     installed_manifest_entries = []
     for event, matcher, command in planned:
         event_list = hooks_section.setdefault(event, [])
@@ -264,6 +295,8 @@ def install() -> int:
             "manifest_version": MANIFEST_VERSION,
             "installed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "adapter_dir": str(adapter_dir),
+            "interpreter": interpreter,
+            "bootstrap": bootstrap.as_dict(),
             "hooks": installed_manifest_entries,
         },
     )
@@ -309,7 +342,21 @@ def verify() -> int:
         ):
             problems.append(f"settings.json is missing the registered {event} hook")
 
-    report = {"healthy": not problems, "problems": problems, "adapter_dir": str(adapter_dir)}
+    # An installation is only healthy if the environment it was activated
+    # into is still usable -- an adapter wired to an interpreter that can no
+    # longer import the project's dependencies is exactly the broken state
+    # the preflight exists to prevent.
+    interpreter = manifest.get("interpreter")
+    env_ok, env_problems = osa_bootstrap.verify_environment(interpreter)
+    problems.extend(env_problems)
+
+    report = {
+        "healthy": not problems,
+        "problems": problems,
+        "adapter_dir": str(adapter_dir),
+        "interpreter": interpreter,
+        "environment_healthy": env_ok,
+    }
     print(json.dumps(report, indent=2))
     return 0 if not problems else 1
 

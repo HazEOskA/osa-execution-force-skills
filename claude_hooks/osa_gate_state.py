@@ -41,6 +41,21 @@ BLOCKING_TERMINAL_STATES = {
     "WAITING_FOR_APPROVAL",
 }
 
+# How long a verified-finalization authorization stays usable. Bounded on
+# purpose: verification is evidence about a moment, not a standing licence.
+DEFAULT_FINALIZATION_TTL_SECONDS = 3600
+
+
+def finalization_ttl_seconds() -> int:
+    raw = os.environ.get("OSA_ENFORCEMENT_FINALIZATION_TTL")
+    if not raw:
+        return DEFAULT_FINALIZATION_TTL_SECONDS
+    try:
+        value = int(raw)
+    except ValueError:
+        return DEFAULT_FINALIZATION_TTL_SECONDS
+    return value if value > 0 else DEFAULT_FINALIZATION_TTL_SECONDS
+
 
 def _state_root() -> Path:
     override = os.environ.get("OSA_ENFORCEMENT_STATE_DIR")
@@ -67,6 +82,10 @@ def default_state(session_id: str) -> dict[str, Any]:
         "host_action_status": None,  # "OPEN" | "SUBMITTED" | None
         "resume_required": False,
         "verification_state": "NONE",  # NONE | PENDING | VERIFIED | REJECTED
+        # Bounded authorization to FINALIZE the action OSA just verified.
+        # Carries only the provenance needed to prove "this finalize belongs
+        # to that verified action" -- never a reopened mutation window.
+        "finalization": None,
         "updated_at": None,
     }
 
@@ -94,6 +113,9 @@ def load_state(session_id: str) -> dict[str, Any]:
         if key in data:
             merged[key] = data[key]
     if not isinstance(merged.get("allowed_scope"), list):
+        return default_state(session_id)
+    finalization = merged.get("finalization")
+    if finalization is not None and not isinstance(finalization, dict):
         return default_state(session_id)
     return merged
 
@@ -127,11 +149,84 @@ def has_open_host_action(state: dict[str, Any]) -> bool:
     return state.get("mission_state") == OPEN_HOST_ACTION_STATE and bool(state.get("action_id"))
 
 
+def build_finalization(
+    *,
+    mission_id: str,
+    action_id: str,
+    repository: str,
+    source_commit_before: str | None,
+    result_state: str,
+) -> dict[str, Any]:
+    """Mint the authorization recorded when OSA verifies a submitted host
+    action. It deliberately holds provenance only -- no allowed_scope, no
+    action_id that could reopen a mutation window -- so it can authorize a
+    finalize and nothing else."""
+    now = int(time.time())
+    return {
+        "mission_id": mission_id,
+        "action_id": action_id,
+        "repository": repository,
+        "source_commit_before": source_commit_before,
+        "result_state": result_state,
+        "verification_state": "VERIFIED",
+        "permitted": True,
+        "granted_at": now,
+        "expires_at": now + finalization_ttl_seconds(),
+    }
+
+
+def finalization_authorization(state: dict[str, Any]) -> dict[str, Any] | None:
+    """Return the live finalization authorization, or None. Fails closed on
+    every discrepancy: not granted, already consumed, expired, not actually
+    VERIFIED, or bound to a mission other than the one the session is now
+    tracking (a stale authorization must never survive a mission switch)."""
+    authorization = state.get("finalization")
+    if not isinstance(authorization, dict):
+        return None
+    if not authorization.get("permitted"):
+        return None
+    if authorization.get("verification_state") != "VERIFIED":
+        return None
+    if authorization.get("result_state") not in VERIFIED_TERMINAL_STATES:
+        return None
+    if not authorization.get("repository") or not authorization.get("action_id"):
+        return None
+    if state.get("verification_state") != "VERIFIED":
+        return None
+    if state.get("mission_state") not in VERIFIED_TERMINAL_STATES:
+        return None
+    if authorization.get("mission_id") != state.get("mission_id"):
+        return None
+    expires_at = authorization.get("expires_at")
+    if not isinstance(expires_at, int) or int(time.time()) >= expires_at:
+        return None
+    return authorization
+
+
 def is_verified(state: dict[str, Any]) -> bool:
-    return (
-        state.get("verification_state") == "VERIFIED"
-        and state.get("mission_state") in VERIFIED_TERMINAL_STATES
-    )
+    """True only while a live finalization authorization exists. Verification
+    alone is no longer enough -- the authorization is what proves *which*
+    action and repository were verified."""
+    return finalization_authorization(state) is not None
+
+
+def finalization_repository(state: dict[str, Any]) -> str | None:
+    authorization = finalization_authorization(state)
+    return authorization.get("repository") if authorization else None
+
+
+def consume_finalization(state: dict[str, Any]) -> dict[str, Any]:
+    """Spend the authorization. Called once a publishing finalize has really
+    happened, and when the session finishes -- either way the window closes
+    rather than lingering for the rest of the session."""
+    updated = dict(state)
+    authorization = updated.get("finalization")
+    if isinstance(authorization, dict):
+        spent = dict(authorization)
+        spent["permitted"] = False
+        spent["consumed_at"] = int(time.time())
+        updated["finalization"] = spent
+    return updated
 
 
 def resume_still_required(state: dict[str, Any]) -> bool:

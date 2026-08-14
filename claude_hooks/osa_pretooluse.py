@@ -7,8 +7,11 @@ net over other MCP servers) -- unless the current Claude Code session has
 an OSA host action open (mission_state == HOST_ACTION_REQUIRED), and further
 confines it to the action's bound repository and scope. "Finalize" surfaces
 (git commit/push, GitHub merge/branch-update/workflow-trigger) are held to a
-stricter bar: they require OSA to have already verified the submitted host
-action (mission_state == COMPLETED after osa_resume_mission).
+stricter bar: they require a live finalization authorization, minted only
+when OSA verified the host action this session actually submitted
+(mission_state == COMPLETED after osa_resume_mission). That authorization
+carries the verified repository and nothing else -- it can finalize the work
+OSA approved, and cannot reopen a mutation window for new edits.
 
 stdlib only. Reads the hook payload from stdin, writes a deny decision (or
 nothing, to allow normal permission handling to proceed) to stdout, and
@@ -136,7 +139,10 @@ def evaluate_bash(tool_input: dict, cwd: str | None, state: dict) -> str | None:
                 f"OSA enforcement: {label} is blocked until OSA has independently verified the "
                 "submitted host action (osa_resume_mission -> mission COMPLETED)."
             )
-        repository = state.get("allowed_repository")
+        # The mutation window is already closed by this point, so
+        # allowed_repository is gone; the finalization authorization is what
+        # still remembers which repository OSA verified.
+        repository = gate_state.finalization_repository(state)
         toplevel = _git_toplevel(cwd)
         if repository and toplevel:
             repo_resolved = _resolve(repository, cwd)
@@ -175,10 +181,11 @@ def evaluate_github_tool(tool_name: str, tool_input: dict, state: dict) -> str |
                 f"OSA enforcement: GitHub {bare_name} is blocked until OSA has independently "
                 "verified the submitted host action (osa_resume_mission -> mission COMPLETED)."
             )
-        if owner and repo and not _github_repo_matches(owner, repo, state.get("allowed_repository")):
+        verified_repository = gate_state.finalization_repository(state)
+        if owner and repo and not _github_repo_matches(owner, repo, verified_repository):
             return (
-                f"OSA enforcement: GitHub {bare_name} targets a repository outside the "
-                f"verified host action ({owner}/{repo})."
+                f"OSA enforcement: GitHub {bare_name} targets {owner}/{repo}, which is not the "
+                f"repository OSA verified for this host action ({verified_repository})."
             )
         return None
 

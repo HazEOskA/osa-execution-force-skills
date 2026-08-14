@@ -445,3 +445,30 @@ def test_mcp_surface_remains_exactly_five_tools():
             "osa_runtime_info",
         ]
     )
+
+
+# 21 -- local finalize is confined by the verified authorization ----------
+
+
+def _git_init(path: Path) -> Path:
+    path.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-q", str(path)], check=True, capture_output=True)
+    return path
+
+
+def test_verified_push_allowed_inside_the_verified_repository(hook_env, tmp_path):
+    repository = _git_init(tmp_path / "verified-repo")
+    _post("osa_run_mission", _run_mission_response(repository=str(repository)), "s21", hook_env)
+    _post("osa_resume_mission", _terminal_response(state="COMPLETED"), "s21", hook_env)
+    assert not _is_denied(_pre_bash("git push", "s21", hook_env, repository))
+
+
+def test_verified_push_denied_from_a_different_repository(hook_env, tmp_path):
+    # The mutation window is closed by now, so the repository confinement
+    # can only come from the finalization authorization. A verified action
+    # for one repository must not authorize publishing from another.
+    verified = _git_init(tmp_path / "verified-repo")
+    elsewhere = _git_init(tmp_path / "somewhere-else")
+    _post("osa_run_mission", _run_mission_response(repository=str(verified)), "s22", hook_env)
+    _post("osa_resume_mission", _terminal_response(state="COMPLETED"), "s22", hook_env)
+    assert _is_denied(_pre_bash("git push", "s22", hook_env, elsewhere))

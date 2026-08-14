@@ -75,6 +75,24 @@ def _post(tool_name: str, tool_response: dict, session_id: str, env: dict[str, s
     assert code == 0, stderr
 
 
+def _post_tool(
+    tool_name: str, tool_input: dict, tool_response: dict, session_id: str, env: dict[str, str]
+) -> None:
+    """PostToolUse for a non-OSA tool -- used to observe a finalize actually
+    happening, which is what spends the authorization."""
+    code, _, stderr = _run(
+        "osa_posttooluse.py",
+        {
+            "session_id": session_id,
+            "tool_name": tool_name,
+            "tool_input": tool_input,
+            "tool_response": tool_response,
+        },
+        env,
+    )
+    assert code == 0, stderr
+
+
 @pytest.fixture
 def hook_env(tmp_path: Path) -> dict[str, str]:
     import os
@@ -401,3 +419,183 @@ def test_installer_uninstall_still_removes_only_osa_owned_hooks_with_new_bootstr
     assert len(pretooluse) == 1
     assert pretooluse[0]["hooks"][0]["command"] == "echo mine"
     assert not (home / "osa-enforcement").exists() or not any((home / "osa-enforcement").iterdir())
+
+
+# --------------------------------------------------------------------------
+# Verified-finalization authorization
+#
+# osa_resume_mission -> COMPLETED clears pending_host_action, which used to
+# take allowed_repository with it -- leaving FINALIZE_MUTATING operations
+# unable to prove they targeted the repository OSA had just verified, so a
+# legitimate merge was denied against its own repo. The state model now
+# retains a bounded authorization carrying that provenance and nothing else:
+# it can finalize the verified work, and cannot reopen a mutation window.
+# --------------------------------------------------------------------------
+
+
+def _state_path(env: dict[str, str], session_id: str) -> Path:
+    return Path(env["OSA_ENFORCEMENT_STATE_DIR"]) / f"{session_id}.json"
+
+
+def _read_state(env: dict[str, str], session_id: str) -> dict:
+    return json.loads(_state_path(env, session_id).read_text(encoding="utf-8"))
+
+
+def _write_state(env: dict[str, str], session_id: str, state: dict) -> None:
+    path = _state_path(env, session_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state), encoding="utf-8")
+
+
+def _verified_session(session_id: str, env: dict[str, str], **kwargs) -> None:
+    """Drive a session through open-action -> OSA-verified completion using
+    the real hooks, exactly as a live session would."""
+    _post("osa_run_mission", _run_mission_response(**kwargs), session_id, env)
+    _post(
+        "osa_resume_mission",
+        _terminal_response(mission_id=kwargs.get("mission_id", "mission-1"), state="COMPLETED"),
+        session_id,
+        env,
+    )
+
+
+def _merge(session_id: str, env: dict[str, str], *, owner="HazEOskA", repo="osa-execution-force-skills"):
+    return _pre(
+        "mcp__github__merge_pull_request", {"owner": owner, "repo": repo, "pullNumber": 1}, session_id, env
+    )
+
+
+def test_verified_resume_grants_a_bounded_finalization_authorization(hook_env):
+    _verified_session("fin1", hook_env)
+    authorization = _read_state(hook_env, "fin1")["finalization"]
+    assert authorization["permitted"] is True
+    assert authorization["repository"] == "HazEOskA/osa-execution-force-skills"
+    assert authorization["mission_id"] == "mission-1"
+    assert authorization["action_id"] == "action-1"
+    assert authorization["result_state"] == "COMPLETED"
+    assert authorization["expires_at"] > authorization["granted_at"]
+    # Provenance only: nothing here can widen what may be edited.
+    assert "allowed_scope" not in authorization
+
+
+def test_verified_resume_allows_in_scope_github_finalize(hook_env):
+    _verified_session("fin2", hook_env)
+    assert not _is_denied(_merge("fin2", hook_env))
+
+
+def test_verified_resume_denies_a_new_edit(hook_env, tmp_path: Path):
+    _verified_session("fin3", hook_env, repository=str(tmp_path))
+    code, parsed, stderr = _run(
+        "osa_pretooluse.py",
+        {
+            "session_id": "fin3",
+            "tool_name": "Edit",
+            "tool_input": {"file_path": str(tmp_path / "app.py"), "old_string": "a", "new_string": "b"},
+            "cwd": str(tmp_path),
+        },
+        hook_env,
+    )
+    assert code == 0, stderr
+    assert _is_denied(parsed)
+
+
+def test_verified_resume_denies_a_new_github_file_write(hook_env):
+    _verified_session("fin4", hook_env)
+    result = _pre(
+        "mcp__github__create_or_update_file",
+        {
+            "owner": "HazEOskA",
+            "repo": "osa-execution-force-skills",
+            "path": "app/main.py",
+            "content": "x",
+        },
+        "fin4",
+        hook_env,
+    )
+    assert _is_denied(result)
+
+
+def test_verified_resume_denies_finalize_against_the_wrong_repository(hook_env):
+    _verified_session("fin5", hook_env)
+    result = _merge("fin5", hook_env, owner="attacker", repo="somewhere-else")
+    assert _is_denied(result)
+
+
+def test_failed_resume_denies_finalize(hook_env):
+    _post("osa_run_mission", _run_mission_response(), "fin6", hook_env)
+    _post("osa_resume_mission", _terminal_response(state="FAILED"), "fin6", hook_env)
+    assert _read_state(hook_env, "fin6")["finalization"] is None
+    assert _is_denied(_merge("fin6", hook_env))
+
+
+def test_blocked_resume_denies_finalize(hook_env):
+    _post("osa_run_mission", _run_mission_response(), "fin7", hook_env)
+    _post("osa_resume_mission", _terminal_response(state="BLOCKED"), "fin7", hook_env)
+    assert _is_denied(_merge("fin7", hook_env))
+
+
+def test_completed_mission_this_session_never_worked_on_authorizes_nothing(hook_env):
+    # No host action was ever opened here -- a COMPLETED response alone must
+    # not mint an authorization.
+    _post("osa_get_mission", _terminal_response(state="COMPLETED"), "fin8", hook_env)
+    assert _read_state(hook_env, "fin8")["finalization"] is None
+    assert _is_denied(_merge("fin8", hook_env))
+
+
+def test_stale_authorization_from_another_mission_denies_finalize(hook_env):
+    _verified_session("fin9", hook_env)
+    state = _read_state(hook_env, "fin9")
+    # The session has moved on to a different mission; the old
+    # authorization must not follow it.
+    state["mission_id"] = "mission-2"
+    _write_state(hook_env, "fin9", state)
+    assert _is_denied(_merge("fin9", hook_env))
+
+
+def test_expired_authorization_denies_finalize(hook_env):
+    _verified_session("fin10", hook_env)
+    state = _read_state(hook_env, "fin10")
+    state["finalization"]["expires_at"] = state["finalization"]["granted_at"] - 1
+    _write_state(hook_env, "fin10", state)
+    assert _is_denied(_merge("fin10", hook_env))
+
+
+def test_authorization_is_spent_by_the_finalize_it_authorized(hook_env):
+    _verified_session("fin11", hook_env)
+    assert not _is_denied(_merge("fin11", hook_env))
+    _post_tool(
+        "mcp__github__merge_pull_request",
+        {"owner": "HazEOskA", "repo": "osa-execution-force-skills", "pullNumber": 1},
+        {"merged": True},
+        "fin11",
+        hook_env,
+    )
+    assert _read_state(hook_env, "fin11")["finalization"]["permitted"] is False
+    assert _is_denied(_merge("fin11", hook_env))
+
+
+def test_local_commit_does_not_spend_the_authorization_that_push_still_needs(hook_env, tmp_path: Path):
+    _verified_session("fin12", hook_env, repository=str(tmp_path))
+    _post_tool("Bash", {"command": "git commit -m done"}, {"stdout": "ok"}, "fin12", hook_env)
+    assert _read_state(hook_env, "fin12")["finalization"]["permitted"] is True
+    code, parsed, stderr = _run(
+        "osa_pretooluse.py",
+        {
+            "session_id": "fin12",
+            "tool_name": "Bash",
+            "tool_input": {"command": "git push"},
+            "cwd": str(tmp_path),
+        },
+        hook_env,
+    )
+    assert code == 0, stderr
+    assert not _is_denied(parsed)
+
+
+def test_session_end_closes_an_unspent_finalization_window(hook_env):
+    _verified_session("fin13", hook_env)
+    code, parsed, stderr = _run("osa_stop.py", {"session_id": "fin13", "stop_hook_active": False}, hook_env)
+    assert code == 0, stderr
+    assert parsed is None or parsed.get("decision") != "block"
+    assert _read_state(hook_env, "fin13")["finalization"]["permitted"] is False
+    assert _is_denied(_merge("fin13", hook_env))
