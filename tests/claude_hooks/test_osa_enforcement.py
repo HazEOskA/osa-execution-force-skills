@@ -381,8 +381,11 @@ def test_installer_preserves_existing_non_osa_hooks(installer_env):
         and any(item.get("command") == "echo mine" for item in block.get("hooks", []))
         for block in pretooluse
     )
+    # OSA's own PreToolUse registration deliberately carries no "matcher" at
+    # all (it must see every tool call, including MCP tools, and decide
+    # internally) -- assert that shape rather than a name-restricted regex.
     assert any(
-        block.get("matcher") == "Edit|Write|NotebookEdit|Bash"
+        "matcher" not in block
         and any("osa_pretooluse.py" in item.get("command", "") for item in block.get("hooks", []))
         for block in pretooluse
     )
