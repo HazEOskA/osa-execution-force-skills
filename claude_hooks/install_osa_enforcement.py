@@ -119,12 +119,16 @@ def _hook_block(command: str, matcher: str | None) -> dict:
 
 
 def _planned_hooks(adapter_dir: Path) -> list[tuple[str, str | None, str]]:
-    """Returns (event, matcher, command) tuples this installer manages."""
+    """Returns (event, matcher, command) tuples this installer manages.
+    PreToolUse deliberately has NO matcher restriction -- it must see every
+    tool call (including MCP tools like mcp__github__*), so the hook
+    script's own classification logic decides, not a name-regex filter that
+    would silently exempt anything it doesn't literally name."""
     pretooluse_cmd = f'python3 "{adapter_dir / "osa_pretooluse.py"}"'
     posttooluse_cmd = f'python3 "{adapter_dir / "osa_posttooluse.py"}"'
     stop_cmd = f'python3 "{adapter_dir / "osa_stop.py"}"'
     return [
-        ("PreToolUse", "Edit|Write|NotebookEdit|Bash", pretooluse_cmd),
+        ("PreToolUse", None, pretooluse_cmd),
         ("PostToolUse", None, posttooluse_cmd),
         ("Stop", None, stop_cmd),
     ]
