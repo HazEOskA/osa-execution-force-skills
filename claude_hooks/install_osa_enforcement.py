@@ -188,7 +188,9 @@ def _self_check_staged_adapter(staging_dir: Path) -> list[str]:
             problems.append(f"{filename} failed to execute during self-check: {exc}")
             continue
         if completed.returncode != 0:
-            problems.append(f"{filename} self-check exited {completed.returncode}: {completed.stderr.strip()}")
+            problems.append(
+                f"{filename} self-check exited {completed.returncode}: {completed.stderr.strip()}"
+            )
     return problems
 
 

@@ -90,7 +90,11 @@ def _github_repo_matches(owner: str, repo: str, allowed_repository: str | None) 
         return False
     target = f"{owner}/{repo}".lower()
     normalized_allowed = _normalize_repo_identifier(str(allowed_repository))
-    return normalized_allowed == target or normalized_allowed.endswith(f"/{target}") or target in normalized_allowed
+    return (
+        normalized_allowed == target
+        or normalized_allowed.endswith(f"/{target}")
+        or target in normalized_allowed
+    )
 
 
 def evaluate_file_mutation(tool_name: str, tool_input: dict, cwd: str | None, state: dict) -> str | None:
@@ -137,8 +141,16 @@ def evaluate_bash(tool_input: dict, cwd: str | None, state: dict) -> str | None:
         if repository and toplevel:
             repo_resolved = _resolve(repository, cwd)
             toplevel_resolved = _resolve(toplevel, cwd)
-            if repo_resolved is not None and toplevel_resolved is not None and repo_resolved != toplevel_resolved:
-                return f"OSA enforcement: {label} targets a repository outside the verified host action ({repository})."
+            mismatch = (
+                repo_resolved is not None
+                and toplevel_resolved is not None
+                and repo_resolved != toplevel_resolved
+            )
+            if mismatch:
+                return (
+                    f"OSA enforcement: {label} targets a repository outside the "
+                    f"verified host action ({repository})."
+                )
         return None
     # MUTATING (includes anything unrecognised -- fail closed)
     if not gate_state.has_open_host_action(state):
@@ -164,7 +176,10 @@ def evaluate_github_tool(tool_name: str, tool_input: dict, state: dict) -> str |
                 "verified the submitted host action (osa_resume_mission -> mission COMPLETED)."
             )
         if owner and repo and not _github_repo_matches(owner, repo, state.get("allowed_repository")):
-            return f"OSA enforcement: GitHub {bare_name} targets a repository outside the verified host action ({owner}/{repo})."
+            return (
+                f"OSA enforcement: GitHub {bare_name} targets a repository outside the "
+                f"verified host action ({owner}/{repo})."
+            )
         return None
 
     # SCOPED_MUTATING

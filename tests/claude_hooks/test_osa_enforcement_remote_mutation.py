@@ -22,6 +22,17 @@ import pytest
 
 HOOKS_DIR = Path(__file__).resolve().parents[2] / "claude_hooks"
 
+# Shared with the installer bootstrap tests below: every adapter file except
+# osa_pretooluse.py itself, which each test deliberately overwrites with a
+# broken stand-in to force a self-check failure.
+_NON_PRETOOLUSE_ADAPTER_FILES = (
+    "osa_gate_state.py",
+    "osa_bash_classify.py",
+    "osa_mcp_tool_classify.py",
+    "osa_posttooluse.py",
+    "osa_stop.py",
+)
+
 
 def _run(script: str, payload: dict, env: dict[str, str]) -> tuple[int, dict | None, str]:
     completed = subprocess.run(
@@ -43,7 +54,9 @@ def _is_denied(parsed: dict | None) -> bool:
     return parsed.get("hookSpecificOutput", {}).get("permissionDecision") == "deny"
 
 
-def _pre(tool_name: str, tool_input: dict, session_id: str, env: dict[str, str], cwd: str = "/tmp") -> dict | None:
+def _pre(
+    tool_name: str, tool_input: dict, session_id: str, env: dict[str, str], cwd: str = "/tmp"
+) -> dict | None:
     code, parsed, stderr = _run(
         "osa_pretooluse.py",
         {"session_id": session_id, "tool_name": tool_name, "tool_input": tool_input, "cwd": cwd},
@@ -220,7 +233,12 @@ def test_github_write_out_of_scope_denied_with_open_host_action(hook_env):
     )
     result = _pre(
         "mcp__github__create_or_update_file",
-        {"owner": "HazEOskA", "repo": "osa-execution-force-skills", "path": "app/other_secret.py", "content": "x"},
+        {
+            "owner": "HazEOskA",
+            "repo": "osa-execution-force-skills",
+            "path": "app/other_secret.py",
+            "content": "x",
+        },
         "gh8",
         hook_env,
     )
@@ -230,7 +248,9 @@ def test_github_write_out_of_scope_denied_with_open_host_action(hook_env):
 def test_github_write_wrong_repository_denied(hook_env):
     _post(
         "osa_run_mission",
-        _run_mission_response(repository="HazEOskA/osa-execution-force-skills", allowed_scope=["app/main.py"]),
+        _run_mission_response(
+            repository="HazEOskA/osa-execution-force-skills", allowed_scope=["app/main.py"]
+        ),
         "gh9",
         hook_env,
     )
@@ -313,7 +333,7 @@ def test_installer_self_check_failure_refuses_install_and_leaves_no_trace(instal
     # exiting 0 on a benign self-check payload.
     broken_source = tmp_path / "broken-adapter-source"
     broken_source.mkdir()
-    for filename in ("osa_gate_state.py", "osa_bash_classify.py", "osa_mcp_tool_classify.py", "osa_posttooluse.py", "osa_stop.py"):
+    for filename in _NON_PRETOOLUSE_ADAPTER_FILES:
         shutil.copy2(HOOKS_DIR / filename, broken_source / filename)
     (broken_source / "osa_pretooluse.py").write_text("import sys\nsys.exit(1)\n", encoding="utf-8")
 
@@ -341,7 +361,7 @@ def test_installer_self_check_failure_does_not_disturb_previous_good_install(ins
     # touching the previously-good, already-active installation.
     broken_source = tmp_path / "broken-adapter-source-2"
     broken_source.mkdir()
-    for filename in ("osa_gate_state.py", "osa_bash_classify.py", "osa_mcp_tool_classify.py", "osa_posttooluse.py", "osa_stop.py"):
+    for filename in _NON_PRETOOLUSE_ADAPTER_FILES:
         shutil.copy2(HOOKS_DIR / filename, broken_source / filename)
     (broken_source / "osa_pretooluse.py").write_text("import sys\nsys.exit(1)\n", encoding="utf-8")
 
@@ -361,7 +381,14 @@ def test_installer_uninstall_still_removes_only_osa_owned_hooks_with_new_bootstr
     settings_path = home / "settings.json"
     settings_path.write_text(
         json.dumps(
-            {"theme": "dark", "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]}]}}
+            {
+                "theme": "dark",
+                "hooks": {
+                    "PreToolUse": [
+                        {"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]}
+                    ]
+                },
+            }
         ),
         encoding="utf-8",
     )
