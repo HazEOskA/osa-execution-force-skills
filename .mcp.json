@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "osa": {
+      "command": "python3",
+      "args": ["-m", "app.mcp_start"],
+      "env": {
+        "OSA_DATABASE_URL": "sqlite:///./.osa-mcp-battle-smoke.db"
+      }
+    }
+  }
+}
