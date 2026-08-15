@@ -54,7 +54,19 @@ def _looks_like_error(node: Any) -> bool:
 
 
 def _find_mission_payload(node: Any, depth: int = 0) -> dict | None:
-    if depth > 4 or node is None:
+    if depth > 6 or node is None:
+        return None
+    if isinstance(node, str):
+        try:
+            parsed = json.loads(node)
+        except json.JSONDecodeError:
+            return None
+        return _find_mission_payload(parsed, depth + 1)
+    if isinstance(node, list):
+        for item in node:
+            found = _find_mission_payload(item, depth + 1)
+            if found:
+                return found
         return None
     if isinstance(node, dict):
         if "state" in node and "context" in node and isinstance(node.get("context"), dict):
