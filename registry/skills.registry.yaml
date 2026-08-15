@@ -97,7 +97,7 @@ skills:
     rollback: []
   - id: tools.capability-broker
     permission: GREEN
-    tools: [repository.write, tests.run, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: []
   - id: observability.execution-tracing

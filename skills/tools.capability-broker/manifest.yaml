@@ -8,7 +8,7 @@ wlasciciel: "Bartosz Osiński / OsaTechGPT"
 status: aktywny
 jezyk: pl-PL
 runtime: [codex, claude-code, cursor, osa-runtime, cli]
-narzedzia: ["repository.write","tests.run","evidence.append"]
+narzedzia: ["evidence.append"]
 uprawnienie: GREEN
 systemy_operacyjne: [windows, linux, macos]
 zmienne_srodowiskowe: []
@@ -33,5 +33,5 @@ zaleznosci: []
 testy_kontraktowe: [manifest_poprawny, checksum_poprawny, rollback_zdefiniowany]
 przyklady:
   - "Uruchom skill na zablokowanym repozytorium i zapisz raport walidacji."
-checksum_pakietu: "b6e8593c4c931f25e0d52fd70e6454fad8c839d5a01519af1be7198a84397f03"
+checksum_pakietu: "4ecbcefb264d7337d707d24925195ce45f4b8d8b5bf9b7ffe0966071b2bcccf5"
 data_aktualizacji: "2026-08-02"

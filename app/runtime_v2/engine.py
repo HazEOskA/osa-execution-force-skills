@@ -1904,6 +1904,29 @@ class EvidenceVerifier:
                 [item.model_dump(mode="python") for item in context.open_questions],
             )
             return submitted == expected
+        if check_id == "tools.capability-broker.complete":
+            submitted = outputs.get("tool_brokerage")
+            if not isinstance(submitted, dict) or not context.repository:
+                return False
+            if not context.requirements:
+                return False
+            try:
+                replay = _build_tool_brokerage(
+                    context.repository,
+                    [str(item) for item in context.requirements],
+                )
+            except (OSError, RuntimeV2Error, subprocess.SubprocessError):
+                return False
+            if submitted != replay:
+                return False
+            # A brokerage that resolved nothing is not a verified brokerage.
+            if not replay["decisions"]:
+                return False
+            if context.branch and submitted.get("branch") != context.branch:
+                return False
+            if context.commit_sha and submitted.get("head_sha") != context.commit_sha:
+                return False
+            return True
         if check_id == "git.source-of-truth.snapshot-verified":
             snapshot = outputs.get("source_snapshot")
             if not isinstance(snapshot, dict) or not context.repository:
@@ -3055,6 +3078,270 @@ class GitSourceTruthExecutor:
         )
 
 
+# --- Batch #2 Pattern-A shared inspection helpers -------------------------
+#
+# Each helper below is the single source of truth used *identically* by a
+# native executor and by that executor's independent mechanical-postcondition
+# replay in EvidenceVerifier._mechanical_postcondition. The executor never
+# computes a result the verifier cannot recompute from the same real files,
+# so a divergence between claim and repository state can never reach
+# MECHANICALLY_VERIFIED.
+
+# Tool ids in registry/tools.registry.yaml are dotted lowercase identifiers
+# (git.status, deploy.production). Matched against the raw requirement text
+# rather than a tokenised form, because _tokens() strips the dots that carry
+# the identifier's structure.
+_TOOL_ID_PATTERN = re.compile(r"\b[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+\b")
+
+_PERMISSION_SEVERITY: dict[str, int] = {
+    "GREEN": 0,
+    "YELLOW": 1,
+    "RED": 2,
+    "BLACK": 3,
+}
+
+
+def _extract_tool_requests(text: str) -> list[str]:
+    return sorted(set(_TOOL_ID_PATTERN.findall(text)))
+
+
+def _build_tool_brokerage(repository: str, requirements: list[str]) -> dict[str, JsonValue]:
+    """Real, read-only brokerage against registry/tools.registry.yaml.
+
+    Every verdict is the literal content of the checked-in tool registry --
+    never a policy the broker invented. A requested id absent from the
+    registry is DENIED under the registry's own `default: deny`, never
+    granted on resemblance to a known tool.
+    """
+    snapshot = _git_source_snapshot(repository)
+    top_level = Path(cast(str, snapshot["top_level"]))
+    registry_path = top_level / "registry" / "tools.registry.yaml"
+    if not registry_path.is_file():
+        raise RuntimeV2Error(f"Brak rejestru narzędzi: {registry_path}")
+    try:
+        source = yaml.safe_load(registry_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, yaml.YAMLError) as exc:
+        raise RuntimeV2Error(f"Nie można odczytać rejestru narzędzi: {exc}") from exc
+    if not isinstance(source, dict) or not isinstance(source.get("tools"), list):
+        raise RuntimeV2Error("Rejestr narzędzi musi zawierać listę 'tools'")
+
+    default_policy = str(source.get("default", "deny"))
+    known: dict[str, dict[str, str]] = {}
+    for entry in source["tools"]:
+        if not isinstance(entry, dict) or "id" not in entry:
+            raise RuntimeV2Error("Wpis rejestru narzędzi wymaga pola 'id'")
+        tool_id = str(entry["id"])
+        permission = str(entry.get("permission", ""))
+        if permission not in _PERMISSION_SEVERITY:
+            raise RuntimeV2Error(f"Nieznane uprawnienie narzędzia {tool_id}: {permission}")
+        known[tool_id] = {
+            "permission": permission,
+            "description": str(entry.get("description", "")),
+        }
+
+    decisions: list[JsonValue] = []
+    granted: list[str] = []
+    denied: list[str] = []
+    for requirement in requirements:
+        for tool_id in _extract_tool_requests(str(requirement)):
+            record = known.get(tool_id)
+            if record is None:
+                verdict = "DENIED_UNKNOWN_TOOL"
+                denied.append(tool_id)
+                resolved_permission: JsonValue = None
+                resolved_description: JsonValue = None
+            else:
+                verdict = "GRANTED"
+                granted.append(tool_id)
+                resolved_permission = record["permission"]
+                resolved_description = record["description"]
+            decisions.append(
+                cast(
+                    JsonValue,
+                    {
+                        "requirement": str(requirement),
+                        "tool_id": tool_id,
+                        "verdict": verdict,
+                        "permission": resolved_permission,
+                        "registry_description": resolved_description,
+                    },
+                )
+            )
+
+    unique_granted = sorted(set(granted))
+    effective = "GREEN"
+    for tool_id in unique_granted:
+        candidate = known[tool_id]["permission"]
+        if _PERMISSION_SEVERITY[candidate] > _PERMISSION_SEVERITY[effective]:
+            effective = candidate
+    return {
+        "requested_path": snapshot["requested_path"],
+        "top_level": snapshot["top_level"],
+        "branch": snapshot["branch"],
+        "head_sha": snapshot["head_sha"],
+        "registry_path": "registry/tools.registry.yaml",
+        "registry_version": str(source.get("version", "")),
+        "default_policy": default_policy,
+        "known_tool_ids": cast(list[JsonValue], sorted(known)),
+        "decisions": cast(list[JsonValue], decisions),
+        "granted_tool_ids": cast(list[JsonValue], unique_granted),
+        "denied_tool_ids": cast(list[JsonValue], sorted(set(denied))),
+        "effective_permission": effective,
+        "non_actions": cast(
+            list[JsonValue],
+            [
+                "Nie wykonano żadnego z brokerowanych narzędzi.",
+                "Nie zmodyfikowano rejestru narzędzi ani żadnego pliku repozytorium.",
+                "Nie nadano uprawnienia spoza rejestru -- default policy pozostaje wiążący.",
+            ],
+        ),
+        "capability_scope": "read_only_tool_brokerage_only",
+    }
+
+
+def _repository_question(
+    question_id: str,
+    reason: str,
+) -> SkillResult:
+    """Shared fail-closed ASK_USER for Pattern-A skills with no repository."""
+    from app.runtime_v2.contracts import Question
+
+    return SkillResult(
+        status=SkillStatus.BLOCKED,
+        questions_for_user=[
+            Question(
+                id=question_id,
+                text="Podaj lokalną ścieżkę istniejącego repozytorium Git.",
+                required_context_path="repository",
+            )
+        ],
+        transition_intent=TransitionIntent(kind=TransitionType.ASK_USER, reason=reason),
+    )
+
+
+class ToolsCapabilityBrokerExecutor:
+    """Real, read-only Pattern-A executor for tools.capability-broker.
+
+    CAN: resolve explicitly requested tool ids against the checked-in
+    registry/tools.registry.yaml and report each verdict with the tool's
+    real permission tier.
+    CANNOT: execute any brokered tool, write files, grant a tool absent from
+    the registry, or soften a BLACK tier -- a requested BLACK tool is a hard
+    refusal, not an approval prompt.
+    """
+
+    identity = "osa-native:tools.capability-broker:v2"
+
+    def execute(self, context: dict[str, Any], contract: SkillContractV2) -> SkillResult:
+        repository = context.get("repository")
+        if not isinstance(repository, str) or not repository.strip():
+            return _repository_question(
+                "capability-broker-repository-path",
+                "Bez repozytorium rejestr narzędzi jest nieczytelny, a brokerage byłby zgadywaniem.",
+            )
+        requirements = [str(item) for item in (context.get("requirements") or [])]
+        if not requirements:
+            from app.runtime_v2.contracts import Question
+
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                questions_for_user=[
+                    Question(
+                        id="capability-broker-requirements",
+                        text="Wskaż jawnie, które narzędzia mają zostać rozstrzygnięte.",
+                        required_context_path="requirements",
+                    )
+                ],
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason="Brokerage bez jawnie żądanych narzędzi byłby wymyślony.",
+                ),
+            )
+        try:
+            brokerage = _build_tool_brokerage(repository, requirements)
+        except (OSError, RuntimeV2Error, subprocess.SubprocessError) as exc:
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                memory_patch=MissionMemoryPatch(
+                    add_blockers=[
+                        Blocker(
+                            id="capability-broker-registry-unavailable",
+                            reason=f"Nie można odczytać rejestru narzędzi: {exc}",
+                            source_skill=contract.skill_id,
+                        )
+                    ]
+                ),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Read-only preflight rejestru narzędzi nie przeszedł.",
+                ),
+            )
+        if not brokerage["decisions"]:
+            from app.runtime_v2.contracts import Question
+
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                questions_for_user=[
+                    Question(
+                        id="capability-broker-no-tool-request",
+                        text="Wymagania nie zawierają żadnego identyfikatora narzędzia (np. git.status).",
+                        required_context_path="requirements",
+                    )
+                ],
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason="Żadne wymaganie nie wskazuje narzędzia do rozstrzygnięcia.",
+                ),
+            )
+        if brokerage["effective_permission"] == Permission.BLACK.value:
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                outputs={"tool_brokerage": brokerage},
+                memory_patch=MissionMemoryPatch(
+                    add_blockers=[
+                        Blocker(
+                            id="capability-broker-black-tool-refused",
+                            reason="Żądane narzędzie ma tier BLACK -- twarda odmowa bez ścieżki approval.",
+                            source_skill=contract.skill_id,
+                        )
+                    ]
+                ),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="BLACK jest twardą odmową, nie bramą approval.",
+                ),
+            )
+        outputs: dict[str, JsonValue] = {"tool_brokerage": brokerage}
+        assertion = next(
+            item.exact_assertion
+            for item in contract.evidence_requirements
+            if item.check_id == "tools.capability-broker.complete"
+        )
+        return SkillResult(
+            status=SkillStatus.PASS,
+            outputs=outputs,
+            evidence=[
+                EvidenceSubmission(
+                    check_id="tools.capability-broker.complete",
+                    exact_assertion=assertion,
+                    artifact="inline://outputs",
+                    artifact_sha256=_sha(outputs),
+                    command="git rev-parse --show-toplevel && cat registry/tools.registry.yaml",
+                    cwd=str(brokerage["top_level"]),
+                    exit_code=0,
+                )
+            ],
+            memory_patch=MissionMemoryPatch(
+                add_decisions=["Dostęp do narzędzi rozstrzygnięto wyłącznie na podstawie realnego rejestru."],
+                merge_known_facts={"tools.capability-broker.brokerage": cast(JsonValue, brokerage)},
+            ),
+            transition_intent=TransitionIntent(
+                kind=TransitionType.COMPLETE,
+                reason="Brokerage narzędzi jest kompletny i mechanicznie odtwarzalny.",
+            ),
+        )
+
+
 ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
     MissionState.PLANNED: {MissionState.RESOLVING},
     MissionState.RESOLVING: {
@@ -3150,6 +3437,7 @@ class RuntimeV2:
             self.executors.register("frontend.system-engineering", FrontendSystemEngineeringExecutor())
             self.executors.register("legacy.codebase-cartography", LegacyCodebaseCartographyExecutor())
             self.executors.register("professional.handover", ProfessionalHandoverExecutor())
+            self.executors.register("tools.capability-broker", ToolsCapabilityBrokerExecutor())
         if rollback_executor is DEFAULT_ROLLBACK_EXECUTOR:
             from app.runtime_v2.rollback import TypedRollbackExecutor
 

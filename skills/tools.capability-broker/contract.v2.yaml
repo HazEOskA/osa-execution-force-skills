@@ -1,0 +1,116 @@
+schema_version: "2.0"
+skill_id: tools.capability-broker
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.agents.tool-routing]
+positive_triggers:
+  - id: tools-capability-broker-vocabulary
+    phrases:
+      - Broker możliwości narzędzi
+      - capability broker
+      - narzędzia
+      - tool routing
+      - tools capability-broker
+    weight: 1.0
+prerequisites: []
+required_context: [goal, repository, requirements]
+inputs:
+  - name: repository
+    type: string
+    required: true
+    description: Lokalna ścieżka repozytorium, z którego czytany jest rejestr narzędzi.
+  - name: requirements
+    type: array
+    required: true
+    description: >-
+      Jawne wymagania zawierające identyfikatory narzędzi (np. git.status), które mają zostać
+      rozstrzygnięte względem rejestru.
+outputs:
+  - name: tool_brokerage
+    type: object
+    required: true
+    description: >-
+      Odtwarzalny wynik brokerage: każdy żądany identyfikator narzędzia z werdyktem GRANTED albo
+      DENIED_UNKNOWN_TOOL, realnym tierem uprawnień z rejestru i efektywnym uprawnieniem misji.
+allowed_tools: [evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: [git.source-of-truth, security.application-defense]
+invariants:
+  - id: verdict-from-real-registry
+    description: >-
+      Każdy werdykt pochodzi z treści registry/tools.registry.yaml w repozytorium; broker nigdy nie
+      wymyśla uprawnienia ani opisu narzędzia.
+    context_path: repository
+  - id: unknown-tool-denied
+    description: >-
+      Identyfikator nieobecny w rejestrze jest odrzucany zgodnie z `default: deny`, nigdy nadawany
+      na podstawie podobieństwa do znanego narzędzia.
+  - id: no-tool-execution-claim
+    description: >-
+      Executor nie wykonuje żadnego brokerowanego narzędzia i nie deklaruje repository.write,
+      tests.run ani shell.run jako wykonanych.
+  - id: black-is-hard-refusal
+    description: >-
+      Narzędzie z tierem BLACK kończy misję odmową; nie jest zamieniane na ścieżkę approval.
+stop_conditions:
+  - id: missing-repository
+    description: Brak lokalnej ścieżki repozytorium wymusza ASK_USER -- rejestr jest nieczytelny.
+    context_path: repository
+  - id: missing-requirements
+    description: Brak jawnych wymagań wymusza ASK_USER; brokerage byłby wymyślony.
+    context_path: requirements
+  - id: no-tool-request
+    description: >-
+      Wymagania nie zawierają żadnego identyfikatora narzędzia -- ASK_USER zamiast pustego PASS.
+  - id: black-tier-requested
+    description: Żądane narzędzie BLACK zatrzymuje misję twardą odmową bez wykonania.
+failure_modes:
+  - code: MISSING_REPOSITORY
+    description: Brak lokalnej ścieżki repozytorium.
+    transition: ASK_USER
+    recoverable: true
+  - code: MISSING_REQUIREMENTS
+    description: Brak jawnych wymagań z identyfikatorami narzędzi.
+    transition: ASK_USER
+    recoverable: true
+  - code: NO_TOOL_REQUEST
+    description: Wymagania nie wskazują żadnego narzędzia do rozstrzygnięcia.
+    transition: ASK_USER
+    recoverable: true
+  - code: TOOL_REGISTRY_UNAVAILABLE
+    description: Rejestr narzędzi nie istnieje lub jest niepoprawny.
+    transition: ABORT
+    recoverable: false
+  - code: BLACK_TOOL_REFUSED
+    description: Żądano narzędzia o tierze BLACK.
+    transition: ABORT
+    recoverable: false
+  - code: EVIDENCE_REJECTED
+    description: Engine odrzucił dowód lub replay brokerage.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: tools.capability-broker.complete
+    exact_assertion: >-
+      Wynik brokerage rozstrzyga każdy żądany identyfikator narzędzia wyłącznie na podstawie
+      realnej treści registry/tools.registry.yaml, odrzuca identyfikatory spoza rejestru zgodnie
+      z default deny i nie deklaruje wykonania żadnego brokerowanego narzędzia.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [tool_brokerage]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [ASK_USER, DEBUG, ABORT, COMPLETE]
+completion_criteria:
+  - check_id: tools.capability-broker.complete
+    exact_assertion: >-
+      Wynik brokerage rozstrzyga każdy żądany identyfikator narzędzia wyłącznie na podstawie
+      realnej treści registry/tools.registry.yaml, odrzuca identyfikatory spoza rejestru zgodnie
+      z default deny i nie deklaruje wykonania żadnego brokerowanego narzędzia.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_tools_capability_broker.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers]
