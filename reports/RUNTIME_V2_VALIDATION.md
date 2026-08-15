@@ -1334,3 +1334,100 @@ holdout must not be used for tuning.
 `RESOLVER_GENERALIZATION = FAILED`, `RESOLVER_SAFETY = REGRESSED`,
 `RUNTIME_V2_CORE = PARTIAL`, `OSA_SKILL_SYSTEM = PARTIAL`, and
 `SOTA_CLAIM = UNSUPPORTED`.
+
+---
+
+## Batch #2 addendum — trzy Pattern-A native skills (2026-08-15)
+
+Data: 2026-08-15
+Base: `main@a7637a4dadcd17e810acfce11f49dafdd905f5d4`
+Batch head: `main@83ead73f9d056af1728970f8919e9bc96f5ff1b1`
+Freeze artifact: `reports/native-runtime-v2-batch-2-freeze.json`
+Verdict: **PARTIAL — bez zmiany kategorii**
+
+Ten addendum niczego nie unieważnia powyżej. Wcześniejsze wpisy pozostają jako zapis stanu
+z ich własnych dat.
+
+### Zakres
+
+Trzy skille zmigrowane z `LEGACY_DESCRIPTOR` do `NATIVE`, po jednym commicie na skill:
+
+| skill | pattern | executor | co realnie czyta |
+|---|---|---|---|
+| `tools.capability-broker` | A | `osa-native:tools.capability-broker:v2` | `registry/tools.registry.yaml` |
+| `ci.quality-gates` | A | `osa-native:ci.quality-gates:v2` | `.github/workflows/ci.yml` |
+| `documentation.operational-truth` | A | `osa-native:documentation.operational-truth:v2` | `git ls-files -- docs` |
+
+Wszystkie trzy to Pattern-A: wynik pochodzi z realnego pliku lub realnej komendy Git, a nie
+z przeformułowania wymagań. Helper budujący wynik jest współdzielony dosłownie przez executor
+i niezależny mechanical postcondition, który odtwarza go z tego samego źródła i wymaga
+równości co do bajtu.
+
+### Falsyfikacja, nie tylko happy path
+
+Dla każdego skilla istnieje test, który dowodzi, że skłamany wynik **nie** osiąga
+`MECHANICALLY_VERIFIED`:
+
+- brokerage nadający narzędzie nieobecne w rejestrze oraz brokerage łagodzący realny tier
+  `RED` do `GREEN`;
+- inwentarz CI dopisujący joba `security-scan`, którego workflow nie deklaruje, oraz inwentarz
+  podmieniający `ruff check .` na `ruff check . --fix`;
+- audyt raportujący nieśledzony dokument jako `PRESENT` oraz audyt zawyżający `tracked_docs`.
+
+### Wyniki mechaniczne
+
+- pytest: **PASS**, 386 testów (przed batchem 333; +53 testy behawioralne);
+- coverage: **95.01%** przy progu 95% — `PASS`;
+- `ruff check`, `ruff format --check`, `mypy app`, `compileall`: **PASS**;
+- `validate-registry`: **PASS**, 27/27 aktywnych pakietów;
+- acceptance v2: **PASS**, 391/391, run `a8c6ddf9-d29c-45cf-8240-66778e446404`;
+- clean-room ×2: **PASS**, po 14 kroków każdy.
+
+### Zachowanie resolvera
+
+Frazy triggerów przepisano co do znaku z wcześniejszych auto-generowanych kontraktów
+`LEGACY_DESCRIPTOR`. Metryki routingu przeliczono i porównano bajt po bajcie z baseline
+zdjętym z czystego worktree na commicie `40a6e6fae6ec1a563e7093c69306c4a2543e50cf`, na czterech
+korpusach (232 + 70 + 130 + 48 = **480 przypadków**). Wynik: **BYTE_IDENTICAL**.
+
+To dowodzi braku regresji routingu. Nie jest dowodem jakości routingu — korpusy pozostają
+syntetyczne i zbudowane wokół obecnego katalogu.
+
+### Topologia po batchu
+
+27 routable skills, **11 native executors**, **16 `LEGACY_DESCRIPTOR`**.
+
+### Czego ten batch nie zmienia
+
+- integracje behawioralne pięciu hostów pozostają `UNKNOWN`; adaptery nadal potwierdzają
+  wyłącznie `FILESYSTEM_PACKAGE_INSTALLATION`;
+- warianty modelowe A/B/C harnessu pozostają `NOT_RUN`;
+- spent holdout v4 nie został ponownie uruchomiony;
+- `RESOLVER_GENERALIZATION` i `RESOLVER_SAFETY` z wcześniejszych wpisów pozostają bez zmiany —
+  ten batch ich nie dotykał i nie może ich naprawiać;
+- `SOTA_CLAIM` pozostaje **UNSUPPORTED**.
+
+### Ograniczenia trzech nowych skillsów (jawnie)
+
+- żaden z nich nie wykonuje operacji mutującej i nie ma do niej uprawnienia;
+- `ci.quality-gates` mówi wyłącznie, że brama jest **zadeklarowana**; nie niesie żadnego
+  sygnału o realnym wyniku CI;
+- `documentation.operational-truth` potwierdza **obecność** śledzonego pliku; nie ocenia
+  poprawności ani aktualności dokumentu;
+- `tools.capability-broker` rozstrzyga dostęp wobec rejestru; nie wykonuje brokerowanego
+  narzędzia i nie zastępuje permission gate Engine'u.
+
+### Naprawiony defekt zastany
+
+Commit `a7637a4` naprawia `test_oblicz_checksum_pakietu_matches_known_good_value`, który pinował
+zmyśloną stałą `96b6368…` jako „known good” SHA-256. Ta wartość nigdy nie została wyprodukowana
+przez algorytm, który miała pinować — suite był czerwony na `HEAD` od momentu dodania testu.
+Realna wartość to `10cba45…`, przeliczona niezależnie przez odtworzenie kanonicznego strumienia
+bajtów, nie przez wywołanie implementacji. Przyczyna rozbieżności: `\s*$` w regeksie
+`_kanoniczna_tresc()` konsumuje końcowy newline manifestu. Sam algorytm jest poprawny i
+niezmieniony — 27 realnych pakietów nadal waliduje się jego checksumami.
+
+### Final Verdict tego batcha
+
+`RUNTIME_V2_CORE = PARTIAL` (bez zmiany), `OSA_SKILL_SYSTEM = PARTIAL` (bez zmiany),
+`BATCH_2_MIGRATION = MECHANICALLY_VERIFIED`, `SOTA_CLAIM = UNSUPPORTED`.

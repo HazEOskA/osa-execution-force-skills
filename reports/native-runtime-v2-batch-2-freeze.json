@@ -1,0 +1,362 @@
+{
+ "schema_version": "1.0",
+ "artifact_kind": "SKILL_NATIVE_MIGRATION_BATCH_FREEZE",
+ "created_at": "2026-08-15T04:00:00Z",
+ "authority": "MECHANICALLY_VERIFIED",
+ "repository": "HazEOskA/osa-execution-force-skills",
+ "migration_branch": "main",
+ "base_main_sha": "a7637a4dadcd17e810acfce11f49dafdd905f5d4",
+ "batch_head_sha": "83ead73f9d056af1728970f8919e9bc96f5ff1b1",
+ "migration_commits": [
+  {
+   "order": 1,
+   "skill_id": "tools.capability-broker",
+   "sha": "f1b45af7f966e0f53aceddc583a38c1b5a0a6a3e",
+   "subject": "feat: migrate tools.capability-broker to native Runtime v2"
+  },
+  {
+   "order": 2,
+   "skill_id": "ci.quality-gates",
+   "sha": "441eefb8b8003223a12544dc2a4db52258c1f19e",
+   "subject": "feat: migrate ci.quality-gates to native Runtime v2"
+  },
+  {
+   "order": 3,
+   "skill_id": "documentation.operational-truth",
+   "sha": "83ead73f9d056af1728970f8919e9bc96f5ff1b1",
+   "subject": "feat: migrate documentation.operational-truth to native Runtime v2"
+  }
+ ],
+ "single_skill_per_commit": true,
+ "squashed": false,
+ "scope_lock": "Exactly these three skills migrated. No other LEGACY_DESCRIPTOR skill was touched, and no existing native skill's contract, executor or evidence semantics were changed.",
+ "changed_files_per_skill": {
+  "tools.capability-broker": [
+   "skills/tools.capability-broker/SKILL.md",
+   "skills/tools.capability-broker/contract.v2.yaml",
+   "skills/tools.capability-broker/manifest.yaml",
+   "tests/runtime_v2/test_tools_capability_broker.py"
+  ],
+  "ci.quality-gates": [
+   "skills/ci.quality-gates/SKILL.md",
+   "skills/ci.quality-gates/contract.v2.yaml",
+   "skills/ci.quality-gates/manifest.yaml",
+   "tests/runtime_v2/test_ci_quality_gates.py"
+  ],
+  "documentation.operational-truth": [
+   "skills/documentation.operational-truth/SKILL.md",
+   "skills/documentation.operational-truth/contract.v2.yaml",
+   "skills/documentation.operational-truth/manifest.yaml",
+   "tests/runtime_v2/test_documentation_operational_truth.py"
+  ]
+ },
+ "contract_hashes": {
+  "tools.capability-broker": "0e19df603f48cbc356bba757ea1316c7ba62820610044c4cef4aee4fdc6aff35",
+  "ci.quality-gates": "b28fb5e1060adda2af0387e3573af6a79a3624be68d30af4201cb351f43d0fdd",
+  "documentation.operational-truth": "5e8b6dbde42f4fc2abff351d548dface34335c28235b02f47e49efd638f082b8"
+ },
+ "file_hashes_sha256_at_batch_head": {
+  "tools.capability-broker": {
+   "skills/tools.capability-broker/SKILL.md": "e94b28beb44f683371ca7fe99797d97ba9c8bed6b4b8c80a0c0e484c770b77cb",
+   "skills/tools.capability-broker/contract.v2.yaml": "9807c635ebe3d7040c38f3030ea054d3cab67ee1a828ce814889c4b49ba2293a",
+   "skills/tools.capability-broker/manifest.yaml": "721a031337ef48aff46b2817e8bc25444b1c3305bff9eb903d2a722fd458aa6b",
+   "tests/runtime_v2/test_tools_capability_broker.py": "0c2b14669c8eec205d5bcabd879b6a9030c79583784da7fe82fbf9c5180d880f"
+  },
+  "ci.quality-gates": {
+   "skills/ci.quality-gates/SKILL.md": "c1aa9a98708feaf0339cd9f6675096e6accd7fe1a1d785c78bfd96157a2b7b5f",
+   "skills/ci.quality-gates/contract.v2.yaml": "73ba9ee9d8f1cc973752e70644c6035ef6c59b79cad678159234f148588958d6",
+   "skills/ci.quality-gates/manifest.yaml": "4328633886bfb2e60cdef2e718e05ce1079943110acaff26a2d99b0f08ec2720",
+   "tests/runtime_v2/test_ci_quality_gates.py": "d18edc7cf33142a8f597e01942747522a8c43982326897d249ff33fadf1f62fe"
+  },
+  "documentation.operational-truth": {
+   "skills/documentation.operational-truth/SKILL.md": "b26800dea08071dabb2eeb262d420132df48bbee677ff39faa61b89b99e85d24",
+   "skills/documentation.operational-truth/contract.v2.yaml": "126b665a7f2651f7b1885e2d57a4fce0df47e0183b17dde57b5dae9a95b9040a",
+   "skills/documentation.operational-truth/manifest.yaml": "8a49fe94d8ee06288d5b34879f9c77ff22f20a9eb64e5b69fa5dcea74c22ce5d",
+   "tests/runtime_v2/test_documentation_operational_truth.py": "c87b1ba86571816d01319166e14a5de5fee7eca0d5e447f1ee3950166a34f2bc"
+  }
+ },
+ "executor_identities": {
+  "tools.capability-broker": "osa-native:tools.capability-broker:v2",
+  "ci.quality-gates": "osa-native:ci.quality-gates:v2",
+  "documentation.operational-truth": "osa-native:documentation.operational-truth:v2"
+ },
+ "execution_patterns": {
+  "tools.capability-broker": "PATTERN_A_REAL_READ_ONLY_EXECUTION",
+  "ci.quality-gates": "PATTERN_A_REAL_READ_ONLY_EXECUTION",
+  "documentation.operational-truth": "PATTERN_A_REAL_READ_ONLY_EXECUTION"
+ },
+ "shared_primitives_introduced": {
+  "_build_tool_brokerage": "Read-only resolution of requested tool ids against the repository's real registry/tools.registry.yaml; shared verbatim by executor and independent mechanical postcondition.",
+  "_build_ci_gate_inventory": "Read-only parse of the repository's real .github/workflows/ci.yml into a deterministic job/step inventory; shared verbatim by executor and postcondition.",
+  "_build_documentation_audit": "Read-only git ls-files audit of explicitly referenced documents; shared verbatim by executor and postcondition.",
+  "_repository_question": "Shared fail-closed ASK_USER result for Pattern-A skills invoked without a repository path."
+ },
+ "resolver_behavior_preservation": {
+  "method": "Positive trigger phrase sets and weights copied at exact parity from each skill's prior LEGACY_DESCRIPTOR auto-generated contract, then routing metrics recomputed and compared byte-for-byte against a pre-batch baseline captured from a clean worktree at the pre-migration commit.",
+  "baseline_commit": "40a6e6fae6ec1a563e7093c69306c4a2543e50cf",
+  "corpora_compared": [
+   "tests/fixtures/router_corpus_v2.json",
+   "tests/fixtures/router_development_v2.json",
+   "tests/fixtures/router_safety_development_v2.json",
+   "tests/fixtures/router_generalization_v2.json"
+  ],
+  "total_cases": 480,
+  "result": "BYTE_IDENTICAL"
+ },
+ "test_results": {
+  "suite": "pytest",
+  "status": "PASS",
+  "tests_at_batch_head": 386,
+  "tests_before_batch": 333,
+  "new_behavioral_tests": 53,
+  "per_skill_behavioral_tests": {
+   "tools.capability-broker": 18,
+   "ci.quality-gates": 16,
+   "documentation.operational-truth": 19
+  }
+ },
+ "coverage": {
+  "tool": "pytest-cov",
+  "threshold": 95.0,
+  "measured": 95.01,
+  "status": "PASS"
+ },
+ "static_checks": {
+  "ruff check": "PASS",
+  "ruff format --check": "PASS",
+  "mypy app": "PASS",
+  "compileall app tests": "PASS"
+ },
+ "registry_validation": {
+  "status": "PASS",
+  "skills": 27,
+  "active": 27
+ },
+ "acceptance_v2": {
+  "status": "PASS",
+  "total": 391,
+  "pass": 391,
+  "fail": 0,
+  "commit_sha": "83ead73f9d056af1728970f8919e9bc96f5ff1b1",
+  "run_id": "a8c6ddf9-d29c-45cf-8240-66778e446404",
+  "junit_sha256": "1dcbe64a9804c9351d0643265806d54c6450a75dd3a19ae1fbcf34d777ee5595",
+  "working_tree_clean_before_execution": false,
+  "working_tree_note": "False because the acceptance run necessarily precedes the commit of the report artifacts it itself regenerates (reports/acceptance-v2.*, evidence run directory). The three migration commits were already landed; commit_sha above pins the code state that was measured."
+ },
+ "clean_room": [
+  {
+   "run": 1,
+   "status": "PASS",
+   "steps": [
+    {
+     "krok": "build_wheel",
+     "wynik": "PASS",
+     "artifact": "osa_execution_force-1.0.0-py3-none-any.whl"
+    },
+    {
+     "krok": "install_wheel",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m pip install --no-cache-dir --no-deps --no-index <clean-room>/dist/osa_execution_force-1.0.0-py3-none-any.whl",
+     "exit_code": 0,
+     "stdout": "Processing <clean-room>/dist/osa_execution_force-1.0.0-py3-none-any.whl\nInstalling collected packages: osa-execution-force\nSuccessfully installed osa-execution-force-1.0.0"
+    },
+    {
+     "krok": "validate_registry",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m app.cli validate-registry",
+     "exit_code": 0,
+     "stdout": "{\n  \"poprawny\": true,\n  \"liczba_skillsow\": 27,\n  \"liczba_narzedzi\": 12,\n  \"aktywne_skillsy\": 27,\n  \"wycofywane_skillsy\": 0,\n  \"nieznane_referencje\": [],\n  \"konflikty\": [],\n  \"ostrzezenia\": [],\n  \"checksum_registry\": \"e6ecb3b17769443b967cc47bdc7369ed73771bd46399e3b83c0ab016872cadb1\",\n  \"wersja_registry\": \"1\",\n  \"czas_wygenerowania\": \"2026-08-15T05:11:48.540194+00:00\"\n}"
+    },
+    {
+     "krok": "health",
+     "wynik": "PASS",
+     "status": "ok"
+    },
+    {
+     "krok": "lista_skillsow",
+     "wynik": "PASS",
+     "liczba": 27
+    },
+    {
+     "krok": "instalacja",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache zainstaluj backend.platform-engineering",
+     "exit_code": 0,
+     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"raporty\": [\n    {\n      \"wynik\": \"PASS\",\n      \"runtime\": \"cli\",\n      \"skill_id\": \"backend.platform-engineering\",\n      \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n      \"checksum\": \"1a901df1d8dc170958d3d5840390cfcc0154cc50177b7dcfbecb5a088e141665\",\n      \"backup\": null,\n      \"odzyskiwalny\": true,\n      \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n      \"behavioral_integration_verified\": false\n    }\n  ]\n}"
+    },
+    {
+     "krok": "uzycie_weryfikacja",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache sprawdz backend.platform-engineering",
+     "exit_code": 0,
+     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"skill_id\": \"backend.platform-engineering\",\n  \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n  \"checksum\": \"1a901df1d8dc170958d3d5840390cfcc0154cc50177b7dcfbecb5a088e141665\",\n  \"backup\": null,\n  \"odzyskiwalny\": true,\n  \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n  \"behavioral_integration_verified\": false\n}"
+    },
+    {
+     "krok": "aktualizacja",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache aktualizuj backend.platform-engineering",
+     "exit_code": 0,
+     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"raporty\": [\n    {\n      \"skill_id\": \"backend.platform-engineering\",\n      \"wynik\": \"BRAK_ZMIAN\"\n    }\n  ]\n}"
+    },
+    {
+     "krok": "usuniecie",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache usun backend.platform-engineering",
+     "exit_code": 0,
+     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"skill_id\": \"backend.platform-engineering\",\n  \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n  \"checksum\": null,\n  \"backup\": \"<clean-room>/.osa-skills-trash/backend.platform-engineering-20260815T051152Z-199d931a96bb4a4d96699be934b475a9\",\n  \"odzyskiwalny\": true,\n  \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n  \"behavioral_integration_verified\": false\n}"
+    },
+    {
+     "krok": "rollback_restore",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -c import json,sys;from pathlib import Path;from app.adapters import GenericFilesystemAdapter;a=GenericFilesystemAdapter(Path(sys.argv[1]));print(json.dumps(a.przywroc(sys.argv[2],Path(sys.argv[3])).jako_dict(),ensure_ascii=False)) <clean-room>/installed-skills backend.platform-engineering <clean-room>/.osa-skills-trash/backend.platform-engineering-20260815T051152Z-199d931a96bb4a4d96699be934b475a9",
+     "exit_code": 0,
+     "stdout": "{\"wynik\": \"PASS\", \"runtime\": \"cli\", \"skill_id\": \"backend.platform-engineering\", \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\", \"checksum\": \"1a901df1d8dc170958d3d5840390cfcc0154cc50177b7dcfbecb5a088e141665\", \"backup\": null, \"odzyskiwalny\": true, \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\", \"behavioral_integration_verified\": false}"
+    },
+    {
+     "krok": "offline_cache",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache zainstaluj backend.platform-engineering --offline",
+     "exit_code": 0,
+     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"raporty\": [\n    {\n      \"wynik\": \"PASS\",\n      \"runtime\": \"cli\",\n      \"skill_id\": \"backend.platform-engineering\",\n      \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n      \"checksum\": \"1a901df1d8dc170958d3d5840390cfcc0154cc50177b7dcfbecb5a088e141665\",\n      \"backup\": null,\n      \"odzyskiwalny\": true,\n      \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n      \"behavioral_integration_verified\": false\n    }\n  ]\n}"
+    },
+    {
+     "krok": "brak_seedowania_scorecardu",
+     "wynik": "PASS",
+     "points": 0
+    },
+    {
+     "krok": "restart_backendu",
+     "wynik": "PASS",
+     "status": "ok"
+    },
+    {
+     "krok": "migracja_przed_startem",
+     "wynik": "PASS"
+    }
+   ],
+   "artifact": "reports/clean-room-batch-2-1.json"
+  },
+  {
+   "run": 2,
+   "status": "PASS",
+   "steps": [
+    {
+     "krok": "build_wheel",
+     "wynik": "PASS",
+     "artifact": "osa_execution_force-1.0.0-py3-none-any.whl"
+    },
+    {
+     "krok": "install_wheel",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m pip install --no-cache-dir --no-deps --no-index <clean-room>/dist/osa_execution_force-1.0.0-py3-none-any.whl",
+     "exit_code": 0,
+     "stdout": "Processing <clean-room>/dist/osa_execution_force-1.0.0-py3-none-any.whl\nInstalling collected packages: osa-execution-force\nSuccessfully installed osa-execution-force-1.0.0"
+    },
+    {
+     "krok": "validate_registry",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m app.cli validate-registry",
+     "exit_code": 0,
+     "stdout": "{\n  \"poprawny\": true,\n  \"liczba_skillsow\": 27,\n  \"liczba_narzedzi\": 12,\n  \"aktywne_skillsy\": 27,\n  \"wycofywane_skillsy\": 0,\n  \"nieznane_referencje\": [],\n  \"konflikty\": [],\n  \"ostrzezenia\": [],\n  \"checksum_registry\": \"e6ecb3b17769443b967cc47bdc7369ed73771bd46399e3b83c0ab016872cadb1\",\n  \"wersja_registry\": \"1\",\n  \"czas_wygenerowania\": \"2026-08-15T05:12:07.978646+00:00\"\n}"
+    },
+    {
+     "krok": "health",
+     "wynik": "PASS",
+     "status": "ok"
+    },
+    {
+     "krok": "lista_skillsow",
+     "wynik": "PASS",
+     "liczba": 27
+    },
+    {
+     "krok": "instalacja",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache zainstaluj backend.platform-engineering",
+     "exit_code": 0,
+     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"raporty\": [\n    {\n      \"wynik\": \"PASS\",\n      \"runtime\": \"cli\",\n      \"skill_id\": \"backend.platform-engineering\",\n      \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n      \"checksum\": \"1a901df1d8dc170958d3d5840390cfcc0154cc50177b7dcfbecb5a088e141665\",\n      \"backup\": null,\n      \"odzyskiwalny\": true,\n      \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n      \"behavioral_integration_verified\": false\n    }\n  ]\n}"
+    },
+    {
+     "krok": "uzycie_weryfikacja",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache sprawdz backend.platform-engineering",
+     "exit_code": 0,
+     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"skill_id\": \"backend.platform-engineering\",\n  \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n  \"checksum\": \"1a901df1d8dc170958d3d5840390cfcc0154cc50177b7dcfbecb5a088e141665\",\n  \"backup\": null,\n  \"odzyskiwalny\": true,\n  \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n  \"behavioral_integration_verified\": false\n}"
+    },
+    {
+     "krok": "aktualizacja",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache aktualizuj backend.platform-engineering",
+     "exit_code": 0,
+     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"raporty\": [\n    {\n      \"skill_id\": \"backend.platform-engineering\",\n      \"wynik\": \"BRAK_ZMIAN\"\n    }\n  ]\n}"
+    },
+    {
+     "krok": "usuniecie",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache usun backend.platform-engineering",
+     "exit_code": 0,
+     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"skill_id\": \"backend.platform-engineering\",\n  \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n  \"checksum\": null,\n  \"backup\": \"<clean-room>/.osa-skills-trash/backend.platform-engineering-20260815T051211Z-c1f9e24a84ef4d749e0a5e6de892ba1f\",\n  \"odzyskiwalny\": true,\n  \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n  \"behavioral_integration_verified\": false\n}"
+    },
+    {
+     "krok": "rollback_restore",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -c import json,sys;from pathlib import Path;from app.adapters import GenericFilesystemAdapter;a=GenericFilesystemAdapter(Path(sys.argv[1]));print(json.dumps(a.przywroc(sys.argv[2],Path(sys.argv[3])).jako_dict(),ensure_ascii=False)) <clean-room>/installed-skills backend.platform-engineering <clean-room>/.osa-skills-trash/backend.platform-engineering-20260815T051211Z-c1f9e24a84ef4d749e0a5e6de892ba1f",
+     "exit_code": 0,
+     "stdout": "{\"wynik\": \"PASS\", \"runtime\": \"cli\", \"skill_id\": \"backend.platform-engineering\", \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\", \"checksum\": \"1a901df1d8dc170958d3d5840390cfcc0154cc50177b7dcfbecb5a088e141665\", \"backup\": null, \"odzyskiwalny\": true, \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\", \"behavioral_integration_verified\": false}"
+    },
+    {
+     "krok": "offline_cache",
+     "wynik": "PASS",
+     "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache zainstaluj backend.platform-engineering --offline",
+     "exit_code": 0,
+     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"raporty\": [\n    {\n      \"wynik\": \"PASS\",\n      \"runtime\": \"cli\",\n      \"skill_id\": \"backend.platform-engineering\",\n      \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n      \"checksum\": \"1a901df1d8dc170958d3d5840390cfcc0154cc50177b7dcfbecb5a088e141665\",\n      \"backup\": null,\n      \"odzyskiwalny\": true,\n      \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n      \"behavioral_integration_verified\": false\n    }\n  ]\n}"
+    },
+    {
+     "krok": "brak_seedowania_scorecardu",
+     "wynik": "PASS",
+     "points": 0
+    },
+    {
+     "krok": "restart_backendu",
+     "wynik": "PASS",
+     "status": "ok"
+    },
+    {
+     "krok": "migracja_przed_startem",
+     "wynik": "PASS"
+    }
+   ],
+   "artifact": "reports/clean-room-batch-2-2.json"
+  }
+ ],
+ "topology": {
+  "routable_skills": 27,
+  "native_executors": 11,
+  "native_skill_ids": [
+   "audit.anti-shortcut",
+   "backend.platform-engineering",
+   "ci.quality-gates",
+   "documentation.operational-truth",
+   "frontend.system-engineering",
+   "git.source-of-truth",
+   "legacy.codebase-cartography",
+   "product.execution-design",
+   "professional.handover",
+   "testing.strategy",
+   "tools.capability-broker"
+  ],
+  "remaining_legacy_descriptor": 16
+ },
+ "known_limitations": [
+  "Each new skill is a bounded read-only vertical slice; none of the three performs or is permitted to perform a mutating operation.",
+  "ci.quality-gates reports only that a gate is declared in .github/workflows/ci.yml. It never reports whether a gate passed, and carries no signal about real CI outcomes.",
+  "documentation.operational-truth verifies presence of a tracked file only. It makes no claim about a document's accuracy, currency or adequacy.",
+  "tools.capability-broker resolves access against the registry; it neither executes a brokered tool nor substitutes for the engine's own permission gate.",
+  "Behavioral integration with the five host runtimes remains UNKNOWN; adapters still confirm FILESYSTEM_PACKAGE_INSTALLATION only.",
+  "16 of 27 skills remain LEGACY_DESCRIPTOR and are not behavioral executors.",
+  "Resolver corpora are synthetic and built around the current catalogue; parity with the pre-batch baseline proves no routing regression, not production routing quality."
+ ],
+ "sota_claim": "UNSUPPORTED",
+ "production_host_integration_claim": "NONE",
+ "spent_holdout_v4_rerun": false
+}

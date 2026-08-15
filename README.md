@@ -100,3 +100,19 @@ Pełne kontrakty operacyjne znajdują się w `docs/`, w szczególności w `DEPLO
 
 Świeży raport Runtime v2: `reports/RUNTIME_V2_VALIDATION.md`; strukturalne wyniki znajdują się w
 `reports/runtime-v2-validation.json`.
+
+## Stan migracji Runtime v2
+
+11 z 27 skillsów ma `execution_mode: NATIVE` (własny executor, deterministyczny postcondition
+i behavioral testy); pozostałe 16 to nadal `LEGACY_DESCRIPTOR` — są dystrybuowalne, ale Engine
+blokuje ich wykonanie zamiast pozorować behavioral integration.
+
+Native: `audit.anti-shortcut`, `backend.platform-engineering`, `ci.quality-gates`,
+`documentation.operational-truth`, `frontend.system-engineering`, `git.source-of-truth`,
+`legacy.codebase-cartography`, `product.execution-design`, `professional.handover`,
+`testing.strategy`, `tools.capability-broker`.
+
+Liczby te są pilnowane mechanicznie przez suite, a nie utrzymywane ręcznie. Freeze ostatniego
+batcha: `reports/native-runtime-v2-batch-2-freeze.json`.
+
+`SOTA_CLAIM` pozostaje `UNSUPPORTED`, a behavioral integration pięciu hostów pozostaje `UNKNOWN`.

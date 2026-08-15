@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-2BFDAB7C074F493F",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_tools_capability_broker::test_known_tools_are_granted_with_their_real_permission_tier' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "a8c6ddf9-d29c-45cf-8240-66778e446404",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_tools_capability_broker::test_known_tools_are_granted_with_their_real_permission_tier",
+    "duration_seconds": 0.415
+  },
+  "artifact": "reports/acceptance-evidence-v2/a8c6ddf9-d29c-45cf-8240-66778e446404/0292-2bfdab7c074f493f.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "1dcbe64a9804c9351d0643265806d54c6450a75dd3a19ae1fbcf34d777ee5595",
+  "commit_sha": "83ead73f9d056af1728970f8919e9bc96f5ff1b1",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

@@ -53,4 +53,15 @@ Migracja z `LEGACY_DESCRIPTOR` do kontraktu natywnego wymaga jednocześnie:
 - evidence, że executor respektuje stop rules, permission i memory patch allowlist.
 
 `skills/testing.strategy` i `skills/audit.anti-shortcut` są pierwszą implementacją tego kontraktu.
-Pozostałe 25 pakietów zachowuje status `LEGACY_DESCRIPTOR` do czasu osobnej migracji z dowodem.
+
+Stan bieżący migracji (aktualizowany po każdym batchu, liczby wynikają z `ContractCatalog`, nie
+z deklaracji): **11 z 27 pakietów ma `execution_mode: NATIVE`**, pozostałe **16 zachowuje
+`LEGACY_DESCRIPTOR`** do czasu osobnej migracji z dowodem.
+
+Native: `audit.anti-shortcut`, `backend.platform-engineering`, `ci.quality-gates`,
+`documentation.operational-truth`, `frontend.system-engineering`, `git.source-of-truth`,
+`legacy.codebase-cartography`, `product.execution-design`, `professional.handover`,
+`testing.strategy`, `tools.capability-broker`.
+
+Test `test_catalog_oznacza_16_legacy_i_hashuje_jedenascie_native` pilnuje tej listy mechanicznie,
+więc rozjazd między tym akapitem a rzeczywistym katalogiem jest wychwytywany przez suite.
