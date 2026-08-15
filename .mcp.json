@@ -4,7 +4,8 @@
       "command": "python3",
       "args": ["claude_hooks/osa_mcp_launch.py"],
       "env": {
-        "OSA_DATABASE_URL": "sqlite:///./.osa-mcp.db"
+        "OSA_DATABASE_URL": "sqlite:///./.osa-mcp.db",
+        "SETUPTOOLS_USE_DISTUTILS": "stdlib"
       }
     }
   }
