@@ -1927,6 +1927,21 @@ class EvidenceVerifier:
             if context.commit_sha and submitted.get("head_sha") != context.commit_sha:
                 return False
             return True
+        if check_id == "ci.quality-gates.complete":
+            submitted = outputs.get("ci_gate_inventory")
+            if not isinstance(submitted, dict) or not context.repository:
+                return False
+            try:
+                replay = _build_ci_gate_inventory(context.repository)
+            except (OSError, RuntimeV2Error, subprocess.SubprocessError):
+                return False
+            if submitted != replay:
+                return False
+            if context.branch and submitted.get("branch") != context.branch:
+                return False
+            if context.commit_sha and submitted.get("head_sha") != context.commit_sha:
+                return False
+            return True
         if check_id == "git.source-of-truth.snapshot-verified":
             snapshot = outputs.get("source_snapshot")
             if not isinstance(snapshot, dict) or not context.repository:
@@ -3199,6 +3214,109 @@ def _build_tool_brokerage(repository: str, requirements: list[str]) -> dict[str,
     }
 
 
+def _build_ci_gate_inventory(repository: str) -> dict[str, JsonValue]:
+    """Real, read-only inventory of .github/workflows/ci.yml.
+
+    Reports the gates the checked-in workflow actually declares. A gate that
+    is not literally present in the workflow is never reported as existing,
+    and this helper never claims a gate passed -- only that it is declared.
+    """
+    snapshot = _git_source_snapshot(repository)
+    top_level = Path(cast(str, snapshot["top_level"]))
+    workflow_path = top_level / ".github" / "workflows" / "ci.yml"
+    if not workflow_path.is_file():
+        raise RuntimeV2Error(f"Brak workflow CI: {workflow_path}")
+    try:
+        source = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, yaml.YAMLError) as exc:
+        raise RuntimeV2Error(f"Nie można odczytać workflow CI: {exc}") from exc
+    if not isinstance(source, dict) or not isinstance(source.get("jobs"), dict):
+        raise RuntimeV2Error("Workflow CI musi zawierać mapę 'jobs'")
+
+    jobs: list[JsonValue] = []
+    total_steps = 0
+    for job_id in sorted(source["jobs"]):
+        definition = source["jobs"][job_id]
+        if not isinstance(definition, dict):
+            raise RuntimeV2Error(f"Definicja joba CI musi być mapą: {job_id}")
+        raw_steps = definition.get("steps")
+        steps: list[JsonValue] = []
+        if isinstance(raw_steps, list):
+            for index, step in enumerate(raw_steps):
+                if not isinstance(step, dict):
+                    continue
+                command = step.get("run")
+                steps.append(
+                    cast(
+                        JsonValue,
+                        {
+                            "index": index,
+                            "name": str(step.get("name", "")),
+                            "uses": str(step["uses"]) if "uses" in step else None,
+                            "runs_command": isinstance(command, str) and bool(command.strip()),
+                            "command_lines": cast(
+                                list[JsonValue],
+                                [
+                                    line.strip()
+                                    for line in str(command).splitlines()
+                                    if isinstance(command, str) and line.strip()
+                                ],
+                            ),
+                        },
+                    )
+                )
+        total_steps += len(steps)
+        jobs.append(
+            cast(
+                JsonValue,
+                {
+                    "job_id": job_id,
+                    "name": str(definition.get("name", "")),
+                    "runs_on": str(definition.get("runs-on", "")),
+                    "needs": cast(
+                        list[JsonValue],
+                        sorted(_as_str_list(definition.get("needs"))),
+                    ),
+                    "step_count": len(steps),
+                    "steps": cast(list[JsonValue], steps),
+                },
+            )
+        )
+    return {
+        "requested_path": snapshot["requested_path"],
+        "top_level": snapshot["top_level"],
+        "branch": snapshot["branch"],
+        "head_sha": snapshot["head_sha"],
+        "workflow_path": ".github/workflows/ci.yml",
+        "workflow_name": str(source.get("name", "")),
+        "job_count": len(jobs),
+        "declared_step_count": total_steps,
+        "jobs": cast(list[JsonValue], jobs),
+        "non_actions": cast(
+            list[JsonValue],
+            [
+                "Nie uruchomiono workflow ani żadnego kroku CI.",
+                "Nie zadeklarowano, że którakolwiek brama przeszła -- wyłącznie że jest zadeklarowana.",
+                "Nie zmodyfikowano workflow ani żadnego pliku repozytorium.",
+            ],
+        ),
+        "capability_scope": "read_only_workflow_inventory_only",
+    }
+
+
+def _as_str_list(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return [str(item) for item in value]
+    return [str(value)]
+
+
+# A documentation reference is an explicit Markdown filename mentioned in a
+# requirement (DEPLOYMENT.md, docs/RECOVERY.md). Presence is decided by a
+# real `git ls-files` hit, never by resemblance.
 def _repository_question(
     question_id: str,
     reason: str,
@@ -3342,6 +3460,74 @@ class ToolsCapabilityBrokerExecutor:
         )
 
 
+class CiQualityGatesExecutor:
+    """Real, read-only Pattern-A executor for ci.quality-gates.
+
+    CAN: enumerate the jobs and gate steps the checked-in CI workflow
+    actually declares, as an independently replayable inventory.
+    CANNOT: run the workflow, run tests, or claim any gate passed -- a
+    declared gate is reported as declared, never as green.
+    """
+
+    identity = "osa-native:ci.quality-gates:v2"
+
+    def execute(self, context: dict[str, Any], contract: SkillContractV2) -> SkillResult:
+        repository = context.get("repository")
+        if not isinstance(repository, str) or not repository.strip():
+            return _repository_question(
+                "ci-quality-gates-repository-path",
+                "Bez repozytorium workflow CI jest nieczytelny, a inwentarz bram byłby zgadywaniem.",
+            )
+        try:
+            inventory = _build_ci_gate_inventory(repository)
+        except (OSError, RuntimeV2Error, subprocess.SubprocessError) as exc:
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                memory_patch=MissionMemoryPatch(
+                    add_blockers=[
+                        Blocker(
+                            id="ci-quality-gates-workflow-unavailable",
+                            reason=f"Nie można odczytać workflow CI: {exc}",
+                            source_skill=contract.skill_id,
+                        )
+                    ]
+                ),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Brak czytelnego workflow CI -- inwentarz bram nie może powstać.",
+                ),
+            )
+        outputs: dict[str, JsonValue] = {"ci_gate_inventory": inventory}
+        assertion = next(
+            item.exact_assertion
+            for item in contract.evidence_requirements
+            if item.check_id == "ci.quality-gates.complete"
+        )
+        return SkillResult(
+            status=SkillStatus.PASS,
+            outputs=outputs,
+            evidence=[
+                EvidenceSubmission(
+                    check_id="ci.quality-gates.complete",
+                    exact_assertion=assertion,
+                    artifact="inline://outputs",
+                    artifact_sha256=_sha(outputs),
+                    command="git rev-parse --show-toplevel && cat .github/workflows/ci.yml",
+                    cwd=str(inventory["top_level"]),
+                    exit_code=0,
+                )
+            ],
+            memory_patch=MissionMemoryPatch(
+                add_decisions=["Inwentarz bram CI odczytano z realnego workflow, bez uruchomienia."],
+                merge_known_facts={"ci.quality-gates.inventory": cast(JsonValue, inventory)},
+            ),
+            transition_intent=TransitionIntent(
+                kind=TransitionType.COMPLETE,
+                reason="Inwentarz bram CI jest kompletny i mechanicznie odtwarzalny.",
+            ),
+        )
+
+
 ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
     MissionState.PLANNED: {MissionState.RESOLVING},
     MissionState.RESOLVING: {
@@ -3438,6 +3624,7 @@ class RuntimeV2:
             self.executors.register("legacy.codebase-cartography", LegacyCodebaseCartographyExecutor())
             self.executors.register("professional.handover", ProfessionalHandoverExecutor())
             self.executors.register("tools.capability-broker", ToolsCapabilityBrokerExecutor())
+            self.executors.register("ci.quality-gates", CiQualityGatesExecutor())
         if rollback_executor is DEFAULT_ROLLBACK_EXECUTOR:
             from app.runtime_v2.rollback import TypedRollbackExecutor
 

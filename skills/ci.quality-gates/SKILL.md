@@ -1,29 +1,82 @@
 ---
 name: ci.quality-gates
-description: Buduje automatyczne bramy lint, testów, bezpieczeństwa i artefaktów.
+description: Inwentaryzuje bramy jakości zadeklarowane w realnym workflow CI, bez uruchamiania go.
+contract: contract.v2.yaml
 ---
 
-# Bramy jakości CI
+# Bramy jakości CI v2
 
-## Cel
+## Cel zachowania
 
-Buduje automatyczne bramy lint, testów, bezpieczeństwa i artefaktów.
+Zbuduj odtwarzalny inwentarz bram jakości, które `.github/workflows/ci.yml` faktycznie
+deklaruje: joby, ich zależności, kroki i realne komendy -- bez uruchamiania workflow i bez
+twierdzenia, że którakolwiek brama przeszła.
 
-## Procedura
+## Czego skill NIE robi (jawnie)
 
-1. Potwierdź repozytorium, branch, HEAD, zakres oraz stan chroniony.
-2. Sprawdź wymagane narzędzia i efektywne uprawnienie przed działaniem.
-3. Wykonaj najmniejszą zmianę zgodną z aktywnym kontraktem.
-4. Uruchom testy kontraktowe i zbierz odtwarzalny dowód.
-5. W przypadku błędu zastosuj zdefiniowany rollback i zapisz wynik.
+- Nie uruchamia workflow, testów, lintera ani żadnego kroku CI.
+- Nie deklaruje, że brama jest zielona -- wyłącznie że jest zadeklarowana.
+- Nie modyfikuje workflow ani żadnego pliku repozytorium.
+- Nie uzupełnia inwentarza o bramy „które powinny tam być”.
+- Nie deklaruje `INDEPENDENTLY_VERIFIED` dla własnego evidence.
 
-## Zasady dowodowe
+## Metodologia domenowa
 
-- Nie deklaruj sukcesu bez wyniku komendy, artefaktu albo potwierdzonego SHA.
-- Stan niepotwierdzony oznacz jako `UNKNOWN`.
-- Nie wykonuj operacji wymienionych w `zabronione`.
+1. Odmów pracy bez lokalnej ścieżki repozytorium -- workflow byłby nieczytelny.
+2. Odczytaj `.github/workflows/ci.yml` przez `yaml.safe_load`; brak pliku zatrzymuje misję.
+3. Dla każdego joba (posortowanego deterministycznie) zapisz `name`, `runs-on`, `needs`
+   i liczbę kroków.
+4. Dla każdego kroku zapisz `name`, `uses`, czy krok uruchamia komendę i jakie dokładnie
+   linie komend deklaruje.
+5. Zwróć inwentarz jako artefakt, który Engine niezależnie replayuje z tego samego pliku.
 
-## Wynik
+## Reguły decyzyjne
 
-Zwróć polski raport walidacji z wynikiem, dowodami, ryzykiem i rollbackiem.
+- Brak repozytorium → `ASK_USER`.
+- Brak lub niepoprawny `.github/workflows/ci.yml` → `ABORT`.
+- Job bez kroków → `step_count: 0`, nie wymyślone kroki.
+- Zachowanie sprawdzane deterministycznie (replay YAML) → nie używaj LLM judge.
 
+## Invariants
+
+- Każdy job i krok w inwentarzu istnieje dosłownie w workflow.
+- Inwentarz nigdy nie zawiera bramy, której workflow nie deklaruje.
+- Żadne pole nie oznacza wyniku wykonania -- wyłącznie deklarację.
+- Skill nie patchuje identyfikatorów, repo/branch/SHA, permission ani historii wykonania.
+
+## Red flags i anti-rationalization
+
+- „CI ma joba `test`, więc testy przechodzą.” — fałsz; inwentarz mówi tylko, że job istnieje.
+- „Brakuje joba coverage, ale pewnie jest w innym workflow.” — niedozwolone; inwentarz
+  obejmuje dokładnie ten plik, a brak jest brakiem.
+- „Dopiszmy bramę, którą repo powinno mieć.” — niedozwolone; inwentarz to obserwacja,
+  nie rekomendacja.
+
+## Przykład
+
+Workflow z jobem `quality` zawierającym krok `run: ruff check .` daje wpis
+`job_id: quality` z krokiem, którego `runs_command` to `true`, a `command_lines`
+zawiera dosłownie `ruff check .`.
+
+## Kontrprzykład
+
+Repozytorium bez `.github/workflows/ci.yml` nie prowadzi do inwentarza „typowych” bram CI --
+misja zatrzymuje się z `CI_WORKFLOW_UNAVAILABLE`, ponieważ inwentarz bez pliku byłby fałszem.
+
+## Stop i eskalacja
+
+Zatrzymaj pracę i zapytaj użytkownika, gdy brak jest lokalnej ścieżki repozytorium. Zatrzymaj
+się bez wyniku, gdy workflow CI nie istnieje albo nie daje się odczytać.
+
+## Verification gates
+
+Wynik przechodzi tylko wtedy, gdy `ci_gate_inventory` istnieje, a niezależny read-only replay
+Engine odtwarza z tego samego pliku dokładnie te same joby, zależności, liczby kroków
+i linie komend.
+
+## Failure recovery i transitions
+
+- brak repozytorium → `ASK_USER`;
+- brak lub niepoprawny workflow → `ABORT`;
+- poprawny inwentarz → `COMPLETE`;
+- odrzucony kontrakt lub evidence → `DEBUG`.

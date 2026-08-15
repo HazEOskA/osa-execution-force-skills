@@ -52,7 +52,7 @@ skills:
     rollback: []
   - id: ci.quality-gates
     permission: GREEN
-    tools: [tests.run, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: []
   - id: release.preview

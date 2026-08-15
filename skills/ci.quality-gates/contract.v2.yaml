@@ -1,0 +1,91 @@
+schema_version: "2.0"
+skill_id: ci.quality-gates
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.quality.ci]
+positive_triggers:
+  - id: ci-quality-gates-vocabulary
+    phrases:
+      - Bramy jakości CI
+      - ci
+      - ci quality-gates
+      - coverage
+      - lint
+      - pipeline
+      - quality gates
+    weight: 1.0
+prerequisites: []
+required_context: [goal, repository]
+inputs:
+  - name: repository
+    type: string
+    required: true
+    description: Lokalna ścieżka repozytorium, z którego czytany jest workflow CI.
+outputs:
+  - name: ci_gate_inventory
+    type: object
+    required: true
+    description: >-
+      Odtwarzalny inwentarz bram jakości zadeklarowanych w .github/workflows/ci.yml: joby,
+      zależności, kroki i realne komendy -- bez uruchomienia workflow.
+allowed_tools: [evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: [testing.strategy, git.source-of-truth]
+invariants:
+  - id: inventory-from-real-workflow
+    description: >-
+      Każdy job i krok pochodzi z realnej treści .github/workflows/ci.yml; inwentarz nigdy nie
+      zawiera bramy, której workflow nie deklaruje.
+    context_path: repository
+  - id: declared-not-passed
+    description: >-
+      Inwentarz stwierdza wyłącznie, że brama jest zadeklarowana. Nigdy nie deklaruje, że brama
+      przeszła, ani nie nadaje wynikowi CI statusu PASS.
+  - id: no-workflow-execution-claim
+    description: >-
+      Executor nie uruchamia workflow ani testów i nie deklaruje tests.run jako wykonanego.
+stop_conditions:
+  - id: missing-repository
+    description: Brak lokalnej ścieżki repozytorium wymusza ASK_USER -- workflow jest nieczytelny.
+    context_path: repository
+  - id: workflow-absent
+    description: >-
+      Brak .github/workflows/ci.yml zatrzymuje misję; deklarowanie bram bez pliku byłoby fałszem.
+failure_modes:
+  - code: MISSING_REPOSITORY
+    description: Brak lokalnej ścieżki repozytorium.
+    transition: ASK_USER
+    recoverable: true
+  - code: CI_WORKFLOW_UNAVAILABLE
+    description: Workflow CI nie istnieje lub jest niepoprawny.
+    transition: ABORT
+    recoverable: false
+  - code: EVIDENCE_REJECTED
+    description: Engine odrzucił dowód lub replay inwentarza.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: ci.quality-gates.complete
+    exact_assertion: >-
+      Inwentarz bram jakości odzwierciedla realną treść .github/workflows/ci.yml job po jobie
+      i krok po kroku, nie deklaruje przejścia żadnej bramy i nie deklaruje uruchomienia
+      workflow ani testów.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [ci_gate_inventory]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [ASK_USER, DEBUG, ABORT, COMPLETE]
+completion_criteria:
+  - check_id: ci.quality-gates.complete
+    exact_assertion: >-
+      Inwentarz bram jakości odzwierciedla realną treść .github/workflows/ci.yml job po jobie
+      i krok po kroku, nie deklaruje przejścia żadnej bramy i nie deklaruje uruchomienia
+      workflow ani testów.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_ci_quality_gates.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers]
