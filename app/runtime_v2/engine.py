@@ -9,7 +9,7 @@ import unicodedata
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Protocol, cast
 
 import yaml
@@ -1942,6 +1942,28 @@ class EvidenceVerifier:
             if context.commit_sha and submitted.get("head_sha") != context.commit_sha:
                 return False
             return True
+        if check_id == "documentation.operational-truth.complete":
+            submitted = outputs.get("documentation_audit")
+            if not isinstance(submitted, dict) or not context.repository:
+                return False
+            if not context.requirements:
+                return False
+            try:
+                replay = _build_documentation_audit(
+                    context.repository,
+                    [str(item) for item in context.requirements],
+                )
+            except (OSError, RuntimeV2Error, subprocess.SubprocessError):
+                return False
+            if submitted != replay:
+                return False
+            if not replay["references"]:
+                return False
+            if context.branch and submitted.get("branch") != context.branch:
+                return False
+            if context.commit_sha and submitted.get("head_sha") != context.commit_sha:
+                return False
+            return True
         if check_id == "git.source-of-truth.snapshot-verified":
             snapshot = outputs.get("source_snapshot")
             if not isinstance(snapshot, dict) or not context.repository:
@@ -3317,6 +3339,69 @@ def _as_str_list(value: Any) -> list[str]:
 # A documentation reference is an explicit Markdown filename mentioned in a
 # requirement (DEPLOYMENT.md, docs/RECOVERY.md). Presence is decided by a
 # real `git ls-files` hit, never by resemblance.
+_DOC_REFERENCE_PATTERN = re.compile(r"[A-Za-z0-9_./\-]+\.md\b")
+
+
+def _build_documentation_audit(repository: str, requirements: list[str]) -> dict[str, JsonValue]:
+    """Real, read-only audit of tracked documentation.
+
+    Presence of every referenced document is decided by a literal
+    `git ls-files` result. A document that is not tracked is reported
+    MISSING -- this helper never reports coverage it did not observe and
+    never judges whether an existing document is accurate.
+    """
+    snapshot = _git_source_snapshot(repository)
+    top_level = Path(cast(str, snapshot["top_level"]))
+    tracked_raw = _git_read(top_level, "ls-files", "--", "docs") or ""
+    tracked_docs = sorted(line for line in tracked_raw.splitlines() if line.strip())
+
+    references: list[JsonValue] = []
+    missing: list[str] = []
+    present: list[str] = []
+    for requirement in requirements:
+        for reference in sorted(set(_DOC_REFERENCE_PATTERN.findall(str(requirement)))):
+            matched_raw = _git_read(top_level, "ls-files", "--", reference) or ""
+            matches = sorted(line for line in matched_raw.splitlines() if line.strip())
+            if not matches:
+                # A bare filename may still be tracked under docs/.
+                matches = sorted(
+                    path for path in tracked_docs if PurePosixPath(path).name == PurePosixPath(reference).name
+                )
+            status = "PRESENT" if matches else "MISSING"
+            (present if matches else missing).append(reference)
+            references.append(
+                cast(
+                    JsonValue,
+                    {
+                        "requirement": str(requirement),
+                        "reference": reference,
+                        "status": status,
+                        "matched_files": cast(list[JsonValue], matches),
+                    },
+                )
+            )
+    return {
+        "requested_path": snapshot["requested_path"],
+        "top_level": snapshot["top_level"],
+        "branch": snapshot["branch"],
+        "head_sha": snapshot["head_sha"],
+        "tracked_docs": cast(list[JsonValue], tracked_docs),
+        "tracked_doc_count": len(tracked_docs),
+        "references": cast(list[JsonValue], references),
+        "present_references": cast(list[JsonValue], sorted(set(present))),
+        "missing_references": cast(list[JsonValue], sorted(set(missing))),
+        "non_actions": cast(
+            list[JsonValue],
+            [
+                "Nie utworzono ani nie zmodyfikowano żadnego dokumentu.",
+                "Nie oceniono treści ani aktualności istniejącego dokumentu.",
+                "Nie zadeklarowano pokrycia dokumentacyjnego bez realnego wyniku git ls-files.",
+            ],
+        ),
+        "capability_scope": "read_only_documentation_audit_only",
+    }
+
+
 def _repository_question(
     question_id: str,
     reason: str,
@@ -3528,6 +3613,124 @@ class CiQualityGatesExecutor:
         )
 
 
+class DocumentationOperationalTruthExecutor:
+    """Real, read-only Pattern-A executor for documentation.operational-truth.
+
+    CAN: audit which explicitly referenced documents are actually tracked in
+    the repository, via literal `git ls-files` results.
+    CANNOT: write or edit documentation, judge whether an existing document
+    is accurate or current, or report coverage it did not observe.
+    """
+
+    identity = "osa-native:documentation.operational-truth:v2"
+
+    def execute(self, context: dict[str, Any], contract: SkillContractV2) -> SkillResult:
+        repository = context.get("repository")
+        if not isinstance(repository, str) or not repository.strip():
+            return _repository_question(
+                "documentation-operational-truth-repository-path",
+                "Bez repozytorium audyt dokumentacji byłby zgadywaniem.",
+            )
+        requirements = [str(item) for item in (context.get("requirements") or [])]
+        if not requirements:
+            from app.runtime_v2.contracts import Question
+
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                questions_for_user=[
+                    Question(
+                        id="documentation-operational-truth-requirements",
+                        text="Wskaż jawnie, które dokumenty operacyjne mają zostać zweryfikowane.",
+                        required_context_path="requirements",
+                    )
+                ],
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason="Audyt dokumentacji bez jawnych wymagań byłby wymyślony.",
+                ),
+            )
+        try:
+            audit = _build_documentation_audit(repository, requirements)
+        except (OSError, RuntimeV2Error, subprocess.SubprocessError) as exc:
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                memory_patch=MissionMemoryPatch(
+                    add_blockers=[
+                        Blocker(
+                            id="documentation-operational-truth-unavailable",
+                            reason=f"Nie można odczytać dokumentacji: {exc}",
+                            source_skill=contract.skill_id,
+                        )
+                    ]
+                ),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Read-only preflight dokumentacji nie przeszedł.",
+                ),
+            )
+        if not audit["references"]:
+            from app.runtime_v2.contracts import Question
+
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                questions_for_user=[
+                    Question(
+                        id="documentation-operational-truth-no-reference",
+                        text="Wymagania nie wskazują żadnego dokumentu .md do zweryfikowania.",
+                        required_context_path="requirements",
+                    )
+                ],
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason="Żadne wymaganie nie wskazuje dokumentu do audytu.",
+                ),
+            )
+        outputs: dict[str, JsonValue] = {"documentation_audit": audit}
+        assertion = next(
+            item.exact_assertion
+            for item in contract.evidence_requirements
+            if item.check_id == "documentation.operational-truth.complete"
+        )
+        missing = cast(list[Any], audit["missing_references"])
+        patch = MissionMemoryPatch(
+            add_decisions=["Obecność dokumentacji potwierdzono wyłącznie realnym git ls-files."],
+            merge_known_facts={"documentation.operational-truth.audit": cast(JsonValue, audit)},
+            add_blockers=[
+                Blocker(
+                    id="documentation-operational-truth-missing-docs",
+                    reason=f"Referencje bez śledzonego pliku: {sorted(str(item) for item in missing)}",
+                    source_skill=contract.skill_id,
+                )
+            ]
+            if missing
+            else [],
+        )
+        return SkillResult(
+            status=SkillStatus.PARTIAL if missing else SkillStatus.PASS,
+            outputs=outputs,
+            evidence=[
+                EvidenceSubmission(
+                    check_id="documentation.operational-truth.complete",
+                    exact_assertion=assertion,
+                    artifact="inline://outputs",
+                    artifact_sha256=_sha(outputs),
+                    command="git rev-parse --show-toplevel && git ls-files -- docs",
+                    cwd=str(audit["top_level"]),
+                    exit_code=0,
+                )
+            ],
+            memory_patch=patch,
+            transition_intent=TransitionIntent(
+                kind=TransitionType.COMPLETE,
+                reason=(
+                    "Audyt dokumentacji jest kompletny; brakujące referencje odnotowano jako blocker."
+                    if missing
+                    else "Audyt dokumentacji jest kompletny i mechanicznie odtwarzalny."
+                ),
+            ),
+        )
+
+
 ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
     MissionState.PLANNED: {MissionState.RESOLVING},
     MissionState.RESOLVING: {
@@ -3625,6 +3828,10 @@ class RuntimeV2:
             self.executors.register("professional.handover", ProfessionalHandoverExecutor())
             self.executors.register("tools.capability-broker", ToolsCapabilityBrokerExecutor())
             self.executors.register("ci.quality-gates", CiQualityGatesExecutor())
+            self.executors.register(
+                "documentation.operational-truth",
+                DocumentationOperationalTruthExecutor(),
+            )
         if rollback_executor is DEFAULT_ROLLBACK_EXECUTOR:
             from app.runtime_v2.rollback import TypedRollbackExecutor
 

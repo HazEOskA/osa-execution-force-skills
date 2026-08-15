@@ -111,7 +111,7 @@ def test_capability_tree_odrzuca_duplikat_i_blad_odczytu(tmp_path):
         CapabilityIndex.load(tmp_path / "missing.yaml", {"skill.one"})
 
 
-def test_catalog_oznacza_17_legacy_i_hashuje_dziesiec_native(runtime_v2):
+def test_catalog_oznacza_16_legacy_i_hashuje_jedenascie_native(runtime_v2):
     native = [
         item.skill_id
         for item in runtime_v2.catalog.contracts.values()
@@ -126,6 +126,7 @@ def test_catalog_oznacza_17_legacy_i_hashuje_dziesiec_native(runtime_v2):
         "audit.anti-shortcut",
         "backend.platform-engineering",
         "ci.quality-gates",
+        "documentation.operational-truth",
         "frontend.system-engineering",
         "git.source-of-truth",
         "legacy.codebase-cartography",
@@ -134,7 +135,7 @@ def test_catalog_oznacza_17_legacy_i_hashuje_dziesiec_native(runtime_v2):
         "testing.strategy",
         "tools.capability-broker",
     ]
-    assert len(legacy) == 17
+    assert len(legacy) == 16
     assert all(len(item.contract_hash) == 64 for item in runtime_v2.catalog.contracts.values())
     with pytest.raises(ContractError, match="Nieznany"):
         runtime_v2.catalog["missing.skill"]

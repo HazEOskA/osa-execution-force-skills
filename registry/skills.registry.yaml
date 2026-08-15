@@ -127,7 +127,7 @@ skills:
     rollback: []
   - id: documentation.operational-truth
     permission: GREEN
-    tools: [repository.write, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: []
   - id: professional.handover

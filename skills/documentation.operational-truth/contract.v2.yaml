@@ -1,0 +1,111 @@
+schema_version: "2.0"
+skill_id: documentation.operational-truth
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.source.documentation]
+positive_triggers:
+  - id: documentation-operational-truth-vocabulary
+    phrases:
+      - Dokumentacja prawdy operacyjnej
+      - docs
+      - documentation
+      - documentation operational-truth
+      - dokumentacja
+      - runbook
+    weight: 1.0
+prerequisites: []
+required_context: [goal, repository, requirements]
+inputs:
+  - name: repository
+    type: string
+    required: true
+    description: Lokalna ścieżka repozytorium, w którym audytowana jest dokumentacja.
+  - name: requirements
+    type: array
+    required: true
+    description: >-
+      Jawne wymagania wskazujące dokumenty (np. DEPLOYMENT.md, docs/RECOVERY.md), których
+      obecność ma zostać potwierdzona realnym git ls-files.
+outputs:
+  - name: documentation_audit
+    type: object
+    required: true
+    description: >-
+      Odtwarzalny audyt: lista śledzonych dokumentów oraz status PRESENT/MISSING dla każdej
+      jawnie wskazanej referencji, z realnymi dopasowaniami git ls-files.
+allowed_tools: [evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: [git.source-of-truth, professional.handover]
+invariants:
+  - id: presence-from-real-git
+    description: >-
+      Status PRESENT wymaga realnego dopasowania git ls-files; brak dopasowania to zawsze MISSING,
+      nigdy domniemana obecność.
+    context_path: repository
+  - id: no-content-judgement
+    description: >-
+      Audyt nie ocenia treści, jakości ani aktualności istniejącego dokumentu -- wyłącznie jego
+      obecność jako śledzonego pliku.
+  - id: no-write-claim
+    description: >-
+      Executor nie tworzy ani nie modyfikuje dokumentacji i nie deklaruje repository.write
+      jako wykonanego.
+  - id: missing-docs-surface-as-blocker
+    description: >-
+      Brakujące referencje są raportowane jako blocker i PARTIAL, nigdy ukrywane pod PASS.
+stop_conditions:
+  - id: missing-repository
+    description: Brak lokalnej ścieżki repozytorium wymusza ASK_USER -- audyt byłby zgadywaniem.
+    context_path: repository
+  - id: missing-requirements
+    description: Brak jawnych wymagań wymusza ASK_USER; audyt byłby wymyślony.
+    context_path: requirements
+  - id: no-document-reference
+    description: >-
+      Wymagania nie wskazują żadnego dokumentu .md -- ASK_USER zamiast pustego PASS.
+failure_modes:
+  - code: MISSING_REPOSITORY
+    description: Brak lokalnej ścieżki repozytorium.
+    transition: ASK_USER
+    recoverable: true
+  - code: MISSING_REQUIREMENTS
+    description: Brak jawnych wymagań wskazujących dokumenty.
+    transition: ASK_USER
+    recoverable: true
+  - code: NO_DOCUMENT_REFERENCE
+    description: Wymagania nie wskazują żadnego dokumentu .md.
+    transition: ASK_USER
+    recoverable: true
+  - code: DOCUMENTATION_UNAVAILABLE
+    description: Repozytorium jest nieczytelne dla read-only audytu.
+    transition: ABORT
+    recoverable: false
+  - code: EVIDENCE_REJECTED
+    description: Engine odrzucił dowód lub replay audytu.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: documentation.operational-truth.complete
+    exact_assertion: >-
+      Audyt dokumentacji przypisuje każdej jawnie wskazanej referencji status PRESENT albo MISSING
+      wyłącznie na podstawie realnego wyniku git ls-files, nie ocenia treści dokumentu i nie
+      deklaruje utworzenia ani modyfikacji żadnego pliku.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [documentation_audit]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [ASK_USER, DEBUG, ABORT, COMPLETE]
+completion_criteria:
+  - check_id: documentation.operational-truth.complete
+    exact_assertion: >-
+      Audyt dokumentacji przypisuje każdej jawnie wskazanej referencji status PRESENT albo MISSING
+      wyłącznie na podstawie realnego wyniku git ls-files, nie ocenia treści dokumentu i nie
+      deklaruje utworzenia ani modyfikacji żadnego pliku.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_documentation_operational_truth.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers]
