@@ -5,7 +5,6 @@ import json
 import os
 import subprocess
 import sys
-import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -788,7 +787,18 @@ def test_process_crash_after_lease_is_recovered_by_new_process_and_stale_commit_
     crash_record = tmp_path / "worker-a-lease.json"
     environment = os.environ.copy()
     environment["OSA_DATABASE_URL"] = f"sqlite:///{database}"
-    environment["OSA_RESUME_LEASE_SECONDS"] = "1"
+    # A generous TTL, deliberately. This env var (Settings.resume_lease_seconds,
+    # OSA_ prefix) sets the TTL for *every* lease in these child processes,
+    # including the recovering worker B's own lease. It used to be 1 second so
+    # that worker A's lease would lapse during a wall-clock sleep -- but that
+    # also gave worker B one second to acquire, execute and renew its own
+    # lease, which coverage instrumentation routinely overran, producing a 409
+    # "Resume lease renewal rejected" that had nothing to do with the
+    # behaviour under test. Worker A's lease is now expired explicitly below,
+    # so a long TTL is both safe and stronger: 30 seconds cannot lapse on its
+    # own within this test, which means recovery can only be attributable to
+    # the forced expiry.
+    environment["OSA_RESUME_LEASE_SECONDS"] = "30"
     environment["OSA_CRASH_RECORD"] = str(crash_record)
     environment["PYTHONPATH"] = str(ROOT)
     acquire_script = r"""
@@ -854,7 +864,7 @@ record = RuntimeResumeRequestV2(
 db.add(record)
 db.flush()
 lease = _acquire_runtime_resume_lease(
-    db, item, record, prepared, "osa:worker-a-process", lease_seconds=1
+    db, item, record, prepared, "osa:worker-a-process", lease_seconds=30
 )
 Path(os.environ["OSA_CRASH_RECORD"]).write_text(
     json.dumps(
@@ -884,7 +894,33 @@ os._exit(23)
     )
     assert crashed.returncode == 23
     saved = json.loads(crash_record.read_text(encoding="utf-8"))
-    time.sleep(1.2)
+
+    # Expire worker A's lease by writing the timestamp, not by sleeping past a
+    # 1-second TTL. The wall-clock version of this step was flaky: the lease's
+    # expires_at is stamped inside the crashed child, so the parent's sleep and
+    # the child's clock only had ~0.2s of slack, which coverage instrumentation
+    # and a loaded machine routinely ate -- worker B then got 409
+    # RESUME_LEASE_ACTIVE and the test failed for timing reasons, not behaviour.
+    # This mirrors the deterministic expiry already used by
+    # test_expired_resuming_lease_is_recovered_and_stale_worker_commit_is_audited
+    # and exercises exactly the same recovery path: a lease left behind by a
+    # dead process, already past its expiry, taken over by a new worker.
+    expired_at = datetime.now(UTC) - timedelta(seconds=5)
+    crash_engine = create_engine(f"sqlite:///{database}")
+    try:
+        with crash_engine.begin() as connection:
+            connection.execute(
+                update(RuntimeMissionV2)
+                .where(RuntimeMissionV2.id == saved["mission_id"])
+                .values(resume_lease_expires_at=expired_at)
+            )
+            connection.execute(
+                update(RuntimeResumeRequestV2)
+                .where(RuntimeResumeRequestV2.id == saved["request_id"])
+                .values(lease_expires_at=expired_at)
+            )
+    finally:
+        crash_engine.dispose()
 
     environment["OSA_CRASH_PAYLOAD"] = json.dumps(saved, separators=(",", ":"))
     recovery_script = r"""
