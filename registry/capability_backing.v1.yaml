@@ -1,0 +1,97 @@
+schema_version: "1.0"
+# Machine-readable capability backing matrix.
+#
+# A tool id appearing in registry/tools.registry.yaml is a *declaration*: it says
+# the catalogue knows the name and what permission tier it would carry. It says
+# nothing about whether this repository can actually perform the operation.
+#
+# This file records that second, separate fact. `BACKED` means an executor-side
+# implementation exists in this repository and can be pointed at; `UNBACKED`
+# means no implementation exists and any claim of having performed the operation
+# would be fabrication.
+#
+# tests/runtime_v2/test_capability_backing.py enforces three rules mechanically:
+#   1. every tool in tools.registry.yaml has exactly one entry here;
+#   2. every BACKED entry names a real, importable implementation symbol;
+#   3. no NATIVE skill contract declares an UNBACKED tool in allowed_tools.
+#
+# Rule 3 is the point of the whole file. A native skill may *plan around* an
+# unbacked capability and report it as missing, but it must not hold the tool in
+# allowed_tools, because holding it is what would let an executor claim the
+# operation was performed.
+tools:
+  - id: git.status
+    backing: BACKED
+    implementation: app.runtime_v2.engine:_git_read
+    verification: >-
+      Runs a real `git status --short` subprocess against the resolved repository
+      top-level and returns its literal output; exercised by git.source-of-truth
+      and legacy.codebase-cartography with independent replay.
+  - id: git.diff
+    backing: BACKED
+    implementation: app.runtime_v2.engine:_git_read
+    verification: >-
+      Runs a real `git diff --stat` subprocess; its output is replayed byte-for-byte
+      by the legacy.codebase-cartography mechanical postcondition.
+  - id: evidence.append
+    backing: BACKED
+    implementation: app.runtime_v2.engine:EvidenceVerifier
+    verification: >-
+      Append-only evidence records are produced, authority-classified and persisted
+      through the v2 API, ORM and forward-only migration triggers.
+  - id: rollback.execute
+    backing: BACKED
+    implementation: app.runtime_v2.rollback:TypedRollbackExecutor
+    verification: >-
+      Performs a real filesystem skill-package restore from a backup path and
+      verifies the restored package checksum through an independent postcondition
+      verifier before issuing a receipt.
+  - id: tests.run
+    backing: UNBACKED
+    implementation: null
+    missing_reason: >-
+      No test-runner executor exists in this repository. Nothing can execute a test
+      suite on behalf of a skill, so no skill may claim a test run as performed.
+  - id: repository.write
+    backing: UNBACKED
+    implementation: null
+    missing_reason: >-
+      No repository-mutation executor exists. Every native skill is read-only; a
+      write claim would have no implementation behind it.
+  - id: shell.run
+    backing: UNBACKED
+    implementation: null
+    missing_reason: >-
+      No sandboxed command executor exists. Arbitrary shell execution must never be
+      reinterpreted as sandbox backing -- see agents.sandbox-execution, which fails
+      closed on exactly this.
+  - id: database.migrate
+    backing: UNBACKED
+    implementation: null
+    missing_reason: >-
+      Alembic migrations exist as source and are applied by deployment tooling, not
+      by any skill-invocable executor. No skill can apply a migration.
+  - id: deploy.preview
+    backing: UNBACKED
+    implementation: null
+    missing_reason: >-
+      No preview-environment deployment integration exists. release.preview may
+      assess readiness but must fail closed on deployment execution.
+  - id: deploy.production
+    backing: UNBACKED
+    implementation: null
+    missing_reason: >-
+      No production deployment integration exists. release.production must never
+      report a production deploy as performed.
+  - id: metrics.read
+    backing: UNBACKED
+    implementation: null
+    missing_reason: >-
+      No metrics backend client exists. Any SLO, uptime or latency figure a skill
+      reported would be invented.
+  - id: health.check
+    backing: UNBACKED
+    implementation: null
+    missing_reason: >-
+      No service health-probe executor exists. The repository ships probe *definitions*
+      under probes/, which is configuration, not an executable capability.

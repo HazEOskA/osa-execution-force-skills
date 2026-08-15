@@ -22,7 +22,7 @@ outputs:
     type: object
     required: true
     description: Red flags, sprawdzone pola i werdykt.
-allowed_tools: [git.status, git.diff, tests.run, evidence.append]
+allowed_tools: [git.status, git.diff, evidence.append]
 permission: GREEN
 dependencies: [testing.strategy]
 conflicts: []

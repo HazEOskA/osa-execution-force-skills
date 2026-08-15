@@ -67,12 +67,12 @@ skills:
     rollback: [rollback.execute]
   - id: testing.strategy
     permission: GREEN
-    tools: [tests.run, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: []
   - id: audit.anti-shortcut
     permission: GREEN
-    tools: [git.status, git.diff, tests.run, evidence.append]
+    tools: [git.status, git.diff, evidence.append]
     forbidden: []
     rollback: []
   - id: prompt.contract-engineering

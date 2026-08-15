@@ -25,7 +25,7 @@ outputs:
     type: object
     required: true
     description: Warstwy, exact checks, negatywne ścieżki i stop rule.
-allowed_tools: [tests.run, evidence.append]
+allowed_tools: [evidence.append]
 permission: GREEN
 dependencies: []
 conflicts: []
