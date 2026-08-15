@@ -1427,6 +1427,31 @@ bajtów, nie przez wywołanie implementacji. Przyczyna rozbieżności: `\s*$` w 
 `_kanoniczna_tresc()` konsumuje końcowy newline manifestu. Sam algorytm jest poprawny i
 niezmieniony — 27 realnych pakietów nadal waliduje się jego checksumami.
 
+### Usunięty flake zastany
+
+`test_process_crash_after_lease_is_recovered_by_new_process_and_stale_commit_loses` był zależny od
+zegara i przewracał się mniej więcej raz na cztery przebiegi pod coverage. Zmierzone również na
+commicie sprzed batcha (`40a6e6fa`): 2 porażki na 4 przebiegi — to defekt zastany, nie regresja
+tego batcha. Sekcja `Remaining Risks` wcześniejszego wpisu wymieniała go wprost jako
+„fixed-time sleep in the lease crash-recovery test is coverage-sensitive”.
+
+Dwie niezależne przyczyny, obie usunięte:
+
+1. Wygaszanie lease'a workera A przez `time.sleep(1.2)` przy TTL 1 s, gdzie `expires_at` jest
+   stemplowane w innym procesie, a porównanie idzie przeciw `CURRENT_TIMESTAMP` SQLite obcinanemu
+   do pełnych sekund. Zastąpione jawnym zapisem `resume_lease_expires_at` / `lease_expires_at` —
+   tą samą deterministyczną techniką, której używa już
+   `test_expired_resuming_lease_is_recovered_and_stale_worker_commit_is_audited`.
+2. `OSA_RESUME_LEASE_SECONDS=1` ustawiał TTL **każdego** lease'a w procesach potomnych, w tym
+   własnego lease'a odzyskującego workera B. Jego cykl acquire/execute/renew miał jedną sekundę
+   i pod coverage ją przekraczał, co objawiało się jako 409 `Resume lease renewal rejected` —
+   porażka o harnessie, nie o odzyskiwaniu. TTL podniesiony do 30 s.
+
+Dłuższy TTL wzmacnia test: 30 s nie może upłynąć samo w czasie jego trwania, więc odzyskanie jest
+przypisywalne wyłącznie wymuszonemu wygaszeniu, a nie lease'owi, który przypadkiem wygasł.
+Zachowanie objęte testem jest niezmienione. Po naprawie: 15/15 przebiegów pod coverage, pełny
+suite zielony dwa razy z rzędu przy 95.01%.
+
 ### Final Verdict tego batcha
 
 `RUNTIME_V2_CORE = PARTIAL` (bez zmiany), `OSA_SKILL_SYSTEM = PARTIAL` (bez zmiany),

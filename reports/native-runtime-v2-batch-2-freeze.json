@@ -6,7 +6,7 @@
  "repository": "HazEOskA/osa-execution-force-skills",
  "migration_branch": "main",
  "base_main_sha": "a7637a4dadcd17e810acfce11f49dafdd905f5d4",
- "batch_head_sha": "83ead73f9d056af1728970f8919e9bc96f5ff1b1",
+ "batch_head_sha": "ccdaf351a052ce72df243d9103be6fe76fd4cab9",
  "migration_commits": [
   {
    "order": 1,
@@ -113,6 +113,10 @@
    "tools.capability-broker": 18,
    "ci.quality-gates": 16,
    "documentation.operational-truth": 19
+  },
+  "suite_stability": {
+   "full_suite_under_coverage_consecutive_green_runs": 2,
+   "known_flaky_tests_remaining": 0
   }
  },
  "coverage": {
@@ -137,9 +141,9 @@
   "total": 391,
   "pass": 391,
   "fail": 0,
-  "commit_sha": "83ead73f9d056af1728970f8919e9bc96f5ff1b1",
-  "run_id": "a8c6ddf9-d29c-45cf-8240-66778e446404",
-  "junit_sha256": "1dcbe64a9804c9351d0643265806d54c6450a75dd3a19ae1fbcf34d777ee5595",
+  "commit_sha": "ccdaf351a052ce72df243d9103be6fe76fd4cab9",
+  "run_id": "d19668d5-6707-4bb4-ac57-b36e9e8519f2",
+  "junit_sha256": "f1544ff48170910c1383e6f7262c9562a4aeec4fee9248525eff9434be95b54c",
   "working_tree_clean_before_execution": false,
   "working_tree_note": "False because the acceptance run necessarily precedes the commit of the report artifacts it itself regenerates (reports/acceptance-v2.*, evidence run directory). The three migration commits were already landed; commit_sha above pins the code state that was measured."
  },
@@ -165,7 +169,7 @@
      "wynik": "PASS",
      "command": "<clean-room>/venv/bin/python -m app.cli validate-registry",
      "exit_code": 0,
-     "stdout": "{\n  \"poprawny\": true,\n  \"liczba_skillsow\": 27,\n  \"liczba_narzedzi\": 12,\n  \"aktywne_skillsy\": 27,\n  \"wycofywane_skillsy\": 0,\n  \"nieznane_referencje\": [],\n  \"konflikty\": [],\n  \"ostrzezenia\": [],\n  \"checksum_registry\": \"e6ecb3b17769443b967cc47bdc7369ed73771bd46399e3b83c0ab016872cadb1\",\n  \"wersja_registry\": \"1\",\n  \"czas_wygenerowania\": \"2026-08-15T05:11:48.540194+00:00\"\n}"
+     "stdout": "{\n  \"poprawny\": true,\n  \"liczba_skillsow\": 27,\n  \"liczba_narzedzi\": 12,\n  \"aktywne_skillsy\": 27,\n  \"wycofywane_skillsy\": 0,\n  \"nieznane_referencje\": [],\n  \"konflikty\": [],\n  \"ostrzezenia\": [],\n  \"checksum_registry\": \"e6ecb3b17769443b967cc47bdc7369ed73771bd46399e3b83c0ab016872cadb1\",\n  \"wersja_registry\": \"1\",\n  \"czas_wygenerowania\": \"2026-08-15T06:06:13.780901+00:00\"\n}"
     },
     {
      "krok": "health",
@@ -203,12 +207,12 @@
      "wynik": "PASS",
      "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache usun backend.platform-engineering",
      "exit_code": 0,
-     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"skill_id\": \"backend.platform-engineering\",\n  \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n  \"checksum\": null,\n  \"backup\": \"<clean-room>/.osa-skills-trash/backend.platform-engineering-20260815T051152Z-199d931a96bb4a4d96699be934b475a9\",\n  \"odzyskiwalny\": true,\n  \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n  \"behavioral_integration_verified\": false\n}"
+     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"skill_id\": \"backend.platform-engineering\",\n  \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n  \"checksum\": null,\n  \"backup\": \"<clean-room>/.osa-skills-trash/backend.platform-engineering-20260815T060617Z-d63acd9ba7e74986bb356a5151564cbf\",\n  \"odzyskiwalny\": true,\n  \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n  \"behavioral_integration_verified\": false\n}"
     },
     {
      "krok": "rollback_restore",
      "wynik": "PASS",
-     "command": "<clean-room>/venv/bin/python -c import json,sys;from pathlib import Path;from app.adapters import GenericFilesystemAdapter;a=GenericFilesystemAdapter(Path(sys.argv[1]));print(json.dumps(a.przywroc(sys.argv[2],Path(sys.argv[3])).jako_dict(),ensure_ascii=False)) <clean-room>/installed-skills backend.platform-engineering <clean-room>/.osa-skills-trash/backend.platform-engineering-20260815T051152Z-199d931a96bb4a4d96699be934b475a9",
+     "command": "<clean-room>/venv/bin/python -c import json,sys;from pathlib import Path;from app.adapters import GenericFilesystemAdapter;a=GenericFilesystemAdapter(Path(sys.argv[1]));print(json.dumps(a.przywroc(sys.argv[2],Path(sys.argv[3])).jako_dict(),ensure_ascii=False)) <clean-room>/installed-skills backend.platform-engineering <clean-room>/.osa-skills-trash/backend.platform-engineering-20260815T060617Z-d63acd9ba7e74986bb356a5151564cbf",
      "exit_code": 0,
      "stdout": "{\"wynik\": \"PASS\", \"runtime\": \"cli\", \"skill_id\": \"backend.platform-engineering\", \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\", \"checksum\": \"1a901df1d8dc170958d3d5840390cfcc0154cc50177b7dcfbecb5a088e141665\", \"backup\": null, \"odzyskiwalny\": true, \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\", \"behavioral_integration_verified\": false}"
     },
@@ -257,7 +261,7 @@
      "wynik": "PASS",
      "command": "<clean-room>/venv/bin/python -m app.cli validate-registry",
      "exit_code": 0,
-     "stdout": "{\n  \"poprawny\": true,\n  \"liczba_skillsow\": 27,\n  \"liczba_narzedzi\": 12,\n  \"aktywne_skillsy\": 27,\n  \"wycofywane_skillsy\": 0,\n  \"nieznane_referencje\": [],\n  \"konflikty\": [],\n  \"ostrzezenia\": [],\n  \"checksum_registry\": \"e6ecb3b17769443b967cc47bdc7369ed73771bd46399e3b83c0ab016872cadb1\",\n  \"wersja_registry\": \"1\",\n  \"czas_wygenerowania\": \"2026-08-15T05:12:07.978646+00:00\"\n}"
+     "stdout": "{\n  \"poprawny\": true,\n  \"liczba_skillsow\": 27,\n  \"liczba_narzedzi\": 12,\n  \"aktywne_skillsy\": 27,\n  \"wycofywane_skillsy\": 0,\n  \"nieznane_referencje\": [],\n  \"konflikty\": [],\n  \"ostrzezenia\": [],\n  \"checksum_registry\": \"e6ecb3b17769443b967cc47bdc7369ed73771bd46399e3b83c0ab016872cadb1\",\n  \"wersja_registry\": \"1\",\n  \"czas_wygenerowania\": \"2026-08-15T06:06:33.373683+00:00\"\n}"
     },
     {
      "krok": "health",
@@ -295,12 +299,12 @@
      "wynik": "PASS",
      "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache usun backend.platform-engineering",
      "exit_code": 0,
-     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"skill_id\": \"backend.platform-engineering\",\n  \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n  \"checksum\": null,\n  \"backup\": \"<clean-room>/.osa-skills-trash/backend.platform-engineering-20260815T051211Z-c1f9e24a84ef4d749e0a5e6de892ba1f\",\n  \"odzyskiwalny\": true,\n  \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n  \"behavioral_integration_verified\": false\n}"
+     "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"skill_id\": \"backend.platform-engineering\",\n  \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n  \"checksum\": null,\n  \"backup\": \"<clean-room>/.osa-skills-trash/backend.platform-engineering-20260815T060637Z-bf5abffe988e4955b0fff209bf95063b\",\n  \"odzyskiwalny\": true,\n  \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n  \"behavioral_integration_verified\": false\n}"
     },
     {
      "krok": "rollback_restore",
      "wynik": "PASS",
-     "command": "<clean-room>/venv/bin/python -c import json,sys;from pathlib import Path;from app.adapters import GenericFilesystemAdapter;a=GenericFilesystemAdapter(Path(sys.argv[1]));print(json.dumps(a.przywroc(sys.argv[2],Path(sys.argv[3])).jako_dict(),ensure_ascii=False)) <clean-room>/installed-skills backend.platform-engineering <clean-room>/.osa-skills-trash/backend.platform-engineering-20260815T051211Z-c1f9e24a84ef4d749e0a5e6de892ba1f",
+     "command": "<clean-room>/venv/bin/python -c import json,sys;from pathlib import Path;from app.adapters import GenericFilesystemAdapter;a=GenericFilesystemAdapter(Path(sys.argv[1]));print(json.dumps(a.przywroc(sys.argv[2],Path(sys.argv[3])).jako_dict(),ensure_ascii=False)) <clean-room>/installed-skills backend.platform-engineering <clean-room>/.osa-skills-trash/backend.platform-engineering-20260815T060637Z-bf5abffe988e4955b0fff209bf95063b",
      "exit_code": 0,
      "stdout": "{\"wynik\": \"PASS\", \"runtime\": \"cli\", \"skill_id\": \"backend.platform-engineering\", \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\", \"checksum\": \"1a901df1d8dc170958d3d5840390cfcc0154cc50177b7dcfbecb5a088e141665\", \"backup\": null, \"odzyskiwalny\": true, \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\", \"behavioral_integration_verified\": false}"
     },
@@ -358,5 +362,23 @@
  ],
  "sota_claim": "UNSUPPORTED",
  "production_host_integration_claim": "NONE",
- "spent_holdout_v4_rerun": false
+ "spent_holdout_v4_rerun": false,
+ "post_batch_fixes": [
+  {
+   "sha": "ccdaf351a052ce72df243d9103be6fe76fd4cab9",
+   "subject": "fix: make crashed-lease recovery test deterministic",
+   "kind": "PRE_EXISTING_FLAKE_REMOVED",
+   "test": "tests/runtime_v2/test_resume_v2.py::test_process_crash_after_lease_is_recovered_by_new_process_and_stale_commit_loses",
+   "measured_before_fix": {
+    "at_pre_batch_commit_40a6e6fa": "2 failures in 4 runs under coverage",
+    "at_batch_head": "3 failures in 12 runs under coverage"
+   },
+   "measured_after_fix": "0 failures in 15 runs under coverage",
+   "root_causes": [
+    "Wall-clock sleep of 1.2s past a 1s lease TTL stamped in a different process, against a SQLite CURRENT_TIMESTAMP that truncates to whole seconds. Replaced by writing the expiry directly.",
+    "OSA_RESUME_LEASE_SECONDS=1 also governed the recovering worker's own lease, so its acquire/execute/renew cycle had one second and overran under coverage, surfacing as 409 'Resume lease renewal rejected'. Raised to 30s."
+   ],
+   "behaviour_under_test_changed": false
+  }
+ ]
 }
