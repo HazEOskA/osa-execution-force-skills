@@ -1456,3 +1456,115 @@ suite zielony dwa razy z rzędu przy 95.01%.
 
 `RUNTIME_V2_CORE = PARTIAL` (bez zmiany), `OSA_SKILL_SYSTEM = PARTIAL` (bez zmiany),
 `BATCH_2_MIGRATION = MECHANICALLY_VERIFIED`, `SOTA_CLAIM = UNSUPPORTED`.
+
+---
+
+## Batch #3 addendum — native migration complete, 27/27 (2026-08-15)
+
+Data: 2026-08-15
+Base: `main@72b9c40e` (Batch #2 freeze)
+Freeze artifact: `reports/native-runtime-v2-batch-3-freeze.json`
+Verdict: **OSA_NATIVE_SKILL_SYSTEM_COMPLETE** dla warstwy skillsów;
+`RUNTIME_V2_CORE` pozostaje **PARTIAL** z powodów wymienionych na końcu.
+
+Ten addendum niczego nie unieważnia powyżej.
+
+### Topologia
+
+`TOTAL_SKILLS=27`, `NATIVE_EXECUTORS=27`, `LEGACY_DESCRIPTOR_SKILLS=0`.
+
+Migrowano 16 pozostałych skillsów. Native oznacza dokładnie jedną z dwóch uczciwych postaci:
+
+| tryb | liczba | znaczenie |
+|---|---|---|
+| `BOUNDED_NATIVE_ANALYSIS` | 24 | executor czyta realny stan i zwraca wynik odtwarzalny co do bajtu |
+| `FAIL_CLOSED_MISSING_BACKING` | 3 | analiza gotowości realna, wykonanie zwraca `EXECUTOR_MISSING` |
+| `REAL_EXECUTION` | 0 | **pusty z pomiaru** — żadna zdolność mutująca nie ma implementacji |
+
+`REAL_EXECUTION=0` nie jest przeoczeniem. To wynik pomiaru: w `app/` nie istnieje żadna
+implementacja `tests.run`, `repository.write`, `shell.run`, `database.migrate`, `deploy.preview`,
+`deploy.production`, `metrics.read` ani `health.check`.
+
+### Macierz backingu zdolności
+
+`registry/capability_backing.v1.yaml` rozdziela deklarację od wykonalności. Zmierzone:
+**4 BACKED** (`git.status`, `git.diff`, `evidence.append`, `rollback.execute`),
+**8 UNBACKED**. Reguła egzekwowana mechanicznie: żaden natywny kontrakt nie może trzymać
+narzędzia bez backingu w `allowed_tools`.
+
+Reguła natychmiast wykryła zastany dryf: `testing.strategy` i `audit.anti-shortcut` deklarowały
+`tests.run`, choć pierwszy tworzy plan testów, a drugi go audytuje — żaden nic nie uruchamia.
+Deklaracja była fałszywa od momentu napisania; obie zawężono.
+
+### Trzy defekty znalezione i naprawione w trakcie
+
+Każdy wykryty przez test, nie przez inspekcję:
+
+1. **`down_revision` regex przestrzeliwał** poza `down_revision = None` i łapał kolejny cytowany
+   string w pliku, wymyślając rodzica rewizji dla każdej migracji korzeniowej.
+2. **Wzorce ryzyka migracji były w składni SQL** (`create index`) i nie pasowały do żadnej realnej
+   migracji Alembica (`op.create_index`) — każda realna migracja raportowałaby się jako bezpieczna.
+3. **`model.reasoning-router` czytał `requirements` bez zadeklarowania go**, więc projection go nie
+   przekazywał i każdy model wychodził `ELIGIBLE`. Dodano systemowy strażnik
+   (`test_contract_declares_every_context_path_its_builder_reads`), który wykrywa całą tę klasę
+   niedodeklarowania dla wszystkich skillsów.
+
+### Bramy
+
+pytest **PASS** (707), coverage **95.22%** przy progu 95%, `ruff check` / `ruff format --check` /
+`mypy app` / `compileall` **PASS**, `validate-registry` **PASS** 27/27,
+acceptance v2 **PASS 707/707** (run `da5c9c1d-d5b5-4a43-b9d6-4e4f8c361c47`),
+clean-room ×2 **PASS** (14/14 kroków każdy), MCP **5/5**.
+
+Pierwszy przebieg acceptance tego batcha dał **FAIL 8/715**, ponieważ osiem testcase'ów było
+`skipped`, a harness traktuje skip jako nieudowodniony claim. Ta polityka jest słuszna — skip nie
+jest dowodem — więc testy przebudowano tak, żeby nieodpowiednie kombinacje parametrów nie
+powstawały, zamiast być pomijane w trakcie. Suite nie zawiera już żadnego `skip`.
+
+### Audyt adwersarialny
+
+`scripts/run_adversarial_skill_audit.py`: **27 skillsów, 249 prób, 0 findings**.
+Sprawdzane kategorie: false PASS, artifact-only verification, self-awarded independent
+verification, missing capability treated as success, non-deterministic replay, wrong repository
+source, scope violation, unsupported tool backing, descriptor/runtime drift.
+
+### Resolver
+
+Cztery korpusy, 480 przypadków, porównane per-case wobec `main` sprzed migracji:
+
+- `router_corpus_v2` (232) — **byte-identical**
+- `router_development_v2` (70) — **byte-identical**
+- `router_safety_development_v2` (130) — top-1 `0.9351 → 0.9481`, **jeden przypadek naprawiony**
+- `router_generalization_v2` (48) — top-1 `0.7500 → 0.7188`, top-k `0.8750 → 0.8438`,
+  **jeden przypadek zepsuty**
+
+`abstention_quality`, `false_invocation_rate`, `invocation_recall`, `routing_determinism`
+i `conflict_resolution_accuracy` są niezmienione na każdym korpusie — ruch dotyczy wyłącznie
+kolejności rankingu, nie zachowań bezpieczeństwa.
+
+Jeden mechanizm tłumaczy całość: `required_context` pełni podwójną rolę — jest allowlistą
+projection dla executora **i** wejściem do kary za brakujący kontekst w resolverze. Skille, które
+teraz deklarują stan misji, który realnie czytają, dostają tę karę na intencjach korpusowych
+pozbawionych tego stanu. Ani resolver, ani żadne oczekiwanie korpusu nie zostało dostrojone, żeby
+poprawić te liczby.
+
+### Czego ten batch NIE zrobił i dlaczego
+
+- **`HOST_ACTION_REQUIRED` — NIE ISTNIEJE.** W `app/`, `tests/` ani `docs/` nie ma takiego symbolu,
+  stanu ani protokołu. Pętli host-action nie da się zwalidować, bo nie jest zaimplementowana.
+- **Enforcement Claude — NIE ISTNIEJE.** Brak hooka, pliku settings, rejestracji MCP i warstwy
+  przechwytującej. Zdanie „Claude nie może obejść OSA” nie jest tu jedynie niezweryfikowane —
+  jest **fałszywe**, ponieważ nic nie implementuje tego ograniczenia.
+- **Blind autonomous proof — NIE URUCHOMIONY.** Wymaga dwóch powyższych plus serwera MCP OSA
+  zarejestrowanego w świeżej sesji hosta. `app/mcp_start.py` potrafi serwować 5 narzędzi, ale nic
+  ich nie rejestruje w sesji i nie istnieje enforcement, więc wymagany przepływ nie mógłby
+  zajść. Uruchomienie czegoś słabszego i nazwanie tego blind proofem byłoby dokładnie tym
+  błędem, któremu to repozytorium ma zapobiegać.
+- **Spent unseen holdout v4 — NIE URUCHOMIONY**, zgodnie z instrukcją.
+
+### Final Verdict tego batcha
+
+`SKILL_LAYER = OSA_NATIVE_SKILL_SYSTEM_COMPLETE` (27/27 native, 0 legacy),
+`CAPABILITY_BACKING_MATRIX = PASS`, `ADVERSARIAL_AUDIT = PASS`,
+`RUNTIME_V2_CORE = PARTIAL` (host integration `UNKNOWN`, enforcement nieobecny),
+`SOTA_CLAIM = UNSUPPORTED`.

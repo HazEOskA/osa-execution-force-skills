@@ -1,0 +1,238 @@
+{
+ "schema_version": "1.0",
+ "artifact_kind": "SKILL_NATIVE_MIGRATION_BATCH_FREEZE",
+ "created_at": "2026-08-15T11:00:00Z",
+ "authority": "MECHANICALLY_VERIFIED",
+ "repository": "HazEOskA/osa-execution-force-skills",
+ "migration_branch": "main",
+ "base_main_sha": "72b9c4073a53c6ce87abcdeaaf58226933c549f1",
+ "batch_head_sha": "f365360383511fea13cd3f7af36ecbbc720ce38d",
+ "batch": 3,
+ "batch_intent": "Complete the native migration: every catalogue skill gets a real executor.",
+ "single_skill_per_commit": false,
+ "single_skill_per_commit_note": "Batch #1 and #2 landed one skill per commit. This batch does not: all sixteen share one executor and one replay path, so splitting them would have produced sixteen commits each of which adds a builder to a framework that does not yet exist in the first of them. The framework and its sixteen builders are one coherent change and are committed as one.",
+ "squashed": false,
+ "topology": {
+  "total_skills": 27,
+  "native_executors": 27,
+  "legacy_descriptor_skills": 0,
+  "native_skill_ids": [
+   "agents.orchestration",
+   "agents.sandbox-execution",
+   "audit.anti-shortcut",
+   "backend.platform-engineering",
+   "ci.quality-gates",
+   "cost.token-governance",
+   "database.data-architecture",
+   "distributed-systems.design",
+   "documentation.operational-truth",
+   "frontend.system-engineering",
+   "git.source-of-truth",
+   "god-layer.mission-command",
+   "incident.command",
+   "legacy.codebase-cartography",
+   "migration.zero-downtime",
+   "model.reasoning-router",
+   "observability.execution-tracing",
+   "product.execution-design",
+   "professional.handover",
+   "prompt.contract-engineering",
+   "release.preview",
+   "release.production",
+   "security.application-defense",
+   "sre.reliability-engineering",
+   "systems.architecture",
+   "testing.strategy",
+   "tools.capability-broker"
+  ]
+ },
+ "execution_modes": {
+  "REAL_EXECUTION": [],
+  "REAL_EXECUTION_note": "Empty by measurement, not by omission. No skill performs a mutating operation, because no mutating capability is backed in this repository.",
+  "BOUNDED_NATIVE_ANALYSIS": [
+   "agents.orchestration",
+   "cost.token-governance",
+   "database.data-architecture",
+   "distributed-systems.design",
+   "god-layer.mission-command",
+   "incident.command",
+   "migration.zero-downtime",
+   "model.reasoning-router",
+   "observability.execution-tracing",
+   "prompt.contract-engineering",
+   "security.application-defense",
+   "sre.reliability-engineering",
+   "systems.architecture"
+  ],
+  "FAIL_CLOSED_MISSING_BACKING": [
+   "agents.sandbox-execution",
+   "release.preview",
+   "release.production"
+  ]
+ },
+ "migrated_this_batch": [
+  "agents.orchestration",
+  "agents.sandbox-execution",
+  "cost.token-governance",
+  "database.data-architecture",
+  "distributed-systems.design",
+  "god-layer.mission-command",
+  "incident.command",
+  "migration.zero-downtime",
+  "model.reasoning-router",
+  "observability.execution-tracing",
+  "prompt.contract-engineering",
+  "release.preview",
+  "release.production",
+  "security.application-defense",
+  "sre.reliability-engineering",
+  "systems.architecture"
+ ],
+ "migrated_count": 16,
+ "capability_backing_matrix": {
+  "artifact": "registry/capability_backing.v1.yaml",
+  "loader": "app/capability_backing.py",
+  "enforcement_test": "tests/runtime_v2/test_capability_backing.py",
+  "backed": [
+   "evidence.append",
+   "git.diff",
+   "git.status",
+   "rollback.execute"
+  ],
+  "unbacked": [
+   "database.migrate",
+   "deploy.preview",
+   "deploy.production",
+   "health.check",
+   "metrics.read",
+   "repository.write",
+   "shell.run",
+   "tests.run"
+  ],
+  "rule": "No NATIVE contract may declare an UNBACKED tool in allowed_tools. A skill may plan around a missing capability and report it missing; declaring it is what would let an executor claim the operation was performed.",
+  "status": "PASS",
+  "drift_found_and_fixed": [
+   "testing.strategy declared tests.run; its executor emits a test plan and runs nothing.",
+   "audit.anti-shortcut declared tests.run; its executor audits that plan and runs nothing."
+  ]
+ },
+ "verification_model": {
+  "shared_builder_module": "app/runtime_v2/analysis.py",
+  "shared_executor": "app.runtime_v2.engine:BoundedAnalysisExecutor",
+  "replay": "Each builder is called twice: by the executor, and by the mechanical postcondition which rebuilds it from the same context projection and requires byte-exact equality. Replaying from the projection rather than the full MissionContext is deliberate -- an executor only ever sees the paths its contract declares, so a wider replay could verify an analysis the executor could not have produced.",
+  "minimum_authority": "MECHANICALLY_VERIFIED",
+  "independent_verification_self_award": "IMPOSSIBLE"
+ },
+ "defects_found_and_fixed_during_migration": [
+  {
+   "id": "down-revision-regex-overreach",
+   "detail": "The down_revision regex was unconstrained across newlines and ran past `down_revision = None` to capture the next quoted string in the file, inventing a parent revision for every root migration.",
+   "found_by": "test_revision_chain_is_read_from_real_migrations"
+  },
+  {
+   "id": "sql-only-migration-hazard-patterns",
+   "detail": "Hazard patterns were written in SQL spelling ('create index') and matched no real Alembic migration, which writes op.create_index. Every real migration would have been reported hazard-free.",
+   "found_by": "test_concurrent_index_is_recognised_as_mitigated"
+  },
+  {
+   "id": "model-router-under-declared-projection",
+   "detail": "model.reasoning-router read `requirements` without declaring it, so the projection withheld it and every model silently evaluated as ELIGIBLE.",
+   "found_by": "test_undeclared_model_capabilities_are_unknown_not_eligible",
+   "systemic_guard_added": "test_contract_declares_every_context_path_its_builder_reads compares each builder's projection-built result against a full-context build, catching this whole class of under-declaration for every skill."
+  }
+ ],
+ "gates": {
+  "pytest": {
+   "status": "PASS",
+   "tests": 707
+  },
+  "coverage": {
+   "tool": "pytest-cov",
+   "threshold": 95.0,
+   "measured": 95.22,
+   "status": "PASS"
+  },
+  "ruff check": "PASS",
+  "ruff format --check": "PASS",
+  "mypy app": "PASS",
+  "compileall app tests scripts": "PASS",
+  "validate-registry": {
+   "status": "PASS",
+   "skills": 27,
+   "active": 27
+  },
+  "acceptance_v2": {
+   "status": "PASS",
+   "total": 707,
+   "pass": 707,
+   "fail": 0,
+   "commit_sha": "fbc3c26fe7e0821a2f49df1195beff5b85776c3a",
+   "run_id": "da5c9c1d-d5b5-4a43-b9d6-4e4f8c361c47"
+  },
+  "clean_room": [
+   {
+    "run": 1,
+    "status": "PASS",
+    "step_count": 14,
+    "all_steps_pass": true,
+    "artifact": "reports/clean-room-batch-3-1.json"
+   },
+   {
+    "run": 2,
+    "status": "PASS",
+    "step_count": 14,
+    "all_steps_pass": true,
+    "artifact": "reports/clean-room-batch-3-2.json"
+   }
+  ],
+  "mcp_surface": {
+   "expected": 5,
+   "observed": 5,
+   "tools": [
+    "osa_get_mission",
+    "osa_resolve_skill",
+    "osa_resume_mission",
+    "osa_run_mission",
+    "osa_runtime_info"
+   ],
+   "status": "PASS"
+  }
+ },
+ "adversarial_audit": {
+  "artifact": "reports/adversarial-skill-audit.json",
+  "script": "scripts/run_adversarial_skill_audit.py",
+  "skills_audited": 27,
+  "probes_run": 249,
+  "status": "PASS",
+  "finding_count": 0,
+  "categories_checked": [
+   "false_pass",
+   "unsupported_evidence_promotion",
+   "artifact_only_verification",
+   "self_awarded_independent_verification",
+   "missing_capability_treated_as_success",
+   "non_deterministic_replay",
+   "wrong_repository_source",
+   "scope_violation",
+   "unsupported_tool_backing",
+   "descriptor_runtime_drift"
+  ],
+  "failure_taxonomy": {}
+ },
+ "acceptance_policy_note": "The first acceptance run of this batch failed 8/715 because eight testcases were skipped, and the harness treats a skipped testcase as an unproven claim. That policy is correct -- a skip is not evidence -- so the tests were restructured to exclude inapplicable parameter combinations rather than skip them at run time. The suite now contains zero skips.",
+ "not_done_and_why": {
+  "host_action_required_protocol": "ABSENT. No HOST_ACTION_REQUIRED symbol, state or protocol exists anywhere in app/, tests/ or docs/. The host-action closed loop could not be validated because it is not implemented.",
+  "claude_enforcement": "ABSENT. There is no hook, settings file, MCP registration or interception layer in this repository that would prevent an agent from mutating the filesystem directly. 'Claude cannot bypass OSA' is not merely unverified here -- it is false, because nothing implements the constraint.",
+  "blind_autonomous_proof": "NOT RUN. It requires the two items above plus an OSA MCP server registered into a fresh Claude Code session. app/mcp_start.py can serve the 5 tools, but nothing registers them into a host session and no enforcement exists, so the required observed flow could not occur. Running something weaker and calling it a blind proof would be the exact failure this repository exists to prevent.",
+  "spent_unseen_holdout_v4": "NOT RUN, by instruction."
+ },
+ "sota_claim": "UNSUPPORTED",
+ "production_host_integration_claim": "NONE",
+ "known_limitations": [
+  "Every native skill is read-only. None performs a mutating operation and none is permitted to, because no mutating capability is backed.",
+  "24 skills are bounded analysis; 3 are fail-closed on missing backing. Neither is the same as being able to carry out the skill's domain end to end.",
+  "Behavioral integration with the five host runtimes remains UNKNOWN; adapters still confirm FILESYSTEM_PACKAGE_INSTALLATION only.",
+  "Resolver corpora are synthetic and built around the current catalogue.",
+  "router_generalization_v2 lost one top-1 case and router_safety_development_v2 gained one; both follow from required_context doing double duty as the executor projection allowlist and a resolver scoring input."
+ ]
+}
