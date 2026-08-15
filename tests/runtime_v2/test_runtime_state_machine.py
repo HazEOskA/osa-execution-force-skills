@@ -264,12 +264,21 @@ def test_runtime_waits_for_unresolved_graph_prerequisite(runtime_v2, mission_con
     assert result.events[-1].event_type == "PREREQUISITES_UNRESOLVED"
 
 
-def test_permission_gate_stops_before_legacy_executor(runtime_v2, mission_context):
+def test_permission_gate_stops_before_the_executor_runs(runtime_v2, mission_context):
+    """The gate must hold before any executor work, and release only on approval.
+
+    Previously this ended at EXECUTOR_MISSING because the gated skill had no
+    implementation. security.application-defense is native now, so the second
+    half asserts the real consequence instead: the approval releases the gate
+    and the executor genuinely runs, failing closed on the repository it was
+    never given rather than inventing an analysis.
+    """
     mission_context.original_intent = "Run an appsec security review"
     waiting = runtime_v2.run(mission_context)
     assert waiting.state == MissionState.WAITING_FOR_APPROVAL
     assert waiting.transitions[0].kind == TransitionType.REQUIRE_APPROVAL
     assert waiting.transitions[0].permission_impact == Permission.YELLOW
+    assert "SKILL_STARTED" not in [item.event_type for item in waiting.events]
 
     mission_context.approvals = [
         ApprovalGrant(
@@ -281,19 +290,9 @@ def test_permission_gate_stops_before_legacy_executor(runtime_v2, mission_contex
         )
     ]
     approved = runtime_v2.run(mission_context)
-    assert approved.state == MissionState.BLOCKED
-    assert approved.events[-1].event_type == "EXECUTOR_MISSING"
-
-
-def test_legacy_green_skill_is_blocked_not_simulated(runtime_v2, mission_context):
-    # backend.platform-engineering, product.execution-design, and
-    # frontend.system-engineering are all native as of this batch; use a
-    # still-LEGACY_DESCRIPTOR GREEN skill so this fail-closed check keeps
-    # covering the executor-missing path it was written for.
-    mission_context.original_intent = "Define the component responsibility boundaries for this system."
-    result = runtime_v2.run(mission_context)
-    assert result.state == MissionState.BLOCKED
-    assert result.context.blockers[0].id == "executor-systems.architecture"
+    assert approved.state != MissionState.WAITING_FOR_APPROVAL
+    assert "SKILL_STARTED" in [item.event_type for item in approved.events]
+    assert "security.application-defense.analysis" not in approved.context.known_facts
 
 
 def test_executor_exception_bad_evidence_bad_patch_and_transition_fail_closed(mission_context):

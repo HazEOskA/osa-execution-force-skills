@@ -1,0 +1,92 @@
+schema_version: "2.0"
+skill_id: systems.architecture
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.architecture.systems]
+positive_triggers:
+  - id: systems-architecture-vocabulary
+    phrases:
+      - Architektura systemów
+      - granice systemu
+      - komponenty
+      - system architecture
+      - systems architecture
+    weight: 1.0
+prerequisites: []
+required_context: [goal, repository]
+inputs:
+  - name: repository
+    type: string
+    required: true
+    description: >-
+      Realne wejście 'repository' wymagane przez tę analizę; jego brak zatrzymuje misję.
+outputs:
+  - name: architecture_analysis
+    type: object
+    required: true
+    description: >-
+      Deterministyczny, odtwarzalny wynik analizy, który Engine niezależnie replayuje
+      z tego samego wejścia i porównuje co do bajtu.
+allowed_tools: [git.status, evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: []
+invariants:
+  - id: systems-architecture-grounded-in-real-state
+    description: >-
+      Każda wartość wyniku pochodzi z realnego pliku, realnego wyniku Git albo realnego
+      stanu MissionContext; nic nie jest domniemane ani uzupełnione wartością domyślną.
+  - id: systems-architecture-no-claim-1
+    description: >-
+      Nie proponuje architektury docelowej -- raportuje stan zaobserwowany.
+  - id: systems-architecture-no-claim-2
+    description: >-
+      Nie modyfikuje żadnego modułu, manifestu ani konfiguracji.
+  - id: systems-architecture-no-claim-3
+    description: >-
+      Nie ocenia jakości architektury; sprzeczność to rozbieżność dwóch realnych plików.
+  - id: systems-architecture-deterministic-replay
+    description: >-
+      Ten sam wejściowy projection daje identyczny wynik, ponieważ Engine odtwarza analizę
+      niezależnie i wymaga równości co do bajtu.
+stop_conditions:
+  - id: missing-repository
+    description: >-
+      Brak wymaganego kontekstu 'repository' wymusza ASK_USER -- analiza byłaby zgadywaniem.
+    context_path: repository
+  - id: source-unavailable
+    description: >-
+      Nieczytelny stan źródłowy zatrzymuje misję; analiza bez źródła byłaby zmyślona.
+failure_modes:
+  - code: MISSING_REPOSITORY
+    description: Brak wymaganego kontekstu 'repository'.
+    transition: ASK_USER
+    recoverable: true
+  - code: SOURCE_UNAVAILABLE
+    description: Nie można odczytać realnego stanu wejściowego.
+    transition: ABORT
+    recoverable: false
+  - code: EVIDENCE_REJECTED
+    description: Engine odrzucił dowód lub replay analizy.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: systems.architecture.complete
+    exact_assertion: >-
+      Analiza architektury odzwierciedla realne moduły, zależności i entrypointy repozytorium, a każda zgłoszona sprzeczność wskazuje dwa istniejące artefakty źródłowe; nie zmodyfikowano żadnego pliku.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [architecture_analysis]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [ASK_USER, DEBUG, ABORT, COMPLETE]
+completion_criteria:
+  - check_id: systems.architecture.complete
+    exact_assertion: >-
+      Analiza architektury odzwierciedla realne moduły, zależności i entrypointy repozytorium, a każda zgłoszona sprzeczność wskazuje dwa istniejące artefakty źródłowe; nie zmodyfikowano żadnego pliku.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_bounded_analysis_skills.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers]

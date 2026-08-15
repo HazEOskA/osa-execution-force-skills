@@ -10,7 +10,6 @@ from __future__ import annotations
 from app.runtime_v2.contracts import (
     Blocker,
     EvidenceAuthority,
-    ExecutionMode,
     MissionContext,
     MissionMemoryPatch,
     MissionState,
@@ -264,21 +263,27 @@ def test_natural_language_resolves_through_full_pipeline_to_completed():
     assert result.evidence[0].check_id == "backend.platform-engineering.complete"
 
 
-# Fail-closed semantics must not weaken for skills that stayed LEGACY_DESCRIPTOR.
+# Fail-closed semantics must not weaken now that no skill is LEGACY_DESCRIPTOR.
+#
+# The executor-missing path is still real and still load-bearing: it fires
+# whenever the engine resolves a skill for which no executor is registered.
+# With every catalogue skill now native, the honest way to exercise it is an
+# explicitly empty executor registry rather than a skill that happens to lack
+# an implementation.
 
 
-def test_a_still_legacy_skill_remains_executor_missing_after_this_migration():
-    runtime = RuntimeV2()
-    contract = runtime.catalog["systems.architecture"]
-    assert contract.execution_mode == ExecutionMode.LEGACY_DESCRIPTOR
+def test_unregistered_executor_is_blocked_not_simulated():
+    runtime = RuntimeV2(executors=ExecutorRegistry())
     context = MissionContext(
         goal="Design system",
         original_intent="Define the component responsibility boundaries for this system.",
+        repository=".",
     )
     result = runtime.run(context)
     assert result.state == MissionState.BLOCKED
-    assert result.context.blockers[0].id == "executor-systems.architecture"
     assert result.events[-1].event_type == "EXECUTOR_MISSING"
+    assert result.context.blockers
+    assert result.context.blockers[0].id.startswith("executor-")
 
 
 def test_result_type_is_the_real_skill_result_not_a_placeholder():

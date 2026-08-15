@@ -152,8 +152,18 @@ def test_api_v2_permission_token_is_engine_verified(client_v2, headers_v2):
         },
     )
     assert approved.status_code == 201
-    assert approved.json()["state"] == "BLOCKED"
-    assert approved.json()["events"][-1]["event_type"] == "EXECUTOR_MISSING"
+    # The point of this test is the approval gate, not what lies beyond it.
+    # security.application-defense used to be LEGACY_DESCRIPTOR, so passing the
+    # gate landed on EXECUTOR_MISSING; it is native now, so the gate hands off
+    # to a real executor which asks for the repository it needs to inspect.
+    # Either way the assertion that matters is the same: the engine-verified
+    # token moved the mission past WAITING_FOR_APPROVAL.
+    body = approved.json()
+    assert body["state"] != "WAITING_FOR_APPROVAL"
+    assert body["state"] == "WAITING_FOR_USER"
+    event_types = [item["event_type"] for item in body["events"]]
+    assert "PERMISSION_GATE" not in event_types[-1:]
+    assert any(item.startswith("SKILL_") for item in event_types)
 
 
 def test_api_v2_rejects_unknown_missing_commit_and_bad_approval(client_v2, headers_v2):

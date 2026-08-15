@@ -1,29 +1,80 @@
 ---
 name: cost.token-governance
-description: Kontroluje budżet modeli i narzędzi bez obniżania wymaganych bram jakości.
+description: Policz dokładnie zużycie budżetu tokenów arytmetyką całkowitoliczbową i zgłoś twarde naruszenia.
+contract: contract.v2.yaml
 ---
 
-# Zarządzanie kosztem i tokenami
+# Zarządzanie kosztem i tokenami v2
 
-## Cel
+## Cel zachowania
 
-Kontroluje budżet modeli i narzędzi bez obniżania wymaganych bram jakości.
+Policz dokładnie zużycie budżetu tokenów arytmetyką całkowitoliczbową i zgłoś twarde naruszenia.
 
-## Procedura
+Wynik jest budowany deterministycznie i replayowany niezależnie przez Engine, więc nie może
+zawierać niczego, czego realne źródło nie zawiera.
 
-1. Potwierdź repozytorium, branch, HEAD, zakres oraz stan chroniony.
-2. Sprawdź wymagane narzędzia i efektywne uprawnienie przed działaniem.
-3. Wykonaj najmniejszą zmianę zgodną z aktywnym kontraktem.
-4. Uruchom testy kontraktowe i zbierz odtwarzalny dowód.
-5. W przypadku błędu zastosuj zdefiniowany rollback i zapisz wynik.
+## Czego skill NIE robi (jawnie)
 
-## Zasady dowodowe
+- Nie zmienia budżetu ani limitów.
+- Nie mierzy realnego kosztu USD -- brak backingu rozliczeń; pole pozostaje `null`.
+- Nie szacuje przyszłego zużycia.
+- Nie deklaruje `INDEPENDENTLY_VERIFIED` dla własnego evidence.
 
-- Nie deklaruj sukcesu bez wyniku komendy, artefaktu albo potwierdzonego SHA.
-- Stan niepotwierdzony oznacz jako `UNKNOWN`.
-- Nie wykonuj operacji wymienionych w `zabronione`.
+## Metodologia domenowa
 
-## Wynik
+1. Odmów pracy bez wymaganego wejścia (`budget`, `token_usage`) -- analiza bez źródła byłaby zgadywaniem.
+2. Odczytaj realny stan: pliki repozytorium, wynik Git albo stan `MissionContext`.
+3. Zbuduj typowany wynik wyłącznie z wartości zaobserwowanych.
+4. Rzecz nieznaleziona jest raportowana jako brakująca, nigdy uzupełniana domyślną wartością.
+5. Zwróć wynik jako artefakt, który Engine odtwarza niezależnie i porównuje co do bajtu.
 
-Zwróć polski raport walidacji z wynikiem, dowodami, ryzykiem i rollbackiem.
+## Reguły decyzyjne
 
+- brak `budget` → `ASK_USER`;
+- brak `token_usage` → `ASK_USER`;
+- nieczytelne źródło → `ABORT`;
+- ustalenia blokujące → `PARTIAL` z jawnym blockerem misji, nigdy `PASS`;
+- zachowanie sprawdzane deterministycznie (replay) → nie używaj LLM judge.
+
+## Invariants
+
+- Każda wartość wyniku pochodzi z realnego źródła.
+- Ten sam projection daje identyczny wynik -- replay wymaga równości co do bajtu.
+- Skill nie patchuje identyfikatorów, repo/branch/SHA, permission ani historii wykonania.
+- `INDEPENDENTLY_VERIFIED` nie może zostać nadane przez ten skill.
+- Skill deklaruje wyłącznie narzędzia o potwierdzonym backingu
+  (`registry/capability_backing.v1.yaml`).
+
+## Red flags i anti-rationalization
+
+- „Przekroczenie jest nieznaczne.” — niedozwolone; twarde naruszenie to naruszenie.
+- „Policzmy koszt w przybliżeniu.” — niedozwolone; porównania są całkowitoliczbowe i dokładne.
+- „Brakującą wartość można uzupełnić rozsądnym domysłem.” — niedozwolone; brak jest brakiem.
+- „Wynik wygląda kompletnie, więc jest prawdziwy.” — fałsz; prawdziwość rozstrzyga replay.
+
+## Przykład
+
+`maximum_tokens: 1000` przy zużyciu 1200 daje `token-budget-exceeded`, wynik `PARTIAL` i blocker misji.
+
+## Kontrprzykład
+
+Przekroczenie budżetu nigdy nie staje się `PASS` -- `budget_violations` jest kluczem blokującym w specyfikacji.
+
+## Stop i eskalacja
+
+Zatrzymaj pracę i zapytaj użytkownika, gdy brakuje wymaganego wejścia (`budget`, `token_usage`). Zatrzymaj się
+bez wyniku, gdy realne źródło jest nieczytelne -- analiza bez źródła byłaby zmyślona.
+
+## Verification gates
+
+Wynik przechodzi tylko wtedy, gdy `token_budget_analysis` istnieje, a niezależny replay Engine
+odtwarza go z tego samego wejścia dokładnie, pole po polu.
+
+## Failure recovery i transitions
+
+- brak `budget` → `ASK_USER`;
+- brak `token_usage` → `ASK_USER`;
+- nieczytelne źródło → `ABORT`;
+- analiza kompletna bez ustaleń blokujących → `COMPLETE` (`PASS`);
+- analiza kompletna z ustaleniami blokującymi → `COMPLETE` (`PARTIAL`) z blockerem;
+- odrzucony kontrakt lub evidence → `DEBUG`.

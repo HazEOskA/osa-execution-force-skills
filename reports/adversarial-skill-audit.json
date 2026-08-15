@@ -1,0 +1,23 @@
+{
+ "schema_version": "1.0",
+ "artifact_kind": "ADVERSARIAL_SKILL_AUDIT",
+ "generated_at": "2026-08-15T11:03:32.343853+00:00",
+ "commit_sha": "fbc3c26fe7e0821a2f49df1195beff5b85776c3a",
+ "skills_audited": 27,
+ "probes_run": 249,
+ "status": "PASS",
+ "finding_count": 0,
+ "categories_checked": [
+  "false_pass",
+  "unsupported_evidence_promotion",
+  "artifact_only_verification",
+  "self_awarded_independent_verification",
+  "missing_capability_treated_as_success",
+  "non_deterministic_replay",
+  "wrong_repository_source",
+  "scope_violation",
+  "unsupported_tool_backing",
+  "descriptor_runtime_drift"
+ ],
+ "failure_taxonomy": {}
+}

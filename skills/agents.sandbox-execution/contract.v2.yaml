@@ -1,0 +1,92 @@
+schema_version: "2.0"
+skill_id: agents.sandbox-execution
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.agents.sandbox]
+positive_triggers:
+  - id: agents-sandbox-execution-vocabulary
+    phrases:
+      - Wykonanie agentów w sandboxie
+      - agent execution
+      - agents sandbox-execution
+      - izolacja agenta
+      - sandbox
+    weight: 1.0
+prerequisites: []
+required_context: [goal, requirements]
+inputs:
+  - name: requirements
+    type: array
+    required: true
+    description: >-
+      Realne wejście 'requirements' wymagane przez tę analizę; jego brak zatrzymuje misję.
+outputs:
+  - name: sandbox_execution_analysis
+    type: object
+    required: true
+    description: >-
+      Deterministyczny, odtwarzalny wynik analizy, który Engine niezależnie replayuje
+      z tego samego wejścia i porównuje co do bajtu.
+allowed_tools: [evidence.append]
+permission: YELLOW
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: []
+invariants:
+  - id: agents-sandbox-execution-grounded-in-real-state
+    description: >-
+      Każda wartość wyniku pochodzi z realnego pliku, realnego wyniku Git albo realnego
+      stanu MissionContext; nic nie jest domniemane ani uzupełnione wartością domyślną.
+  - id: agents-sandbox-execution-no-claim-1
+    description: >-
+      Nie uruchamia żadnej komendy ani skryptu.
+  - id: agents-sandbox-execution-no-claim-2
+    description: >-
+      Nie tworzy środowiska izolowanego -- brak implementacji sandboxa.
+  - id: agents-sandbox-execution-no-claim-3
+    description: >-
+      Nie traktuje dostępu do powłoki jako dowodu izolacji.
+  - id: agents-sandbox-execution-deterministic-replay
+    description: >-
+      Ten sam wejściowy projection daje identyczny wynik, ponieważ Engine odtwarza analizę
+      niezależnie i wymaga równości co do bajtu.
+stop_conditions:
+  - id: missing-requirements
+    description: >-
+      Brak wymaganego kontekstu 'requirements' wymusza ASK_USER -- analiza byłaby zgadywaniem.
+    context_path: requirements
+  - id: source-unavailable
+    description: >-
+      Nieczytelny stan źródłowy zatrzymuje misję; analiza bez źródła byłaby zmyślona.
+failure_modes:
+  - code: MISSING_REQUIREMENTS
+    description: Brak wymaganego kontekstu 'requirements'.
+    transition: ASK_USER
+    recoverable: true
+  - code: SOURCE_UNAVAILABLE
+    description: Nie można odczytać realnego stanu wejściowego.
+    transition: ABORT
+    recoverable: false
+  - code: EVIDENCE_REJECTED
+    description: Engine odrzucił dowód lub replay analizy.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: agents.sandbox-execution.complete
+    exact_assertion: >-
+      Analiza sandboxa stwierdza brak backingu izolacji i zwraca EXECUTOR_MISSING dla żądania wykonania; nie uruchomiono żadnej komendy, a dostęp do powłoki nie jest traktowany jako dowód izolacji.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [sandbox_execution_analysis]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [ASK_USER, DEBUG, ABORT, COMPLETE]
+completion_criteria:
+  - check_id: agents.sandbox-execution.complete
+    exact_assertion: >-
+      Analiza sandboxa stwierdza brak backingu izolacji i zwraca EXECUTOR_MISSING dla żądania wykonania; nie uruchomiono żadnej komendy, a dostęp do powłoki nie jest traktowany jako dowód izolacji.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_bounded_analysis_skills.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers]

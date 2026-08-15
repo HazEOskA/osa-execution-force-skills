@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-40DD90AEC32608D4",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_bounded_analysis_skills::test_builder_is_pure_with_respect_to_its_projection[sre.reliability-engineering]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "da5c9c1d-d5b5-4a43-b9d6-4e4f8c361c47",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_bounded_analysis_skills::test_builder_is_pure_with_respect_to_its_projection[sre.reliability-engineering]",
+    "duration_seconds": 0.376
+  },
+  "artifact": "reports/acceptance-evidence-v2/da5c9c1d-d5b5-4a43-b9d6-4e4f8c361c47/0142-40dd90aec32608d4.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "e5b07dd00b3694d87a97b62bc0be40e0bb179158cf244845485a26c6be236695",
+  "commit_sha": "fbc3c26fe7e0821a2f49df1195beff5b85776c3a",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

@@ -1,0 +1,92 @@
+schema_version: "2.0"
+skill_id: god-layer.mission-command
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.command]
+positive_triggers:
+  - id: god-layer-mission-command-vocabulary
+    phrases:
+      - Dowodzenie misją God Layer
+      - dowodzenie misją
+      - god-layer mission-command
+      - mission command
+      - prowadzenie misji
+    weight: 1.0
+prerequisites: []
+required_context: [goal, completed_skills, failed_skills, decisions, blockers, open_questions]
+inputs:
+  - name: goal
+    type: string
+    required: true
+    description: >-
+      Realne wejście 'goal' wymagane przez tę analizę; jego brak zatrzymuje misję.
+outputs:
+  - name: mission_command_analysis
+    type: object
+    required: true
+    description: >-
+      Deterministyczny, odtwarzalny wynik analizy, który Engine niezależnie replayuje
+      z tego samego wejścia i porównuje co do bajtu.
+allowed_tools: [evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: []
+invariants:
+  - id: god-layer-mission-command-grounded-in-real-state
+    description: >-
+      Każda wartość wyniku pochodzi z realnego pliku, realnego wyniku Git albo realnego
+      stanu MissionContext; nic nie jest domniemane ani uzupełnione wartością domyślną.
+  - id: god-layer-mission-command-no-claim-1
+    description: >-
+      Nie wybiera następnego skilla -- routing należy wyłącznie do RuntimeV2.
+  - id: god-layer-mission-command-no-claim-2
+    description: >-
+      Nie zmienia grafu DAG, uprawnień ani stanu misji.
+  - id: god-layer-mission-command-no-claim-3
+    description: >-
+      Nie rozwiązuje blockerów ani pytań -- wyłącznie je raportuje.
+  - id: god-layer-mission-command-deterministic-replay
+    description: >-
+      Ten sam wejściowy projection daje identyczny wynik, ponieważ Engine odtwarza analizę
+      niezależnie i wymaga równości co do bajtu.
+stop_conditions:
+  - id: missing-goal
+    description: >-
+      Brak wymaganego kontekstu 'goal' wymusza ASK_USER -- analiza byłaby zgadywaniem.
+    context_path: goal
+  - id: source-unavailable
+    description: >-
+      Nieczytelny stan źródłowy zatrzymuje misję; analiza bez źródła byłaby zmyślona.
+failure_modes:
+  - code: MISSING_GOAL
+    description: Brak wymaganego kontekstu 'goal'.
+    transition: ASK_USER
+    recoverable: true
+  - code: SOURCE_UNAVAILABLE
+    description: Nie można odczytać realnego stanu wejściowego.
+    transition: ABORT
+    recoverable: false
+  - code: EVIDENCE_REJECTED
+    description: Engine odrzucił dowód lub replay analizy.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: god-layer.mission-command.complete
+    exact_assertion: >-
+      Odczyt koordynacyjny odzwierciedla realny stan misji i nie wybiera następnego skilla; wyłączną władzą routingu pozostaje RuntimeV2.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [mission_command_analysis]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [ASK_USER, DEBUG, ABORT, COMPLETE]
+completion_criteria:
+  - check_id: god-layer.mission-command.complete
+    exact_assertion: >-
+      Odczyt koordynacyjny odzwierciedla realny stan misji i nie wybiera następnego skilla; wyłączną władzą routingu pozostaje RuntimeV2.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_bounded_analysis_skills.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers]

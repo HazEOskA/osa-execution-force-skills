@@ -2,17 +2,17 @@ version: 1
 skills:
   - id: god-layer.mission-command
     permission: GREEN
-    tools: [git.status, git.diff, evidence.append]
+    tools: [evidence.append]
     forbidden: [deploy.production]
     rollback: []
   - id: systems.architecture
     permission: GREEN
-    tools: [git.status, git.diff, evidence.append]
+    tools: [git.status, evidence.append]
     forbidden: []
     rollback: []
   - id: distributed-systems.design
     permission: GREEN
-    tools: [metrics.read, health.check, evidence.append]
+    tools: [git.status, evidence.append]
     forbidden: []
     rollback: []
   - id: backend.platform-engineering
@@ -27,22 +27,22 @@ skills:
     rollback: [rollback.execute]
   - id: database.data-architecture
     permission: YELLOW
-    tools: [database.migrate, evidence.append]
+    tools: [git.status, evidence.append]
     forbidden: []
     rollback: [rollback.execute]
   - id: security.application-defense
     permission: YELLOW
-    tools: [git.diff, tests.run, evidence.append]
+    tools: [git.status, evidence.append]
     forbidden: []
     rollback: []
   - id: sre.reliability-engineering
     permission: YELLOW
-    tools: [metrics.read, health.check, rollback.execute, evidence.append]
+    tools: [git.status, evidence.append]
     forbidden: []
     rollback: [rollback.execute]
   - id: incident.command
     permission: RED
-    tools: [metrics.read, health.check, rollback.execute, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: [rollback.execute]
   - id: git.source-of-truth
@@ -57,12 +57,12 @@ skills:
     rollback: []
   - id: release.preview
     permission: YELLOW
-    tools: [deploy.preview, health.check, evidence.append]
+    tools: [git.status, evidence.append]
     forbidden: []
     rollback: [rollback.execute]
   - id: release.production
     permission: RED
-    tools: [deploy.production, health.check, evidence.append]
+    tools: [git.status, evidence.append]
     forbidden: []
     rollback: [rollback.execute]
   - id: testing.strategy
@@ -77,22 +77,22 @@ skills:
     rollback: []
   - id: prompt.contract-engineering
     permission: GREEN
-    tools: [repository.write, tests.run, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: []
   - id: model.reasoning-router
     permission: GREEN
-    tools: [repository.write, tests.run, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: []
   - id: agents.orchestration
     permission: YELLOW
-    tools: [repository.write, tests.run, evidence.append]
+    tools: [git.status, evidence.append]
     forbidden: []
     rollback: [rollback.execute]
   - id: agents.sandbox-execution
     permission: YELLOW
-    tools: [shell.run, tests.run, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: []
   - id: tools.capability-broker
@@ -102,12 +102,12 @@ skills:
     rollback: []
   - id: observability.execution-tracing
     permission: GREEN
-    tools: [metrics.read, health.check, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: []
   - id: cost.token-governance
     permission: GREEN
-    tools: [metrics.read, evidence.append]
+    tools: [evidence.append]
     forbidden: []
     rollback: []
   - id: legacy.codebase-cartography
@@ -117,7 +117,7 @@ skills:
     rollback: []
   - id: migration.zero-downtime
     permission: RED
-    tools: [database.migrate, health.check, rollback.execute, evidence.append]
+    tools: [git.status, evidence.append]
     forbidden: []
     rollback: [rollback.execute]
   - id: product.execution-design

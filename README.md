@@ -103,16 +103,35 @@ Pełne kontrakty operacyjne znajdują się w `docs/`, w szczególności w `DEPLO
 
 ## Stan migracji Runtime v2
 
-11 z 27 skillsów ma `execution_mode: NATIVE` (własny executor, deterministyczny postcondition
-i behavioral testy); pozostałe 16 to nadal `LEGACY_DESCRIPTOR` — są dystrybuowalne, ale Engine
-blokuje ich wykonanie zamiast pozorować behavioral integration.
+**27 z 27 skillsów ma `execution_mode: NATIVE`. Nie ma już żadnego `LEGACY_DESCRIPTOR`.**
+Każdy skill ma zarejestrowany executor, deterministyczny postcondition i behavioral testy;
+suite pilnuje zarówno listy native, jak i tego, że dla każdego kontraktu istnieje executor.
 
-Native: `audit.anti-shortcut`, `backend.platform-engineering`, `ci.quality-gates`,
-`documentation.operational-truth`, `frontend.system-engineering`, `git.source-of-truth`,
-`legacy.codebase-cartography`, `product.execution-design`, `professional.handover`,
-`testing.strategy`, `tools.capability-broker`.
+Native oznacza tu jedną z dwóch uczciwych postaci wykonania:
 
-Liczby te są pilnowane mechanicznie przez suite, a nie utrzymywane ręcznie. Freeze ostatniego
-batcha: `reports/native-runtime-v2-batch-2-freeze.json`.
+- **BOUNDED_NATIVE_ANALYSIS** (24 skille) — executor czyta realny stan repozytorium, runtime'u
+  albo `MissionContext`, zwraca typowany wynik i pozwala Engine odtworzyć go niezależnie,
+  porównując co do bajtu.
+- **FAIL_CLOSED_MISSING_BACKING** (3 skille: `agents.sandbox-execution`, `release.preview`,
+  `release.production`) — analiza gotowości jest realna, ale samo wykonanie zwraca jawne
+  `EXECUTOR_MISSING`, ponieważ zdolność nie istnieje w tym repozytorium.
+
+Native **nie** oznacza, że skill potrafi wykonać dowolną operację ze swojej domeny.
+
+## Macierz backingu zdolności
+
+`registry/capability_backing.v1.yaml` rozdziela dwa fakty, które łatwo pomylić: że narzędzie jest
+*zadeklarowane* w katalogu, i że jest *wykonalne* w tym repozytorium.
+
+Zmierzony stan: **4 z 12 narzędzi mają implementację** (`git.status`, `git.diff`,
+`evidence.append`, `rollback.execute`). Pozostałe osiem — `tests.run`, `repository.write`,
+`shell.run`, `database.migrate`, `deploy.preview`, `deploy.production`, `metrics.read`,
+`health.check` — nie ma żadnej implementacji.
+
+Reguła jest egzekwowana mechanicznie: **żaden natywny kontrakt nie może deklarować narzędzia
+bez backingu** w `allowed_tools`. Skill może planować wokół brakującej zdolności i raportować jej
+brak, ale nie może jej deklarować, bo deklaracja jest tym, co pozwoliłoby executorowi twierdzić,
+że operacja została wykonana.
 
 `SOTA_CLAIM` pozostaje `UNSUPPORTED`, a behavioral integration pięciu hostów pozostaje `UNKNOWN`.
+Freeze ostatniego batcha: `reports/native-runtime-v2-batch-3-freeze.json`.

@@ -16,6 +16,7 @@ import yaml
 from pydantic import ValidationError
 
 from app.registry_compiler import ManifestSkilla, Registry, RegistryError, compile_registry
+from app.runtime_v2.analysis import BOUNDED_ANALYSIS_DEFINITIONS
 from app.runtime_v2.contracts import (
     ApprovalGrant,
     AssertionRule,
@@ -1769,7 +1770,29 @@ class EvidenceVerifier:
         check_id: str,
         outputs: dict[str, JsonValue],
         context: MissionContext,
+        contract: SkillContractV2 | None = None,
     ) -> bool:
+        # Bounded-analysis skills share one replay path: rebuild the analysis
+        # from the same projection the executor was given and require byte-exact
+        # equality. Reconstructing the *projection* rather than reading the full
+        # MissionContext matters -- an executor only ever sees the paths its
+        # contract declares, so replaying from anything wider could verify an
+        # analysis the executor could not actually have produced.
+        analysis_spec = BOUNDED_ANALYSIS_BY_CHECK.get(check_id)
+        if analysis_spec is not None:
+            if contract is None:
+                return False
+            submitted = outputs.get(analysis_spec.output_key)
+            if not isinstance(submitted, dict):
+                return False
+            projection = RuntimeV2._project_context(context, contract)
+            if analysis_spec.missing_required(projection):
+                return False
+            try:
+                replay = analysis_spec.builder(projection)
+            except (OSError, RuntimeV2Error, subprocess.SubprocessError, ValueError, TypeError, KeyError):
+                return False
+            return submitted == replay
         if check_id == "testing.strategy.complete":
             return cls._testing_strategy_postcondition(outputs, context)
         if check_id == "audit.anti-shortcut.complete":
@@ -2023,6 +2046,7 @@ class EvidenceVerifier:
             submission.check_id,
             outputs,
             context,
+            contract,
         ):
             authority = EvidenceAuthority.MECHANICALLY_VERIFIED
             method = f"builtin_postcondition:{submission.check_id}"
@@ -3731,6 +3755,196 @@ class DocumentationOperationalTruthExecutor:
         )
 
 
+# =========================================================================
+# Bounded native analysis framework
+# =========================================================================
+#
+# Thirteen of the remaining skills do the same *shape* of work: read real
+# repository, runtime or mission state, derive a typed result deterministically,
+# and let the engine independently replay that derivation. Rather than repeat
+# executor/evidence/replay plumbing thirteen times, each skill contributes only
+# a builder function; everything else is shared and therefore verified once.
+#
+# The contract a builder must honour:
+#   * pure with respect to its inputs -- given the same projection it must
+#     return the same dict, because the engine replays it and demands byte-exact
+#     equality;
+#   * grounded -- every value must come from a real file, a real Git result or
+#     real MissionContext state, never from inference about what is probably
+#     there;
+#   * honest about absence -- a thing not found is reported missing, never
+#     assumed present.
+
+
+@dataclass(frozen=True)
+class BoundedAnalysisSpec:
+    """Everything that differs between one bounded-analysis skill and another."""
+
+    skill_id: str
+    check_id: str
+    output_key: str
+    fact_key: str
+    builder: Callable[[Mapping[str, Any]], dict[str, JsonValue]]
+    command: str
+    decision: str
+    complete_reason: str
+    required_paths: tuple[str, ...] = ()
+    # Analyses whose builder surfaces findings that must block rather than pass.
+    blocking_key: str | None = None
+    blocker_id: str | None = None
+    blocker_reason: str = ""
+
+    def missing_required(self, projection: Mapping[str, Any]) -> list[str]:
+        missing = []
+        for path in self.required_paths:
+            value = projection.get(path)
+            if value is None or (isinstance(value, list | dict | str) and not value):
+                missing.append(path)
+        return missing
+
+
+class BoundedAnalysisExecutor:
+    """Shared executor for every bounded native analysis skill.
+
+    CAN: run its spec's deterministic builder against real state and submit
+    evidence the engine can independently replay.
+    CANNOT: mutate anything, or reach PASS when the builder could not read the
+    state it needs -- an unreadable source aborts rather than degrading into a
+    thinner but still "successful" analysis.
+    """
+
+    def __init__(self, spec: BoundedAnalysisSpec) -> None:
+        self.spec = spec
+        self.identity = f"osa-native:{spec.skill_id}:v2"
+
+    def execute(self, context: dict[str, Any], contract: SkillContractV2) -> SkillResult:
+        from app.runtime_v2.contracts import Question
+
+        spec = self.spec
+        missing = spec.missing_required(context)
+        if missing:
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                questions_for_user=[
+                    Question(
+                        id=f"{spec.skill_id}-missing-{path}",
+                        text=f"Brakuje wymaganego kontekstu '{path}' -- analiza byłaby zgadywaniem.",
+                        required_context_path=path,
+                    )
+                    for path in missing
+                ],
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason=f"Brak wymaganego kontekstu: {missing}.",
+                ),
+            )
+        try:
+            analysis = spec.builder(context)
+        except (
+            OSError,
+            RuntimeV2Error,
+            subprocess.SubprocessError,
+            ValueError,
+            TypeError,
+            KeyError,
+        ) as exc:
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                memory_patch=MissionMemoryPatch(
+                    add_blockers=[
+                        Blocker(
+                            id=f"{spec.skill_id}-source-unavailable",
+                            reason=f"Nie można odczytać realnego stanu: {exc}",
+                            source_skill=contract.skill_id,
+                        )
+                    ]
+                ),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Read-only preflight nie przeszedł; analiza bez źródła byłaby zmyślona.",
+                ),
+            )
+        outputs: dict[str, JsonValue] = {spec.output_key: cast(JsonValue, analysis)}
+        assertion = next(
+            item.exact_assertion for item in contract.evidence_requirements if item.check_id == spec.check_id
+        )
+        blocking = []
+        if spec.blocking_key:
+            raw = analysis.get(spec.blocking_key)
+            if isinstance(raw, list):
+                blocking = [str(item) for item in raw]
+        patch = MissionMemoryPatch(
+            add_decisions=[spec.decision],
+            merge_known_facts={spec.fact_key: cast(JsonValue, analysis)},
+            add_blockers=[
+                Blocker(
+                    id=spec.blocker_id or f"{spec.skill_id}-blocking-findings",
+                    reason=f"{spec.blocker_reason} {sorted(blocking)}".strip(),
+                    source_skill=contract.skill_id,
+                )
+            ]
+            if blocking
+            else [],
+        )
+        return SkillResult(
+            status=SkillStatus.PARTIAL if blocking else SkillStatus.PASS,
+            outputs=outputs,
+            evidence=[
+                EvidenceSubmission(
+                    check_id=spec.check_id,
+                    exact_assertion=assertion,
+                    artifact="inline://outputs",
+                    artifact_sha256=_sha(outputs),
+                    command=spec.command,
+                    cwd=str(analysis.get("top_level") or context.get("repository") or "."),
+                    exit_code=0,
+                )
+            ],
+            memory_patch=patch,
+            transition_intent=TransitionIntent(
+                kind=TransitionType.COMPLETE,
+                reason=spec.complete_reason,
+            ),
+        )
+
+
+def _bounded_analysis_specs() -> tuple[BoundedAnalysisSpec, ...]:
+    """Materialise the declarative definitions into typed specs.
+
+    check_id and fact_key are derived from skill_id rather than restated, so a
+    definition cannot drift from the contract it is supposed to satisfy.
+    """
+    specs = []
+    for definition in BOUNDED_ANALYSIS_DEFINITIONS:
+        skill_id = str(definition["skill_id"])
+        specs.append(
+            BoundedAnalysisSpec(
+                skill_id=skill_id,
+                check_id=f"{skill_id}.complete",
+                output_key=str(definition["output_key"]),
+                fact_key=f"{skill_id}.analysis",
+                builder=definition["builder"],
+                command=str(definition["command"]),
+                decision=str(definition["decision"]),
+                complete_reason=str(definition["complete_reason"]),
+                required_paths=tuple(definition.get("required_paths", ())),
+                blocking_key=definition.get("blocking_key"),
+                blocker_id=f"{skill_id}-blocking-findings",
+                blocker_reason=str(definition.get("blocker_reason", "")),
+            )
+        )
+    return tuple(specs)
+
+
+BOUNDED_ANALYSIS_SPECS: tuple[BoundedAnalysisSpec, ...] = _bounded_analysis_specs()
+BOUNDED_ANALYSIS_BY_CHECK: dict[str, BoundedAnalysisSpec] = {
+    spec.check_id: spec for spec in BOUNDED_ANALYSIS_SPECS
+}
+BOUNDED_ANALYSIS_BY_SKILL: dict[str, BoundedAnalysisSpec] = {
+    spec.skill_id: spec for spec in BOUNDED_ANALYSIS_SPECS
+}
+
+
 ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
     MissionState.PLANNED: {MissionState.RESOLVING},
     MissionState.RESOLVING: {
@@ -3832,6 +4046,8 @@ class RuntimeV2:
                 "documentation.operational-truth",
                 DocumentationOperationalTruthExecutor(),
             )
+            for spec in BOUNDED_ANALYSIS_SPECS:
+                self.executors.register(spec.skill_id, BoundedAnalysisExecutor(spec))
         if rollback_executor is DEFAULT_ROLLBACK_EXECUTOR:
             from app.runtime_v2.rollback import TypedRollbackExecutor
 

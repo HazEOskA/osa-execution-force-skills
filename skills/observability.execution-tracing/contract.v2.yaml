@@ -1,0 +1,93 @@
+schema_version: "2.0"
+skill_id: observability.execution-tracing
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.operations.observability]
+positive_triggers:
+  - id: observability-execution-tracing-vocabulary
+    phrases:
+      - observability
+      - observability execution-tracing
+      - telemetry
+      - trace id
+      - tracing
+      - Śledzenie wykonania
+    weight: 1.0
+prerequisites: []
+required_context: [goal, completed_skills, failed_skills, evidence_refs, artifacts, decisions, blockers, open_questions]
+inputs:
+  - name: completed_skills
+    type: array
+    required: true
+    description: >-
+      Realne wejście 'completed_skills' wymagane przez tę analizę; jego brak zatrzymuje misję.
+outputs:
+  - name: execution_trace_analysis
+    type: object
+    required: true
+    description: >-
+      Deterministyczny, odtwarzalny wynik analizy, który Engine niezależnie replayuje
+      z tego samego wejścia i porównuje co do bajtu.
+allowed_tools: [evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: []
+invariants:
+  - id: observability-execution-tracing-grounded-in-real-state
+    description: >-
+      Każda wartość wyniku pochodzi z realnego pliku, realnego wyniku Git albo realnego
+      stanu MissionContext; nic nie jest domniemane ani uzupełnione wartością domyślną.
+  - id: observability-execution-tracing-no-claim-1
+    description: >-
+      Nie odczytuje metryk ani tras z systemu zewnętrznego -- `metrics.read` jest UNBACKED.
+  - id: observability-execution-tracing-no-claim-2
+    description: >-
+      Nie deklaruje, że tracing jest zdrowy.
+  - id: observability-execution-tracing-no-claim-3
+    description: >-
+      Nie uzupełnia brakujących zdarzeń wartością domyślną.
+  - id: observability-execution-tracing-deterministic-replay
+    description: >-
+      Ten sam wejściowy projection daje identyczny wynik, ponieważ Engine odtwarza analizę
+      niezależnie i wymaga równości co do bajtu.
+stop_conditions:
+  - id: missing-completed_skills
+    description: >-
+      Brak wymaganego kontekstu 'completed_skills' wymusza ASK_USER -- analiza byłaby zgadywaniem.
+    context_path: completed_skills
+  - id: source-unavailable
+    description: >-
+      Nieczytelny stan źródłowy zatrzymuje misję; analiza bez źródła byłaby zmyślona.
+failure_modes:
+  - code: MISSING_COMPLETED_SKILLS
+    description: Brak wymaganego kontekstu 'completed_skills'.
+    transition: ASK_USER
+    recoverable: true
+  - code: SOURCE_UNAVAILABLE
+    description: Nie można odczytać realnego stanu wejściowego.
+    transition: ABORT
+    recoverable: false
+  - code: EVIDENCE_REJECTED
+    description: Engine odrzucił dowód lub replay analizy.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: observability.execution-tracing.complete
+    exact_assertion: >-
+      Rekonstrukcja śladu wykonania odzwierciedla realne zdarzenia i dowody misji, a każda luka jest raportowana jako luka; nie zadeklarowano, że tracing jest zdrowy.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [execution_trace_analysis]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [ASK_USER, DEBUG, ABORT, COMPLETE]
+completion_criteria:
+  - check_id: observability.execution-tracing.complete
+    exact_assertion: >-
+      Rekonstrukcja śladu wykonania odzwierciedla realne zdarzenia i dowody misji, a każda luka jest raportowana jako luka; nie zadeklarowano, że tracing jest zdrowy.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs:
+  - tests/runtime_v2/test_bounded_analysis_skills.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers]

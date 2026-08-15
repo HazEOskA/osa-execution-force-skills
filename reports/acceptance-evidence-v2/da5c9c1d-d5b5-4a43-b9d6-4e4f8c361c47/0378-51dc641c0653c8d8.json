@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-51DC641C0653C8D8",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_catalog_resolver_graph::test_resolver_profiles_route_implicit_multi_ask_user_and_lexical_collisions' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "da5c9c1d-d5b5-4a43-b9d6-4e4f8c361c47",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_catalog_resolver_graph::test_resolver_profiles_route_implicit_multi_ask_user_and_lexical_collisions",
+    "duration_seconds": 0.342
+  },
+  "artifact": "reports/acceptance-evidence-v2/da5c9c1d-d5b5-4a43-b9d6-4e4f8c361c47/0378-51dc641c0653c8d8.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "e5b07dd00b3694d87a97b62bc0be40e0bb179158cf244845485a26c6be236695",
+  "commit_sha": "fbc3c26fe7e0821a2f49df1195beff5b85776c3a",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

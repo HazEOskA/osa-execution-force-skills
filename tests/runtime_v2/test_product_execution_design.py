@@ -10,7 +10,6 @@ from __future__ import annotations
 from app.runtime_v2.contracts import (
     Blocker,
     EvidenceAuthority,
-    ExecutionMode,
     MissionContext,
     MissionMemoryPatch,
     MissionState,
@@ -249,23 +248,6 @@ def test_natural_language_resolves_through_full_pipeline_to_completed():
     assert result.graph.topological_order == ["product.execution-design"]
     assert result.state == MissionState.COMPLETED
     assert result.evidence[0].check_id == "product.execution-design.complete"
-
-
-# Fail-closed semantics must not weaken for skills that stayed LEGACY_DESCRIPTOR.
-
-
-def test_a_still_legacy_skill_remains_executor_missing_after_this_migration():
-    runtime = RuntimeV2()
-    contract = runtime.catalog["systems.architecture"]
-    assert contract.execution_mode == ExecutionMode.LEGACY_DESCRIPTOR
-    context = MissionContext(
-        goal="Design system",
-        original_intent="Define the component responsibility boundaries for this system.",
-    )
-    result = runtime.run(context)
-    assert result.state == MissionState.BLOCKED
-    assert result.context.blockers[0].id == "executor-systems.architecture"
-    assert result.events[-1].event_type == "EXECUTOR_MISSING"
 
 
 def test_result_type_is_the_real_skill_result_not_a_placeholder():

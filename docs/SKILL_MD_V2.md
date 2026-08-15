@@ -54,14 +54,14 @@ Migracja z `LEGACY_DESCRIPTOR` do kontraktu natywnego wymaga jednocześnie:
 
 `skills/testing.strategy` i `skills/audit.anti-shortcut` są pierwszą implementacją tego kontraktu.
 
-Stan bieżący migracji (aktualizowany po każdym batchu, liczby wynikają z `ContractCatalog`, nie
-z deklaracji): **11 z 27 pakietów ma `execution_mode: NATIVE`**, pozostałe **16 zachowuje
-`LEGACY_DESCRIPTOR`** do czasu osobnej migracji z dowodem.
+Stan bieżący migracji (liczby wynikają z `ContractCatalog`, nie z deklaracji):
+**27 z 27 pakietów ma `execution_mode: NATIVE`; `LEGACY_DESCRIPTOR` nie występuje już nigdzie.**
 
-Native: `audit.anti-shortcut`, `backend.platform-engineering`, `ci.quality-gates`,
-`documentation.operational-truth`, `frontend.system-engineering`, `git.source-of-truth`,
-`legacy.codebase-cartography`, `product.execution-design`, `professional.handover`,
-`testing.strategy`, `tools.capability-broker`.
+Każdy natywny kontrakt musi dodatkowo spełniać regułę backingu: `allowed_tools` może zawierać
+wyłącznie narzędzia oznaczone `BACKED` w `registry/capability_backing.v1.yaml`. Skill, którego
+domena wymaga zdolności bez implementacji, pozostaje natywny — jego executor zwraca wtedy jawne
+`EXECUTOR_MISSING` zamiast prawdopodobnie wyglądającego `PASS`.
 
-Test `test_catalog_oznacza_16_legacy_i_hashuje_jedenascie_native` pilnuje tej listy mechanicznie,
+Testy `test_catalog_ma_27_native_i_zero_legacy`, `test_every_catalog_skill_has_a_registered_executor`
+oraz `test_no_native_contract_declares_an_unbacked_tool` pilnują tego mechanicznie,
 więc rozjazd między tym akapitem a rzeczywistym katalogiem jest wychwytywany przez suite.

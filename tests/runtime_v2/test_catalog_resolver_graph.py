@@ -111,34 +111,70 @@ def test_capability_tree_odrzuca_duplikat_i_blad_odczytu(tmp_path):
         CapabilityIndex.load(tmp_path / "missing.yaml", {"skill.one"})
 
 
-def test_catalog_oznacza_16_legacy_i_hashuje_jedenascie_native(runtime_v2):
-    native = [
+def test_catalog_ma_27_native_i_zero_legacy(runtime_v2):
+    """The completed topology: every catalogue skill has a real executor.
+
+    Stated as an exact list rather than a count, so adding a skill without an
+    executor -- or losing one -- fails here rather than degrading quietly into
+    an EXECUTOR_MISSING at run time.
+    """
+    native = sorted(
         item.skill_id
         for item in runtime_v2.catalog.contracts.values()
         if item.execution_mode.value == "NATIVE"
-    ]
+    )
     legacy = [
         item.skill_id
         for item in runtime_v2.catalog.contracts.values()
         if item.execution_mode.value == "LEGACY_DESCRIPTOR"
     ]
     assert native == [
+        "agents.orchestration",
+        "agents.sandbox-execution",
         "audit.anti-shortcut",
         "backend.platform-engineering",
         "ci.quality-gates",
+        "cost.token-governance",
+        "database.data-architecture",
+        "distributed-systems.design",
         "documentation.operational-truth",
         "frontend.system-engineering",
         "git.source-of-truth",
+        "god-layer.mission-command",
+        "incident.command",
         "legacy.codebase-cartography",
+        "migration.zero-downtime",
+        "model.reasoning-router",
+        "observability.execution-tracing",
         "product.execution-design",
         "professional.handover",
+        "prompt.contract-engineering",
+        "release.preview",
+        "release.production",
+        "security.application-defense",
+        "sre.reliability-engineering",
+        "systems.architecture",
         "testing.strategy",
         "tools.capability-broker",
     ]
-    assert len(legacy) == 16
+    assert len(native) == 27
+    assert legacy == []
     assert all(len(item.contract_hash) == 64 for item in runtime_v2.catalog.contracts.values())
     with pytest.raises(ContractError, match="Nieznany"):
         runtime_v2.catalog["missing.skill"]
+
+
+def test_every_catalog_skill_has_a_registered_executor(runtime_v2):
+    """Contract mode and executor registry must agree.
+
+    A contract can claim NATIVE while no executor is registered; that mismatch
+    only surfaces as a run-time EXECUTOR_MISSING, which is exactly the silent
+    gap this asserts against.
+    """
+    missing = sorted(
+        skill_id for skill_id in runtime_v2.catalog.contracts if runtime_v2.executors.get(skill_id) is None
+    )
+    assert missing == []
 
 
 @pytest.mark.parametrize(
