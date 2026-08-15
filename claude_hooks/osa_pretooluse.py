@@ -241,6 +241,9 @@ def evaluate(tool_name: str, tool_input: dict, cwd: str | None, state: dict) -> 
         return evaluate_bash(tool_input, cwd, state)
     if not tool_name.startswith("mcp__"):
         return None
+    if mcp_classify.is_osa_control_plane_tool(tool_name):
+        # Never gate the sanctioned path; see OSA_CONTROL_PLANE_TOOLS.
+        return None
     if mcp_classify.is_github_tool(tool_name):
         return evaluate_github_tool(tool_name, tool_input, state)
     return evaluate_generic_mcp_tool(tool_name, state)

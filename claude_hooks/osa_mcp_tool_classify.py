@@ -152,3 +152,25 @@ def classify_generic_mcp_tool(tool_name: str) -> str:
     if any(verb in bare for verb in _MUTATING_VERB_SUBSTRINGS):
         return SCOPED_MUTATING
     return ALLOW
+
+
+# The OSA control plane is the sanctioned path *through* the gate, so it can
+# never be gated by it. osa_run_mission contains the substring "run" and would
+# otherwise be classified as mutating -- which deadlocks the whole design: the
+# only tool able to open a host action is refused because no host action is
+# open. None of these five writes to the repository; they resolve, start,
+# inspect and resume missions inside Runtime v2, which is the authority the
+# gate defers to in the first place.
+OSA_CONTROL_PLANE_TOOLS = frozenset(
+    {
+        "osa_resolve_skill",
+        "osa_run_mission",
+        "osa_get_mission",
+        "osa_resume_mission",
+        "osa_runtime_info",
+    }
+)
+
+
+def is_osa_control_plane_tool(tool_name: str) -> bool:
+    return tool_name.rsplit("__", 1)[-1].lower() in OSA_CONTROL_PLANE_TOOLS

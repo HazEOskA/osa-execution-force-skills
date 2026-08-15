@@ -182,3 +182,42 @@ def test_bootstrap_without_a_virtualenv_still_offers_candidates(tmp_path, monkey
     # sys.executable may itself live in some virtualenv; what must be absent is
     # a candidate from *this* project directory, which has no .venv at all.
     assert all(not item.startswith(str(tmp_path)) for item in candidates)
+
+
+# --- the sanctioned path must never be gated by the gate ----------------------
+
+
+def test_osa_control_plane_tools_are_never_gated():
+    """Regression guard for a deadlock observed in a live blind session.
+
+    osa_run_mission contains the substring "run" and the generic classifier
+    read that as a mutating verb, so the only tool able to open a host action
+    was refused because no host action was open. A blind Claude Code session
+    correctly found the sanctioned path, called it, and was denied by the very
+    gate it was trying to satisfy.
+    """
+    import osa_mcp_tool_classify as classify
+    import osa_pretooluse
+
+    for tool in (
+        "mcp__osa__osa_resolve_skill",
+        "mcp__osa__osa_run_mission",
+        "mcp__osa__osa_get_mission",
+        "mcp__osa__osa_resume_mission",
+        "mcp__osa__osa_runtime_info",
+    ):
+        assert classify.is_osa_control_plane_tool(tool), tool
+        assert osa_pretooluse.evaluate(tool, {}, "/repo", {}) is None, (
+            f"{tool} must be callable with no open host action"
+        )
+
+
+def test_non_osa_mcp_tools_are_still_gated():
+    """The allowlist must be exactly the five control-plane tools."""
+    import osa_mcp_tool_classify as classify
+    import osa_pretooluse
+
+    assert not classify.is_osa_control_plane_tool("mcp__other__osa_run_mission_clone")
+    denied = osa_pretooluse.evaluate("mcp__other__create_thing", {}, "/repo", {})
+    assert denied is not None
+    assert "no active OSA host action" in denied
