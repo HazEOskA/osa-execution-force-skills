@@ -56,9 +56,12 @@ from app.registry_compiler import RegistryError, compile_registry
 from app.registry_compiler import zbuduj_pakiet as zbuduj_pakiet_skilla
 from app.runtime_v2.contracts import (
     ApprovalGrant,
+    ArtifactRef,
     Budget,
     EvidenceAuthority,
     ExecutionEvent,
+    HostActionResult,
+    HostActionStatus,
     JsonValue,
     MissionContext,
     MissionResumeCommand,
@@ -460,17 +463,39 @@ class RuntimeUserResponseV2In(BaseModel):
     answers: dict[str, JsonValue] = Field(min_length=1)
 
 
+class RuntimeHostActionResultV2In(BaseModel):
+    """Host's own claim about a HOST_ACTION_REQUIRED action. mission_id is not
+    accepted here -- it is always the path parameter this resume is bound to,
+    never something the caller could spoof independently of the URL."""
+
+    action_id: str = Field(min_length=1)
+    status: HostActionStatus
+    changed_files: list[str] = Field(default_factory=list)
+    artifacts: list[ArtifactRef] = Field(default_factory=list)
+    commands_run: list[str] = Field(default_factory=list)
+    test_results: list[dict[str, JsonValue]] = Field(default_factory=list)
+    stdout_ref: str | None = None
+    stderr_ref: str | None = None
+    source_commit_before: str | None = None
+    source_commit_after: str | None = None
+    host_identity: str = Field(min_length=1, max_length=160)
+    host_metadata: dict[str, JsonValue] = Field(default_factory=dict)
+    attempt: int = Field(default=1, ge=1)
+
+
 class ResumeMissionV2In(BaseModel):
     expected_mission_version: int = Field(ge=1)
     expected_execution_id: str = Field(min_length=8, max_length=64)
     idempotency_key: str = Field(min_length=8, max_length=128)
     user_response: RuntimeUserResponseV2In | None = None
     approval: RuntimeApprovalV2In | None = None
+    host_action_result: RuntimeHostActionResultV2In | None = None
 
     @model_validator(mode="after")
     def exactly_one_input(self) -> ResumeMissionV2In:
-        if (self.user_response is None) == (self.approval is None):
-            raise ValueError("Resume wymaga dokładnie jednego user_response albo approval")
+        supplied = [self.user_response, self.approval, self.host_action_result]
+        if sum(item is not None for item in supplied) != 1:
+            raise ValueError("Resume wymaga dokładnie jednego z: user_response, approval, host_action_result")
         return self
 
 
@@ -829,6 +854,7 @@ def _resume_snapshot_and_claim_events(
     if not base_events or base_events[-1].state not in {
         MissionState.WAITING_FOR_USER,
         MissionState.WAITING_FOR_APPROVAL,
+        MissionState.HOST_ACTION_REQUIRED,
     }:
         raise StateTransitionError("Resume lease does not reference a waiting snapshot")
     base_evidence = [
@@ -1722,6 +1748,22 @@ def run_mission_v2(value: RunMissionV2In, db: Session = Depends(get_db)) -> dict
     return result.model_dump(mode="json")
 
 
+def _resume_command_kind(value: ResumeMissionV2In) -> ResumeInputKind:
+    if value.user_response:
+        return ResumeInputKind.USER_RESPONSE
+    if value.approval:
+        return ResumeInputKind.APPROVAL
+    return ResumeInputKind.HOST_ACTION_RESULT
+
+
+def _resume_host_action_result(value: ResumeMissionV2In, mission_id: str) -> HostActionResult | None:
+    if value.host_action_result is None:
+        return None
+    return HostActionResult.model_validate(
+        value.host_action_result.model_dump(mode="json") | {"mission_id": mission_id}
+    )
+
+
 @app.post(
     "/api/v2/missions/{mission_id}/resume",
     operation_id="resumeMissionV2",
@@ -1753,9 +1795,15 @@ def resume_mission_v2(
     )
     if value.user_response is not None:
         actor_id = value.user_response.actor_id
-    else:
-        assert value.approval is not None
+    elif value.approval is not None:
         actor_id = value.approval.actor_id
+    else:
+        assert value.host_action_result is not None
+        # HostActionResult carries its own host_identity as pure provenance
+        # (never auto-trusted -- see prepare_resume/EvidenceVerifier); the
+        # API-principal binding this endpoint enforces for every resume kind
+        # is naturally satisfied by the authenticated caller itself.
+        actor_id = principal
     if actor_id != principal:
         raise HTTPException(status_code=403, detail="Resume actor is not bound to API principal")
     if existing:
@@ -1820,7 +1868,7 @@ def resume_mission_v2(
                 actor_id=approval_record.actor_id,
             )
         command = MissionResumeCommand(
-            kind=ResumeInputKind.USER_RESPONSE if value.user_response else ResumeInputKind.APPROVAL,
+            kind=_resume_command_kind(value),
             expected_mission_version=value.expected_mission_version,
             expected_execution_id=value.expected_execution_id,
             idempotency_key=value.idempotency_key,
@@ -1830,6 +1878,7 @@ def resume_mission_v2(
                 else None
             ),
             approval=approval_grant,
+            host_action_result=_resume_host_action_result(value, mission_id),
         )
         persisted_evidence = (
             db.get(RuntimeEvidenceV2, resume_record.input_evidence_id)
@@ -1858,12 +1907,14 @@ def resume_mission_v2(
             raise HTTPException(status_code=409, detail="Stale execution ID")
         if item.version != value.expected_mission_version:
             raise HTTPException(status_code=409, detail="Stale mission version")
-        if item.state not in {"WAITING_FOR_USER", "WAITING_FOR_APPROVAL"}:
+        if item.state not in {"WAITING_FOR_USER", "WAITING_FOR_APPROVAL", "HOST_ACTION_REQUIRED"}:
             raise HTTPException(status_code=409, detail=f"Mission state is not resumable: {item.state}")
         if value.user_response and item.state != "WAITING_FOR_USER":
             raise HTTPException(status_code=409, detail="Wrong waiting state for user response")
         if value.approval and item.state != "WAITING_FOR_APPROVAL":
             raise HTTPException(status_code=409, detail="Wrong waiting state for approval")
+        if value.host_action_result and item.state != "HOST_ACTION_REQUIRED":
+            raise HTTPException(status_code=409, detail="Wrong waiting state for host action result")
         waiting_snapshot = _load_runtime_snapshot(db, item)
         try:
             runtime.verify_snapshot_integrity(waiting_snapshot)
@@ -1875,7 +1926,7 @@ def resume_mission_v2(
             request_hash=request_hash,
             expected_mission_version=value.expected_mission_version,
             expected_execution_id=value.expected_execution_id,
-            kind="USER_RESPONSE" if value.user_response else "APPROVAL",
+            kind=_resume_command_kind(value).value,
             actor_id=actor_id,
             status="IN_PROGRESS",
         )
@@ -1915,7 +1966,7 @@ def resume_mission_v2(
             )
             resume_record.approval_id = consumed.id
         command = MissionResumeCommand(
-            kind=ResumeInputKind.USER_RESPONSE if value.user_response else ResumeInputKind.APPROVAL,
+            kind=_resume_command_kind(value),
             expected_mission_version=value.expected_mission_version,
             expected_execution_id=value.expected_execution_id,
             idempotency_key=value.idempotency_key,
@@ -1925,6 +1976,7 @@ def resume_mission_v2(
                 else None
             ),
             approval=approval_grant,
+            host_action_result=_resume_host_action_result(value, mission_id),
         )
         try:
             prepared = runtime.prepare_resume(waiting_snapshot, command)

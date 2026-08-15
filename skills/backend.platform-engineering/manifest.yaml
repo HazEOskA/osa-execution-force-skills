@@ -2,13 +2,13 @@ schema_version: "1.0"
 id: backend.platform-engineering
 nazwa: "Inżynieria platformy backendowej"
 opis: "Buduje, waliduje i wdraża bezpieczne usługi backendowe zgodne z kontraktem."
-wersja: "1.0.0"
+wersja: "1.1.0"
 kategoria: "backend"
 wlasciciel: "Bartosz Osiński / OsaTechGPT"
 status: aktywny
 jezyk: pl-PL
 runtime: [codex, claude-code, cursor, osa-runtime, cli]
-narzedzia: ["evidence.append"]
+narzedzia: ["evidence.append", "tests.run", "git.status", "git.diff"]
 uprawnienie: GREEN
 systemy_operacyjne: [windows, linux, macos]
 zmienne_srodowiskowe: []
@@ -33,5 +33,5 @@ zaleznosci: []
 testy_kontraktowe: [manifest_poprawny, checksum_poprawny, rollback_zdefiniowany]
 przyklady:
   - "Uruchom skill na zablokowanym repozytorium i zapisz raport walidacji."
-checksum_pakietu: "1a901df1d8dc170958d3d5840390cfcc0154cc50177b7dcfbecb5a088e141665"
-data_aktualizacji: "2026-08-02"
+checksum_pakietu: "ceec65fb236a0ea6ff43afad01b1e1c72eaf37fc09850c57d978893bf85742f4"
+data_aktualizacji: "2026-08-13"

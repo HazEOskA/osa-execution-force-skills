@@ -147,13 +147,13 @@ def test_reinstalacja_tego_samego_pakietu_nie_nadpisuje(tmp_path):
 
 def test_aktualizacja_tworzaca_backup(tmp_path):
     current = pakiet_z_repo()
-    updated = pakiet_w_wersji(tmp_path, current[0]["id"], "1.1.0")
+    updated = pakiet_w_wersji(tmp_path, current[0]["id"], "9.9.9")
     service, _, _ = instalator(tmp_path, FakeRepository({current[0]["id"]: current}))
     service.zainstaluj(current[0]["id"])
     service.repository = FakeRepository({updated[0]["id"]: updated})
     result = service.zainstaluj(updated[0]["id"])
     assert result["raporty"][0]["backup"] is not None
-    assert service.lockfile.wczytaj()[updated[0]["id"]].wersja == "1.1.0"
+    assert service.lockfile.wczytaj()[updated[0]["id"]].wersja == "9.9.9"
     assert Path(result["raporty"][0]["backup"]).is_dir()
 
 

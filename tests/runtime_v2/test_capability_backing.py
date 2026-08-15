@@ -46,7 +46,13 @@ def test_every_declared_tool_has_exactly_one_backing_entry():
 
 def test_backed_and_unbacked_sets_are_the_measured_ones():
     matrix = capability_backing()
-    assert matrix.backed == ("evidence.append", "git.diff", "git.status", "rollback.execute")
+    assert matrix.backed == (
+        "evidence.append",
+        "git.diff",
+        "git.status",
+        "rollback.execute",
+        "tests.run",
+    )
     assert matrix.unbacked == (
         "database.migrate",
         "deploy.preview",
@@ -55,7 +61,6 @@ def test_backed_and_unbacked_sets_are_the_measured_ones():
         "metrics.read",
         "repository.write",
         "shell.run",
-        "tests.run",
     )
 
 

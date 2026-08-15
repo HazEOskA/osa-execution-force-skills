@@ -47,11 +47,14 @@ tools:
       verifies the restored package checksum through an independent postcondition
       verifier before issuing a receipt.
   - id: tests.run
-    backing: UNBACKED
-    implementation: null
-    missing_reason: >-
-      No test-runner executor exists in this repository. Nothing can execute a test
-      suite on behalf of a skill, so no skill may claim a test run as performed.
+    backing: BACKED
+    implementation: app.runtime_v2.engine:tests_run
+    verification: >-
+      Real sandboxed execution: argv-only with an executable allowlist, shell=False,
+      shell-metacharacter rejection before any process is spawned, cwd confined to the
+      resolved Git top-level, explicit timeout, bounded stdout/stderr and a sanitized
+      environment. Runtime v2 runs the suite itself and verifies the exit code; a host
+      claim of "tests passed" carries no authority on its own.
   - id: repository.write
     backing: UNBACKED
     implementation: null

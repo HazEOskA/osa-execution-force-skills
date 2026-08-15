@@ -233,7 +233,7 @@ def test_auth_catalog_manifest_versions_and_tools(client, headers):
     assert details.status_code == 200
     assert details.json()["id"] == skill_id
     assert manifest.json()["schema_version"] == "1.0"
-    assert versions.json()["wersje"][0]["wersja"] == "1.0.0"
+    assert versions.json()["wersje"][0]["wersja"] == "1.1.0"
     assert len(tools.json()) == 12
     assert all("description" in tool for tool in tools.json())
 
@@ -290,7 +290,7 @@ def test_install_plan_verify_and_updates(client, headers):
     current = client.get(
         "/api/v1/updates",
         headers=headers,
-        params={"skill_id": skill_id, "zainstalowana_wersja": "1.0.0", "runtime": "codex"},
+        params={"skill_id": skill_id, "zainstalowana_wersja": "1.1.0", "runtime": "codex"},
     )
     outdated = client.get(
         "/api/v1/updates",

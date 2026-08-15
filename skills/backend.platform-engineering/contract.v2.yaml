@@ -1,6 +1,6 @@
 schema_version: "2.0"
 skill_id: backend.platform-engineering
-version: "1.0.0"
+version: "1.1.0"
 contract_hash: AUTO
 execution_mode: NATIVE
 capabilities: [mission.implementation.backend]
@@ -15,7 +15,7 @@ positive_triggers:
       - service
     weight: 1.0
 prerequisites: []
-required_context: [goal, requirements]
+required_context: [goal, requirements, repository, commit_sha, known_facts, host_action_ledger]
 inputs:
   - name: requirements
     type: array
@@ -28,7 +28,20 @@ outputs:
     description: >-
       Deterministyczna specyfikacja zmiany backendowej: change items zmapowane na wymagania,
       wykryty target component, jawna lista non_actions i zakres wykonania.
-allowed_tools: [evidence.append]
+  - name: host_action_git_diff
+    type: object
+    required: false
+    description: >-
+      Obecne wyłącznie na ścieżce zamkniętej pętli hosta (Phase E): realny, niezależnie
+      odtworzony wynik git diff -- zadeklarowane zmienione pliki, faktyczne zmienione pliki,
+      naruszenia zakresu, verdict scope_confined/claim_matches_reality/passed.
+  - name: host_action_test_run
+    type: object
+    required: false
+    description: >-
+      Obecne wyłącznie na ścieżce zamkniętej pętli hosta (Phase E): realny, niezależny wynik
+      tests.run V1 -- command, cwd, exit_code, duration, ograniczone stdout/stderr, PASS/FAIL.
+allowed_tools: [evidence.append, tests.run, git.status, git.diff]
 permission: GREEN
 dependencies: []
 conflicts: []
@@ -39,10 +52,17 @@ invariants:
   - id: spec-maps-all-requirements
     description: Każde jawne wymaganie występuje w change_items jako osobna, zmapowana pozycja.
     context_path: requirements
-  - id: no-mutation-claim
+  - id: no-direct-mutation-claim
     description: >-
-      Executor nigdy nie deklaruje repository.write, tests.run ani database.migrate --
-      ten vertical slice generuje wyłącznie planning/specyfikację, nie wykonuje zmian.
+      Executor nigdy sam nie deklaruje repository.write ani database.migrate -- jedyna
+      rzeczywista zmiana repozytorium jest wykonywana przez zewnętrznego hosta w odpowiedzi
+      na HOST_ACTION_REQUIRED, nigdy bezpośrednio przez OSA.
+  - id: host-claims-never-auto-trusted
+    description: >-
+      HostActionResult (changed_files, test_results, status) ma wyłącznie autorytet CLAIMED.
+      Mission przechodzi PASS/COMPLETE tylko po niezależnej weryfikacji mechanicznej: realny
+      git diff (verify_host_action_git_diff) i realny tests.run, nigdy na podstawie samej
+      deklaracji hosta.
   - id: destructive-request-refused
     description: >-
       Żądanie zawierające wzorzec destrukcyjny lub nieobsługiwany jest odrzucane bez wykonania,
@@ -59,6 +79,10 @@ stop_conditions:
     description: >-
       Wymagania zawierają destrukcyjny lub nieobsługiwany wzorzec (np. wipe/drop danych,
       obejście autoryzacji) -- misja zatrzymuje się bez wykonania i bez fałszywego PASS.
+  - id: host-action-verification-failed
+    description: >-
+      Host zgłosił wynik host action, ale niezależny git diff pokazuje odchylenie od zakresu
+      lub realny tests.run zwraca kod niezerowy -- misja NIE przechodzi mimo deklaracji hosta.
 failure_modes:
   - code: MISSING_REQUIREMENTS
     description: Brak testowalnych/specyfikowalnych wymagań.
@@ -76,6 +100,12 @@ failure_modes:
     description: Engine odrzucił dowód lub exact assertion specyfikacji.
     transition: DEBUG
     recoverable: true
+  - code: HOST_ACTION_VERIFICATION_FAILED
+    description: >-
+      Niezależna mechaniczna weryfikacja (git diff i/lub tests.run) host action nie
+      potwierdziła deklaracji hosta.
+    transition: ABORT
+    recoverable: false
 evidence_requirements:
   - check_id: backend.platform-engineering.complete
     exact_assertion: >-
@@ -84,7 +114,23 @@ evidence_requirements:
     minimum_authority: MECHANICALLY_VERIFIED
     required_outputs: [backend_change_specification]
     required_fields: [artifact, artifact_sha256]
-allowed_transitions: [ASK_USER, DEBUG, ABORT, COMPLETE]
+  - check_id: backend.platform-engineering.host_action.git_diff_scope
+    exact_assertion: >-
+      Rzeczywisty git diff (nie deklaracja hosta) potwierdza, że zmienione pliki odpowiadają
+      dokładnie zadeklarowanym changed_files i mieszczą się w allowed_scope host action.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [host_action_git_diff]
+    required_fields: [artifact, artifact_sha256]
+    required_for_pass: false
+  - check_id: backend.platform-engineering.host_action.tests_pass
+    exact_assertion: >-
+      Realne, niezależne wywołanie tests.run V1 (nie deklaracja hosta) potwierdza wynik
+      wymaganego polecenia testowego z kodem wyjścia i statusem PASS/FAIL.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [host_action_test_run]
+    required_fields: [artifact, artifact_sha256]
+    required_for_pass: false
+allowed_transitions: [ASK_USER, DEBUG, ABORT, COMPLETE, HOST_ACTION_REQUIRED]
 completion_criteria:
   - check_id: backend.platform-engineering.complete
     exact_assertion: >-
@@ -93,4 +139,5 @@ completion_criteria:
     minimum_authority: MECHANICALLY_VERIFIED
 behavioral_eval_refs:
   - tests/runtime_v2/test_backend_platform_engineering.py
-context_write_paths: [add_decisions, merge_known_facts, add_blockers]
+  - tests/runtime_v2/test_host_action_closed_loop.py
+context_write_paths: [add_decisions, merge_known_facts, add_blockers, set_pending_host_action]

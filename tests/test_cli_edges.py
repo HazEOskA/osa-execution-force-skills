@@ -134,7 +134,7 @@ def test_repozytorium_http_poprawne_odpowiedzi(monkeypatch):
     repository = RepozytoriumHttp("https://skills.test", "sekret")
     assert len(repository.lista()) == 1
     assert repository.pokaz(manifest["id"])["id"] == manifest["id"]
-    assert repository.manifest(manifest["id"])["wersja"] == "1.0.0"
+    assert repository.manifest(manifest["id"])["wersja"] == "1.1.0"
     assert repository.plan(manifest["id"], "codex", "1.0.0")["operacje"]
     downloaded, sha = repository.download(manifest["id"])
     assert hashlib.sha256(downloaded).hexdigest() == sha
