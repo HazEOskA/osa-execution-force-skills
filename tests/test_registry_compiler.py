@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import re
 import zipfile
 from io import BytesIO
@@ -153,9 +154,22 @@ def test_oblicz_checksum_pakietu_matches_known_good_value(tmp_path: Path) -> Non
     zapisz_pakiet() computes-then-verifies its own checksum on whatever
     machine runs the test, so it can never catch an ordering/platform
     regression by itself. This pins oblicz_checksum_pakietu() against a
-    hash computed once against a fixed, minimal package -- any future
-    change to file ordering or byte canonicalization that alters the
-    algorithm's output will fail this test on every platform.
+    fixed, minimal package -- any future change to file ordering or byte
+    canonicalization that alters the algorithm's output fails here on
+    every platform.
+
+    The pinned constant is not a magic number: the test rebuilds the
+    canonical byte stream literally, from spelled-out bytes, and asserts
+    the constant equals that reconstruction *before* comparing it against
+    the implementation. A constant that was guessed rather than computed
+    therefore fails on the reconstruction assertion, not just on the
+    implementation one.
+
+    Note the reconstruction drops manifest.yaml's trailing newline: the
+    `\\s*$` tail of the checksum-stamping regex in _kanoniczna_tresc()
+    consumes it, so the canonical form of a manifest ends at the closing
+    quote of checksum_pakietu. That is the algorithm's actual behaviour
+    and this test documents it.
     """
     package = tmp_path / "skills" / "ordering.probe"
     package.mkdir(parents=True)
@@ -165,9 +179,19 @@ def test_oblicz_checksum_pakietu_matches_known_good_value(tmp_path: Path) -> Non
         encoding="utf-8",
     )
 
-    assert (
-        oblicz_checksum_pakietu(package) == "96b6368598708daddf845d6e7f481d2c2890b267558b9656d1ee4ee409d1b79b"
+    # Canonical stream, spelled out independently of app.registry_compiler:
+    # POSIX case-sensitive order ('S' < 'm'), then NUL-delimited
+    # <relative-path> NUL <canonical-content> NUL per file.
+    canonical = (
+        b"SKILL.md\x00probe skill body\n\x00"
+        b"manifest.yaml\x00"
+        b'schema_version: "1.0"\nid: ordering.probe\nchecksum_pakietu: "' + b"0" * 64 + b'"'
+        b"\x00"
     )
+    expected = hashlib.sha256(canonical).hexdigest()
+
+    assert expected == "10cba4512888e73c550eb311cdff3b72c7a24a1c17595c147b87f68597a451ee"
+    assert oblicz_checksum_pakietu(package) == expected
 
 
 def test_duplikat_skilla_jest_odrzucany(tmp_path):
