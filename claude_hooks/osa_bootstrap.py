@@ -195,6 +195,23 @@ def meets_floor(version: tuple[int, ...], floor: tuple[int, int]) -> bool:
     return tuple(version[:2]) >= floor
 
 
+# Variables that must never reach pip's isolated build environment. Selecting
+# stdlib distutils was a workaround for setuptools on Python < 3.12; distutils
+# no longer exists in the stdlib at this project's floor, and on current
+# setuptools the variable makes `setuptools.build_meta` unimportable -- which
+# fails the bootstrap and would strand an already-active gate with no control
+# plane. Scrubbed here so a host that exports it globally cannot deadlock us.
+_HOSTILE_BUILD_ENV_VARS: tuple[str, ...] = ("SETUPTOOLS_USE_DISTUTILS",)
+
+
+def install_environment() -> dict[str, str]:
+    """Environment for the pip subprocess, with known-hostile variables removed."""
+    environment = dict(os.environ)
+    for name in _HOSTILE_BUILD_ENV_VARS:
+        environment.pop(name, None)
+    return environment
+
+
 def install_dependencies(executable: str, directory: Path) -> tuple[bool, str]:
     """Install the project (with dev extras) using the selected interpreter."""
     try:
@@ -213,6 +230,7 @@ def install_dependencies(executable: str, directory: Path) -> tuple[bool, str]:
             text=True,
             timeout=_INSTALL_TIMEOUT_SECONDS,
             check=False,
+            env=install_environment(),
         )
     except (OSError, subprocess.SubprocessError) as exc:
         return False, f"pip install could not be executed: {exc}"

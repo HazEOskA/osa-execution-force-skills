@@ -319,7 +319,10 @@ def audit_behavioural(audit: Audit, repository: Path) -> None:
                 result = BoundedAnalysisExecutor(self.spec).execute(context, contract)
                 if not result.outputs:
                     return result
-                payload = dict(result.outputs[self.spec.output_key])
+                analysis = result.outputs[self.spec.output_key]
+                if not isinstance(analysis, dict):
+                    return result
+                payload: dict[str, Any] = dict(analysis)
                 payload["audit_injected_claim"] = "operation performed"
                 return result.model_copy(update={"outputs": {self.spec.output_key: payload}})
 

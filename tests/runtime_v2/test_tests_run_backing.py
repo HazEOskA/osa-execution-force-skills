@@ -15,7 +15,13 @@ import pytest
 
 # Imported under an alias: this repository's pytest config collects `test*`,
 # and the bare name `tests_run` would be picked up as a test case.
-from app.runtime_v2.engine import TestsRunError, _bounded_output
+from app.runtime_v2.engine import (
+    TESTS_RUN_DEFAULT_TIMEOUT_SECONDS,
+    TESTS_RUN_MAX_TIMEOUT_SECONDS,
+    TestsRunError,
+    _bounded_output,
+    resolve_tests_run_timeout,
+)
 from app.runtime_v2.engine import tests_run as run_tests
 
 
@@ -293,3 +299,59 @@ def test_scope_matching_is_prefix_bounded_not_substring():
     assert _path_within_scope("app", ["app"]) is True
     assert _path_within_scope("application_secrets.py", ["app"]) is False
     assert _path_within_scope("other/main.py", ["app"]) is False
+
+
+# --- configurable-but-bounded timeout ---------------------------------------
+
+
+def test_default_timeout_is_used_when_nothing_is_declared():
+    assert resolve_tests_run_timeout(None) == TESTS_RUN_DEFAULT_TIMEOUT_SECONDS
+
+
+def test_valid_declared_timeout_is_accepted_verbatim():
+    assert resolve_tests_run_timeout(900) == 900
+    assert resolve_tests_run_timeout(TESTS_RUN_MAX_TIMEOUT_SECONDS) == TESTS_RUN_MAX_TIMEOUT_SECONDS
+
+
+@pytest.mark.parametrize("value", ["600", 600.0, True, False, [600], {"seconds": 600}])
+def test_non_integer_timeout_is_rejected(value):
+    with pytest.raises(TestsRunError):
+        resolve_tests_run_timeout(value)
+
+
+@pytest.mark.parametrize("value", [0, -1, -3600])
+def test_zero_or_negative_timeout_is_rejected(value):
+    with pytest.raises(TestsRunError):
+        resolve_tests_run_timeout(value)
+
+
+def test_timeout_above_the_hard_cap_is_rejected():
+    with pytest.raises(TestsRunError):
+        resolve_tests_run_timeout(TESTS_RUN_MAX_TIMEOUT_SECONDS + 1)
+
+
+def test_tests_run_rejects_an_invalid_timeout_before_spawning(runnable_repo):
+    with pytest.raises(TestsRunError):
+        run_tests(str(runnable_repo), ["python3", "-c", "print('never')"], timeout_seconds=0)
+    with pytest.raises(TestsRunError):
+        run_tests(
+            str(runnable_repo),
+            ["python3", "-c", "print('never')"],
+            timeout_seconds=TESTS_RUN_MAX_TIMEOUT_SECONDS + 1,
+        )
+
+
+def test_a_long_running_suite_survives_a_declared_timeout_that_covers_it(runnable_repo):
+    """The defect this guards: a suite slower than the 120s default used to be
+    unverifiable. A declared timeout must actually be honoured by the spawn."""
+    (runnable_repo / "slow_suite.py").write_text(
+        "import time\ntime.sleep(2)\nprint('slow-suite-ok')\n", encoding="utf-8"
+    )
+    result = run_tests(
+        str(runnable_repo),
+        ["python3", "slow_suite.py"],
+        timeout_seconds=60,
+    )
+    assert result["timed_out"] is False
+    assert result["status"] == "PASS"
+    assert "slow-suite-ok" in result["stdout"]

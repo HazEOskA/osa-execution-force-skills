@@ -1,0 +1,46 @@
+OSA EXECUTION FORCE — PROPRIETARY SOFTWARE LICENSE
+Copyright (c) 2025-2026 Bartosz OSA (HazEOskA). All rights reserved.
+
+This software and its source code (the "Software") are proprietary and
+confidential. No license, right, or interest in the Software is granted by
+publication of this repository.
+
+1. RESERVATION OF RIGHTS
+   All rights in and to the Software, including all copyright and other
+   intellectual property rights, are and remain the exclusive property of the
+   copyright holder. Publication of this repository does not place the
+   Software in the public domain and does not grant any open source license.
+
+2. NO GRANT
+   Except as expressly permitted by a separate written agreement signed by the
+   copyright holder, you may NOT:
+     a) copy, reproduce, or store the Software or any part of it;
+     b) modify, adapt, translate, or create derivative works of the Software;
+     c) distribute, publish, sublicense, sell, rent, lease, or otherwise
+        transfer the Software or any part of it;
+     d) use the Software, in whole or in part, to train, fine-tune, evaluate,
+        or distill any machine learning model;
+     e) remove or alter this notice or any copyright or attribution notice.
+
+3. PERMITTED USE
+   Access to the functionality of the Software is intended to be provided by
+   the copyright holder as a service (API / MCP / hosted access) under separate
+   terms. Nothing in this file grants rights to the source code itself.
+
+4. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+5. LIMITATION OF LIABILITY
+   IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR
+   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+   ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
+
+6. THIRD-PARTY COMPONENTS
+   The Software depends on third-party packages that are not covered by this
+   license and remain governed by their own respective licenses. This license
+   applies solely to the original code in this repository.
+
+Contact the copyright holder for licensing enquiries.

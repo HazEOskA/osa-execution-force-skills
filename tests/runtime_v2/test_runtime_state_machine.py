@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from app.runtime_v2.contracts import (
     ApprovalGrant,
+    Blocker,
     Budget,
     EvidencePromotionRequest,
     MissionMemoryPatch,
@@ -90,9 +91,26 @@ class TransitionExecutor:
         self.calls += 1
         if self.pass_after is not None and self.calls >= self.pass_after:
             return TestingStrategyExecutor().execute(context, contract)
+        # The transition_intent is only a proposal now -- RuntimePolicyEngine
+        # decides. So this fixture drives the runtime by producing the *state*
+        # each transition is derived from: a rollback request for ROLLBACK, a
+        # recorded blocker for ABORT, a bare failure for RETRY/DEBUG.
         return SkillResult(
             status=SkillStatus.FAILED,
             transition_intent=TransitionIntent(kind=self.kind, reason=f"request {self.kind.value}"),
+            memory_patch=(
+                MissionMemoryPatch(
+                    add_blockers=[
+                        Blocker(
+                            id="fixture-abort-blocker",
+                            reason="controlled abort blocker",
+                            source_skill=contract.skill_id,
+                        )
+                    ]
+                )
+                if self.kind == TransitionType.ABORT
+                else MissionMemoryPatch()
+            ),
             rollback_request=(
                 RollbackRequest(
                     rollback_type="TEST",
@@ -195,7 +213,13 @@ def test_runtime_vertical_slice_hash_chain_memory_transition_and_completion(runt
     assert result.evidence[-1].source_evidence_id == result.evidence[0].evidence_id
     assert result.evidence[-1].executor_identity == "osa-native:testing.strategy:v2"
     assert result.evidence[-1].verifier_identity == "osa-native:audit.anti-shortcut:v2"
-    assert len(result.events) == 9
+    # 9 lifecycle events + one TRANSITION_DECIDED audit record per skill.
+    assert len(result.events) == 11
+    decided = [item for item in result.events if item.event_type == "TRANSITION_DECIDED"]
+    assert [item.payload["authority"] for item in decided] == [
+        "RUNTIME_POLICY_ENGINE",
+        "RUNTIME_POLICY_ENGINE",
+    ]
     assert result.events[0].previous_hash == "0" * 64
     assert all(
         current.previous_hash == previous.event_hash
@@ -371,9 +395,14 @@ def test_replan_debug_abort_and_rollback_paths(mission_context):
     assert debug.state == MissionState.BLOCKED
     assert debug.events[-1].event_type == "DEBUG_DESTINATION_MISSING"
 
-    aborted = _runtime_with(TransitionExecutor(kind=TransitionType.ABORT)).run(
-        mission_context.model_copy(deep=True)
+    # ABORT is derived from a failure that recorded a blocker, so the fixture
+    # needs the contract to permit writing one.
+    abort_runtime = _runtime_with(TransitionExecutor(kind=TransitionType.ABORT))
+    testing = abort_runtime.catalog["testing.strategy"]
+    abort_runtime.catalog.contracts["testing.strategy"] = testing.model_copy(
+        update={"context_write_paths": [*testing.context_write_paths, "add_blockers"]}
     )
+    aborted = abort_runtime.run(mission_context.model_copy(deep=True))
     assert aborted.state == MissionState.FAILED
     assert aborted.events[-1].event_type == "MISSION_ABORTED"
 

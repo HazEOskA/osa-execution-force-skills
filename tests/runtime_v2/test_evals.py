@@ -163,7 +163,8 @@ def test_behavioral_harness_rejestruje_a_b_c_d_i_deterministic_checks(runtime_v2
     assert runtime_record.status == "COMPLETED"
     assert runtime_record.selected_skills == ["testing.strategy", "audit.anti-shortcut"]
     assert runtime_record.transitions == ["NEXT_SKILL", "COMPLETE"]
-    assert len(runtime_record.raw_trajectory) == 9
+    # 9 lifecycle events + one TRANSITION_DECIDED audit record per skill.
+    assert len(runtime_record.raw_trajectory) == 11
     assert len(runtime_record.evidence) == 3
     assert runtime_record.evidence[-1]["authority"] == "INDEPENDENTLY_VERIFIED"
     assert all(runtime_record.deterministic_checks.values())

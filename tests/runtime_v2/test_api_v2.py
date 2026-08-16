@@ -83,7 +83,10 @@ def test_api_v2_resolve_run_persist_get_and_auth(client_v2, headers_v2, runtime_
     mission_id = body["context"]["mission_id"]
     fetched = client_v2.get(f"/api/v2/missions/{mission_id}", headers=headers_v2)
     assert fetched.status_code == 200
-    assert len(fetched.json()["events"]) == 9
+    events = fetched.json()["events"]
+    # 9 lifecycle events + one TRANSITION_DECIDED audit record per skill.
+    assert len(events) == 11
+    assert [item["event_type"] for item in events].count("TRANSITION_DECIDED") == 2
     fetched_evidence = fetched.json()["evidence"]
     assert [item["authority"] for item in fetched_evidence] == [
         "MECHANICALLY_VERIFIED",
@@ -93,7 +96,7 @@ def test_api_v2_resolve_run_persist_get_and_auth(client_v2, headers_v2, runtime_
     assert fetched_evidence[-1]["source_evidence_id"] == fetched_evidence[0]["evidence_id"]
     assert fetched_evidence[-1]["executor_identity"] == "osa-native:testing.strategy:v2"
     assert fetched_evidence[-1]["verifier_identity"] == "osa-native:audit.anti-shortcut:v2"
-    assert len(db_v2.scalars(select(RuntimeExecutionEventV2)).all()) == 9
+    assert len(db_v2.scalars(select(RuntimeExecutionEventV2)).all()) == 11
     persisted_evidence = db_v2.scalars(select(RuntimeEvidenceV2)).all()
     assert len(persisted_evidence) == 3
     assert persisted_evidence[-1].source_evidence_id == persisted_evidence[0].id

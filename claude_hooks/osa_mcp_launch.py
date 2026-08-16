@@ -89,9 +89,6 @@ def _recover_with_project_venv(result: osa_bootstrap.BootstrapResult) -> osa_boo
         result.problems.append("project virtualenv was created without a usable Python interpreter")
         return result
 
-    # Preserve the compatibility workaround used by .mcp.json, but make the
-    # fallback self-contained for hosts that launch this module directly.
-    os.environ.setdefault("SETUPTOOLS_USE_DISTUTILS", "stdlib")
     installed, error = osa_bootstrap.install_dependencies(str(interpreter), PROJECT_DIR)
     if not installed:
         result.problems.append(f"dependency installation failed in project virtualenv: {error}")

@@ -59,6 +59,7 @@ from app.runtime_v2.contracts import (
     TypedField,
     VerifiedEvidence,
 )
+from app.runtime_v2.policy import PolicyInput, RuntimePolicyEngine
 
 PERMISSION_RANK = {
     Permission.GREEN: 0,
@@ -594,6 +595,30 @@ _TESTS_RUN_ALLOWED_EXECUTABLES: frozenset[str] = frozenset(
 )
 _SHELL_METACHARACTERS = frozenset("&|;$`<>\n\r\t")
 
+# tests.run must be able to verify a real project suite, which can take
+# minutes -- but "configurable" must never mean "unbounded", or a host could
+# park an OSA verification process forever by declaring a huge timeout.
+TESTS_RUN_DEFAULT_TIMEOUT_SECONDS = 120
+TESTS_RUN_MAX_TIMEOUT_SECONDS = 3600
+TESTS_RUN_TIMEOUT_FACT = "backend.platform-engineering.test_timeout_seconds"
+
+
+def resolve_tests_run_timeout(value: object) -> int:
+    """Validate a declared tests.run timeout. Missing means the default; a
+    value that is not a plain positive int within the hard cap is rejected
+    outright rather than silently coerced."""
+    if value is None:
+        return TESTS_RUN_DEFAULT_TIMEOUT_SECONDS
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TestsRunError(f"tests.run timeout must be an integer number of seconds: {value!r}")
+    if value <= 0:
+        raise TestsRunError(f"tests.run timeout must be greater than zero: {value}")
+    if value > TESTS_RUN_MAX_TIMEOUT_SECONDS:
+        raise TestsRunError(
+            f"tests.run timeout {value}s exceeds the hard cap of {TESTS_RUN_MAX_TIMEOUT_SECONDS}s"
+        )
+    return value
+
 
 def _bounded_output(text: str, limit: int) -> str:
     if len(text) <= limit:
@@ -605,13 +630,15 @@ def tests_run(
     repository: str,
     argv: list[str],
     *,
-    timeout_seconds: int = 120,
+    timeout_seconds: int = TESTS_RUN_DEFAULT_TIMEOUT_SECONDS,
     max_output_chars: int = 20_000,
 ) -> dict[str, JsonValue]:
     """Real, sandboxed test execution. Fails closed: any argv outside the
     allowlist, or containing a shell metacharacter, is rejected before a
     process is ever spawned -- no shell=True, no shell string, repo-root cwd
-    confinement, explicit timeout, bounded output, sanitized environment."""
+    confinement, bounded-and-validated timeout, bounded output, sanitized
+    environment."""
+    timeout_seconds = resolve_tests_run_timeout(timeout_seconds)
     if not argv or not all(isinstance(item, str) and item for item in argv):
         raise TestsRunError("tests.run requires a non-empty argv of non-empty strings")
     executable = argv[0]
@@ -2631,6 +2658,22 @@ class BackendPlatformEngineeringExecutor:
             if isinstance(test_command_raw, list) and test_command_raw
             else ["pytest", "-q"]
         )
+        try:
+            test_timeout = resolve_tests_run_timeout(known_facts.get(TESTS_RUN_TIMEOUT_FACT))
+        except TestsRunError as exc:
+            blocker = Blocker(
+                id="backend-host-action-test-timeout-invalid",
+                reason=f"Zadeklarowany timeout tests.run jest nieprawidłowy: {exc}",
+                source_skill="backend.platform-engineering",
+            )
+            return SkillResult(
+                status=SkillStatus.FAILED,
+                memory_patch=MissionMemoryPatch(add_blockers=[blocker]),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Nie można otworzyć host action z nieprawidłowym timeoutem tests.run.",
+                ),
+            )
         allowed_scope = sorted(
             {hint for item in change_items for hint in _extract_path_hints(str(item["requirement"]))}
         )
@@ -2655,6 +2698,7 @@ class BackendPlatformEngineeringExecutor:
             constraints=[
                 "No modifications outside allowed_scope.",
                 f"Required test command: {' '.join(test_command)}",
+                f"Required test command must finish within {test_timeout}s.",
                 "No destructive operations (database drops, force pushes, disabling auth).",
             ],
             required_evidence=[
@@ -2677,6 +2721,7 @@ class BackendPlatformEngineeringExecutor:
                         JsonValue, request.model_dump(mode="json")
                     ),
                     "backend.platform-engineering.host_action_test_command": cast(JsonValue, test_command),
+                    "backend.platform-engineering.host_action_test_timeout_seconds": test_timeout,
                 },
                 set_pending_host_action=request,
             ),
@@ -2747,7 +2792,13 @@ class BackendPlatformEngineeringExecutor:
                 ),
             )
         try:
-            test_run = tests_run(repository, test_command)
+            test_run = tests_run(
+                repository,
+                test_command,
+                timeout_seconds=resolve_tests_run_timeout(
+                    known_facts.get("backend.platform-engineering.host_action_test_timeout_seconds")
+                ),
+            )
         except TestsRunError as exc:
             blocker = Blocker(
                 id="backend-host-action-tests-run-rejected",
@@ -4473,6 +4524,9 @@ ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
 # These records are immutable operational audit facts.  They do not move the
 # mission state machine, so a same-state edge is valid only for this closed set.
 STATE_PRESERVING_AUDIT_EVENTS = {
+    # The policy engine's decision is recorded while the mission is already in
+    # TRANSITIONING: it is an audit record of who decided what, not a move.
+    "TRANSITION_DECIDED",
     "MISSION_RESUME_CLAIMED",
     "RESUME_LEASE_RENEWED",
     "RESUME_LEASE_EXPIRED",
@@ -4538,6 +4592,9 @@ class RuntimeV2:
             Callable[[RollbackRequest, MissionContext], RollbackExecutionReceipt] | None,
             rollback_executor,
         )
+        # Transition authority. Executors propose; this decides.
+        self.policy = RuntimePolicyEngine()
+        self.retry_limit = 1
 
     def resolve(
         self,
@@ -4566,7 +4623,8 @@ class RuntimeV2:
 
         def move(new_state: MissionState, event_type: str, payload: dict[str, Any]) -> None:
             nonlocal state
-            if new_state not in ALLOWED_STATE_TRANSITIONS[state]:
+            state_preserving_audit = new_state == state and event_type in STATE_PRESERVING_AUDIT_EVENTS
+            if new_state not in ALLOWED_STATE_TRANSITIONS[state] and not state_preserving_audit:
                 raise StateTransitionError(f"Niedozwolony stan: {state.value} -> {new_state.value}")
             state = new_state
             previous_hash = events[-1].event_hash if events else ZERO_HASH
@@ -4837,12 +4895,16 @@ class RuntimeV2:
                 if skill_id not in context.failed_skills:
                     context.failed_skills.append(skill_id)
 
-            intent = result.transition_intent
-            if intent.kind not in contract.allowed_transitions:
+            proposal = result.transition_intent
+            # The executor's proposal is a declaration bound by its own
+            # contract. Declaring a transition the contract never granted is a
+            # protocol breach and fails the mission -- but even a valid
+            # proposal is not what decides the transition.
+            if proposal.kind not in contract.allowed_transitions:
                 move(
                     MissionState.FAILED,
                     "TRANSITION_REJECTED",
-                    {"skill_id": skill_id, "transition": intent.kind.value},
+                    {"skill_id": skill_id, "transition": proposal.kind.value},
                 )
                 break
             next_ready = [
@@ -4852,6 +4914,36 @@ class RuntimeV2:
                 and candidate not in context.failed_skills
                 and set(graph.nodes[candidate].dependencies) <= set(context.completed_skills)
             ]
+            completion_checks = self._completion_checks(graph, evidence, context)
+            decision = self.policy.decide(
+                PolicyInput.build(
+                    skill_id=skill_id,
+                    status=result.status,
+                    allowed_transitions=contract.allowed_transitions,
+                    has_pending_host_action=context.pending_host_action is not None,
+                    has_rollback_request=result.rollback_request is not None,
+                    raised_questions=[item.id for item in result.questions_for_user],
+                    blockers=[item.id for item in context.blockers],
+                    ready_destinations=next_ready,
+                    remaining_skills=[
+                        candidate
+                        for candidate in graph.topological_order
+                        if candidate not in context.completed_skills
+                    ],
+                    retries_used=retries.get(skill_id, 0),
+                    retry_limit=self.retry_limit,
+                    completion_checks=completion_checks,
+                )
+            )
+            # Routing hints (preferred capability, candidate list) stay with
+            # the proposal: they only narrow the already-ready set, and can
+            # never select a skill the graph is not offering.
+            intent = TransitionIntent(
+                kind=decision.kind,
+                reason=decision.reason,
+                preferred_capability=proposal.preferred_capability,
+                candidate_destinations=proposal.candidate_destinations,
+            )
             selected_destination = self._select_destination(intent, next_ready)
             transition = TransitionContract(
                 kind=intent.kind,
@@ -4867,6 +4959,25 @@ class RuntimeV2:
                 ),
             )
             transitions.append(transition)
+            move(
+                MissionState.TRANSITIONING,
+                "TRANSITION_DECIDED",
+                {
+                    "skill_id": skill_id,
+                    "transition_id": transition.transition_id,
+                    "decided": decision.kind.value,
+                    "proposed": proposal.kind.value,
+                    "rule": decision.rule_id,
+                    "authority": "RUNTIME_POLICY_ENGINE",
+                },
+            )
+            if decision.holds_mission:
+                move(
+                    MissionState.BLOCKED,
+                    "SKILL_BLOCKED",
+                    {"skill_id": skill_id, "transition_id": transition.transition_id},
+                )
+                break
             if intent.kind == TransitionType.ASK_USER:
                 move(
                     MissionState.WAITING_FOR_USER,
@@ -4888,20 +4999,6 @@ class RuntimeV2:
                     },
                 )
                 break
-            if result.status == SkillStatus.BLOCKED and intent.kind not in {
-                TransitionType.REQUIRE_APPROVAL,
-                TransitionType.DEBUG,
-                TransitionType.ROLLBACK,
-                TransitionType.RETRY,
-                TransitionType.REPLAN,
-                TransitionType.ABORT,
-            }:
-                move(
-                    MissionState.BLOCKED,
-                    "SKILL_BLOCKED",
-                    {"skill_id": skill_id, "transition_id": transition.transition_id},
-                )
-                break
             if intent.kind == TransitionType.REQUIRE_APPROVAL:
                 move(
                     MissionState.WAITING_FOR_APPROVAL,
@@ -4911,7 +5008,7 @@ class RuntimeV2:
                 break
             if intent.kind == TransitionType.RETRY:
                 retries[skill_id] = retries.get(skill_id, 0) + 1
-                if retries[skill_id] > 1:
+                if retries[skill_id] > self.retry_limit:
                     move(MissionState.FAILED, "RETRY_EXHAUSTED", {"skill_id": skill_id})
                     break
                 context.failed_skills = [item for item in context.failed_skills if item != skill_id]
