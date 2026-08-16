@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "check_id": "mcp.fresh-bootstrap",
+  "status": "PASS",
+  "commit_sha": "046aab7bb096af1bc1ba7fc3716feb7ff32c6eb7",
+  "exact_assertion": "Świeży checkout bez .venv, uruchomiony przez python3 (3.11, poniżej floor >=3.12), doprowadza launcher do utworzenia project-local .venv, instalacji zależności, weryfikacji importów i wystawienia dokładnie 5 narzędzi OSA przez MCP stdio.",
+  "scenario": {
+    "checkout": "git archive HEAD (bez .venv, bez cache projektu)",
+    "default_interpreter": "python3 -> 3.11.15",
+    "project_python_floor": ">=3.12",
+    "global_install_blocked_by": "distro-owned packages (pip RECORD missing)",
+    "recovery_path": "project-local .venv utworzony przez osa_mcp_launch._recover_with_project_venv"
+  },
+  "observed_tools": [
+    "osa_get_mission",
+    "osa_resolve_skill",
+    "osa_resume_mission",
+    "osa_run_mission",
+    "osa_runtime_info"
+  ],
+  "tool_count": 5,
+  "raw_transcript": "Error processing line 1 of /usr/lib/python3/dist-packages/distutils-precedence.pth:\n\n  Traceback (most recent call last):\n    File \"<frozen site>\", line 201, in addpackage\n    File \"<string>\", line 1, in <module>\n  ModuleNotFoundError: No module named '_distutils_hack'\n\nRemainder of file ignored\nlaunching with: /usr/bin/python3.11 (3, 11, 15)\nINIT_OK: True\nTOOLS: ['osa_get_mission', 'osa_resolve_skill', 'osa_resume_mission', 'osa_run_mission', 'osa_runtime_info']\nCOUNT: 5\n"
+}
