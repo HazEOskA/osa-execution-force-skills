@@ -1,5 +1,45 @@
 # OSA Execution Force Skills
 
+```text
+                            o                     o
+                             \                   /
+                              \                 /
+                               \               /
+                           ┌───────────────────────┐
+                  \\\\\\   │  █████████▄█████████  │   //////
+                \\\\\\\\   │  ▀▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀  │   ////////
+                  \\\\\\   │     \___________/     │   //////
+                           └───────────┬───────────┘
+                                       │
+            ┌──────────────────────────┴─────────────────────────┐
+   _____    │  ┌─ NL INTENT       jedno zdanie po polsku         │    _____
+  /█████\   │  │                                                 │   /█████\
+ |███████|──┤  ├─ RESOLVER        rank · uzasadnienie · ABSTAIN  ├──|███████|
+  \█████/   │  │                                                 │   \█████/
+   `---'    │  ├─ DAG COMPILER    deps · precedence · conflicts  │    `---'
+            │  │                                                 │
+            │  ├─ STATE MACHINE   MissionContext · memory_patch  │
+            │  │                                                 │
+            │  ├─ PERMISSION      GREEN YELLOW RED · BLACK=STOP  │
+            │  │                                                 │
+            │  ├─ EVIDENCE        hash-chain · append-only       │
+            │  │                                                 │
+            │  └─ SCORECARD       tylko VERIFIED + PASS          │
+            └──────────────────────────┬─────────────────────────┘
+               ╭───────────────────────┴──────────────────────╮
+               │ ══ registry · 27 skills · policies · tools   │
+               │ ══ FastAPI /api/v1 · /api/v2 · panel PL      │
+               │ ══ osa-skills CLI · lockfile · 5 adapterow   │
+               ╰──────────────────────────────────────────────╯
+                            │  │               │  │
+                           ╘════╛             ╘════╛
+                 ════════════ OSA EXECUTION FORCE ════════════
+```
+
+Klata to ścieżka wykonania: intent wchodzi górą, scorecard wychodzi dołem, a `BLACK`
+zatrzymuje przepływ na bramce uprawnień. Paski odwłoka to warstwy trwałe: registry,
+API z panelem i instalator. Szczegóły: [`docs/ARCHITEKTURA.md`](docs/ARCHITEKTURA.md).
+
 Kanoniczna platforma skillsów OsaTechGPT: hierarchiczny Runtime v2, backend FastAPI, registry, przenośne pakiety, instalator, evidence ledger, scorecard i panel operatora. To repozytorium — nie snapshot deploymentu — jest jedynym źródłem prawdy.
 
 ## Potwierdzone możliwości
