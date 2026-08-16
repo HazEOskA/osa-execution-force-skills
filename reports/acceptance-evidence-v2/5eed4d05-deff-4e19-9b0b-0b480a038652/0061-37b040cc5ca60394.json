@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-37B040CC5CA60394",
+  "exact_assertion": "Testcase JUnit 'tests.claude_hooks.test_osa_bash_classifier_adversarial::test_real_pretooluse_hook_allows_quoted_read_only[time pytest -q]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "5eed4d05-deff-4e19-9b0b-0b480a038652",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.claude_hooks.test_osa_bash_classifier_adversarial::test_real_pretooluse_hook_allows_quoted_read_only[time pytest -q]",
+    "duration_seconds": 0.053
+  },
+  "artifact": "reports/acceptance-evidence-v2/5eed4d05-deff-4e19-9b0b-0b480a038652/0061-37b040cc5ca60394.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "62ba07fbde5be40cbff13c6c47d304ebf8c9018f9d3b90e5f012a89bdb457922",
+  "commit_sha": "89ed14b2bc6a5ea0172b9e83b49c09ecddd81a02",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}
