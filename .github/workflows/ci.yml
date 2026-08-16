@@ -28,7 +28,7 @@ jobs:
       - run: python -m ruff format --check .
       - run: python -m mypy app scripts
       - run: python -m compileall -q app tests
-      - run: python -m pytest tests --ignore=tests/acceptance -q --cov=app --cov-report=term-missing --cov-fail-under=95
+      - run: python -m pytest tests --ignore=tests/acceptance -q --cov=app --cov-report=term-missing --cov-fail-under=100
       - run: python -m pytest tests/test_polish_language_lock.py -q
       - name: Acceptance v2 per testcase
         run: |

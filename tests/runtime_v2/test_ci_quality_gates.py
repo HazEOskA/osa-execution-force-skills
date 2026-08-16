@@ -49,7 +49,7 @@ jobs:
       - name: Pytest
         run: |
           pytest -q
-          pytest --cov=app --cov-fail-under=95
+          pytest --cov=app --cov-fail-under=100
 """
 
 
@@ -156,7 +156,7 @@ def test_inventory_records_real_command_lines(ci_repository):
     pytest_step = tests["steps"][0]
     assert pytest_step["command_lines"] == [
         "pytest -q",
-        "pytest --cov=app --cov-fail-under=95",
+        "pytest --cov=app --cov-fail-under=100",
     ]
 
 

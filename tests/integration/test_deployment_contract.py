@@ -19,7 +19,7 @@ def test_workflow_ma_wszystkie_lokalnie_weryfikowalne_bramy():
         "ruff format",
         "mypy app",
         "compileall",
-        "cov-fail-under=95",
+        "cov-fail-under=100",
         "test_polish_language_lock.py",
         "alembic upgrade head",
         "docker build",

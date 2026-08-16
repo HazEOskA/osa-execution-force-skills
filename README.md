@@ -73,7 +73,7 @@ OpenAPI: `http://127.0.0.1:8643/openapi.json`
 .\.venv\Scripts\python.exe -m ruff format --check .
 .\.venv\Scripts\python.exe -m mypy app
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing --cov-fail-under=95
+.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing --cov-fail-under=100
 .\.venv\Scripts\python.exe scripts/run_acceptance.py
 ```
 

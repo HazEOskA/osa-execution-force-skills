@@ -323,10 +323,14 @@ def compile_registry(
         manifesty: dict[str, ManifestSkilla] = {}
         for katalog in katalogi:
             manifest = wczytaj_manifest(katalog)
-            if manifest.id != katalog.name:
-                raise RegistryError(f"ID manifestu {manifest.id} nie zgadza się z katalogiem {katalog.name}")
+            # Duplicate identity is checked before the directory-name check on
+            # purpose: two packages claiming the same skill id is a conflict
+            # regardless of what they are called on disk, and checking the name
+            # first would make this guard unreachable rather than redundant.
             if manifest.id in manifesty:
                 raise RegistryError(f"Zduplikowany manifest skilla: {manifest.id}")
+            if manifest.id != katalog.name:
+                raise RegistryError(f"ID manifestu {manifest.id} nie zgadza się z katalogiem {katalog.name}")
             manifesty[manifest.id] = manifest
 
         missing = sorted(set(skills) - set(manifesty))
@@ -339,13 +343,17 @@ def compile_registry(
 
         for skill_id, manifest in manifesty.items():
             registry_skill = skills[skill_id]
+            # The manifest is validated against the tool catalogue on its own
+            # terms first. Comparing it to the registry entry beforehand would
+            # mean a manifest naming an undeclared tool could only ever be
+            # reported as a registry mismatch, hiding the real problem.
+            unknown = sorted(set(manifest.narzedzia) - set(tools))
+            if unknown:
+                raise RegistryError(f"Nieznane narzędzia manifestu {skill_id}: {unknown}")
             if set(manifest.narzedzia) != set(registry_skill.get("tools", [])):
                 raise RegistryError(f"Narzędzia manifestu nie zgadzają się z registry: {skill_id}")
             if manifest.uprawnienie != registry_skill.get("permission"):
                 raise RegistryError(f"Uprawnienie manifestu nie zgadza się z registry: {skill_id}")
-            unknown = sorted(set(manifest.narzedzia) - set(tools))
-            if unknown:
-                raise RegistryError(f"Nieznane narzędzia manifestu {skill_id}: {unknown}")
             checksum = oblicz_checksum_pakietu(skills_directory / skill_id)
             if not hmac_compare(manifest.checksum_pakietu, checksum):
                 raise RegistryError(f"Błędny checksum pakietu {skill_id}: oczekiwano {checksum}")

@@ -1679,26 +1679,8 @@ class SkillResolver:
         else:
             routing_action = RoutingAction.ABSTAIN
         abstain = routing_action != RoutingAction.INVOKE
-        present_ranked = {item.skill_id for item in ranked}
-        for skill_id in composition_pool:
-            if skill_id in present_ranked or skill_id not in decomposed_models:
-                continue
-            candidate = decomposed_models[skill_id]
-            ranked.append(
-                candidate.model_copy(
-                    update={
-                        "score": 0.01,
-                        "confidence": 0.01,
-                        "matched_positive": [*candidate.matched_positive, "decomposed-clause"],
-                    }
-                )
-            )
-        selected: list[str] = []
-        if routing_action == RoutingAction.INVOKE:
-            selected = composition_pool
-            if not selected and top is not None:
-                selected = [top.skill_id]
-            selected = self._remove_conflicts(selected, ranked)
+        self._readmit_decomposed_candidates(ranked, composition_pool, decomposed_models)
+        selected = self._select_skills(routing_action, composition_pool, top, ranked)
         selected_candidates = [item for item in ranked if item.skill_id in selected]
         effective_permission = max(
             (item.effective_permission for item in selected_candidates),
@@ -1737,6 +1719,57 @@ class SkillResolver:
                 *[f"{item.skill_id}:score={item.score}:confidence={item.confidence}" for item in ranked[:5]],
             ],
         )
+
+    @staticmethod
+    def _readmit_decomposed_candidates(
+        ranked: list[RankedCandidate],
+        composition_pool: list[str],
+        decomposed_models: dict[str, RankedCandidate],
+    ) -> None:
+        """Put clause-derived candidates back into the ranking, in place.
+
+        A skill can be selected because one clause of a compound request
+        clearly asked for it while the undivided request never scored it at
+        all. Leaving it out of `ranked` would produce a mission whose audit
+        trail cannot explain its own selection, so it is re-admitted with a
+        deliberately negligible score and a `decomposed-clause` marker -- it
+        must never outrank a candidate the whole request actually supported.
+        """
+        present = {item.skill_id for item in ranked}
+        for skill_id in composition_pool:
+            if skill_id in present or skill_id not in decomposed_models:
+                continue
+            candidate = decomposed_models[skill_id]
+            ranked.append(
+                candidate.model_copy(
+                    update={
+                        "score": 0.01,
+                        "confidence": 0.01,
+                        "matched_positive": [*candidate.matched_positive, "decomposed-clause"],
+                    }
+                )
+            )
+
+    def _select_skills(
+        self,
+        routing_action: RoutingAction,
+        composition_pool: list[str],
+        top: RankedCandidate | None,
+        ranked: list[RankedCandidate],
+    ) -> list[str]:
+        """Skills the mission will actually start with.
+
+        Only INVOKE selects anything at all. The composition pool is the
+        normal answer; the fallback to the top candidate exists so that an
+        INVOKE can never resolve to an empty selection, which would compile to
+        an empty graph and abort a mission the resolver had just accepted.
+        """
+        if routing_action != RoutingAction.INVOKE:
+            return []
+        selected = list(composition_pool)
+        if not selected and top is not None:
+            selected = [top.skill_id]
+        return self._remove_conflicts(selected, ranked)
 
     def _remove_conflicts(self, selected: list[str], ranked: list[RankedCandidate]) -> list[str]:
         rank = {item.skill_id: index for index, item in enumerate(ranked)}

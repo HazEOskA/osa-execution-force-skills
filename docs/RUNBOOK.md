@@ -9,7 +9,7 @@ python -m ruff check .
 python -m ruff format --check .
 python -m mypy app scripts
 python -m pytest -q
-python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=95
+python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=100
 python scripts/run_acceptance.py
 python scripts/evaluate_router_v2.py --output reports/router-eval-v2.json
 python scripts/evaluate_router_generalization_v2.py \

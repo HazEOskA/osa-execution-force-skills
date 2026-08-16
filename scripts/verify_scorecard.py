@@ -71,7 +71,7 @@ MISSIONS = [
     ),
     MisjaDomenowa(
         "testing_quality",
-        "Zweryfikuj pełny zestaw testów i coverage 95 procent",
+        "Zweryfikuj pełny zestaw testów i coverage 100 procent",
         "testing.strategy",
         [
             [
@@ -80,7 +80,7 @@ MISSIONS = [
                 "pytest",
                 "--cov=app",
                 "--cov-report=term",
-                "--cov-fail-under=95",
+                "--cov-fail-under=100",
                 "-q",
             ]
         ],
