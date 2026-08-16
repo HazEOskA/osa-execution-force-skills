@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-B0F08BAAD4D34ACF",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_rollback_v2::test_typed_fixture_rollback_variants_do_not_wait_for_optional_clarification[Design regression checks; if they fail, roll back disposable filesystem fixture fixture-beta using its rollback_id]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "6032d95e-4d20-4503-9872-f2160b2838d1",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_rollback_v2::test_typed_fixture_rollback_variants_do_not_wait_for_optional_clarification[Design regression checks; if they fail, roll back disposable filesystem fixture fixture-beta using its rollback_id]",
+    "duration_seconds": 0.375
+  },
+  "artifact": "reports/acceptance-evidence-v2/6032d95e-4d20-4503-9872-f2160b2838d1/1044-b0f08baad4d34acf.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "6d5b831154ffb1f7b6a127f6809304db0711a2c54a7f797dc93fabb0b19e3325",
+  "commit_sha": "9bac00c8bfae3408045b82ba14f9bc9795912e7a",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

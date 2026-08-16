@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-A7B1B9AC03931120",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_professional_handover::test_pass_evidence_is_mechanically_verified_not_self_claimed_independent' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "6032d95e-4d20-4503-9872-f2160b2838d1",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_professional_handover::test_pass_evidence_is_mechanically_verified_not_self_claimed_independent",
+    "duration_seconds": 0.324
+  },
+  "artifact": "reports/acceptance-evidence-v2/6032d95e-4d20-4503-9872-f2160b2838d1/0978-a7b1b9ac03931120.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "6d5b831154ffb1f7b6a127f6809304db0711a2c54a7f797dc93fabb0b19e3325",
+  "commit_sha": "9bac00c8bfae3408045b82ba14f9bc9795912e7a",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

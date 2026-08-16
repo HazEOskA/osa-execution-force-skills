@@ -129,7 +129,7 @@ outputs: dict[str, JSONValue]
 evidence: list[EvidenceSubmission]
 evidence_promotions: list[EvidencePromotionRequest]
 memory_patch: MissionMemoryPatch
-transition_intent: TransitionIntent
+transition_intent: TransitionIntent   # propozycja, nie decyzja
 risks: list[Risk]
 rollback_request: RollbackRequest | null
 questions_for_user: list[Question]
@@ -142,12 +142,18 @@ schematem; dopiero EvidenceVerifier i completion criteria pozwalają zamknąć n
 `BLOCKED` bez pytania, brakującego approvalu albo identyfikowalnego blockera jest niepoprawnym
 wynikiem kontraktowym.
 
+`transition_intent` jest **propozycją**. Executor nie jest authority przejścia: jego deklaracja jest
+walidowana względem `allowed_transitions` własnego kontraktu (deklaracja spoza kontraktu to
+naruszenie protokołu i kończy misję), a następnie służy wyłącznie jako hint routingu przy wyborze
+destination spośród gotowych node'ów. Finalny rodzaj przejścia wylicza `RuntimePolicyEngine`
+(`app/runtime_v2/policy.py`).
+
 ## 6. TransitionContract
 
 Obsługiwane typy:
 
-`NEXT_SKILL`, `ASK_USER`, `REQUIRE_APPROVAL`, `DEBUG`, `ROLLBACK`, `RETRY`, `REPLAN`, `COMPLETE`,
-`ABORT`.
+`NEXT_SKILL`, `ASK_USER`, `REQUIRE_APPROVAL`, `HOST_ACTION_REQUIRED`, `DEBUG`, `ROLLBACK`, `RETRY`,
+`REPLAN`, `COMPLETE`, `ABORT`.
 
 Każda rozstrzygnięta transition zawiera:
 
@@ -163,9 +169,25 @@ permission_impact
 created_at
 ```
 
-Skill deklaruje zamiar oraz ewentualną preferowaną capability, lecz nie ma prawa narzucić następnego
-ID. TransitionResolver wybiera destination spośród gotowych node'ów grafu, uwzględniając evidence,
-permission, precedence, conflicts i aktualny MissionContext.
+Skill deklaruje zamiar oraz ewentualną preferowaną capability, lecz nie ma prawa narzucić ani
+rodzaju przejścia, ani następnego ID. TransitionResolver wybiera destination spośród gotowych
+node'ów grafu, uwzględniając evidence, permission, precedence, conflicts i aktualny MissionContext.
+
+### 6.1. RuntimePolicyEngine
+
+`RuntimePolicyEngine.decide(PolicyInput) -> PolicyDecision` jest czystą, totalną funkcją stanu:
+status zweryfikowanego wyniku, `allowed_transitions` kontraktu, oczekująca host action, zgłoszony
+rollback, pytania, blockery, gotowość grafu, budżet retry i kryteria ukończenia. `PolicyInput`
+celowo nie zawiera pola `transition_intent` — pole, którego tam nie ma, nie może wpłynąć na decyzję.
+
+Własność, którą to daje: ten sam stan misji, te same dowody i ten sam kontrakt dają to samo
+przejście niezależnie od modelu stojącego za executorem. Każda decyzja jest zapisywana w łańcuchu
+zdarzeń jako `TRANSITION_DECIDED` z `proposed`, `decided`, `rule` i
+`authority = RUNTIME_POLICY_ENGINE`.
+
+`holds_mission` oznacza jedyny przypadek, w którym zablokowany skill nie daje runtime'owi żadnego
+dozwolonego przejścia kontrolnego: misja zatrzymuje się na `BLOCKED`, zamiast być popchnięta
+przejściem, którego nikt nie autoryzował.
 
 ## 7. Capability Tree
 

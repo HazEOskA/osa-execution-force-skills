@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-46B389475A93DB80",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_bounded_analysis_skills::test_bounded_path_reaches_mechanically_verified[cost.token-governance]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "6032d95e-4d20-4503-9872-f2160b2838d1",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_bounded_analysis_skills::test_bounded_path_reaches_mechanically_verified[cost.token-governance]",
+    "duration_seconds": 0.467
+  },
+  "artifact": "reports/acceptance-evidence-v2/6032d95e-4d20-4503-9872-f2160b2838d1/0308-46b389475a93db80.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "6d5b831154ffb1f7b6a127f6809304db0711a2c54a7f797dc93fabb0b19e3325",
+  "commit_sha": "9bac00c8bfae3408045b82ba14f9bc9795912e7a",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}
