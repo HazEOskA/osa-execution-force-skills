@@ -52,6 +52,7 @@ def test_backed_and_unbacked_sets_are_the_measured_ones():
         "git.status",
         "repository.write",
         "rollback.execute",
+        "shell.run",
         "tests.run",
     )
     assert matrix.unbacked == (
@@ -60,7 +61,6 @@ def test_backed_and_unbacked_sets_are_the_measured_ones():
         "deploy.production",
         "health.check",
         "metrics.read",
-        "shell.run",
     )
 
 

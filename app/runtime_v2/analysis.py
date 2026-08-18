@@ -1411,6 +1411,12 @@ def build_production_release_analysis(projection: Mapping[str, Any]) -> dict[str
     )
 
 
+# Named separately because it is a durable fact about this repository, not a
+# lookup into the capability matrix: no isolation mechanism (namespaces,
+# containers, seccomp) is implemented here at all.
+_SANDBOX_ISOLATION_GAP = "missing-isolation-backing:sandbox"
+
+
 def build_sandbox_execution_analysis(projection: Mapping[str, Any]) -> dict[str, JsonValue]:
     """Sandbox posture. Execution always fails closed: no sandbox backing exists.
 
@@ -1433,9 +1439,22 @@ def build_sandbox_execution_analysis(projection: Mapping[str, Any]) -> dict[str,
         "shell_is_not_a_sandbox": True,
         "command_executed": False,
         **backing,
+        # The blocking reason here is isolation, not process execution. Backing
+        # shell.run makes a process runnable; it does not make it contained, so
+        # this reason must survive shell.run becoming BACKED. Deriving the list
+        # from missing capabilities alone would let an unrelated capability
+        # landing in the matrix silently empty it while execution_status still
+        # reads EXECUTOR_MISSING.
         "blocking_reasons": cast(
             list[JsonValue],
-            sorted(f"missing-capability:{item}" for item in missing) if execution_requested else [],
+            sorted(
+                {
+                    *(f"missing-capability:{item}" for item in missing),
+                    _SANDBOX_ISOLATION_GAP,
+                }
+            )
+            if execution_requested
+            else [],
         ),
         "non_actions": cast(
             list[JsonValue],

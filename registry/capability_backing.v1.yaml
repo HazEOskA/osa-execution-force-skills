@@ -73,12 +73,25 @@ tools:
       content, and blocks when the git status delta contains any path outside
       allowed_scope.
   - id: shell.run
-    backing: UNBACKED
-    implementation: null
-    missing_reason: >-
-      No sandboxed command executor exists. Arbitrary shell execution must never be
-      reinterpreted as sandbox backing -- see agents.sandbox-execution, which fails
-      closed on exactly this.
+    backing: BACKED
+    implementation: app.runtime_v2.capabilities.process:ProcessRunExecutor
+    verification: >-
+      Bounded process execution that generalises the tests.run primitive and keeps
+      every one of its refusals: argv-only, shell=False, and rejection of shell
+      metacharacters and NUL before any process is spawned, so pipes, redirection
+      and chaining are structurally impossible. The executable name must be on a
+      policy allowlist, is resolved against a fixed system PATH rather than an
+      inherited one, and is refused when it resolves inside the workspace, so a
+      repository-local shim cannot hijack an allowlisted name. cwd is confined to
+      the resolved Git top level, the environment is rebuilt from a fixed base with
+      loader-rewriting names such as LD_PRELOAD and PYTHONPATH refused, the timeout
+      is validated against a hard cap and enforced by terminate-then-kill, output is
+      captured to temp files rather than pipes so a chatty command cannot deadlock
+      before the timeout fires, and cancellation is honoured mid-run. Verification
+      does not treat an exit code as proof: an independent verifier re-reads the
+      real Git working tree afterwards and fails a process that exited zero while
+      mutating files outside its declared scope -- or any file at all when the
+      request declared none.
   - id: database.migrate
     backing: UNBACKED
     implementation: null

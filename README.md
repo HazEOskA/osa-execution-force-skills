@@ -297,9 +297,9 @@ Native **nie** oznacza, że skill potrafi wykonać dowolną operację ze swojej 
 `registry/capability_backing.v1.yaml` rozdziela dwa fakty, które łatwo pomylić: że narzędzie jest
 *zadeklarowane* w katalogu, i że jest *wykonalne* w tym repozytorium.
 
-Zmierzony stan: **6 z 12 narzędzi ma implementację** (`git.status`, `git.diff`,
-`evidence.append`, `rollback.execute`, `tests.run`, `repository.write`). Pozostałe sześć —
-`shell.run`, `database.migrate`, `deploy.preview`, `deploy.production`, `metrics.read`,
+Zmierzony stan: **7 z 12 narzędzi ma implementację** (`git.status`, `git.diff`,
+`evidence.append`, `rollback.execute`, `tests.run`, `repository.write`, `shell.run`). Pozostałe
+pięć — `database.migrate`, `deploy.preview`, `deploy.production`, `metrics.read`,
 `health.check` — nie ma żadnej implementacji.
 
 `repository.write` jest backowane realną mutacją filesystemu zamkniętą w rozwiązanym git
@@ -312,6 +312,18 @@ commit źródłowy, a każda mutacja zapisuje odtwarzalny plan rollbacku. Postco
 niezależny verifier, który dostaje wyłącznie żądanie i wcześniejszy `git status` — nigdy relacji
 executora z tego, co zrobił — czyta pliki ponownie z dysku i blokuje, gdy delta `git status`
 zawiera cokolwiek spoza `allowed_scope`.
+
+`shell.run` uogólnia prymityw `tests.run` i zachowuje wszystkie jego odmowy: argv-only,
+`shell=False`, odrzucenie metaznaków shella i bajtu NUL przed powstaniem procesu. Nazwa programu
+musi być na allowliście polityki, jest rozwiązywana wobec stałego systemowego PATH, a nie
+dziedziczonego, i jest odrzucana, gdy rozwiąże się wewnątrz workspace — repo-lokalny shim nie
+przejmie allowlistowanej nazwy. `cwd` jest zamknięte w git top-levelu, środowisko odbudowane z
+ustalonej bazy z odrzuceniem nazw przepisujących ładowanie kodu (`LD_PRELOAD`, `PYTHONPATH`,
+`BASH_ENV`), timeout walidowany wobec twardego capa i egzekwowany przez terminate-then-kill,
+a wyjście zbierane do plików tymczasowych zamiast pipe'ów, żeby gadatliwa komenda nie zakleszczyła
+się przed zadziałaniem timeoutu. Weryfikacja **nie traktuje exit code jako dowodu**: niezależny
+verifier czyta potem realne drzewo robocze Gita i oblewa proces, który wyszedł zerem, a zmienił
+pliki poza zadeklarowanym zakresem — albo jakikolwiek plik, gdy żądanie nie deklarowało zakresu.
 
 `tests.run` jest backowane realnym, sandboksowanym wykonaniem: argv-only z allowlistą plików
 wykonywalnych, `shell=False`, odrzucenie metaznaków shella przed spawnem procesu, `cwd` zamknięte

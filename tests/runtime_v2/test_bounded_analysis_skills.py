@@ -791,7 +791,27 @@ def test_sandbox_execution_fails_closed_and_names_the_gap(analysis_repo):
     assert analysis["execution_status"] == "EXECUTOR_MISSING"
     assert analysis["command_executed"] is False
     assert analysis["isolation_guarantees"] == []
-    assert "missing-capability:shell.run" in analysis["blocking_reasons"]
+    # The gap is isolation, not process execution. shell.run is BACKED, so a
+    # reason derived from the capability matrix alone would be empty here while
+    # execution_status still reads EXECUTOR_MISSING -- an internally
+    # inconsistent report. The isolation gap is asserted directly so no future
+    # capability landing in the matrix can silently empty it.
+    assert "missing-isolation-backing:sandbox" in analysis["blocking_reasons"]
+    assert analysis["blocking_reasons"], "EXECUTOR_MISSING musi nazwać powód"
+
+
+def test_backing_shell_run_does_not_make_the_sandbox_available(analysis_repo):
+    """Regression guard for the invariant this module claims in its docstring:
+    a shell is the absence of isolation, so backing shell.run must not move
+    sandbox posture one step towards available."""
+    from app.capability_backing import capability_backing
+
+    assert capability_backing().is_backed("shell.run") is True
+    analysis = _analysis("agents.sandbox-execution", analysis_repo)
+    assert analysis["sandbox_backing"] == "UNBACKED"
+    assert analysis["execution_status"] == "EXECUTOR_MISSING"
+    assert analysis["command_executed"] is False
+    assert "missing-isolation-backing:sandbox" in analysis["blocking_reasons"]
 
 
 def test_sandbox_never_treats_shell_access_as_isolation(analysis_repo):
