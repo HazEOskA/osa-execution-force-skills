@@ -124,11 +124,27 @@ tools:
       No production deployment integration exists. release.production must never
       report a production deploy as performed.
   - id: metrics.read
-    backing: UNBACKED
-    implementation: null
-    missing_reason: >-
-      No metrics backend client exists. Any SLO, uptime or latency figure a skill
-      reported would be invented.
+    backing: BACKED
+    implementation: app.runtime_v2.capabilities.metrics:MetricsReadExecutor
+    verification: >-
+      Provider-neutral read-only measurement with an explicitly empty registry. There
+      is no default provider and no fallback value: an unconfigured or unknown
+      provider blocks as UNAVAILABLE rather than returning a plausible zero, and the
+      capability cannot produce a number that a provider did not measure. Latency,
+      uptime, error rate, SLO attainment, cost and throughput -- the values an agent
+      is most likely to supply from prior expectation -- are refused outright,
+      because the one provider shipped here cannot measure them and says so. That
+      provider reports only real repository facts obtained from real git calls
+      (commit counts within a window, tracked file counts); its output is checked in
+      tests against an independent git count rather than against itself. An
+      independent verifier re-checks the returned series against the query that was
+      asked: metric name, provider identity, sample count, containment of every
+      sample inside the measurement window, and freshness against max_staleness. A
+      provider that answers a different question fails. NOTE ON SCOPE: no external
+      observability backend (Prometheus, Datadog, CloudWatch) is configured in this
+      repository, so production observability remains unavailable; what is backed is
+      the executor, the provider contract and the fail-closed path, plus one narrow
+      provider that genuinely measures what it claims.
   - id: health.check
     backing: BACKED
     implementation: app.runtime_v2.capabilities.health:HealthCheckExecutor

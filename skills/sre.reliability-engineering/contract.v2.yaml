@@ -43,7 +43,8 @@ invariants:
       stanu MissionContext; nic nie jest domniemane ani uzupełnione wartością domyślną.
   - id: sre-reliability-engineering-no-claim-1
     description: >-
-      Nie mierzy dostępności, błędów ani opóźnień -- `metrics.read` jest UNBACKED.
+      Nie mierzy dostępności, błędów ani opóźnień -- `metrics.read` nie należy do narzędzi tego skilla,
+      a w tym repozytorium nie ma providera mierzącego te wielkości.
   - id: sre-reliability-engineering-no-claim-2
     description: >-
       Nie wykonuje sondy health -- `health.check` nie należy do narzędzi tego skilla.

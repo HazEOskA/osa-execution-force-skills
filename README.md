@@ -297,10 +297,16 @@ Native **nie** oznacza, że skill potrafi wykonać dowolną operację ze swojej 
 `registry/capability_backing.v1.yaml` rozdziela dwa fakty, które łatwo pomylić: że narzędzie jest
 *zadeklarowane* w katalogu, i że jest *wykonalne* w tym repozytorium.
 
-Zmierzony stan: **9 z 12 narzędzi ma implementację** (`git.status`, `git.diff`,
+Zmierzony stan: **10 z 12 narzędzi ma implementację** (`git.status`, `git.diff`,
 `evidence.append`, `rollback.execute`, `tests.run`, `repository.write`, `shell.run`,
-`health.check`, `database.migrate`). Pozostałe trzy — `deploy.preview`, `deploy.production`,
-`metrics.read` — nie ma żadnej implementacji.
+`health.check`, `database.migrate`, `metrics.read`). Pozostałe dwa — `deploy.preview`
+i `deploy.production` — nie ma żadnej implementacji.
+
+`metrics.read` jest backowane executorem i kontraktem providera z **celowo pustym rejestrem**:
+brak skonfigurowanego providera to `UNAVAILABLE` i blokada, nigdy wiarygodnie wyglądające zero.
+Latencja, uptime, error rate, SLO, koszt i throughput są odrzucane wprost, bo jedyny dostarczony
+provider ich nie mierzy i to deklaruje. Nie jest to zamiennik backendu observability — Prometheus,
+Datadog ani CloudWatch nie są tu skonfigurowane.
 
 `repository.write` jest backowane realną mutacją filesystemu zamkniętą w rozwiązanym git
 top-levelu: ścieżki wyłącznie repo-relative, odrzucenie `..`, ścieżek absolutnych i każdego

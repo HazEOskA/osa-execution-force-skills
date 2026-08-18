@@ -598,7 +598,8 @@ def build_reliability_analysis(projection: Mapping[str, Any]) -> dict[str, JsonV
         "non_actions": cast(
             list[JsonValue],
             [
-                "Nie zmierzono dostępności, błędów ani opóźnień -- metrics.read jest UNBACKED.",
+                "Nie zmierzono dostępności, błędów ani opóźnień -- metrics.read nie należy do "
+                "narzędzi tego skilla, a w repozytorium nie ma providera mierzącego te wielkości.",
                 "Nie wykonano żadnej sondy health -- health.check jest UNBACKED.",
                 "Nie zadeklarowano zgodności z SLO; measured_availability pozostaje null.",
             ],
@@ -798,7 +799,8 @@ def build_execution_trace_analysis(projection: Mapping[str, Any]) -> dict[str, J
         "non_actions": cast(
             list[JsonValue],
             [
-                "Nie odczytano metryk ani tras z systemu zewnętrznego -- metrics.read jest UNBACKED.",
+                "Nie odczytano metryk ani tras z systemu zewnętrznego -- metrics.read nie należy do "
+                "narzędzi tego skilla i nie ma skonfigurowanego providera zewnętrznego.",
                 "Nie odtworzono hash-chain zdarzeń -- MissionContext go nie zawiera i nie jest zmyślany.",
                 "Nie zadeklarowano, że tracing jest zdrowy; raportowana jest zawartość realnych rekordów.",
             ],
@@ -965,7 +967,7 @@ def build_incident_analysis(projection: Mapping[str, Any]) -> dict[str, JsonValu
             list[JsonValue],
             [
                 "Nie wykonano żadnej akcji naprawczej -- każdy krok planu ma status PLANNED.",
-                "Nie odczytano metryk ani alertów -- metrics.read jest UNBACKED.",
+                "Nie odczytano metryk ani alertów -- metrics.read nie należy do narzędzi tego skilla.",
                 "Nie zadeklarowano, że incydent został rozwiązany.",
             ],
         ),

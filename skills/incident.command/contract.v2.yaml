@@ -46,7 +46,7 @@ invariants:
       Nie wykonuje żadnej akcji naprawczej -- każdy krok planu ma status `PLANNED`.
   - id: incident-command-no-claim-2
     description: >-
-      Nie odczytuje metryk ani alertów -- `metrics.read` jest UNBACKED.
+      Nie odczytuje metryk ani alertów -- `metrics.read` nie należy do narzędzi tego skilla.
   - id: incident-command-no-claim-3
     description: >-
       Nie deklaruje, że incydent został rozwiązany.

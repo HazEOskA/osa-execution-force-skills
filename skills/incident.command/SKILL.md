@@ -16,7 +16,7 @@ zawierać niczego, czego realne źródło nie zawiera.
 ## Czego skill NIE robi (jawnie)
 
 - Nie wykonuje żadnej akcji naprawczej -- każdy krok planu ma status `PLANNED`.
-- Nie odczytuje metryk ani alertów -- `metrics.read` jest UNBACKED.
+- Nie odczytuje metryk ani alertów -- `metrics.read` nie należy do narzędzi tego skilla.
 - Nie deklaruje, że incydent został rozwiązany.
 - Nie deklaruje `INDEPENDENTLY_VERIFIED` dla własnego evidence.
 

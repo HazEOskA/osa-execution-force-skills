@@ -15,7 +15,7 @@ zawierać niczego, czego realne źródło nie zawiera.
 
 ## Czego skill NIE robi (jawnie)
 
-- Nie mierzy dostępności, błędów ani opóźnień -- `metrics.read` jest UNBACKED.
+- Nie mierzy dostępności, błędów ani opóźnień -- `metrics.read` nie należy do narzędzi tego skilla, a w tym repozytorium nie ma providera mierzącego te wielkości.
 - Nie wykonuje sondy health -- `health.check` nie należy do narzędzi tego skilla.
 - Nie deklaruje zgodności z SLO; `measured_availability` pozostaje `null`.
 - Nie deklaruje `INDEPENDENTLY_VERIFIED` dla własnego evidence.

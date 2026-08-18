@@ -15,7 +15,7 @@ zawierać niczego, czego realne źródło nie zawiera.
 
 ## Czego skill NIE robi (jawnie)
 
-- Nie odczytuje metryk ani tras z systemu zewnętrznego -- `metrics.read` jest UNBACKED.
+- Nie odczytuje metryk ani tras z systemu zewnętrznego -- `metrics.read` nie należy do narzędzi tego skilla i nie ma skonfigurowanego providera zewnętrznego.
 - Nie deklaruje, że tracing jest zdrowy.
 - Nie uzupełnia brakujących zdarzeń wartością domyślną.
 - Nie deklaruje `INDEPENDENTLY_VERIFIED` dla własnego evidence.

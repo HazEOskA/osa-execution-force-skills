@@ -43,7 +43,8 @@ invariants:
       stanu MissionContext; nic nie jest domniemane ani uzupełnione wartością domyślną.
   - id: observability-execution-tracing-no-claim-1
     description: >-
-      Nie odczytuje metryk ani tras z systemu zewnętrznego -- `metrics.read` jest UNBACKED.
+      Nie odczytuje metryk ani tras z systemu zewnętrznego -- `metrics.read` nie należy do narzędzi tego skilla
+      i nie ma skonfigurowanego providera zewnętrznego.
   - id: observability-execution-tracing-no-claim-2
     description: >-
       Nie deklaruje, że tracing jest zdrowy.
