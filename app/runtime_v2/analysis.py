@@ -363,7 +363,8 @@ def build_data_architecture_analysis(projection: Mapping[str, Any]) -> dict[str,
         "non_actions": cast(
             list[JsonValue],
             [
-                "Nie zastosowano żadnej migracji -- database.migrate jest UNBACKED.",
+                "Nie zastosowano żadnej migracji -- ten skill inspekcjonuje schemat i nie ma "
+                "database.migrate wśród swoich narzędzi.",
                 "Nie połączono się z żadną bazą danych.",
                 "Nie zmodyfikowano schematu ani modelu ORM.",
             ],
@@ -675,11 +676,15 @@ def build_migration_safety_analysis(projection: Mapping[str, Any]) -> dict[str, 
         "migrations": cast(list[JsonValue], assessed),
         "migrations_with_unmitigated_hazards": cast(list[JsonValue], sorted(unsafe_files)),
         "execution_capability": "database.migrate",
-        "execution_backing": "UNBACKED",
+        # Read from the matrix rather than asserted as a literal: a hardcoded
+        # "UNBACKED" here silently became false the moment database.migrate got
+        # an executor, and analysis output is evidence.
+        "execution_backing": _capability_backing_value("database.migrate"),
         "non_actions": cast(
             list[JsonValue],
             [
-                "Nie zastosowano żadnej migracji -- database.migrate nie ma implementacji.",
+                "Nie zastosowano żadnej migracji -- to analiza źródeł, nie wykonanie; "
+                "database.migrate nie należy do narzędzi tego skilla.",
                 "Nie zadeklarowano, że rollout jest zero-downtime; to analiza źródeł, nie wykonanie.",
                 "Nie połączono się z bazą danych ani nie zmierzono czasu blokad.",
             ],
@@ -1295,6 +1300,13 @@ def build_prompt_contract_analysis(projection: Mapping[str, Any]) -> dict[str, J
 # Whether an invocation is asking for analysis or for execution is decided
 # lexically from the requirements, and the decision is recorded in the output so
 # it can be audited.
+
+
+def _capability_backing_value(tool_id: str) -> str:
+    """Current backing of one capability, straight from the matrix."""
+    from app.capability_backing import capability_backing
+
+    return capability_backing()[tool_id].backing.value
 
 
 def _backing_report(capabilities: tuple[str, ...]) -> dict[str, JsonValue]:

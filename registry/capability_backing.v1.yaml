@@ -93,11 +93,24 @@ tools:
       mutating files outside its declared scope -- or any file at all when the
       request declared none.
   - id: database.migrate
-    backing: UNBACKED
-    implementation: null
-    missing_reason: >-
-      Alembic migrations exist as source and are applied by deployment tooling, not
-      by any skill-invocable executor. No skill can apply a migration.
+    backing: BACKED
+    implementation: app.runtime_v2.capabilities.database:DatabaseMigrateExecutor
+    verification: >-
+      Schema migration through this project's own Alembic mechanism -- the same one
+      app/start.py uses -- against migration sources that live in the repository. No
+      arbitrary SQL is accepted anywhere in the contract; the only choice a request
+      has is which revision to move to, and Alembic itself resolves it, so an unknown
+      target is refused before the database is touched. Approval is mandatory and the
+      default validator denies, so backing can never happen by accident; the real
+      validator is injected by whatever wires this into Runtime v2's approval system,
+      and denied, expired or replayed approvals all block. expected_current_revision
+      rejects a stale starting revision. Alembic runs argv-only with shell=False, a
+      sanitized environment and a validated timeout. The exit code is not treated as
+      proof: an independent verifier opens its own connection and reads
+      alembic_version back out of the database, so a migration that reported success
+      while leaving the schema on the old revision fails. Rollback is deliberately not
+      automated -- a downgrade that already dropped a column cannot restore its data --
+      so the pre-migration revision is recorded as a manual recovery reference instead.
   - id: deploy.preview
     backing: UNBACKED
     implementation: null

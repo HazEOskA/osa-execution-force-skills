@@ -42,7 +42,8 @@ invariants:
       stanu MissionContext; nic nie jest domniemane ani uzupełnione wartością domyślną.
   - id: migration-zero-downtime-no-claim-1
     description: >-
-      Nie wykonuje migracji -- `database.migrate` nie ma implementacji.
+      Nie wykonuje migracji -- to analiza źródeł, a `database.migrate` nie należy do narzędzi
+      tego skilla.
   - id: migration-zero-downtime-no-claim-2
     description: >-
       Nie deklaruje, że rollout jest zero-downtime.

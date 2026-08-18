@@ -15,7 +15,7 @@ zawierać niczego, czego realne źródło nie zawiera.
 
 ## Czego skill NIE robi (jawnie)
 
-- Nie stosuje żadnej migracji -- `database.migrate` jest UNBACKED.
+- Nie stosuje żadnej migracji -- inspekcjonuje schemat, a `database.migrate` nie należy do narzędzi tego skilla.
 - Nie łączy się z żadną bazą danych.
 - Nie modyfikuje schematu ani modelu ORM.
 - Nie deklaruje `INDEPENDENTLY_VERIFIED` dla własnego evidence.

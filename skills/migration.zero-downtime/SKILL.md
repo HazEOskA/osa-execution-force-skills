@@ -15,7 +15,7 @@ zawierać niczego, czego realne źródło nie zawiera.
 
 ## Czego skill NIE robi (jawnie)
 
-- Nie wykonuje migracji -- `database.migrate` nie ma implementacji.
+- Nie wykonuje migracji -- to analiza źródeł, a `database.migrate` nie należy do narzędzi tego skilla.
 - Nie deklaruje, że rollout jest zero-downtime.
 - Nie łączy się z bazą ani nie mierzy czasu blokad.
 - Nie deklaruje `INDEPENDENTLY_VERIFIED` dla własnego evidence.

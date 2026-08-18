@@ -297,9 +297,9 @@ Native **nie** oznacza, że skill potrafi wykonać dowolną operację ze swojej 
 `registry/capability_backing.v1.yaml` rozdziela dwa fakty, które łatwo pomylić: że narzędzie jest
 *zadeklarowane* w katalogu, i że jest *wykonalne* w tym repozytorium.
 
-Zmierzony stan: **8 z 12 narzędzi ma implementację** (`git.status`, `git.diff`,
+Zmierzony stan: **9 z 12 narzędzi ma implementację** (`git.status`, `git.diff`,
 `evidence.append`, `rollback.execute`, `tests.run`, `repository.write`, `shell.run`,
-`health.check`). Pozostałe cztery — `database.migrate`, `deploy.preview`, `deploy.production`,
+`health.check`, `database.migrate`). Pozostałe trzy — `deploy.preview`, `deploy.production`,
 `metrics.read` — nie ma żadnej implementacji.
 
 `repository.write` jest backowane realną mutacją filesystemu zamkniętą w rozwiązanym git

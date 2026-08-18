@@ -1043,7 +1043,11 @@ def test_concurrent_index_is_recognised_as_mitigated(analysis_repo):
     child = next(row for row in analysis["migrations"] if row["file"].endswith("0002_child.py"))
     hazard = next(item for item in child["hazards"] if item["pattern"] == "create index")
     assert hazard["mitigation_detected"] is True
-    assert analysis["execution_backing"] == "UNBACKED"
+    # Compared against the matrix, not a literal: pinning "UNBACKED" here made
+    # the assertion outlive the fact it was measuring.
+    from app.capability_backing import capability_backing
+
+    assert analysis["execution_backing"] == capability_backing()["database.migrate"].backing.value
 
 
 def test_drop_table_is_flagged_unmitigated(analysis_repo):

@@ -42,7 +42,8 @@ invariants:
       stanu MissionContext; nic nie jest domniemane ani uzupełnione wartością domyślną.
   - id: database-data-architecture-no-claim-1
     description: >-
-      Nie stosuje żadnej migracji -- `database.migrate` jest UNBACKED.
+      Nie stosuje żadnej migracji -- inspekcjonuje schemat, a `database.migrate` nie należy
+      do narzędzi tego skilla.
   - id: database-data-architecture-no-claim-2
     description: >-
       Nie łączy się z żadną bazą danych.
