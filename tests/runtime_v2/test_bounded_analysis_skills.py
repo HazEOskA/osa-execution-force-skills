@@ -755,9 +755,29 @@ def test_release_names_the_exact_missing_capabilities(skill_id, analysis_repo):
     analysis = _analysis(skill_id, analysis_repo)
     expected = "deploy.preview" if skill_id == "release.preview" else "deploy.production"
     assert expected in analysis["missing_capabilities"]
-    assert "health.check" in analysis["missing_capabilities"]
+    # health.check is BACKED now, so asserting it as missing would pin a false
+    # premise. The deploy capability is still the real gap.
+    assert "health.check" not in analysis["missing_capabilities"]
     cited = {row["capability"] for row in analysis["required_capabilities"]}
     assert expected in cited
+
+
+@pytest.mark.parametrize("skill_id", ["release.preview", "release.production"])
+def test_release_never_calls_a_backed_capability_unimplemented(skill_id, analysis_repo):
+    """Evidence text is evidence. Before this guard the sentence listed every
+    declared capability, so the production variant asserted that
+    rollback.execute -- BACKED since the typed rollback executor landed -- had
+    no implementation. Naming a backed capability as absent is a false claim
+    about this repository, regardless of how harmless the sentence looks."""
+    from app.capability_backing import capability_backing
+
+    matrix = capability_backing()
+    analysis = _analysis(skill_id, analysis_repo)
+    sentence = next(item for item in analysis["non_actions"] if "nie ma implementacji" in item)
+    for tool_id in matrix.backed:
+        assert tool_id not in sentence, f"{skill_id}: {tool_id} jest BACKED, a komunikat mówi inaczej"
+    for tool_id in analysis["missing_capabilities"]:
+        assert tool_id in sentence
 
 
 def test_production_release_requires_approval_and_preview_does_not(analysis_repo):

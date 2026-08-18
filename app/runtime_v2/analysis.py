@@ -1324,6 +1324,14 @@ def _backing_report(capabilities: tuple[str, ...]) -> dict[str, JsonValue]:
     }
 
 
+def _release_non_action(missing: list[Any]) -> str:
+    """State why no deployment happened without naming a backed capability as absent."""
+    if missing:
+        names = ", ".join(sorted(str(item) for item in missing))
+        return f"Nie wykonano żadnego wdrożenia -- {names} nie ma implementacji."
+    return "Nie wykonano żadnego wdrożenia -- ten skill nie wykonuje wdrożeń, tylko analizuje gotowość."
+
+
 def _release_analysis(
     projection: Mapping[str, Any],
     *,
@@ -1382,7 +1390,11 @@ def _release_analysis(
         "non_actions": cast(
             list[JsonValue],
             [
-                f"Nie wykonano żadnego wdrożenia -- {', '.join(capabilities)} nie ma implementacji.",
+                # Names only the capabilities that are genuinely missing. Listing
+                # every declared capability was wrong: rollback.execute is BACKED,
+                # so the production variant of this sentence asserted something
+                # false about this repository. Evidence text is evidence too.
+                _release_non_action(missing),
                 "Nie zweryfikowano żadnego środowiska po wdrożeniu.",
                 "deployment_performed i deployment_verified pozostają false i nie mogą być podniesione.",
             ],

@@ -50,6 +50,7 @@ def test_backed_and_unbacked_sets_are_the_measured_ones():
         "evidence.append",
         "git.diff",
         "git.status",
+        "health.check",
         "repository.write",
         "rollback.execute",
         "shell.run",
@@ -59,7 +60,6 @@ def test_backed_and_unbacked_sets_are_the_measured_ones():
         "database.migrate",
         "deploy.preview",
         "deploy.production",
-        "health.check",
         "metrics.read",
     )
 

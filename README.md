@@ -297,10 +297,10 @@ Native **nie** oznacza, że skill potrafi wykonać dowolną operację ze swojej 
 `registry/capability_backing.v1.yaml` rozdziela dwa fakty, które łatwo pomylić: że narzędzie jest
 *zadeklarowane* w katalogu, i że jest *wykonalne* w tym repozytorium.
 
-Zmierzony stan: **7 z 12 narzędzi ma implementację** (`git.status`, `git.diff`,
-`evidence.append`, `rollback.execute`, `tests.run`, `repository.write`, `shell.run`). Pozostałe
-pięć — `database.migrate`, `deploy.preview`, `deploy.production`, `metrics.read`,
-`health.check` — nie ma żadnej implementacji.
+Zmierzony stan: **8 z 12 narzędzi ma implementację** (`git.status`, `git.diff`,
+`evidence.append`, `rollback.execute`, `tests.run`, `repository.write`, `shell.run`,
+`health.check`). Pozostałe cztery — `database.migrate`, `deploy.preview`, `deploy.production`,
+`metrics.read` — nie ma żadnej implementacji.
 
 `repository.write` jest backowane realną mutacją filesystemu zamkniętą w rozwiązanym git
 top-levelu: ścieżki wyłącznie repo-relative, odrzucenie `..`, ścieżek absolutnych i każdego
@@ -324,6 +324,15 @@ a wyjście zbierane do plików tymczasowych zamiast pipe'ów, żeby gadatliwa ko
 się przed zadziałaniem timeoutu. Weryfikacja **nie traktuje exit code jako dowodu**: niezależny
 verifier czyta potem realne drzewo robocze Gita i oblewa proces, który wyszedł zerem, a zmienił
 pliki poza zadeklarowanym zakresem — albo jakikolwiek plik, gdy żądanie nie deklarowało zakresu.
+
+`health.check` wykonuje realne sondowanie HTTP/HTTPS po prawdziwych gniazdach — testy jadą wobec
+żywego lokalnego serwera, nie wobec zamockowanego transportu. Dozwolone są wyłącznie schematy
+`http` i `https`, a przekierowania nie są śledzone, więc sonda nie zaraportuje po cichu stanu
+hosta, którego żądanie nie deklarowało. Timeout, liczba retry, opóźnienie i odczyt odpowiedzi mają
+walidowane twarde limity. Weryfikacja TLS jest domyślnie włączona, a jej wyłączenie jest jawne i
+zapisane w receipt jako `tls_verification_disabled` — zielony wynik uzyskany przez wyłączenie
+weryfikacji nie da się pomylić z uczciwym. O PASS/FAIL decyduje osobny evaluator, który dostaje
+wyłącznie zaobserwowaną odpowiedź, nigdy opinii transportu.
 
 `tests.run` jest backowane realnym, sandboksowanym wykonaniem: argv-only z allowlistą plików
 wykonywalnych, `shell=False`, odrzucenie metaznaków shella przed spawnem procesu, `cwd` zamknięte

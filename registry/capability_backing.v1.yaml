@@ -117,8 +117,18 @@ tools:
       No metrics backend client exists. Any SLO, uptime or latency figure a skill
       reported would be invented.
   - id: health.check
-    backing: UNBACKED
-    implementation: null
-    missing_reason: >-
-      No service health-probe executor exists. The repository ships probe *definitions*
-      under probes/, which is configuration, not an executable capability.
+    backing: BACKED
+    implementation: app.runtime_v2.capabilities.health:HealthCheckExecutor
+    verification: >-
+      Real HTTP/HTTPS probing over real sockets, exercised in tests against a live
+      local server rather than a mocked transport. Only http and https schemes are
+      accepted and redirects are never followed, so a probe cannot silently report on
+      a host the request did not declare. Timeout, retry count, retry delay and the
+      response read are each bounded by a validated hard cap. TLS verification is on
+      by default; disabling it is explicit and recorded in the receipt as
+      tls_verification_disabled, so a green check obtained by turning verification
+      off cannot be mistaken for an honest one. PASS/FAIL is decided by a separate
+      evaluator that receives only the observed response -- never the transport's
+      opinion -- and checks the HTTP status against expected_status_codes plus the
+      optional body-fragment and JSON-field contracts. Latency is measured, not
+      estimated, and the body digest is recorded.
