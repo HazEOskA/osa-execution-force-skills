@@ -56,11 +56,22 @@ tools:
       environment. Runtime v2 runs the suite itself and verifies the exit code; a host
       claim of "tests passed" carries no authority on its own.
   - id: repository.write
-    backing: UNBACKED
-    implementation: null
-    missing_reason: >-
-      No repository-mutation executor exists. Every native skill is read-only; a
-      write claim would have no implementation behind it.
+    backing: BACKED
+    implementation: app.runtime_v2.capabilities.repository:RepositoryWriteExecutor
+    verification: >-
+      Real filesystem mutation confined to the resolved Git top level: repo-relative
+      paths only, '..' and absolute paths refused, any symlinked path component
+      refused, and a resolved-path containment check that still holds when the
+      symlink guard is bypassed. Writes are atomic (same-directory temp file plus
+      os.replace) and the whole batch is validated before the first byte is written,
+      so a rejected operation leaves nothing partially applied. Optimistic
+      concurrency via expected_sha256 rejects stale state and expected_source_commit
+      rejects a wrong source SHA. Every mutation captures a restorable rollback plan.
+      The postcondition is checked by an independent verifier that receives only the
+      request and the pre-existing git status -- never the executor's account of what
+      it did -- re-reads each file from disk, compares SHA-256 against the requested
+      content, and blocks when the git status delta contains any path outside
+      allowed_scope.
   - id: shell.run
     backing: UNBACKED
     implementation: null

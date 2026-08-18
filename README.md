@@ -297,10 +297,21 @@ Native **nie** oznacza, że skill potrafi wykonać dowolną operację ze swojej 
 `registry/capability_backing.v1.yaml` rozdziela dwa fakty, które łatwo pomylić: że narzędzie jest
 *zadeklarowane* w katalogu, i że jest *wykonalne* w tym repozytorium.
 
-Zmierzony stan: **5 z 12 narzędzi ma implementację** (`git.status`, `git.diff`,
-`evidence.append`, `rollback.execute`, `tests.run`). Pozostałe siedem — `repository.write`,
+Zmierzony stan: **6 z 12 narzędzi ma implementację** (`git.status`, `git.diff`,
+`evidence.append`, `rollback.execute`, `tests.run`, `repository.write`). Pozostałe sześć —
 `shell.run`, `database.migrate`, `deploy.preview`, `deploy.production`, `metrics.read`,
 `health.check` — nie ma żadnej implementacji.
+
+`repository.write` jest backowane realną mutacją filesystemu zamkniętą w rozwiązanym git
+top-levelu: ścieżki wyłącznie repo-relative, odrzucenie `..`, ścieżek absolutnych i każdego
+komponentu będącego symlinkiem, a nad tym niezależny check zawierania, który trzyma nawet po
+wyłączeniu guarda symlinków. Zapis jest atomowy (temp w tym samym katalogu + `os.replace`), a
+cała partia jest walidowana przed pierwszym bajtem, więc odrzucona operacja nie zostawia stanu
+częściowego. `expected_sha256` odrzuca nieaktualny stan pliku, `expected_source_commit` zły
+commit źródłowy, a każda mutacja zapisuje odtwarzalny plan rollbacku. Postcondition sprawdza
+niezależny verifier, który dostaje wyłącznie żądanie i wcześniejszy `git status` — nigdy relacji
+executora z tego, co zrobił — czyta pliki ponownie z dysku i blokuje, gdy delta `git status`
+zawiera cokolwiek spoza `allowed_scope`.
 
 `tests.run` jest backowane realnym, sandboksowanym wykonaniem: argv-only z allowlistą plików
 wykonywalnych, `shell=False`, odrzucenie metaznaków shella przed spawnem procesu, `cwd` zamknięte
