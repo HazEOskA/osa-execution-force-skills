@@ -50,7 +50,8 @@ invariants:
       Nie wykonuje wdrożenia -- `deploy.preview` nie ma implementacji.
   - id: release-preview-no-claim-2
     description: >-
-      Nie weryfikuje środowiska po wdrożeniu -- `health.check` jest UNBACKED.
+      Nie weryfikuje środowiska po wdrożeniu -- nie wykonuje żadnego wdrożenia, a `health.check`
+      nie należy do narzędzi tego skilla.
   - id: release-preview-no-claim-3
     description: >-
       `deployment_performed` i `deployment_verified` pozostają `false`.

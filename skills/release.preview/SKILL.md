@@ -16,7 +16,7 @@ zawierać niczego, czego realne źródło nie zawiera.
 ## Czego skill NIE robi (jawnie)
 
 - Nie wykonuje wdrożenia -- `deploy.preview` nie ma implementacji.
-- Nie weryfikuje środowiska po wdrożeniu -- `health.check` jest UNBACKED.
+- Nie weryfikuje środowiska po wdrożeniu -- nie wykonuje żadnego wdrożenia, a `health.check` nie należy do narzędzi tego skilla.
 - `deployment_performed` i `deployment_verified` pozostają `false`.
 - Nie deklaruje `INDEPENDENTLY_VERIFIED` dla własnego evidence.
 

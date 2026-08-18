@@ -46,7 +46,7 @@ invariants:
       Nie mierzy dostępności, błędów ani opóźnień -- `metrics.read` jest UNBACKED.
   - id: sre-reliability-engineering-no-claim-2
     description: >-
-      Nie wykonuje sondy health -- `health.check` jest UNBACKED.
+      Nie wykonuje sondy health -- `health.check` nie należy do narzędzi tego skilla.
   - id: sre-reliability-engineering-no-claim-3
     description: >-
       Nie deklaruje zgodności z SLO; `measured_availability` pozostaje `null`.
