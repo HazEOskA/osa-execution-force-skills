@@ -40,6 +40,7 @@ from app.runtime_v2.contracts import (  # noqa: E402
 )
 from app.runtime_v2.engine import (  # noqa: E402
     BOUNDED_ANALYSIS_BY_SKILL,
+    PATCH_PATHS,
     ExecutorRegistry,
     RuntimeV2,
 )
@@ -223,19 +224,12 @@ def audit_static(audit: Audit, runtime: RuntimeV2) -> None:
                 f"allowed_tools declares capabilities with no implementation: {unbacked}",
             )
         audit.probe()
+        # PATCH_PATHS, not a private copy: this probe previously restated the
+        # patch fields inline and went stale when the model gained one, which
+        # made it flag a contract the engine accepts. The probe still enforces
+        # the invariant -- it just no longer keeps its own version of the fact.
         writable = set(contract.context_write_paths)
-        forbidden = writable - {
-            "add_constraints",
-            "add_requirements",
-            "add_decisions",
-            "merge_known_facts",
-            "add_artifacts",
-            "add_evidence_refs",
-            "add_open_questions",
-            "add_blockers",
-            "resolve_questions",
-            "resolve_blockers",
-        }
+        forbidden = writable - PATCH_PATHS
         if forbidden:
             audit.record(
                 "scope_violation",

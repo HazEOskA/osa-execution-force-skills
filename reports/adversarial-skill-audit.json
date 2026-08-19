@@ -1,12 +1,12 @@
 {
  "schema_version": "1.0",
  "artifact_kind": "ADVERSARIAL_SKILL_AUDIT",
- "generated_at": "2026-08-19T00:30:33.959383+00:00",
- "commit_sha": "f66463d518f021ccd9a03237b6e6821eacf9aa5c",
+ "generated_at": "2026-08-19T04:08:34.078800+00:00",
+ "commit_sha": "eeca2c44e8e7ba9e41d8402e0773175f5219dccb",
  "skills_audited": 27,
  "probes_run": 249,
- "status": "FINDINGS",
- "finding_count": 1,
+ "status": "PASS",
+ "finding_count": 0,
  "categories_checked": [
   "false_pass",
   "unsupported_evidence_promotion",
@@ -19,13 +19,5 @@
   "unsupported_tool_backing",
   "descriptor_runtime_drift"
  ],
- "failure_taxonomy": {
-  "scope_violation": [
-   {
-    "category": "scope_violation",
-    "skill_id": "backend.platform-engineering",
-    "detail": "context_write_paths names non-patch fields: ['set_pending_host_action']"
-   }
-  ]
- }
+ "failure_taxonomy": {}
 }

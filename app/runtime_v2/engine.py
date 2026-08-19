@@ -75,19 +75,13 @@ AUTHORITY_RANK = {
 }
 ZERO_HASH = "0" * 64
 DEFAULT_ROLLBACK_EXECUTOR = object()
-PATCH_PATHS = {
-    "add_constraints",
-    "add_requirements",
-    "add_decisions",
-    "merge_known_facts",
-    "add_artifacts",
-    "add_evidence_refs",
-    "add_open_questions",
-    "add_blockers",
-    "resolve_questions",
-    "resolve_blockers",
-    "set_pending_host_action",
-}
+# Derived from the model rather than restated. This set used to be a literal
+# copy of MissionMemoryPatch's fields, and a second copy lived in the
+# adversarial audit probe. When set_pending_host_action was added to the model
+# this copy was updated and the probe's was not, so the audit reported a
+# scope_violation against a contract that the engine itself considered valid.
+# One source of truth removes that whole class of drift.
+PATCH_PATHS = set(MissionMemoryPatch.model_fields)
 STOP_WORDS = {
     "a",
     "an",

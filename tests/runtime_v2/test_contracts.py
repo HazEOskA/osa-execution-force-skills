@@ -240,3 +240,30 @@ def test_native_package_zawiera_skill_manifest_i_wykonywalny_contract_v2():
     assert len(archive_sha) == 64
     with zipfile.ZipFile(io.BytesIO(package)) as archive:
         assert archive.namelist() == ["SKILL.md", "contract.v2.yaml", "manifest.yaml"]
+
+
+def test_patch_paths_is_derived_from_the_model_and_never_restated():
+    """Regression guard for a real drift.
+
+    PATCH_PATHS used to be a literal copy of MissionMemoryPatch's fields, and
+    the adversarial audit probe kept a second copy. When the model gained
+    set_pending_host_action the engine copy was updated and the probe copy was
+    not, so the audit reported a scope_violation against a contract the engine
+    itself accepts. Re-hardcoding this set would reopen exactly that gap.
+    """
+    from app.runtime_v2.contracts import MissionMemoryPatch
+    from app.runtime_v2.engine import PATCH_PATHS
+
+    assert PATCH_PATHS == set(MissionMemoryPatch.model_fields)
+    assert "set_pending_host_action" in PATCH_PATHS
+
+
+def test_host_action_write_path_is_accepted_by_the_contract_invariant(runtime_v2):
+    """The contract that triggered the stale finding must remain valid."""
+    from app.runtime_v2.engine import PATCH_PATHS
+
+    contract = runtime_v2.catalog["backend.platform-engineering"]
+    assert "set_pending_host_action" in contract.context_write_paths
+    assert set(contract.context_write_paths) <= PATCH_PATHS
+    for skill_id, other in runtime_v2.catalog.contracts.items():
+        assert set(other.context_write_paths) <= PATCH_PATHS, skill_id
