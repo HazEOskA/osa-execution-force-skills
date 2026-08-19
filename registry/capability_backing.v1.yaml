@@ -115,14 +115,34 @@ tools:
     backing: UNBACKED
     implementation: null
     missing_reason: >-
-      No preview-environment deployment integration exists. release.preview may
-      assess readiness but must fail closed on deployment execution.
+      IMPLEMENTATION_EXISTS but NOT AVAILABLE, and the matrix records the weaker of the
+      two on purpose. A provider-neutral executor now exists
+      (app.runtime_v2.capabilities.deployment:DeployPreviewExecutor)
+      with a typed contract, a typed receipt, a provider-result consistency check and a
+      mandatory post-deploy health probe, all covered by adversarial tests. What does not
+      exist is a provider: the deployment provider registry ships empty because this
+      repository holds no vendor adapter and no deployment credentials. Every request
+      therefore blocks as provider-unavailable, which is correct behaviour but is not the
+      same thing as being able to deploy. Marking this BACKED would let a native contract
+      declare it in allowed_tools and would state that this repository can deploy, which
+      is false. Preview nie ma bramki approval, ale health proof jest obowiązkowy tak samo. Promote to BACKED only once a real provider adapter and
+      credentials exist and an executed deployment has been verified.
   - id: deploy.production
     backing: UNBACKED
     implementation: null
     missing_reason: >-
-      No production deployment integration exists. release.production must never
-      report a production deploy as performed.
+      IMPLEMENTATION_EXISTS but NOT AVAILABLE, and the matrix records the weaker of the
+      two on purpose. A provider-neutral executor now exists
+      (app.runtime_v2.capabilities.deployment:DeployProductionExecutor)
+      with a typed contract, a typed receipt, a provider-result consistency check and a
+      mandatory post-deploy health probe, all covered by adversarial tests. What does not
+      exist is a provider: the deployment provider registry ships empty because this
+      repository holds no vendor adapter and no deployment credentials. Every request
+      therefore blocks as provider-unavailable, which is correct behaviour but is not the
+      same thing as being able to deploy. Marking this BACKED would let a native contract
+      declare it in allowed_tools and would state that this repository can deploy, which
+      is false. Osobny, ostrzejszy executor -- nigdy alias preview. Approval musi być związane ze środowiskiem, celem i rewizją; token ważny dla innego wdrożenia jest odrzucany zanim provider cokolwiek zrobi. Promote to BACKED only once a real provider adapter and
+      credentials exist and an executed deployment has been verified.
   - id: metrics.read
     backing: BACKED
     implementation: app.runtime_v2.capabilities.metrics:MetricsReadExecutor

@@ -300,7 +300,11 @@ Native **nie** oznacza, że skill potrafi wykonać dowolną operację ze swojej 
 Zmierzony stan: **10 z 12 narzędzi ma implementację** (`git.status`, `git.diff`,
 `evidence.append`, `rollback.execute`, `tests.run`, `repository.write`, `shell.run`,
 `health.check`, `database.migrate`, `metrics.read`). Pozostałe dwa — `deploy.preview`
-i `deploy.production` — nie ma żadnej implementacji.
+i `deploy.production` — mają już executor, kontrakt providera, sprawdzenie spójności raportu
+providera i obowiązkową sondę zdrowia po wdrożeniu, ale **pozostają `UNBACKED`**, bo rejestr
+providerów jest pusty: nie ma tu adaptera vendora ani credentials. To rozróżnienie
+`IMPLEMENTATION_EXISTS` od `AVAILABLE` jest celowe — oznaczenie ich `BACKED` twierdziłoby, że
+to repozytorium potrafi wdrażać, co jest nieprawdą.
 
 `metrics.read` jest backowane executorem i kontraktem providera z **celowo pustym rejestrem**:
 brak skonfigurowanego providera to `UNAVAILABLE` i blokada, nigdy wiarygodnie wyglądające zero.
