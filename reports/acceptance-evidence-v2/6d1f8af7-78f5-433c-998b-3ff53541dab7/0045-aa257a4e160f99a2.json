@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-AA257A4E160F99A2",
+  "exact_assertion": "Testcase JUnit 'tests.claude_hooks.test_osa_bash_classifier_adversarial::test_read_only_shell_with_quoted_metacharacters_is_not_blocked[CI=1 COVERAGE=1 pytest -q]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "6d1f8af7-78f5-433c-998b-3ff53541dab7",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.claude_hooks.test_osa_bash_classifier_adversarial::test_read_only_shell_with_quoted_metacharacters_is_not_blocked[CI=1 COVERAGE=1 pytest -q]",
+    "duration_seconds": 0.0
+  },
+  "artifact": "reports/acceptance-evidence-v2/6d1f8af7-78f5-433c-998b-3ff53541dab7/0045-aa257a4e160f99a2.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "ccb394b6d1c907f16613a371e05370a65df69c8bafd1c4f9fd7a4ee9adfcabdf",
+  "commit_sha": "0ca9aa45059dc654dbbb4fd951cf3801b85693e2",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

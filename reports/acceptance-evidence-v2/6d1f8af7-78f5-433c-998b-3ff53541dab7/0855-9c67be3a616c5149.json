@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-9C67BE3A616C5149",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_ci_quality_gates::test_workflow_without_jobs_mapping_aborts' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "6d1f8af7-78f5-433c-998b-3ff53541dab7",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_ci_quality_gates::test_workflow_without_jobs_mapping_aborts",
+    "duration_seconds": 0.405
+  },
+  "artifact": "reports/acceptance-evidence-v2/6d1f8af7-78f5-433c-998b-3ff53541dab7/0855-9c67be3a616c5149.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "ccb394b6d1c907f16613a371e05370a65df69c8bafd1c4f9fd7a4ee9adfcabdf",
+  "commit_sha": "0ca9aa45059dc654dbbb4fd951cf3801b85693e2",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

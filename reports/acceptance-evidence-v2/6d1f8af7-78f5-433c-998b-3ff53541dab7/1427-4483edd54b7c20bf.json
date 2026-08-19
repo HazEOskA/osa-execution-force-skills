@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-4483EDD54B7C20BF",
+  "exact_assertion": "Testcase JUnit 'tests.security.test_security::test_cors_jest_jawny_i_nie_uzywa_wildcard' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "6d1f8af7-78f5-433c-998b-3ff53541dab7",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.security.test_security::test_cors_jest_jawny_i_nie_uzywa_wildcard",
+    "duration_seconds": 0.106
+  },
+  "artifact": "reports/acceptance-evidence-v2/6d1f8af7-78f5-433c-998b-3ff53541dab7/1427-4483edd54b7c20bf.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "ccb394b6d1c907f16613a371e05370a65df69c8bafd1c4f9fd7a4ee9adfcabdf",
+  "commit_sha": "0ca9aa45059dc654dbbb4fd951cf3801b85693e2",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

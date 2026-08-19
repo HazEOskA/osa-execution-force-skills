@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "commit_sha": "f66463d518f021ccd9a03237b6e6821eacf9aa5c",
+  "commit_sha": "0ca9aa45059dc654dbbb4fd951cf3801b85693e2",
   "working_tree_clean_before_execution": true,
   "liczba_krokow": 14,
   "kroki": [
@@ -21,7 +21,7 @@
       "wynik": "PASS",
       "command": "<clean-room>/venv/bin/python -m app.cli validate-registry",
       "exit_code": 0,
-      "stdout": "{\n  \"poprawny\": true,\n  \"liczba_skillsow\": 27,\n  \"liczba_narzedzi\": 12,\n  \"aktywne_skillsy\": 27,\n  \"wycofywane_skillsy\": 0,\n  \"nieznane_referencje\": [],\n  \"konflikty\": [],\n  \"ostrzezenia\": [],\n  \"checksum_registry\": \"5ac564bc6910bfb7693e7bcc56e2b796f03d49a871a7ef8183fba36725ec4405\",\n  \"wersja_registry\": \"1\",\n  \"czas_wygenerowania\": \"2026-08-19T00:29:44.750318+00:00\"\n}"
+      "stdout": "{\n  \"poprawny\": true,\n  \"liczba_skillsow\": 27,\n  \"liczba_narzedzi\": 12,\n  \"aktywne_skillsy\": 27,\n  \"wycofywane_skillsy\": 0,\n  \"nieznane_referencje\": [],\n  \"konflikty\": [],\n  \"ostrzezenia\": [],\n  \"checksum_registry\": \"5ac564bc6910bfb7693e7bcc56e2b796f03d49a871a7ef8183fba36725ec4405\",\n  \"wersja_registry\": \"1\",\n  \"czas_wygenerowania\": \"2026-08-19T04:26:05.157506+00:00\"\n}"
     },
     {
       "krok": "health",
@@ -59,12 +59,12 @@
       "wynik": "PASS",
       "command": "<clean-room>/venv/bin/python -m app.installer --runtime cli --katalog <clean-room>/installed-skills --cache <clean-room>/cache usun backend.platform-engineering",
       "exit_code": 0,
-      "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"skill_id\": \"backend.platform-engineering\",\n  \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n  \"checksum\": null,\n  \"backup\": \"<clean-room>/.osa-skills-trash/backend.platform-engineering-20260819T002948Z-81ac3c31f6fc44b39a0ebddde1a3585f\",\n  \"odzyskiwalny\": true,\n  \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n  \"behavioral_integration_verified\": false\n}"
+      "stdout": "{\n  \"wynik\": \"PASS\",\n  \"runtime\": \"cli\",\n  \"skill_id\": \"backend.platform-engineering\",\n  \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\",\n  \"checksum\": null,\n  \"backup\": \"<clean-room>/.osa-skills-trash/backend.platform-engineering-20260819T042608Z-fa5e8978aa1549f78ef99c7a302ea66f\",\n  \"odzyskiwalny\": true,\n  \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\",\n  \"behavioral_integration_verified\": false\n}"
     },
     {
       "krok": "rollback_restore",
       "wynik": "PASS",
-      "command": "<clean-room>/venv/bin/python -c import json,sys;from pathlib import Path;from app.adapters import GenericFilesystemAdapter;a=GenericFilesystemAdapter(Path(sys.argv[1]));print(json.dumps(a.przywroc(sys.argv[2],Path(sys.argv[3])).jako_dict(),ensure_ascii=False)) <clean-room>/installed-skills backend.platform-engineering <clean-room>/.osa-skills-trash/backend.platform-engineering-20260819T002948Z-81ac3c31f6fc44b39a0ebddde1a3585f",
+      "command": "<clean-room>/venv/bin/python -c import json,sys;from pathlib import Path;from app.adapters import GenericFilesystemAdapter;a=GenericFilesystemAdapter(Path(sys.argv[1]));print(json.dumps(a.przywroc(sys.argv[2],Path(sys.argv[3])).jako_dict(),ensure_ascii=False)) <clean-room>/installed-skills backend.platform-engineering <clean-room>/.osa-skills-trash/backend.platform-engineering-20260819T042608Z-fa5e8978aa1549f78ef99c7a302ea66f",
       "exit_code": 0,
       "stdout": "{\"wynik\": \"PASS\", \"runtime\": \"cli\", \"skill_id\": \"backend.platform-engineering\", \"sciezka\": \"<clean-room>/installed-skills/backend.platform-engineering\", \"checksum\": \"ceec65fb236a0ea6ff43afad01b1e1c72eaf37fc09850c57d978893bf85742f4\", \"backup\": null, \"odzyskiwalny\": true, \"integration_level\": \"FILESYSTEM_PACKAGE_INSTALLATION\", \"behavioral_integration_verified\": false}"
     },
