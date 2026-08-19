@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-F417070413A8B83E",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_bounded_analysis_skills::test_executor_never_self_awards_independent_verification[cost.token-governance]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "67762a59-041c-4696-8fc5-f17736efe3a9",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_bounded_analysis_skills::test_executor_never_self_awards_independent_verification[cost.token-governance]",
+    "duration_seconds": 0.479
+  },
+  "artifact": "reports/acceptance-evidence-v2/67762a59-041c-4696-8fc5-f17736efe3a9/0464-f417070413a8b83e.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "f37f2ae1ab1147b0b0751bf8cb6f610a13408a8b1414cbd39b73f33dec2bdb16",
+  "commit_sha": "f66463d518f021ccd9a03237b6e6821eacf9aa5c",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

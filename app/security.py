@@ -46,6 +46,18 @@ class OgranicznikRuchu:
             zdarzenia.append(teraz)
             return True
 
+    def wyczysc(self) -> None:
+        """Zapomnij całą historię okna.
+
+        Limiter jest procesowy, więc jedna instancja `app` współdzieli budżet
+        między wszystkimi wywołaniami w procesie. W teście oznacza to, że
+        niezależne testy wydają sobie nawzajem ten budżet i zaczynają oblewać
+        na 429 wyłącznie z powodu kolejności. Ta metoda pozwala przywrócić
+        izolację bez dotykania samego limitu.
+        """
+        with self._blokada:
+            self._zdarzenia.clear()
+
 
 class SecurityMiddleware(BaseHTTPMiddleware):
     def __init__(

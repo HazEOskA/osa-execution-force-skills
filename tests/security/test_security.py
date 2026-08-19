@@ -109,3 +109,13 @@ def test_produkcja_akceptuje_pelny_kontrakt():
     )
     assert settings.environment == "production"
     assert json.loads(settings.model_dump_json())["cors_origins"] == ["https://panel.example"]
+
+
+def test_ogranicznik_ruchu_mozna_wyczyscic():
+    """Czyszczenie przywraca izolację, ale nie zmienia samego limitu."""
+    limiter = OgranicznikRuchu(limit=1)
+    assert limiter.zezwol("klucz") is True
+    assert limiter.zezwol("klucz") is False
+    limiter.wyczysc()
+    assert limiter.zezwol("klucz") is True
+    assert limiter.zezwol("klucz") is False
