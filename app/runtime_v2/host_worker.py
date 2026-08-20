@@ -5,6 +5,7 @@ import re
 import subprocess
 import tempfile
 from pathlib import Path, PurePosixPath
+from typing import TypedDict
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -14,6 +15,14 @@ from app.runtime_v2.engine import JsonValue, TestsRunError, tests_run
 
 class HostWorkerError(ValueError):
     """Fail-closed error raised by the external bounty host worker."""
+
+
+class PatchApplyResult(TypedDict):
+    repository: str
+    changed_files: list[str]
+    diff_stat: list[str]
+    patch_sha256: str
+    status: str
 
 
 _MAX_PATCH_BYTES = 1_000_000
@@ -232,7 +241,7 @@ def apply_unified_patch(
     *,
     allowed_scope: list[str],
     timeout_seconds: int = 60,
-) -> dict[str, JsonValue]:
+) -> PatchApplyResult:
     """Apply an agent-produced patch inside one already-cloned repository.
 
     This capability is intentionally narrower than repository.write: it cannot
@@ -328,7 +337,7 @@ def execute_patch_host_action(
         action_id=request.action_id,
         mission_id=request.mission_id,
         status=HostActionStatus.SUCCEEDED if succeeded else HostActionStatus.FAILED,
-        changed_files=[str(item) for item in apply_result["changed_files"]],
+        changed_files=list(apply_result["changed_files"]),
         commands_run=[
             "git apply --check --whitespace=error-all -",
             "git apply --index --whitespace=error -",
