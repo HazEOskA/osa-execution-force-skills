@@ -57,8 +57,14 @@ index 4a70e09..75985bd 100644
 
 
 def test_public_clone_url_is_strict_and_credential_free():
-    assert normalize_public_github_url("https://github.com/openai/openai") == "https://github.com/openai/openai.git"
-    assert normalize_public_github_url("https://github.com/openai/openai.git") == "https://github.com/openai/openai.git"
+    assert (
+        normalize_public_github_url("https://github.com/openai/openai")
+        == "https://github.com/openai/openai.git"
+    )
+    assert (
+        normalize_public_github_url("https://github.com/openai/openai.git")
+        == "https://github.com/openai/openai.git"
+    )
 
     for value in (
         "git@github.com:openai/openai.git",
