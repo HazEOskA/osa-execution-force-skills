@@ -20,7 +20,7 @@ class HostWorkerError(ValueError):
 class PatchApplyResult(TypedDict):
     repository: str
     changed_files: list[str]
-    diff_stat: list[str]
+    diff_stat: str
     patch_sha256: str
     status: str
 
@@ -283,7 +283,7 @@ def apply_unified_patch(
     return {
         "repository": str(repo),
         "changed_files": actual,
-        "diff_stat": _git_output(repo, ["diff", "--cached", "--stat"], env=env).splitlines(),
+        "diff_stat": _git_output(repo, ["diff", "--cached", "--stat"], env=env),
         "patch_sha256": __import__("hashlib").sha256(patch.encode("utf-8")).hexdigest(),
         "status": "APPLIED",
     }
