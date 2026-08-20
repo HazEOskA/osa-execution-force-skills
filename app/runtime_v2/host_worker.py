@@ -5,7 +5,6 @@ import re
 import subprocess
 import tempfile
 from pathlib import Path, PurePosixPath
-from typing import Any
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -48,7 +47,8 @@ def normalize_public_github_url(repository_url: str) -> str:
     owner, repo = parts
     if repo.endswith(".git"):
         repo = repo[:-4]
-    if not owner or not repo or not _GITHUB_COMPONENT.fullmatch(owner) or not _GITHUB_COMPONENT.fullmatch(repo):
+    valid_components = _GITHUB_COMPONENT.fullmatch(owner) and _GITHUB_COMPONENT.fullmatch(repo)
+    if not owner or not repo or not valid_components:
         raise HostWorkerError("repository owner/name contains unsupported characters")
     if owner in {".", ".."} or repo in {".", ".."}:
         raise HostWorkerError("invalid repository owner/name")
@@ -252,8 +252,20 @@ def apply_unified_patch(
         raise HostWorkerError("repository.patch_apply requires a clean working tree")
 
     declared = validate_unified_patch(patch, allowed_scope)
-    _run_git(repo, ["apply", "--check", "--whitespace=error-all", "-"], env=env, stdin=patch, timeout=timeout_seconds)
-    _run_git(repo, ["apply", "--index", "--whitespace=error", "-"], env=env, stdin=patch, timeout=timeout_seconds)
+    _run_git(
+        repo,
+        ["apply", "--check", "--whitespace=error-all", "-"],
+        env=env,
+        stdin=patch,
+        timeout=timeout_seconds,
+    )
+    _run_git(
+        repo,
+        ["apply", "--index", "--whitespace=error", "-"],
+        env=env,
+        stdin=patch,
+        timeout=timeout_seconds,
+    )
     actual = _changed_files(repo, env=env)
     if actual != declared:
         raise HostWorkerError(f"patch changed-file set drift: declared={declared}, actual={actual}")
