@@ -1,0 +1,219 @@
+schema_version: "1.0"
+# Semantic execution class of every native skill.
+#
+# The capability backing matrix answers "can this repository perform the
+# operation". This file answers a different question that was previously left
+# implicit and therefore drifted: "does this skill's own contract place
+# execution inside its responsibility".
+#
+# The distinction that matters here is between two kinds of no-execution
+# invariant, which look identical in the YAML and mean opposite things:
+#
+#   SEMANTIC  -- the skill does not execute because executing is not its job.
+#                god-layer.mission-command does not route because routing
+#                belongs to RuntimeV2. That restriction is architecture and
+#                must survive every capability that ever gets backed.
+#
+#   OBSOLETE  -- the skill does not execute because, at the time the contract
+#                was written, the capability had no implementation. Those
+#                restrictions were descriptions of a gap, not of a boundary,
+#                and they expire when the gap closes.
+#
+# Only OBSOLETE restrictions may be replaced by an execution policy. Removing a
+# SEMANTIC one would not activate a hand, it would erase a boundary.
+#
+# tests/runtime_v2/test_skill_execution_class.py enforces:
+#   1. every native skill appears exactly once;
+#   2. ANALYSIS_ONLY skills declare no mutating or observing capability;
+#   3. every capability named here is BACKED in the backing matrix;
+#   4. every skill named in required_capabilities actually declares them.
+skills:
+  # --- ANALYSIS_ONLY -------------------------------------------------------
+  - id: agents.orchestration
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariant agents-orchestration-no-claim-1 states that selecting and running an
+      agent belongs to RuntimeV2. That is an architectural boundary, not a missing
+      capability, so it survives regardless of what becomes backed.
+  - id: agents.sandbox-execution
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariant agents-sandbox-execution-no-claim-2 records that no isolation
+      mechanism exists in this repository at all. shell.run makes a process runnable,
+      never contained, so backing it does not move sandbox posture one step towards
+      available. Fail-closed by measurement.
+  - id: audit.anti-shortcut
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Output anti_shortcut_audit plus invariant independent-method: the skill exists
+      to distrust other producers' claims by running its own checks over recorded
+      state. Auditing what executed is incompatible with being the executor.
+  - id: ci.quality-gates
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Output ci_gate_inventory and invariant declared-not-passed: the contract
+      promises an inventory of gates the workflow *declares*, explicitly not a
+      verdict that any gate passed. Running the gates would produce a different
+      artefact than the one the contract commits to.
+  - id: cost.token-governance
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariants no-claim-1 and no-claim-2: does not change budgets and cannot
+      measure real cost because no billing backing exists. Nothing to execute.
+  - id: database.data-architecture
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Capability mission.architecture.data and output data_architecture_analysis:
+      the contract scopes this skill to inspecting schema and ORM structure.
+      Applying migrations is the declared responsibility of
+      migration.zero-downtime, so granting database.migrate here would duplicate
+      an execution boundary rather than activate one.
+  - id: distributed-systems.design
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariants no-claim-1 and no-claim-2: never connects to a service and never
+      measures latency, throughput or availability. The contract reports declared
+      topology from files.
+  - id: documentation.operational-truth
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Output documentation_audit and invariant no-content-judgement: the contract
+      scopes this to auditing whether referenced documents exist as tracked files.
+      Writing documentation is a different responsibility from auditing it.
+  - id: git.source-of-truth
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariant read-only-git is the skill's identity, not a workaround: it exists
+      to be the trustworthy read of source state that other skills bind to.
+  - id: god-layer.mission-command
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariants no-claim-1 and no-claim-2: routing, DAG, permissions and mission
+      state belong to RuntimeV2. Architectural boundary.
+  - id: legacy.codebase-cartography
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariant read-only-git plus no-invented-file-matches: the contract produces a
+      map of the repository and forbids asserting a match without a real git result.
+  - id: model.reasoning-router
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariants no-claim-1 and no-claim-3: never calls a provider API and never
+      selects the mission's model. Both are host and runtime responsibilities.
+  - id: product.execution-design
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Output execution_flow_specification and invariant no-implementation-claim: the
+      contract commits to a specification, and implementing it is the declared job
+      of the backend and frontend slices.
+  - id: professional.handover
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariants no-new-claims and no-resolution-side-effect: the contract requires
+      faithful reproduction of already-verified mission state and forbids side
+      effects, including resolving blockers.
+  - id: prompt.contract-engineering
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariants no-claim-1 and no-claim-2: never rewrites a clause and performs
+      lexical extraction only.
+  - id: release.preview
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Blocked on availability, not on scope. Deployment is genuinely this skill's
+      responsibility, but deploy.preview is UNBACKED because no provider adapter or
+      credentials exist here. Reclassify to MIXED once deploy.preview is BACKED and
+      AVAILABLE; until then the honest class is analysis with a HOST_ACTION path.
+  - id: release.production
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Same as release.preview, with a stricter gate. deploy.production is UNBACKED,
+      so the contract cannot honestly promise execution. HOST_ACTION remains valid
+      here precisely because no BACKED and AVAILABLE capability exists.
+  - id: security.application-defense
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariants no-claim-1 and no-claim-2: no CVE database exists in this
+      repository and the contract forbids network requests and penetration testing.
+      No backed capability would change either fact.
+  - id: systems.architecture
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariants no-claim-1 and no-claim-2: reports observed state and modifies no
+      module, manifest or configuration.
+  - id: testing.strategy
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Output test_strategy: the contract commits to layers, exact checks and a stop
+      rule. Running the suite is the declared responsibility of the implementation
+      slice that owns tests.run, and audit.anti-shortcut then audits the result.
+  - id: tools.capability-broker
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Invariant no-tool-execution-claim plus verdict-from-real-registry: this skill
+      issues GRANTED/DENIED verdicts from the tool registry. Actual dispatch belongs
+      to the runtime CapabilityBroker, which is a different component entirely.
+      Keeping them separate is what makes the verdict auditable.
+
+  # --- EXECUTION_CAPABLE / MIXED -------------------------------------------
+  - id: backend.platform-engineering
+    execution_class: EXECUTION_CAPABLE
+    required_capabilities: [repository.write, shell.run, tests.run, git.status, git.diff, evidence.append]
+    obsolete_invariants: [no-direct-mutation-claim]
+    justification: >-
+      Capability mission.implementation.backend: implementing a backend change is
+      the declared responsibility. Invariant no-direct-mutation-claim routed every
+      real repository change through the host for one stated reason -- the executor
+      had no repository.write behind it. repository.write and shell.run are now
+      BACKED with independent verifiers, so that restriction describes a gap that
+      has closed. destructive-request-refused and host-claims-never-auto-trusted are
+      SEMANTIC and stay.
+  - id: frontend.system-engineering
+    execution_class: MIXED
+    required_capabilities: [repository.write, git.status, git.diff, evidence.append]
+    obsolete_invariants: [no-mutation-claim]
+    justification: >-
+      Capability mission.implementation.frontend. The specification half stays
+      deterministic and replayed; the repository.write half becomes real. Only the
+      repository.write clause of no-mutation-claim is obsolete -- the deploy.preview
+      clause remains true because deploy.preview is still UNBACKED.
+  - id: migration.zero-downtime
+    execution_class: MIXED
+    required_capabilities: [database.migrate, git.status, evidence.append]
+    obsolete_invariants: [migration-zero-downtime-no-claim-1]
+    justification: >-
+      Capability mission.implementation.migration: applying a migration safely is
+      the declared responsibility. no-claim-1 refused it because database.migrate had
+      no implementation; it is now BACKED, runs the project's own Alembic, requires
+      approval and is verified by an independent re-read of alembic_version. The
+      zero-downtime and lock-timing claims stay refused -- those are SEMANTIC, since
+      nothing here measures lock duration.
+  - id: sre.reliability-engineering
+    execution_class: MIXED
+    required_capabilities: [health.check, git.status, evidence.append]
+    obsolete_invariants: [sre-reliability-engineering-no-claim-2]
+    justification: >-
+      Capability mission.operations.reliability, and the contract already carries a
+      measured_availability field that stays null -- a slot for a measurement the
+      skill could not make. health.check is BACKED and performs a real HTTP probe,
+      so no-claim-2 is obsolete. metrics.read is deliberately NOT granted: its only
+      provider measures repository facts and cannot measure availability, errors or
+      latency, so granting it would add a capability that always blocks.
+  - id: incident.command
+    execution_class: MIXED
+    required_capabilities: [health.check, evidence.append]
+    obsolete_invariants: [incident-command-no-claim-2]
+    justification: >-
+      Capability mission.operations.incident at RED permission. Assessing an
+      incident against a real service is within scope, and health.check is BACKED.
+      no-claim-1 stays SEMANTIC -- plan steps remain PLANNED, because remediation is
+      a separate authorised action, not a side effect of assessment.
+  - id: observability.execution-tracing
+    execution_class: ANALYSIS_ONLY
+    justification: >-
+      Reclassified to ANALYSIS_ONLY after checking the provider, not the name.
+      Invariant no-claim-1 refuses external traces and metrics; metrics.read is
+      BACKED but its only provider measures repository facts, so no configured
+      provider can answer this skill's questions. Granting a capability that would
+      always block is not least-capability, it is decoration. Revisit when a real
+      observability provider is configured.
