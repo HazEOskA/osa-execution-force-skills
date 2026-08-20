@@ -175,10 +175,8 @@ def _safe_patch_path(value: str) -> str:
     if path.startswith("a/") or path.startswith("b/"):
         path = path[2:]
     pure = PurePosixPath(path)
-    if not path or pure.is_absolute() or ".." in pure.parts or ".git" in pure.parts:
+    if path in {"", "."} or pure.is_absolute() or ".." in pure.parts or ".git" in pure.parts:
         raise HostWorkerError(f"unsafe patch path: {value!r}")
-    if any(part in {"", "."} for part in pure.parts):
-        raise HostWorkerError(f"unsupported patch path: {value!r}")
     return pure.as_posix()
 
 
