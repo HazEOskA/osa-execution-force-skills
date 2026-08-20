@@ -17,8 +17,14 @@ from typing import Any, Protocol, cast
 import yaml
 from pydantic import ValidationError
 
+from app.capability_backing import capability_backing
 from app.registry_compiler import ManifestSkilla, Registry, RegistryError, compile_registry
 from app.runtime_v2.analysis import BOUNDED_ANALYSIS_DEFINITIONS
+from app.runtime_v2.capabilities.broker import CapabilityBroker
+from app.runtime_v2.capabilities.contracts import (
+    CapabilityExecutionReceipt,
+    canonical_sha256,
+)
 from app.runtime_v2.contracts import (
     ApprovalGrant,
     AssertionRule,
@@ -74,6 +80,10 @@ AUTHORITY_RANK = {
     EvidenceAuthority.INDEPENDENTLY_VERIFIED: 3,
 }
 ZERO_HASH = "0" * 64
+# Evidence produced by executing a capability rather than by analysing state.
+# The suffix is what routes a check to receipt verification instead of replay.
+CAPABILITY_CHECK_SUFFIX = ".capability"
+CAPABILITY_RECEIPT_OUTPUT = "capability_receipt"
 DEFAULT_ROLLBACK_EXECUTOR = object()
 # Derived from the model rather than restated. This set used to be a literal
 # copy of MissionMemoryPatch's fields, and a second copy lived in the
@@ -1974,6 +1984,57 @@ class EvidenceVerifier:
         )
 
     @classmethod
+    def _capability_receipt_postcondition(
+        cls,
+        outputs: dict[str, JsonValue],
+        context: MissionContext,
+        contract: SkillContractV2 | None,
+    ) -> bool:
+        """Third verification shape, alongside analysis replay and host action.
+
+        A mutating or network-touching capability cannot be verified by
+        replaying the executor: replaying a write would write again, and
+        replaying an HTTP probe would observe a different world. What can be
+        verified is the receipt -- and the receipt only counts because the
+        capability's own independent verifier already re-read the filesystem,
+        the database or the wire before it was issued.
+
+        So this checks provenance and binding rather than re-running anything:
+        the receipt must belong to *this* mission, name a capability the
+        contract actually declares, name one the backing matrix actually
+        backs, carry a verifier that ran and agreed, and hash to the states it
+        claims. A receipt whose evidence_digest does not recompute has been
+        edited after the verifier signed off, which is precisely the forgery
+        this shape exists to reject.
+        """
+        if contract is None:
+            return False
+        raw = outputs.get(CAPABILITY_RECEIPT_OUTPUT)
+        if not isinstance(raw, dict):
+            return False
+        try:
+            receipt = CapabilityExecutionReceipt.model_validate(raw)
+        except ValidationError:
+            return False
+        # Mission linkage is mandatory downstream, not merely inside the broker:
+        # a receipt with no mission, or with somebody else's, is rejected here.
+        if not receipt.mission_id or receipt.mission_id != context.mission_id:
+            return False
+        if receipt.capability_id not in contract.allowed_tools:
+            return False
+        matrix = capability_backing()
+        if receipt.capability_id not in matrix or not matrix.is_backed(receipt.capability_id):
+            return False
+        # One check, not three: CapabilityExecutionReceipt structurally forbids
+        # result == "PASS" without execution_performed, postcondition_verified
+        # and verifier_identity, so restating those here would be unreachable
+        # code dressed up as thoroughness.
+        if receipt.result != "PASS":
+            return False
+        expected_digest = canonical_sha256({"source": receipt.source_state, "target": receipt.target_state})
+        return receipt.evidence_digest == expected_digest
+
+    @classmethod
     def _mechanical_postcondition(
         cls,
         check_id: str,
@@ -1987,6 +2048,8 @@ class EvidenceVerifier:
         # MissionContext matters -- an executor only ever sees the paths its
         # contract declares, so replaying from anything wider could verify an
         # analysis the executor could not actually have produced.
+        if check_id.endswith(CAPABILITY_CHECK_SUFFIX):
+            return cls._capability_receipt_postcondition(outputs, context, contract)
         analysis_spec = BOUNDED_ANALYSIS_BY_CHECK.get(check_id)
         if analysis_spec is not None:
             if contract is None:
@@ -4578,6 +4641,7 @@ class RuntimeV2:
         resolver_profile_path: Path = Path("registry/resolver_profiles.v2.yaml"),
         skills_directory: Path = Path("skills"),
         executors: ExecutorRegistry | None = None,
+        capability_broker: CapabilityBroker | None = None,
         rollback_executor: (
             Callable[[RollbackRequest, MissionContext], RollbackExecutionReceipt] | None | object
         ) = DEFAULT_ROLLBACK_EXECUTOR,
@@ -4594,6 +4658,12 @@ class RuntimeV2:
         self.memory = MemoryManager()
         self.evidence_verifier = EvidenceVerifier()
         self.executors = executors or ExecutorRegistry()
+        # The one way a skill reaches a capability. Runtime v2 does not call
+        # capability executors directly and does not hand them to executors
+        # individually: every dispatch goes through the broker, which is what
+        # makes scope, backing, typed payload and mission binding checkable in
+        # a single place instead of per skill.
+        self.capability_broker = capability_broker or CapabilityBroker()
         if executors is None:
             self.executors.register("testing.strategy", TestingStrategyExecutor())
             self.executors.register("audit.anti-shortcut", AntiShortcutExecutor())
