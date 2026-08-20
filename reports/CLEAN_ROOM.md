@@ -1,7 +1,7 @@
 # Walidacja clean-room
 
-Commit: `0ca9aa45059dc654dbbb4fd951cf3801b85693e2`
-Czyste drzewo przed wykonaniem: `True`
+Commit: `e16595a7ae85e874ff9d5b2474bfc5fe6a939f59`
+Czyste drzewo przed wykonaniem: `False`
 
 Wynik: **PASS**
 

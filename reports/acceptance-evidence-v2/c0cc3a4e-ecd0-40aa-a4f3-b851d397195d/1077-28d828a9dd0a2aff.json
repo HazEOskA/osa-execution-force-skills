@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-28D828A9DD0A2AFF",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_mechanical_postcondition_guards::test_testing_strategy_rejects_malformed_layers[not-a-dict]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "c0cc3a4e-ecd0-40aa-a4f3-b851d397195d",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_mechanical_postcondition_guards::test_testing_strategy_rejects_malformed_layers[not-a-dict]",
+    "duration_seconds": 0.001
+  },
+  "artifact": "reports/acceptance-evidence-v2/c0cc3a4e-ecd0-40aa-a4f3-b851d397195d/1077-28d828a9dd0a2aff.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "5b1fa0e0c132d7da6cdf9ad5b5524e8c89038d447a22e6ffa60047bc61a4e1ed",
+  "commit_sha": "e16595a7ae85e874ff9d5b2474bfc5fe6a939f59",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}
