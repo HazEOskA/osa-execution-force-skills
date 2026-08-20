@@ -10,6 +10,12 @@ tools:
   - id: tests.run
     permission: GREEN
     description: Uruchom ograniczone testy automatyczne.
+  - id: repository.clone_public
+    permission: GREEN
+    description: Klonuj wyłącznie publiczne repozytorium GitHub do świeżego, bezsekretowego workspace.
+  - id: repository.patch_apply
+    permission: YELLOW
+    description: Zastosuj zweryfikowany unified diff wyłącznie w jawnym allowed_scope lokalnego repozytorium.
   - id: repository.write
     permission: YELLOW
     description: Modyfikuj pliki wyłącznie w zablokowanym repozytorium.
