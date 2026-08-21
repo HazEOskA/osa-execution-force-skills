@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-1C3EAB71874E1632",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_resume_v2::test_valid_waiting_for_user_resume_is_durable_idempotent_and_chained' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "a3c0f31c-742a-43c7-a82d-a201fd249a74",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_resume_v2::test_valid_waiting_for_user_resume_is_durable_idempotent_and_chained",
+    "duration_seconds": 0.784
+  },
+  "artifact": "reports/acceptance-evidence-v2/a3c0f31c-742a-43c7-a82d-a201fd249a74/1090-1c3eab71874e1632.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "c6a4763cc392cdcaa3173a700f1147b7a1ec783d5e303259cd9b8ae0f77b973f",
+  "commit_sha": "28bce864fcb4d6f9dfae13374c3eaf4f3e167f60",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}
