@@ -1,0 +1,31 @@
+name: OSA NPX Bootstrap
+
+on:
+  pull_request:
+    paths:
+      - "packages/osa-bootstrap/**"
+      - ".github/workflows/osa-bootstrap.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "packages/osa-bootstrap/**"
+      - ".github/workflows/osa-bootstrap.yml"
+
+jobs:
+  test-bootstrap:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Unit and contract tests
+        working-directory: packages/osa-bootstrap
+        run: npm test
+      - name: Fail-closed smoke
+        run: |
+          node packages/osa-bootstrap/bin/osa.mjs --dry-run --json > /tmp/osa-bootstrap-report.json
+          node -e 'const fs=require("fs"); const r=JSON.parse(fs.readFileSync("/tmp/osa-bootstrap-report.json","utf8")); if(r.mode!=="DRY_RUN" || !r.fingerprint) process.exit(1);'
