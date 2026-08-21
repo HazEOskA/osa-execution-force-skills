@@ -1,5 +1,12 @@
 FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+# Pakiety systemowe dziedziczone z obrazu bazowego niosą naprawialne podatności HIGH,
+# które bramka skanu obrazu odrzuca. Nakładamy dostępne poprawki bezpieczeństwa na
+# etapie budowania zamiast przypinać digest bazy, który i tak by się zestarzał.
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY app ./app
