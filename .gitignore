@@ -3,6 +3,11 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .coverage
+# Coverage w trybie równoległym zapisuje .coverage.<host>.<pid>.<losowe> obok .coverage.
+# Bez tego wzorca zaśmiecają drzewo robocze, przez co artefakty dowodowe zapisują
+# working_tree_clean_before_execution: false, a repository.patch_apply -- który wymaga
+# czystego top-levelu Gita -- odmawia wykonania bez realnego powodu.
+.coverage.*
 htmlcov/
 .venv/
 *.egg-info/
