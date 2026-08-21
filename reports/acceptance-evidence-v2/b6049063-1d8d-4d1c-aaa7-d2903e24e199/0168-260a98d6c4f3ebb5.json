@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-260A98D6C4F3EBB5",
+  "exact_assertion": "Testcase JUnit 'tests.claude_hooks.test_osa_mcp_live_surface::test_a_launched_server_completes_the_mcp_handshake' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "b6049063-1d8d-4d1c-aaa7-d2903e24e199",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.claude_hooks.test_osa_mcp_live_surface::test_a_launched_server_completes_the_mcp_handshake",
+    "duration_seconds": 2.175
+  },
+  "artifact": "reports/acceptance-evidence-v2/b6049063-1d8d-4d1c-aaa7-d2903e24e199/0168-260a98d6c4f3ebb5.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "38d23f7ac3f577318471bc0c8d11863e54c04a4aa6af796e429e2016f66b0353",
+  "commit_sha": "48d9786f2f945064e248458903f712df6a7c53ba",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}
