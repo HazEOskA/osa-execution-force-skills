@@ -408,3 +408,27 @@ def test_panel_operational_reads_and_weekly_report(client, headers):
     assert "actions_api_key" not in security.text
     assert weekly.json()["misje"] >= 1
     assert weekly.json()["scorecard"]["max_points"] == 80
+
+
+def test_the_shared_rate_limit_window_can_be_exhausted(client, headers):
+    """Zużywa okno współdzielonego limitera aż do odmowy.
+
+    Limiter `SecurityMiddleware` w `app.main.app` jest procesowy: jedno okno
+    obsługuje wszystkie testy uderzające w tę aplikację. Ten test świadomie je
+    wyczerpuje, żeby następny mógł udowodnić, że zużycie nie przecieka dalej.
+    """
+    for _ in range(300):
+        if client.get("/api/v1/skills", headers=headers).status_code == 429:
+            break
+    else:
+        pytest.fail("Współdzielony limiter nigdy nie odmówił -- ten test nie bada tego, co deklaruje")
+
+
+def test_an_exhausted_window_does_not_leak_into_the_next_test(client, headers):
+    """Regresja izolacji limitera między testami.
+
+    Poprzedni test zostawia okno wyczerpane. Bez autouse fixture z
+    `tests/conftest.py` ten test dostaje 429 zamiast 200 -- dokładnie ten
+    objaw wywracał krok acceptance w CI, mimo że krok z coverage przechodził.
+    """
+    assert client.get("/api/v1/skills", headers=headers).status_code == 200
