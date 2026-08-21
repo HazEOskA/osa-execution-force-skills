@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+import yaml
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.exc import StatementError
@@ -210,6 +211,42 @@ def test_approval_replay_and_rollback_idempotency(client, db, headers):
     assert repeated.json()["duplicate"] is True
 
 
+# The exact tool catalogue the API is expected to serve, in the order
+# /api/v1/tools returns it (sorted by id). Pinned deliberately: a bare count
+# assertion passes whenever one tool is added and another removed, and it says
+# nothing about *which* tools exist. Updating this tuple is meant to be a
+# conscious act that accompanies a registry change, not a number bumped to
+# make CI green.
+EXPECTED_TOOL_IDS = (
+    "database.migrate",
+    "deploy.preview",
+    "deploy.production",
+    "evidence.append",
+    "git.diff",
+    "git.status",
+    "health.check",
+    "metrics.read",
+    "repository.clone_public",
+    "repository.patch_apply",
+    "repository.write",
+    "rollback.execute",
+    "shell.run",
+    "tests.run",
+)
+
+
+def _registry_tools_from_source() -> list[dict[str, str]]:
+    """Tool catalogue read straight from the registry source file.
+
+    Deliberately not the compiled registry the API itself serves: comparing the
+    endpoint against its own in-memory source would be close to tautological.
+    Reading the YAML independently is what makes the comparison a real
+    drift check between the declared catalogue and what callers receive.
+    """
+    payload = yaml.safe_load(Path("registry/tools.registry.yaml").read_text(encoding="utf-8"))
+    return sorted(payload["tools"], key=lambda tool: tool["id"])
+
+
 def test_auth_catalog_manifest_versions_and_tools(client, headers):
     assert client.get("/api/v1/auth/status").status_code == 401
     auth = client.get("/api/v1/auth/status", headers=headers)
@@ -234,8 +271,17 @@ def test_auth_catalog_manifest_versions_and_tools(client, headers):
     assert details.json()["id"] == skill_id
     assert manifest.json()["schema_version"] == "1.0"
     assert versions.json()["wersje"][0]["wersja"] == "1.1.0"
-    assert len(tools.json()) == 12
-    assert all("description" in tool for tool in tools.json())
+    served = tools.json()
+    # 1. The catalogue is exactly the expected one -- not merely the right size.
+    assert [tool["id"] for tool in served] == list(EXPECTED_TOOL_IDS)
+    # 2. No drift between the registry source and what the API hands out:
+    #    ids, permission tiers and descriptions must all agree, so a tool whose
+    #    tier is widened in the registry cannot reach callers unnoticed.
+    declared = _registry_tools_from_source()
+    assert [tool["id"] for tool in served] == [tool["id"] for tool in declared]
+    assert [tool["permission"] for tool in served] == [tool["permission"] for tool in declared]
+    assert [tool["description"] for tool in served] == [tool["description"] for tool in declared]
+    assert all(set(tool) == {"id", "permission", "description"} for tool in served)
 
 
 def test_download_checksum_missing_skill_and_traversal(client, headers):
