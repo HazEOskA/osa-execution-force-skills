@@ -187,10 +187,19 @@ def plan_self_repair(
 
     if origin not in _ELIGIBLE_ORIGINS:
         reason = {
-            RuntimeFailureOrigin.SECURITY_GATE: "Security/permission gate nie może być obchodzony przez self-repair.",
-            RuntimeFailureOrigin.TASK: "Awaria należy do treści misji, nie do execution substrate RuntimeV2.",
-            RuntimeFailureOrigin.REPOSITORY: "Błąd repozytorium produktu wymaga zwykłej ścieżki misji, nie self-repair RuntimeV2.",
-            RuntimeFailureOrigin.UNKNOWN: "Brak wystarczającego evidence do bezpiecznej klasyfikacji awarii.",
+            RuntimeFailureOrigin.SECURITY_GATE: (
+                "Security/permission gate nie może być obchodzony przez self-repair."
+            ),
+            RuntimeFailureOrigin.TASK: (
+                "Awaria należy do treści misji, nie do execution substrate RuntimeV2."
+            ),
+            RuntimeFailureOrigin.REPOSITORY: (
+                "Błąd repozytorium produktu wymaga zwykłej ścieżki misji, "
+                "nie self-repair RuntimeV2."
+            ),
+            RuntimeFailureOrigin.UNKNOWN: (
+                "Brak wystarczającego evidence do bezpiecznej klasyfikacji awarii."
+            ),
         }[origin]
         return SelfRepairPlan(
             incident_id=incident.incident_id,
@@ -222,7 +231,10 @@ def plan_self_repair(
             disposition=RepairDisposition.BLOCKED,
             repair_eligible=True,
             execution_ready=False,
-            reason="Self-repair wymaga jawnego allowlist scope; RuntimeV2 nie może sam rozszerzać zakresu zapisu.",
+            reason=(
+                "Self-repair wymaga jawnego allowlist scope; RuntimeV2 nie może sam "
+                "rozszerzać zakresu zapisu."
+            ),
         )
 
     branch = f"repair/runtime-{incident.incident_id[:12].lower()}"
