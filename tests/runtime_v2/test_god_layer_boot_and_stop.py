@@ -5,7 +5,11 @@ from pathlib import Path
 import pytest
 
 from app.runtime_v2 import MissionContext, MissionState, RuntimeV2, TransitionType
-from app.runtime_v2.god_layer import ConstitutionLoadError
+from app.runtime_v2.god_layer import (
+    DEFAULT_CONSTITUTION_PATH,
+    ConstitutionLoadError,
+    load_locked_constitution,
+)
 
 
 def _context(intent: str) -> MissionContext:
@@ -40,6 +44,15 @@ def test_modified_constitution_fails_closed_before_runtime_boot(tmp_path: Path) 
 
     with pytest.raises(ConstitutionLoadError, match="CONSTITUTION_INVALID"):
         RuntimeV2(constitution_path=path)
+
+
+def test_structurally_valid_but_modified_constitution_fails_hash_lock(tmp_path: Path) -> None:
+    path = tmp_path / "OPERATOR_CONSTITUTION.md"
+    locked = DEFAULT_CONSTITUTION_PATH.read_text(encoding="utf-8")
+    path.write_text(f"{locked}\nunauthorised drift\n", encoding="utf-8")
+
+    with pytest.raises(ConstitutionLoadError, match="CONSTITUTION_HASH_MISMATCH"):
+        load_locked_constitution(path)
 
 
 @pytest.mark.parametrize("command", ["STOP", "stop", " STOP! "])

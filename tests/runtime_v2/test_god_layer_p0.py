@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+import app.runtime_v2.engine as runtime_engine
 from app.runtime_v2 import (
     MessageClassification,
     MissionContext,
@@ -12,14 +14,26 @@ from app.runtime_v2 import (
     SessionMode,
     TruthStatus,
 )
+from app.runtime_v2.contracts import Question, RoutingAction, SkillStatus
 from app.runtime_v2.engine import (
+    ContractError,
     EvidenceError,
     ExecutorRegistry,
     GodLayerNativeExecutor,
     GraphCompileError,
+    StateTransitionError,
     _sha,
 )
-from app.runtime_v2.god_layer import NATIVE_CONTROL_SPECS
+from app.runtime_v2.god_layer import (
+    NATIVE_CONTROL_SPECS,
+    GodLayerBackingError,
+    build_anti_drift,
+    build_operator_intent,
+    build_session_closeout,
+    build_session_mode,
+    classify_operator_message,
+    classify_session_mode,
+)
 
 P0_NATIVE_SKILLS = {
     "core.operator-intent",
@@ -53,6 +67,92 @@ def test_native_control_skills_have_full_positive_runtime_backing(task: str, ski
     assert result.context.completed_skills == [skill_id]
     assert [item.check_id for item in result.evidence] == [f"{skill_id}.complete"]
     assert result.evidence[0].verification_method == f"builtin_postcondition:{skill_id}.complete"
+
+
+@pytest.mark.parametrize(
+    ("message", "active_mission", "expected"),
+    [
+        ("   ", None, MessageClassification.CONVERSATION),
+        ("STOP", "Repair gateway", MessageClassification.STOP_COMMAND),
+        ("close session", "Repair gateway", MessageClassification.SESSION_CLOSE),
+        ("garage: content system", "Repair gateway", MessageClassification.GARAGE_ITEM),
+        ("by the way build content", "Repair gateway", MessageClassification.SIDE_IDEA),
+        ("new priority: repair auth", "Repair gateway", MessageClassification.NEW_PRIORITY),
+        (
+            "change the mission scope to auth",
+            "Repair gateway",
+            MessageClassification.MISSION_CORRECTION,
+        ),
+        ("continue repair", "Repair gateway", MessageClassification.MISSION_INPUT),
+        ("hello", None, MessageClassification.CONVERSATION),
+    ],
+)
+def test_operator_intent_classifier_covers_every_control_class(
+    message: str,
+    active_mission: str | None,
+    expected: MessageClassification,
+) -> None:
+    assert classify_operator_message(message, active_mission) == expected
+
+
+@pytest.mark.parametrize(
+    ("message", "active_mission", "expected"),
+    [
+        ("STOP", "Repair gateway", SessionMode.EMERGENCY),
+        ("active outage", "Repair gateway", SessionMode.EMERGENCY),
+        ("diagnose gateway", "Repair gateway", SessionMode.DEBUG),
+        ("audit runtime", "Repair gateway", SessionMode.AUDIT),
+        ("implement runtime", "Repair gateway", SessionMode.BUILD),
+        ("architecture lock", "Repair gateway", SessionMode.ARCHITECTURE),
+        ("brainstorm controls", "Repair gateway", SessionMode.IDEATION),
+        ("execute validation", "Repair gateway", SessionMode.EXECUTE),
+        ("continue", "Repair gateway", SessionMode.MISSION),
+        ("hello", None, SessionMode.CONVERSATION),
+    ],
+)
+def test_session_mode_classifier_covers_every_primary_mode(
+    message: str,
+    active_mission: str | None,
+    expected: SessionMode,
+) -> None:
+    assert classify_session_mode(message, active_mission) == expected
+
+
+def test_native_builders_fail_closed_on_missing_or_invalid_projection() -> None:
+    with pytest.raises(GodLayerBackingError, match="OPERATOR_MESSAGE_UNKNOWN"):
+        build_operator_intent({})
+    with pytest.raises(GodLayerBackingError, match="OPERATOR_INTENT_UNKNOWN"):
+        build_operator_intent({"operator_message": "continue", "active_mission": 7})
+    with pytest.raises(GodLayerBackingError, match="SESSION_MODE_UNKNOWN"):
+        build_session_mode({"operator_message": "continue", "active_mission": 7})
+    with pytest.raises(GodLayerBackingError, match="ANTI_DRIFT_UNKNOWN"):
+        build_anti_drift({"operator_message": "continue"})
+
+
+def test_session_closeout_builder_rejects_each_incomplete_native_backing_layer() -> None:
+    with pytest.raises(GodLayerBackingError, match="known_facts are missing"):
+        build_session_closeout({})
+    with pytest.raises(GodLayerBackingError, match="verified handover backing is missing"):
+        build_session_closeout({"known_facts": {}})
+    with pytest.raises(GodLayerBackingError, match="handover backing is incomplete"):
+        build_session_closeout(
+            {"known_facts": {"professional.handover.report": {"summary_of_completed_work": []}}}
+        )
+    handover = {
+        "summary_of_completed_work": [],
+        "decisions_log": [],
+        "open_risks": [],
+        "unresolved_questions": [],
+        "evidence_index": [],
+        "artifacts_index": [],
+    }
+    with pytest.raises(GodLayerBackingError, match="garage_items have invalid type"):
+        build_session_closeout(
+            {
+                "known_facts": {"professional.handover.report": handover},
+                "garage_items": "not-a-list",
+            }
+        )
 
 
 def test_session_closeout_reuses_professional_handover_and_blocks_obsidian_claim() -> None:
@@ -202,6 +302,181 @@ def test_routing_budget_override_requires_machine_readable_justification() -> No
     assert (
         graph.routing_budget["justification"] == context.known_facts["god_layer.routing_limit_justification"]
     )
+
+
+def test_catalog_rejects_duplicate_capability_ownership_as_drift() -> None:
+    runtime = RuntimeV2()
+    contract = runtime.catalog["core.session-mode"]
+    duplicate = runtime.catalog["core.operator-intent"].capabilities
+    runtime.catalog.contracts["core.session-mode"] = contract.model_copy(update={"capabilities": duplicate})
+
+    with pytest.raises(ContractError, match="DRIFT duplicate capability owners"):
+        runtime.catalog._check_references()
+
+
+def test_off_catalog_vocabulary_abstains_even_with_a_loose_strong_candidate() -> None:
+    task = "classify message nebula quartz zephyr cobalt tundra"
+    resolution = RuntimeV2().resolve(task, _context(task))
+
+    assert resolution.routing_action == RoutingAction.ABSTAIN
+    assert resolution.selected_starting_skills == []
+
+
+def test_control_postcondition_requires_contract_and_replayable_projection() -> None:
+    runtime = RuntimeV2()
+    context = _context("classify operator message intent")
+
+    assert (
+        runtime.evidence_verifier._mechanical_postcondition(
+            "core.operator-intent.complete",
+            {},
+            context,
+            None,
+        )
+        is False
+    )
+    assert (
+        runtime.evidence_verifier._mechanical_postcondition(
+            "session.closeout.complete",
+            {},
+            context,
+            runtime.catalog["session.closeout"],
+        )
+        is False
+    )
+
+
+def test_native_executor_reports_unknown_when_builder_backing_is_missing() -> None:
+    runtime = RuntimeV2()
+    spec = NATIVE_CONTROL_SPECS[0]
+    result = GodLayerNativeExecutor(spec).execute({}, runtime.catalog[spec.skill_id])
+
+    assert result.status == SkillStatus.BLOCKED
+    assert result.questions_for_user[0].id == "core.operator-intent-backing-missing"
+    assert result.transition_intent is not None
+    assert result.transition_intent.reason.endswith("status remains UNKNOWN.")
+
+
+def test_tests_run_uses_closed_windows_environment_and_preserves_non_python_argv(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    captured: dict[str, object] = {}
+    monkeypatch.setattr(
+        runtime_engine,
+        "_git_source_snapshot",
+        lambda repository: {"top_level": str(tmp_path)},
+    )
+    monkeypatch.setattr(
+        runtime_engine,
+        "os",
+        SimpleNamespace(
+            name="nt",
+            environ={
+                "PATH": "trusted-path",
+                "HOME": str(tmp_path),
+                "SYSTEMROOT": "C:\\Windows",
+            },
+        ),
+    )
+
+    def fake_run(argv, **kwargs):
+        captured["argv"] = argv
+        captured["env"] = kwargs["env"]
+        return SimpleNamespace(returncode=0, stdout="v1", stderr="")
+
+    monkeypatch.setattr(runtime_engine.subprocess, "run", fake_run)
+
+    result = runtime_engine.tests_run(str(tmp_path), ["node", "--version"])
+
+    assert captured["argv"] == ["node", "--version"]
+    assert captured["env"] == {
+        "PATH": "trusted-path",
+        "HOME": str(tmp_path),
+        "LANG": "C.UTF-8",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "CI": "1",
+        "SYSTEMROOT": "C:\\Windows",
+    }
+    assert result["status"] == "PASS"
+
+
+def test_runtime_rejects_persisted_constitution_drift_before_routing() -> None:
+    context = _context("classify operator message intent")
+    context.known_facts["policy.constitution"] = {"status": "tampered"}
+
+    with pytest.raises(StateTransitionError, match="Persisted Constitution fact conflicts"):
+        RuntimeV2().run(context)
+
+
+def test_runtime_rejects_invalid_native_control_shapes(monkeypatch: pytest.MonkeyPatch) -> None:
+    runtime = RuntimeV2()
+    context = _context("classify operator message intent")
+    monkeypatch.setattr(
+        runtime_engine,
+        "build_operator_intent",
+        lambda projection: {"message_classification": 7},
+    )
+    with pytest.raises(StateTransitionError, match="classification is invalid"):
+        runtime.run(context)
+
+    monkeypatch.undo()
+    runtime = RuntimeV2()
+    context = _context("classify operator message intent")
+    monkeypatch.setattr(
+        runtime_engine,
+        "build_session_mode",
+        lambda projection: {"primary_mode": SessionMode.MISSION.value, "support_state": "invalid"},
+    )
+    with pytest.raises(StateTransitionError, match="support_state is invalid"):
+        runtime._apply_god_layer_control(context, context.operator_message)
+
+    monkeypatch.undo()
+    runtime = RuntimeV2()
+    context = _context("classify operator message intent")
+    monkeypatch.setattr(
+        runtime_engine,
+        "build_anti_drift",
+        lambda projection: {
+            "active_mission_projection": "",
+            "message_classification": MessageClassification.MISSION_CORRECTION.value,
+            "mission_mutation_allowed": True,
+            "garage_item_created": False,
+            "execution_allowed": True,
+        },
+    )
+    with pytest.raises(StateTransitionError, match="projected mission is invalid"):
+        runtime._apply_god_layer_control(context, context.operator_message)
+
+
+def test_global_truth_gate_fails_each_closed_world_precondition() -> None:
+    runtime = RuntimeV2()
+
+    missing_policy = runtime.run(_context("classify operator message intent"))
+    assert missing_policy.graph is not None
+    missing_policy.context.known_facts.pop("policy.constitution")
+    assert (
+        runtime._global_truth_gate(
+            missing_policy.graph,
+            missing_policy.evidence,
+            missing_policy.context,
+        )
+        is False
+    )
+
+    unresolved = runtime.run(_context("classify operator message intent"))
+    assert unresolved.graph is not None
+    unresolved.context.open_questions.append(Question(id="truth-gap", text="Evidence unresolved"))
+    assert runtime._global_truth_gate(unresolved.graph, unresolved.evidence, unresolved.context) is False
+
+    incomplete = runtime.run(_context("classify operator message intent"))
+    assert incomplete.graph is not None
+    incomplete.context.completed_skills.clear()
+    assert runtime._global_truth_gate(incomplete.graph, incomplete.evidence, incomplete.context) is False
+
+    evidence_gap = runtime.run(_context("classify operator message intent"))
+    assert evidence_gap.graph is not None
+    assert runtime._global_truth_gate(evidence_gap.graph, [], evidence_gap.context) is False
 
 
 class _MissingEvidenceExecutor:
