@@ -199,9 +199,9 @@ def test_routing_budget_override_requires_machine_readable_justification() -> No
 
     assert graph.routing_budget["within_default"] is False
     assert graph.routing_budget["counts"]["primary_skills"] == 4
-    assert graph.routing_budget["justification"] == context.known_facts[
-        "god_layer.routing_limit_justification"
-    ]
+    assert (
+        graph.routing_budget["justification"] == context.known_facts["god_layer.routing_limit_justification"]
+    )
 
 
 class _MissingEvidenceExecutor:

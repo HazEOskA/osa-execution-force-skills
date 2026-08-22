@@ -11,9 +11,7 @@ from pydantic import JsonValue
 
 from app.runtime_v2.contracts import MessageClassification, SessionMode
 
-DEFAULT_CONSTITUTION_PATH = (
-    Path(__file__).resolve().parents[2] / "god_layer" / "OPERATOR_CONSTITUTION.md"
-)
+DEFAULT_CONSTITUTION_PATH = Path(__file__).resolve().parents[2] / "god_layer" / "OPERATOR_CONSTITUTION.md"
 LOCKED_CONSTITUTION_SHA256 = "d81274cb2cb3ae10861774c75606af943a45591cca6220523e01932b5c6fee5b"
 
 _REQUIRED_CONSTITUTION_MARKERS = (
@@ -63,8 +61,7 @@ def load_locked_constitution(path: Path = DEFAULT_CONSTITUTION_PATH) -> Constitu
     digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
     if digest != LOCKED_CONSTITUTION_SHA256:
         raise ConstitutionLoadError(
-            "CONSTITUTION_HASH_MISMATCH: "
-            f"expected {LOCKED_CONSTITUTION_SHA256}, observed {digest}"
+            f"CONSTITUTION_HASH_MISMATCH: expected {LOCKED_CONSTITUTION_SHA256}, observed {digest}"
         )
     return ConstitutionSnapshot(
         path=str(path.resolve()),

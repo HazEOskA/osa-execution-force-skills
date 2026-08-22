@@ -1861,9 +1861,7 @@ class SkillGraphCompiler:
             "total_skills": len(included),
         }
         routing_limits = {"primary_skills": 3, "support_skills": 4, "total_skills": 7}
-        exceeded = sorted(
-            key for key, value in routing_counts.items() if value > routing_limits[key]
-        )
+        exceeded = sorted(key for key, value in routing_counts.items() if value > routing_limits[key])
         justification = context.known_facts.get("god_layer.routing_limit_justification")
         if exceeded and (not isinstance(justification, str) or not justification.strip()):
             raise GraphCompileError(
@@ -2169,10 +2167,9 @@ class EvidenceVerifier:
                 expected_top_level = cast(str, _git_source_snapshot(context.repository)["top_level"])
             except (OSError, RuntimeV2Error, subprocess.SubprocessError):
                 return False
-            if (
-                Path(cwd).expanduser().resolve() != Path(expected_top_level).expanduser().resolve()
-                or not isinstance(exit_code, int)
-            ):
+            if Path(cwd).expanduser().resolve() != Path(
+                expected_top_level
+            ).expanduser().resolve() or not isinstance(exit_code, int):
                 return False
             return status == ("PASS" if exit_code == 0 else "FAIL")
         if check_id == "product.execution-design.complete":
@@ -4468,9 +4465,7 @@ class GodLayerNativeExecutor:
                     exit_code=0,
                 )
             ],
-            memory_patch=MissionMemoryPatch(
-                merge_known_facts={self.spec.fact_key: cast(JsonValue, outputs)}
-            ),
+            memory_patch=MissionMemoryPatch(merge_known_facts={self.spec.fact_key: cast(JsonValue, outputs)}),
             transition_intent=TransitionIntent(
                 kind=TransitionType.COMPLETE,
                 reason=f"{self.spec.skill_id} produced mechanically replayable output.",
@@ -5929,8 +5924,7 @@ class RuntimeV2:
                 ]
                 if not any(
                     item.exact_assertion == requirement.exact_assertion
-                    and AUTHORITY_RANK[item.authority]
-                    >= AUTHORITY_RANK[requirement.minimum_authority]
+                    and AUTHORITY_RANK[item.authority] >= AUTHORITY_RANK[requirement.minimum_authority]
                     for item in matching
                 ):
                     return False
@@ -5946,14 +5940,10 @@ class RuntimeV2:
     ) -> TruthStatus:
         if state == MissionState.COMPLETED:
             return (
-                TruthStatus.PASS
-                if self._global_truth_gate(graph, evidence, context)
-                else TruthStatus.UNKNOWN
+                TruthStatus.PASS if self._global_truth_gate(graph, evidence, context) else TruthStatus.UNKNOWN
             )
         rejection_reasons = [
-            str(event.payload.get("reason", ""))
-            for event in events
-            if event.event_type == "RESULT_REJECTED"
+            str(event.payload.get("reason", "")) for event in events if event.event_type == "RESULT_REJECTED"
         ]
         if any("Brak evidence gates" in reason for reason in rejection_reasons):
             return TruthStatus.UNKNOWN
