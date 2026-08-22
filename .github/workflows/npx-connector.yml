@@ -26,4 +26,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: npm run test:npx
+      - name: Unit tests
+        run: npm run test:npx
+      - name: Package dry run
+        run: npm pack --dry-run
+      - name: Clean-room connect status disconnect
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$(mktemp -d)"
+          mkdir -p "$ROOT/home/.codex" "$ROOT/home/.gemini" "$ROOT/project/.claude" "$ROOT/project/.cursor"
+          cd "$ROOT/project"
+          export OSA_HOME="$ROOT/home"
+          node "$GITHUB_WORKSPACE/connectors/osa-npx/bin/osa.mjs" connect --url https://runtime.example.com --client all
+          node "$GITHUB_WORKSPACE/connectors/osa-npx/bin/osa.mjs" status
+          node "$GITHUB_WORKSPACE/connectors/osa-npx/bin/osa.mjs" disconnect --client all
