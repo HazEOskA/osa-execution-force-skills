@@ -57,11 +57,16 @@ function backup(file, fsImpl = fs) {
   return target;
 }
 
+export function authHeaderReference(client, tokenEnv) {
+  if (!tokenEnv) return null;
+  if (client === 'cursor') return `Bearer \${env:${tokenEnv}}`;
+  if (client === 'claude' || client === 'gemini') return `Bearer \${${tokenEnv}}`;
+  throw new Error(`Brak zweryfikowanej składni token-env dla hosta: ${client}`);
+}
+
 export function jsonServer(url, tokenEnv = null, client = 'generic') {
   const server = { type: 'http', url };
-  if (tokenEnv && ['claude', 'cursor', 'gemini'].includes(client)) {
-    server.headers = { Authorization: `Bearer \${${tokenEnv}}` };
-  }
+  if (tokenEnv) server.headers = { Authorization: authHeaderReference(client, tokenEnv) };
   return server;
 }
 
@@ -71,7 +76,14 @@ export function connectJson(file, url, { client, tokenEnv = null, fsImpl = fs } 
   next.mcpServers[SERVER_NAME] = jsonServer(url, tokenEnv, client);
   const backupPath = backup(file, fsImpl);
   atomicWrite(file, `${JSON.stringify(next, null, 2)}\n`, fsImpl);
-  return { client, path: file, backup: backupPath, result: 'PASS' };
+  return {
+    client,
+    path: file,
+    backup: backupPath,
+    result: 'PASS',
+    integration_level: 'HOST_CONFIGURATION_WRITTEN',
+    behavioral_integration_verified: false,
+  };
 }
 
 export function disconnectJson(file, { client, fsImpl = fs } = {}) {
@@ -102,7 +114,15 @@ export function connectCodex(file, url, { tokenEnv = null, fsImpl = fs } = {}) {
   const next = `${cleaned}${cleaned ? '\n\n' : ''}${codexBlock(url, tokenEnv)}\n`;
   const backupPath = backup(file, fsImpl);
   atomicWrite(file, next, fsImpl);
-  return { client: 'codex', path: file, backup: backupPath, result: 'PASS' };
+  return {
+    client: 'codex',
+    path: file,
+    backup: backupPath,
+    result: 'PASS',
+    integration_level: 'HOST_CONFIGURATION_WRITTEN',
+    behavioral_integration_verified: false,
+    compatibility_note: 'Remote HTTP MCP wymaga wersji Codex, która poprawnie obsługuje url w mcp_servers.',
+  };
 }
 
 export function disconnectCodex(file, { fsImpl = fs } = {}) {
@@ -122,12 +142,20 @@ export function inspect(paths, fsImpl = fs) {
   for (const client of ['claude', 'cursor', 'gemini']) {
     try {
       const data = readJson(paths[client], fsImpl);
-      result[client] = { configured: Boolean(data?.mcpServers?.[SERVER_NAME]), path: paths[client] };
+      result[client] = {
+        configured: Boolean(data?.mcpServers?.[SERVER_NAME]),
+        path: paths[client],
+        behavioral_integration_verified: false,
+      };
     } catch (error) {
       result[client] = { configured: false, path: paths[client], error: error.message };
     }
   }
   const codex = fsImpl.existsSync(paths.codex) ? fsImpl.readFileSync(paths.codex, 'utf8') : '';
-  result.codex = { configured: codex.includes(CODEX_BEGIN) && codex.includes(CODEX_END), path: paths.codex };
+  result.codex = {
+    configured: codex.includes(CODEX_BEGIN) && codex.includes(CODEX_END),
+    path: paths.codex,
+    behavioral_integration_verified: false,
+  };
   return result;
 }
