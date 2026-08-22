@@ -30,14 +30,16 @@ jobs:
         run: npm run test:npx
       - name: Package dry run
         run: npm pack --dry-run
-      - name: Clean-room connect status disconnect
+      - name: Packed NPX clean-room connect status disconnect
         shell: bash
         run: |
           set -euo pipefail
+          TARBALL="$(npm pack --silent)"
+          PACKAGE="$GITHUB_WORKSPACE/$TARBALL"
           ROOT="$(mktemp -d)"
-          mkdir -p "$ROOT/home/.codex" "$ROOT/home/.gemini" "$ROOT/project/.claude" "$ROOT/project/.cursor"
+          mkdir -p "$ROOT/home/.codex" "$ROOT/home/.gemini" "$ROOT/home/.config/opencode" "$ROOT/project/.claude" "$ROOT/project/.cursor"
           cd "$ROOT/project"
           export OSA_HOME="$ROOT/home"
-          node "$GITHUB_WORKSPACE/connectors/osa-npx/bin/osa.mjs" connect --url https://runtime.example.com --client all
-          node "$GITHUB_WORKSPACE/connectors/osa-npx/bin/osa.mjs" status
-          node "$GITHUB_WORKSPACE/connectors/osa-npx/bin/osa.mjs" disconnect --client all
+          npx --yes --package "$PACKAGE" osa connect --url https://runtime.example.com --client all
+          npx --yes --package "$PACKAGE" osa status
+          npx --yes --package "$PACKAGE" osa disconnect --client all
