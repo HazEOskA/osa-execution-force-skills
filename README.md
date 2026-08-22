@@ -111,7 +111,33 @@ Osobno, bez upiększania: `CLAUDE_CANNOT_BYPASS_OSA` i `CLAUDE_AUTONOMOUS_OSA_US
 nigdy nie została przejechana end-to-end w sesji blind. `SOTA_CLAIM` pozostaje `UNSUPPORTED`.
 Dowód: [`blind-autonomous-proof.json`](reports/blind-autonomous-proof.json).
 
-## 📦 Quick start
+## ⚡ Quick start — podłącz OSA do swojego agenta
+
+**Wymagania:** Node.js `20+`, dostęp do OSA RuntimeV2 oraz klucz `OSA_ACTIONS_API_KEY`.
+
+### PowerShell
+
+```powershell
+$env:OSA_ACTIONS_API_KEY = "<YOUR_OSA_KEY>"
+npx @osatech/osa connect --client opencode --url https://YOUR-RUNTIME/mcp --token-env OSA_ACTIONS_API_KEY
+npx @osatech/osa status
+```
+
+### macOS / Linux / bash
+
+```bash
+export OSA_ACTIONS_API_KEY="<YOUR_OSA_KEY>"
+npx @osatech/osa connect --client opencode --url https://YOUR-RUNTIME/mcp --token-env OSA_ACTIONS_API_KEY
+npx @osatech/osa status
+```
+
+Zmień `opencode` na `claude`, `cursor`, `gemini` albo `codex`, jeśli używasz innego hosta. Możesz też użyć `--client all`.
+
+> `npx @osatech/osa` wymaga publicznie opublikowanej paczki `@osatech/osa` w npm. Sam connector i packed-NPX path są zweryfikowane w CI; status publicznego npm release należy traktować osobno od stanu kodu repozytorium.
+
+## 🧰 Local Runtime Development
+
+Jeśli rozwijasz sam RuntimeV2 lokalnie:
 
 ```bash
 git clone https://github.com/HazEOskA/osa-execution-force-skills.git
