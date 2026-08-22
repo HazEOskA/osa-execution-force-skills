@@ -137,10 +137,11 @@ def test_pliki_pakietu_sortuje_case_sensitive_posix_niezaleznie_od_platformy(tmp
     """
     package = tmp_path / "skills" / "ordering.probe"
     package.mkdir(parents=True)
-    (package / "SKILL.md").write_text("probe skill body\n", encoding="utf-8")
+    (package / "SKILL.md").write_text("probe skill body\n", encoding="utf-8", newline="\n")
     (package / "manifest.yaml").write_text(
         f'schema_version: "1.0"\nid: ordering.probe\nchecksum_pakietu: "{"0" * 64}"\n',
         encoding="utf-8",
+        newline="\n",
     )
 
     order = [path.name for path in _pliki_pakietu(package)]
@@ -173,10 +174,11 @@ def test_oblicz_checksum_pakietu_matches_known_good_value(tmp_path: Path) -> Non
     """
     package = tmp_path / "skills" / "ordering.probe"
     package.mkdir(parents=True)
-    (package / "SKILL.md").write_text("probe skill body\n", encoding="utf-8")
+    (package / "SKILL.md").write_text("probe skill body\n", encoding="utf-8", newline="\n")
     (package / "manifest.yaml").write_text(
         f'schema_version: "1.0"\nid: ordering.probe\nchecksum_pakietu: "{"0" * 64}"\n',
         encoding="utf-8",
+        newline="\n",
     )
 
     # Canonical stream, spelled out independently of app.registry_compiler:

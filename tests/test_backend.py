@@ -222,7 +222,7 @@ def test_auth_catalog_manifest_versions_and_tools(client, headers):
 
     response = client.get("/api/v1/skills", headers=headers)
     assert response.status_code == 200
-    assert len(response.json()) == 27
+    assert len(response.json()) == 31
     assert all("katalog" not in skill for skill in response.json())
 
     skill_id = "backend.platform-engineering"
@@ -297,7 +297,7 @@ def test_install_plan_verify_and_updates(client, headers):
         headers=headers,
         params={"skill_id": skill_id, "zainstalowana_wersja": "0.9.0"},
     )
-    assert updates.json()["liczba"] == 27
+    assert updates.json()["liczba"] == 31
     assert current.json()["aktualizacja_dostepna"] is False
     assert outdated.json()["aktualizacja_dostepna"] is True
 

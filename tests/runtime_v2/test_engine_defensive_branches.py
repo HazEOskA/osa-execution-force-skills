@@ -211,6 +211,7 @@ def test_a_package_without_a_v2_contract_falls_back_to_a_legacy_descriptor(tmp_p
             manifest_path.read_text(encoding="utf-8"),
         ),
         encoding="utf-8",
+        newline="\n",
     )
 
     registry = compile_registry(
@@ -230,7 +231,7 @@ def test_the_shipped_catalogue_has_no_legacy_descriptor_skills():
     runtime = RuntimeV2()
     modes = {contract.execution_mode for contract in runtime.catalog.contracts.values()}
     assert modes == {ExecutionMode.NATIVE}
-    assert len(runtime.catalog.contracts) == 27
+    assert len(runtime.catalog.contracts) == 31
     assert all(runtime.executors.get(skill_id) is not None for skill_id in runtime.catalog.contracts)
 
 

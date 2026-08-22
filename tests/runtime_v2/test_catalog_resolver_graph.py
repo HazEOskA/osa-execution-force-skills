@@ -74,7 +74,7 @@ def test_contract_trigger_filters_and_strength_are_deterministic():
 
 
 def test_capability_tree_pokrywa_27_skillsow(runtime_v2):
-    assert len(runtime_v2.capabilities.paths_by_skill) == 27
+    assert len(runtime_v2.capabilities.paths_by_skill) == 31
     assert all(runtime_v2.capabilities.paths_by_skill.values())
     assert runtime_v2.capabilities.paths_by_skill["testing.strategy"] == ("mission.quality.testing",)
 
@@ -111,7 +111,7 @@ def test_capability_tree_odrzuca_duplikat_i_blad_odczytu(tmp_path):
         CapabilityIndex.load(tmp_path / "missing.yaml", {"skill.one"})
 
 
-def test_catalog_ma_27_native_i_zero_legacy(runtime_v2):
+def test_catalog_ma_31_native_i_zero_legacy(runtime_v2):
     """The completed topology: every catalogue skill has a real executor.
 
     Stated as an exact list rather than a count, so adding a skill without an
@@ -134,6 +134,9 @@ def test_catalog_ma_27_native_i_zero_legacy(runtime_v2):
         "audit.anti-shortcut",
         "backend.platform-engineering",
         "ci.quality-gates",
+        "core.anti-drift",
+        "core.operator-intent",
+        "core.session-mode",
         "cost.token-governance",
         "database.data-architecture",
         "distributed-systems.design",
@@ -152,12 +155,13 @@ def test_catalog_ma_27_native_i_zero_legacy(runtime_v2):
         "release.preview",
         "release.production",
         "security.application-defense",
+        "session.closeout",
         "sre.reliability-engineering",
         "systems.architecture",
         "testing.strategy",
         "tools.capability-broker",
     ]
-    assert len(native) == 27
+    assert len(native) == 31
     assert legacy == []
     assert all(len(item.contract_hash) == 64 for item in runtime_v2.catalog.contracts.values())
     with pytest.raises(ContractError, match="Nieznany"):

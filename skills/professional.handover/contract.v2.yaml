@@ -67,7 +67,7 @@ evidence_requirements:
     minimum_authority: MECHANICALLY_VERIFIED
     required_outputs: [handover_report]
     required_fields: [artifact, artifact_sha256]
-allowed_transitions: [ASK_USER, COMPLETE]
+allowed_transitions: [ASK_USER, NEXT_SKILL, COMPLETE]
 completion_criteria:
   - check_id: professional.handover.complete
     exact_assertion: >-

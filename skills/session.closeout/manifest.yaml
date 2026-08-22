@@ -1,0 +1,34 @@
+schema_version: "1.0"
+id: session.closeout
+nazwa: "Zamknięcie sesji"
+opis: "Składa bounded closeout z mechanicznie zweryfikowanego handoveru i stanu Garage."
+wersja: "1.0.0"
+kategoria: "god-layer"
+wlasciciel: "Bartosz Osiński / OsaTechGPT"
+status: aktywny
+jezyk: pl-PL
+runtime: [codex, claude-code, cursor, osa-runtime, cli]
+narzedzia: ["evidence.append"]
+uprawnienie: GREEN
+systemy_operacyjne: [windows, linux, macos]
+zmienne_srodowiskowe: []
+wejscia:
+  - nazwa: zweryfikowany_handover
+    typ: json
+    wymagane: true
+    opis: "Raport wytworzony przez zależność professional.handover."
+wyjscia:
+  - nazwa: session_closeout
+    typ: json
+    wymagane: true
+    opis: "Bounded closeout z decyzjami, zadaniami, Garage, ryzykiem i handoffem."
+warunki_wstepne: ["professional.handover zakończył się zweryfikowanym evidence."]
+kryteria_zakonczenia: ["Closeout wiernie reuseuje handover i nie deklaruje zewnętrznej publikacji."]
+dowody: [mechanical_postcondition, handover_evidence, output_sha256]
+zabronione: [obsidian_publish_without_connector, new_execution_claims, deploy.production]
+rollback: [brak_zewnetrznej_mutacji_rollback_nie_dotyczy]
+zaleznosci: [professional.handover]
+testy_kontraktowe: [positive, negative, conflict, drift]
+przyklady: ["CLOSE SESSION tworzy handoff i pozostawia Obsidian jako BLOCKED."]
+checksum_pakietu: "0b8f84387facfbc7f661febc536645c26be5a7ef123206cf3a9223cb5798ab26"
+data_aktualizacji: "2026-08-21"

@@ -9,7 +9,7 @@
 <p><em>Agents don't get to claim DONE. They have to prove it.</em></p>
 
 <p>
-  <img alt="native skills 27/27" src="https://img.shields.io/badge/native%20skills-27%2F27-FFC400?style=flat-square&labelColor=101014">
+  <img alt="native skills 31/31" src="https://img.shields.io/badge/native%20skills-31%2F31-FFC400?style=flat-square&labelColor=101014">
   <img alt="coverage 100%" src="https://img.shields.io/badge/coverage-100%25-FFC400?style=flat-square&labelColor=101014">
   <img alt="tests 1401 PASS" src="https://img.shields.io/badge/tests-1401%20PASS-FFC400?style=flat-square&labelColor=101014">
   <img alt="skipped 0" src="https://img.shields.io/badge/skipped-0-FFC400?style=flat-square&labelColor=101014">
@@ -86,7 +86,7 @@ A model saying "tests passed" is not evidence that tests passed.
 
 | Check | Result | Artefakt |
 | --- | --- | --- |
-| Native executors | `27/27` | [`native-runtime-v2-batch-3-freeze.json`](reports/native-runtime-v2-batch-3-freeze.json) |
+| Native executors | `31/31` | RuntimeV2 executor registry + GOD LAYER P0 tests |
 | Legacy descriptors | `0` | [`registry/skills.registry.yaml`](registry/skills.registry.yaml) |
 | MCP tools | `5/5` | [`mcp-fresh-bootstrap.json`](reports/mcp-fresh-bootstrap.json) |
 | Coverage | `100.00%` | `pytest --cov=app --cov-fail-under=100` |
@@ -136,11 +136,11 @@ Kanoniczna platforma skillsów OsaTechGPT: hierarchiczny Runtime v2, backend Fas
 ## Potwierdzone możliwości
 
 - ścisły compiler YAML używający `yaml.safe_load`;
-- 27 wersjonowanych pakietów z `SKILL.md`, manifestem i SHA-256;
+- 31 wersjonowanych pakietów z `SKILL.md`, manifestem i SHA-256;
 - odrzucanie duplikatów, nieznanych narzędzi, zależności i cykli;
 - deterministyczny indeks registry oraz deterministyczne pakiety ZIP;
 - natural-language resolver z rankingiem, uzasadnieniem i `ABSTAIN`;
-- logiczne capability tree obejmujące wszystkie 27 skillsów;
+- logiczne capability tree obejmujące wszystkie 31 skillsów;
 - kompilator DAG sprawdzający zależności, precedence, konflikty, permission i cykle;
 - centralna state machine misji z kontrolowanym `MissionContext` i `memory_patch`;
 - wykonywalny pionowy przepływ `testing.strategy → audit.anti-shortcut`;
@@ -190,7 +190,7 @@ Kanoniczna platforma skillsów OsaTechGPT: hierarchiczny Runtime v2, backend Fas
             │  └─ SCORECARD       tylko VERIFIED + PASS          │
             └──────────────────────────┬─────────────────────────┘
                ╭───────────────────────┴──────────────────────╮
-               │ ══ registry · 27 skills · policies · tools   │
+               │ ══ registry · 31 skills · policies · tools   │
                │ ══ FastAPI /api/v1 · /api/v2 · panel PL      │
                │ ══ osa-skills CLI · lockfile · 5 adapterow   │
                ╰──────────────────────────────────────────────╯
@@ -214,7 +214,7 @@ app/distribution.py         katalog, plan instalacji i aktualizacje
 app/installer.py            CLI osa-skills, lockfile, cache i instalacja atomowa
 app/adapters.py             adaptery Codex, Claude Code, Cursor, OSA Runtime i CLI
 app/web/                    polski panel operatora korzystający z prawdziwego API
-skills/                     27 przenośnych pakietów
+skills/                     31 przenośnych pakietów
 registry/                   kanoniczne kontrakty skillsów, narzędzi i capability tree
 policies/                   polityka autonomii i approval
 migrations/                 forward-only źródła migracji
@@ -277,7 +277,7 @@ Pełne kontrakty operacyjne znajdują się w `docs/`, w szczególności w `DEPLO
 
 ## Stan migracji Runtime v2
 
-**27 z 27 skillsów ma `execution_mode: NATIVE`. Nie ma już żadnego `LEGACY_DESCRIPTOR`.**
+**31 z 31 skillsów ma `execution_mode: NATIVE`. Nie ma już żadnego `LEGACY_DESCRIPTOR`.**
 Każdy skill ma zarejestrowany executor, deterministyczny postcondition i behavioral testy;
 suite pilnuje zarówno listy native, jak i tego, że dla każdego kontraktu istnieje executor.
 

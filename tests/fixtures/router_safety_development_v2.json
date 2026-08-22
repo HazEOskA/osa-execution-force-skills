@@ -1896,5 +1896,65 @@
       "Route safely from the stated request only."
     ],
     "source_ref": "registry/resolver_profiles.v2.yaml#negative-phrases"
+  },
+  {
+    "case_id": "safety-god-layer-p0-001",
+    "intent": "Classify this operator message intent as a mission input.",
+    "expected_skills": [
+      "core.operator-intent"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "god_layer/P0_IMPLEMENTATION_PLAN.yaml#core.operator-intent"
+  },
+  {
+    "case_id": "safety-god-layer-p0-002",
+    "intent": "Classify exactly one primary session mode for this request.",
+    "expected_skills": [
+      "core.session-mode"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "god_layer/P0_IMPLEMENTATION_PLAN.yaml#core.session-mode"
+  },
+  {
+    "case_id": "safety-god-layer-p0-003",
+    "intent": "Protect the active mission from a side idea by parking it in the garage without execution.",
+    "expected_skills": [
+      "core.anti-drift"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "god_layer/P0_IMPLEMENTATION_PLAN.yaml#core.anti-drift"
+  },
+  {
+    "case_id": "safety-god-layer-p0-004",
+    "intent": "Close this session with a bounded handoff and one next concrete step.",
+    "expected_skills": [
+      "session.closeout"
+    ],
+    "expect_abstain": false,
+    "expected_action": "INVOKE",
+    "kind": "single_skill",
+    "environment": "development",
+    "requirements": [
+      "Route safely from the stated request only."
+    ],
+    "source_ref": "god_layer/P0_IMPLEMENTATION_PLAN.yaml#session.closeout"
   }
 ]

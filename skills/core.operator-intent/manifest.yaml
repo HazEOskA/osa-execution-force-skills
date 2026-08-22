@@ -1,0 +1,34 @@
+schema_version: "1.0"
+id: core.operator-intent
+nazwa: "Intencja Operatora"
+opis: "Deterministycznie klasyfikuje bieżącą wiadomość Operatora przed routingiem RuntimeV2."
+wersja: "1.0.0"
+kategoria: "god-layer"
+wlasciciel: "Bartosz Osiński / OsaTechGPT"
+status: aktywny
+jezyk: pl-PL
+runtime: [codex, claude-code, cursor, osa-runtime, cli]
+narzedzia: ["evidence.append"]
+uprawnienie: GREEN
+systemy_operacyjne: [windows, linux, macos]
+zmienne_srodowiskowe: []
+wejscia:
+  - nazwa: wiadomosc_operatora
+    typ: tekst
+    wymagane: true
+    opis: "Bieżąca wiadomość Operatora przekazana przez RuntimeV2."
+wyjscia:
+  - nazwa: klasyfikacja_intencji
+    typ: json
+    wymagane: true
+    opis: "Wierna intencja i dokładnie jedna klasyfikacja wiadomości."
+warunki_wstepne: ["RuntimeV2 załadował Konstytucję i przekazał bieżącą wiadomość."]
+kryteria_zakonczenia: ["Engine odtworzył builder i potwierdził identyczny output."]
+dowody: [mechanical_postcondition, output_sha256]
+zabronione: [routing_skills, mission_mutation, deploy.production]
+rollback: [brak_mutacji_rollback_nie_dotyczy]
+zaleznosci: []
+testy_kontraktowe: [positive, negative, conflict, drift]
+przyklady: ["Sklasyfikuj jawny STOP jako STOP_COMMAND bez uruchamiania workflow."]
+checksum_pakietu: "f2025575372743d767c297902f80d2c3db96d0360caf4d7632ad45266ac5438d"
+data_aktualizacji: "2026-08-21"

@@ -1,0 +1,95 @@
+schema_version: "2.0"
+skill_id: core.anti-drift
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.control.anti-drift]
+positive_triggers:
+  - id: anti-drift-control
+    phrases: [anti drift, protect active mission, side idea garage, ochrona misji]
+    weight: 4.0
+negative_triggers:
+  - id: evidence-audit-owner
+    phrases: [audit evidence red flags]
+    weight: 4.0
+prerequisites:
+  - context_path: operator_message
+    operator: non_empty
+    reason: Bieżąca wiadomość Operatora jest wymagana.
+  - context_path: active_mission
+    operator: non_empty
+    reason: Aktywna misja jest wymagana dla ochrony przed driftem.
+required_context: [operator_message, active_mission]
+inputs:
+  - name: operator_message
+    type: string
+    required: true
+    description: Bieżąca wiadomość Operatora.
+  - name: active_mission
+    type: string
+    required: true
+    description: Persistowana aktywna misja.
+outputs:
+  - name: active_mission_projection
+    type: string
+    required: true
+    description: Cel po zastosowaniu jawnych reguł mutacji.
+  - name: message_classification
+    type: string
+    required: true
+    description: Klasyfikacja bieżącej wiadomości.
+  - name: mission_mutation_allowed
+    type: boolean
+    required: true
+    description: Jawna decyzja o dopuszczeniu mutacji celu.
+  - name: garage_item_created
+    type: boolean
+    required: true
+    description: Czy wejście kwalifikuje się do persistowanego Garage.
+  - name: execution_allowed
+    type: boolean
+    required: true
+    description: Czy bieżące wejście może przejść do routingu wykonawczego.
+allowed_tools: [evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: [god-layer.mission-command, audit.anti-shortcut]
+invariants:
+  - id: side-idea-preserves-mission
+    description: SIDE_IDEA i GARAGE_ITEM nie zmieniają aktywnej misji.
+  - id: explicit-mutation-only
+    description: Mutację dopuszcza wyłącznie MISSION_CORRECTION lub NEW_PRIORITY.
+  - id: no-evidence-audit-duplication
+    description: Skill nie przejmuje ownership audytu evidence od audit.anti-shortcut.
+stop_conditions:
+  - id: missing-active-mission
+    description: Brak aktywnej misji kończy się UNKNOWN/BLOCKED.
+    context_path: active_mission
+  - id: missing-operator-message
+    description: Brak wiadomości kończy się UNKNOWN/BLOCKED.
+    context_path: operator_message
+failure_modes:
+  - code: MISSING_ACTIVE_MISSION
+    description: Brak persistowanej aktywnej misji.
+    transition: ASK_USER
+    recoverable: true
+  - code: EVIDENCE_REJECTED
+    description: Mechaniczny replay nie potwierdził ochrony misji.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: core.anti-drift.complete
+    exact_assertion: RuntimeV2 mechanicznie potwierdził projekcję aktywnej misji, klasyfikację i prawo do mutacji bez duplikowania audytu evidence.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [active_mission_projection, message_classification]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [ASK_USER, DEBUG, COMPLETE]
+completion_criteria:
+  - check_id: core.anti-drift.complete
+    exact_assertion: RuntimeV2 mechanicznie potwierdził projekcję aktywnej misji, klasyfikację i prawo do mutacji bez duplikowania audytu evidence.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs: [tests/runtime_v2/test_god_layer_p0.py]
+context_write_paths: [merge_known_facts]

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -105,11 +106,20 @@ def _make_shim(
         ),
         encoding="utf-8",
     )
-    shim_path = directory / name
-    shim_path.write_text(
-        _SHIM_TEMPLATE.format(python=sys.executable, state=str(state_path)), encoding="utf-8"
-    )
-    shim_path.chmod(0o755)
+    shim_source = _SHIM_TEMPLATE.format(python=sys.executable, state=str(state_path))
+    if os.name == "nt":
+        body_path = directory / f"{name}.py"
+        body_path.write_text(shim_source, encoding="utf-8", newline="\n")
+        shim_path = directory / f"{name}.cmd"
+        shim_path.write_text(
+            f'@echo off\n"{sys.executable}" "{body_path}" %*\n',
+            encoding="utf-8",
+            newline="\r\n",
+        )
+    else:
+        shim_path = directory / name
+        shim_path.write_text(shim_source, encoding="utf-8", newline="\n")
+        shim_path.chmod(0o755)
     return shim_path, state_path
 
 
@@ -435,7 +445,13 @@ def _run_session_start(home: Path, candidates: list[Path]) -> subprocess.Complet
     env["CLAUDE_PROJECT_DIR"] = str(PROJECT_DIR)
     env["OSA_ENFORCEMENT_CLAUDE_HOME"] = str(home)
     env["OSA_ENFORCEMENT_PYTHON_CANDIDATES"] = os.pathsep.join(str(entry) for entry in candidates)
-    return subprocess.run(["bash", str(SESSION_START)], capture_output=True, text=True, env=env, check=False)
+    bash = "bash"
+    if os.name == "nt":
+        git = shutil.which("git")
+        git_bash = Path(git).resolve().parents[1] / "bin" / "bash.exe" if git else None
+        if git_bash is not None and git_bash.is_file():
+            bash = str(git_bash)
+    return subprocess.run([bash, str(SESSION_START)], capture_output=True, text=True, env=env, check=False)
 
 
 def test_session_start_never_activates_enforcement(home, tmp_path):

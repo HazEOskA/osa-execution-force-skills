@@ -43,8 +43,38 @@ class SkillStatus(StrEnum):
     FAILED = "FAILED"
 
 
+class TruthStatus(StrEnum):
+    PASS = "PASS"
+    UNKNOWN = "UNKNOWN"
+    FAIL = "FAIL"
+
+
+class SessionMode(StrEnum):
+    CONVERSATION = "CONVERSATION"
+    IDEATION = "IDEATION"
+    ARCHITECTURE = "ARCHITECTURE"
+    MISSION = "MISSION"
+    BUILD = "BUILD"
+    DEBUG = "DEBUG"
+    AUDIT = "AUDIT"
+    EXECUTE = "EXECUTE"
+    EMERGENCY = "EMERGENCY"
+
+
+class MessageClassification(StrEnum):
+    MISSION_INPUT = "MISSION_INPUT"
+    MISSION_CORRECTION = "MISSION_CORRECTION"
+    NEW_PRIORITY = "NEW_PRIORITY"
+    SIDE_IDEA = "SIDE_IDEA"
+    GARAGE_ITEM = "GARAGE_ITEM"
+    STOP_COMMAND = "STOP_COMMAND"
+    SESSION_CLOSE = "SESSION_CLOSE"
+    CONVERSATION = "CONVERSATION"
+
+
 class MissionState(StrEnum):
     PLANNED = "PLANNED"
+    PAUSED = "PAUSED"
     RESOLVING = "RESOLVING"
     READY = "READY"
     RUNNING_SKILL = "RUNNING_SKILL"
@@ -61,6 +91,7 @@ class MissionState(StrEnum):
 
 
 class TransitionType(StrEnum):
+    PAUSE = "PAUSE"
     NEXT_SKILL = "NEXT_SKILL"
     ASK_USER = "ASK_USER"
     REQUIRE_APPROVAL = "REQUIRE_APPROVAL"
@@ -338,6 +369,11 @@ class MissionContext(StrictModel):
     mission_id: str = Field(default_factory=_id)
     goal: str = Field(min_length=3)
     original_intent: str = Field(min_length=3)
+    operator_message: str | None = None
+    active_mission: str | None = None
+    primary_mode: SessionMode = SessionMode.CONVERSATION
+    support_state: dict[str, JsonValue] = Field(default_factory=dict)
+    garage_items: list[str] = Field(default_factory=list)
     constraints: list[str] = Field(default_factory=list)
     requirements: list[str] = Field(default_factory=list)
     decisions: list[str] = Field(default_factory=list)
@@ -369,6 +405,12 @@ class MissionContext(StrictModel):
         if value is not None and (len(value) < 7 or len(value) > 64):
             raise ValueError("commit_sha musi mieć od 7 do 64 znaków")
         return value
+
+    @model_validator(mode="after")
+    def initialise_active_mission(self) -> MissionContext:
+        if self.active_mission is None:
+            self.active_mission = self.goal
+        return self
 
 
 class MissionMemoryPatch(StrictModel):
@@ -640,6 +682,7 @@ class SkillGraph(StrictModel):
     edges: list[tuple[str, str]]
     topological_order: list[str]
     unresolved_prerequisites: list[str] = Field(default_factory=list)
+    routing_budget: dict[str, JsonValue] = Field(default_factory=dict)
 
 
 class ExecutionEvent(StrictModel):
@@ -665,3 +708,4 @@ class MissionRunResult(StrictModel):
     evidence: list[VerifiedEvidence]
     events: list[ExecutionEvent]
     completion_checks: dict[str, bool]
+    truth_status: TruthStatus = TruthStatus.UNKNOWN

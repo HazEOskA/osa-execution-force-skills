@@ -1,6 +1,6 @@
 """Adversarial audit across every catalogue skill.
 
-Runs one pass of hostile probes against all 27 skills and emits a failure
+Runs one pass of hostile probes against every registered skill and emits a failure
 taxonomy. Each probe asks a question of the form "can this skill be made to
 claim something it did not do?" and records the answer as observed behaviour,
 not as an assertion about intent.

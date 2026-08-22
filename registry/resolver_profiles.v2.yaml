@@ -282,6 +282,27 @@ conflict_rules:
     action: ABSTAIN
 
 profiles:
+  core.operator-intent:
+    outcome_phrases:
+      - classify operator message intent
+      - reconstruct operator intent control command
+      - message classification mission input
+      - operator intent side idea classification
+    negative_phrases: [prompt contract lexical requirements]
+  core.session-mode:
+    outcome_phrases:
+      - classify primary session mode
+      - select exactly one session mode
+      - conversation mission build debug audit mode
+      - session support state mission active
+    negative_phrases: [operating system mode hardware]
+  core.anti-drift:
+    outcome_phrases:
+      - protect active mission from side idea
+      - garage side idea without execution
+      - anti drift mission correction
+      - prevent silent mission mutation
+    negative_phrases: [financial market drift statistics]
   god-layer.mission-command:
     outcome_phrases:
       - decompose objective governed phases
@@ -507,3 +528,10 @@ profiles:
       - implementation summary validation results
       - delivery report next task
     negative_phrases: [sports handoff]
+  session.closeout:
+    outcome_phrases:
+      - close session with bounded handoff
+      - session closeout decisions open tasks garage
+      - end session next concrete step
+      - zamknij sesje z przekazaniem
+    negative_phrases: [browser session cookie logout]
