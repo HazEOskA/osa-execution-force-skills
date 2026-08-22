@@ -1,0 +1,170 @@
+version: 1
+status: architecture_locked_implementation_pending
+owner: OSA
+runtime_baseline_sha: 1b6ff82def27c16590234159abfdd2b636195a08
+runtime_authority: RuntimeV2
+registry_authority: registry/skills.registry.yaml
+
+objective: >-
+  Implement the minimum GOD LAYER control plane without creating a second runtime,
+  duplicating capability ownership, or falsely activating capabilities that lack RuntimeV2 backing.
+
+constraints:
+  - preserve RuntimeV2 as the only router/execution authority
+  - preserve native skill package shape: SKILL.md + manifest.yaml + contract.v2.yaml
+  - reconcile existing skills before creating replacements
+  - do not bulk-create backlog skills
+  - do not mark documentation-only capabilities active
+  - every active executable claim requires real runtime backing and evidence
+  - STOP, truth/evidence and anti-drift must fail closed
+  - no production deploy changes in P0
+
+p0_components:
+  - id: policy.constitution
+    type: system_policy
+    body_system: constitution
+    source: god_layer/OPERATOR_CONSTITUTION.md
+    target_state: always_loaded_before_routing
+    implementation_action: runtime_invariant
+    approval: none
+
+  - id: core.operator-intent
+    type: native_skill
+    body_system: ears
+    target_state: active
+    reconcile_with:
+      - god-layer.mission-command
+      - prompt.contract-engineering
+    required_outputs:
+      - interpreted_intent
+      - message_classification
+    implementation_action: reconcile_then_create_or_extend
+
+  - id: core.session-mode
+    type: native_skill
+    body_system: brain
+    target_state: active
+    required_outputs:
+      - primary_mode
+      - support_state
+    implementation_action: reconcile_then_create_or_extend
+
+  - id: core.anti-drift
+    type: native_skill_plus_runtime_invariant
+    body_system: smell
+    target_state: active
+    reconcile_with:
+      - god-layer.mission-command
+      - audit.anti-shortcut
+    required_outputs:
+      - active_mission_projection
+      - message_classification
+      - mission_mutation_allowed
+    implementation_action: reconcile_then_create_or_extend
+
+  - id: routing.skill-router
+    type: runtime_component
+    body_system: nervous_system
+    target_state: RuntimeV2_owned
+    reconcile_with:
+      - app/runtime_v2/engine.py
+      - agents.orchestration
+      - tools.capability-broker
+    implementation_action: extend_existing_runtime_only
+    forbidden:
+      - second_router
+      - second_registry
+
+  - id: policy.truth-and-evidence
+    type: system_policy
+    body_system: eyes
+    target_state: always_enforced
+    reconcile_with:
+      - audit.anti-shortcut
+      - documentation.operational-truth
+      - existing RuntimeV2 mechanical postconditions
+    implementation_action: runtime_invariant
+
+  - id: session.closeout
+    type: workflow_skill
+    body_system: sleep
+    target_state: active_when_storage_contract_exists
+    reconcile_with:
+      - professional.handover
+      - documentation.operational-truth
+    required_outputs:
+      - session_summary
+      - decisions
+      - open_tasks
+      - garage_items
+      - risks
+      - context_handoff
+      - next_concrete_step
+    implementation_action: reconcile_then_create_or_extend
+    external_publishers:
+      obsidian:
+        status: blocked_until_connector_backing_exists
+        must_not_claim_execution_without_connector: true
+
+execution_order:
+  - inventory_existing_27_skills
+  - build_capability_ownership_matrix
+  - detect_duplicates_and_drift
+  - map_existing_skills_to_body_metadata
+  - classify_each_p0_item_as_existing_extend_new_or_policy
+  - implement_constitution_boot_invariant
+  - implement_operator_intent_and_session_mode
+  - implement_anti_drift_state_machine
+  - extend_RuntimeV2_router_with_minimal_set_constraints
+  - implement_truth_evidence_invariant
+  - implement_session_closeout_without_external_publish_claims
+  - add_behavioral_evals
+  - run_full_runtime_test_suite
+  - produce_evidence_backed_acceptance_report
+
+required_tests:
+  - constitution_loaded_before_routing
+  - STOP_preempts_workflow
+  - valid_intent_activation
+  - unrelated_intent_does_not_activate_skill
+  - missing_context_fails_closed
+  - side_idea_does_not_replace_active_mission
+  - explicit_mission_correction_updates_scope
+  - minimal_skill_set_limit_enforced
+  - conflicting_skills_are_blocked
+  - missing_evidence_returns_UNKNOWN
+  - fake_execution_claim_is_rejected
+  - session_closeout_does_not_claim_obsidian_without_connector
+  - no_second_router_or_registry_created
+
+acceptance_gates:
+  architecture:
+    - one_runtime_authority
+    - one_registry_authority
+    - one_capability_owner
+  behavior:
+    - mode_classification_verified
+    - anti_drift_verified
+    - STOP_verified
+    - minimal_routing_verified
+  truth:
+    - no_false_confirmation
+    - missing_evidence_is_UNKNOWN
+  security:
+    - security_gate_precedes_risky_execution
+  quality:
+    - all_changed_skill_contracts_have_tests
+    - regression_suite_passes
+
+non_goals:
+  - implement the entire skill backlog
+  - rename every existing skill for body anatomy
+  - create anatomy folders under skills
+  - add production deployment features
+  - add unsupported tools or connectors
+  - publish to Obsidian without a verified connector
+  - change canonical runtime from RuntimeV2
+
+next_concrete_step: >-
+  Generate a reconciliation matrix for all current registry skills against P0 and body-system metadata,
+  then implement only the missing control-plane behaviors proven absent by that matrix.

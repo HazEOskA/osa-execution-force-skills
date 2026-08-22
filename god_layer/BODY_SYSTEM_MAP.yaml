@@ -1,0 +1,170 @@
+version: 1
+status: locked
+owner: OSA
+purpose: semantic capability taxonomy for OSA GOD LAYER
+rules:
+  runtime_authority: RuntimeV2
+  registry_authority: registry/skills.registry.yaml
+  body_system_is_metadata: true
+  body_system_is_router: false
+  one_primary_body_system_per_skill: true
+  secondary_body_systems_allowed: true
+  duplicate_capability_owners_forbidden: true
+
+body_systems:
+  constitution:
+    label: DNA / Constitution
+    responsibility: global invariants, authority order, STOP, truth, anti-drift
+    component_class: system_policy
+  brain:
+    label: Brain
+    responsibility: intent, strategy, decisions, assumptions, completion reasoning
+    component_class: reasoning
+  eyes:
+    label: Eyes
+    responsibility: inspect code, UI, screenshots, logs, architecture and evidence
+    component_class: inspection
+  ears:
+    label: Ears
+    responsibility: reconstruct operator intent, interruptions and language
+    component_class: ingestion
+  touch:
+    label: Touch
+    responsibility: safely probe filesystem, APIs, database and runtime state
+    component_class: probe
+  smell:
+    label: Smell
+    responsibility: detect drift, anomalies, shortcuts and fake functionality
+    component_class: detector
+  taste:
+    label: Taste
+    responsibility: judge product, UX, code, simplicity and commercial quality
+    component_class: quality_judge
+  sixth_sense:
+    label: Sixth Sense
+    responsibility: predict failure, second-order effects, hidden dependencies and opportunities
+    component_class: prediction
+  heart:
+    label: Heart
+    responsibility: operator alignment, value protection, user impact and trust
+    component_class: alignment
+  lungs:
+    label: Lungs
+    responsibility: context loading, compression, refresh, isolation and token context budget
+    component_class: context_control
+  nervous_system:
+    label: Nervous System
+    responsibility: route skills, tools, agents, workflows and escalation
+    component_class: routing
+  spine:
+    label: Spine
+    responsibility: architecture, repo boundaries, contracts, dependencies and ADRs
+    component_class: architecture
+  hands:
+    label: Hands
+    responsibility: build code, edit files, integrations, migrations, automations and artifacts
+    component_class: execution
+  legs:
+    label: Legs
+    responsibility: navigate environments, git, deploy, release and rollback
+    component_class: delivery
+  immune_system:
+    label: Immune System
+    responsibility: security, secrets, permissions, supply chain, injection defense and incidents
+    component_class: security
+  skin:
+    label: Skin
+    responsibility: input/output/API boundaries, redaction and external service policy
+    component_class: boundary
+  blood:
+    label: Blood
+    responsibility: data contracts, state, events, lineage, consistency and idempotency
+    component_class: state_data
+  memory:
+    label: Memory
+    responsibility: working/project/decision/operator memory and retrieval
+    component_class: memory
+  voice:
+    label: Voice
+    responsibility: response control, status reporting and technical explanation
+    component_class: communication
+  metabolism:
+    label: Metabolism
+    responsibility: token/API/compute/rate/time budgets and loop prevention
+    component_class: resource_control
+  sleep:
+    label: Sleep
+    responsibility: session summary, consolidation, cleanup, closeout and changelog
+    component_class: closeout
+
+session_modes:
+  - CONVERSATION
+  - IDEATION
+  - ARCHITECTURE
+  - MISSION
+  - BUILD
+  - DEBUG
+  - AUDIT
+  - EXECUTE
+  - EMERGENCY
+
+message_classification:
+  - MISSION_INPUT
+  - MISSION_CORRECTION
+  - NEW_PRIORITY
+  - SIDE_IDEA
+  - GARAGE_ITEM
+  - STOP_COMMAND
+  - SESSION_CLOSE
+  - CONVERSATION
+
+routing_limits:
+  max_primary_skills: 3
+  max_support_skills: 4
+  max_total_skills: 7
+
+recommended_metadata:
+  required:
+    - body_system.primary
+    - component_class
+    - priority
+  optional:
+    - body_system.secondary
+    - lifecycle_status
+    - extends
+    - replaces
+
+existing_skill_mapping_examples:
+  god-layer.mission-command:
+    primary: brain
+    secondary: [constitution, nervous_system]
+  systems.architecture:
+    primary: spine
+    secondary: [eyes]
+  agents.orchestration:
+    primary: nervous_system
+    secondary: [brain]
+  audit.anti-shortcut:
+    primary: smell
+    secondary: [eyes, immune_system]
+  git.source-of-truth:
+    primary: touch
+    secondary: [legs, eyes]
+  security.application-defense:
+    primary: immune_system
+    secondary: [skin]
+  observability.execution-tracing:
+    primary: eyes
+    secondary: [nervous_system]
+  cost.token-governance:
+    primary: metabolism
+    secondary: [lungs]
+  product.execution-design:
+    primary: taste
+    secondary: [heart, brain]
+  documentation.operational-truth:
+    primary: voice
+    secondary: [memory, eyes]
+  professional.handover:
+    primary: sleep
+    secondary: [voice, memory]

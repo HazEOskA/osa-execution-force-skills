@@ -11,13 +11,17 @@
 <p>
   <img alt="native skills 27/27" src="https://img.shields.io/badge/native%20skills-27%2F27-FFC400?style=flat-square&labelColor=101014">
   <img alt="coverage 100%" src="https://img.shields.io/badge/coverage-100%25-FFC400?style=flat-square&labelColor=101014">
-  <img alt="tests 1419 PASS" src="https://img.shields.io/badge/tests-1419%20PASS-FFC400?style=flat-square&labelColor=101014">
+  <img alt="python tests 1426 PASS" src="https://img.shields.io/badge/python%20tests-1426%20PASS-FFC400?style=flat-square&labelColor=101014">
+  <img alt="acceptance 1423/1423" src="https://img.shields.io/badge/acceptance-1423%2F1423%20PASS-FFC400?style=flat-square&labelColor=101014">
+  <img alt="NPX tests 8/8" src="https://img.shields.io/badge/NPX%20tests-8%2F8%20PASS-FFC400?style=flat-square&labelColor=101014">
   <img alt="skipped 0" src="https://img.shields.io/badge/skipped-0-FFC400?style=flat-square&labelColor=101014">
   <img alt="python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-FFC400?style=flat-square&labelColor=101014">
 </p>
 
 <p>
   <img alt="MCP tools 5/5" src="https://img.shields.io/badge/MCP%20tools-5%2F5-8B5CF6?style=flat-square&labelColor=101014">
+  <img alt="NPX hosts 5" src="https://img.shields.io/badge/NPX%20hosts-5-8B5CF6?style=flat-square&labelColor=101014">
+  <img alt="router eval 232/232" src="https://img.shields.io/badge/router%20eval-232%2F232-8B5CF6?style=flat-square&labelColor=101014">
   <img alt="runtime deterministic" src="https://img.shields.io/badge/runtime-deterministic-8B5CF6?style=flat-square&labelColor=101014">
   <img alt="verification mechanical" src="https://img.shields.io/badge/verification-mechanical-8B5CF6?style=flat-square&labelColor=101014">
   <img alt="policy fail-closed" src="https://img.shields.io/badge/policy-fail--closed-8B5CF6?style=flat-square&labelColor=101014">
@@ -90,9 +94,12 @@ A model saying "tests passed" is not evidence that tests passed.
 | Legacy descriptors | `0` | [`registry/skills.registry.yaml`](registry/skills.registry.yaml) |
 | MCP tools | `5/5` | [`mcp-fresh-bootstrap.json`](reports/mcp-fresh-bootstrap.json) |
 | Coverage | `100.00%` | `pytest --cov=app --cov-fail-under=100` |
-| Tests | `1419 PASS` | `pytest -q` na HEAD |
+| Python tests | `1426 PASS` | `1423` core/runtime + `3` acceptance testcases |
 | Skips | `0` | `pytest -q` na HEAD |
-| Acceptance v2 (zapisany artefakt) | `1419 PASS · 0 failures · 0 skipped` | [`acceptance-v2.junit.xml`](reports/acceptance-v2.junit.xml) |
+| Acceptance v2 (zapisany artefakt) | `1423 PASS · 0 failures · 0 skipped` | [`acceptance-v2.junit.xml`](reports/acceptance-v2.junit.xml) |
+| Router eval v2 | `232/232 · top1 1.0 · top-k 1.0 · false invocation 0.0` | `scripts/evaluate_router_v2.py` |
+| NPX connector tests | `8/8 PASS` | `.github/workflows/npx-connector.yml` |
+| NPX host config surfaces | `5` | Claude · Cursor · Gemini · Codex · OpenCode |
 | Closed-loop host execution | `PASS` | [`osa-closed-loop-live-mcp.json`](reports/osa-closed-loop-live-mcp.json) |
 | Mechanical Git verification | `PASS` | [`osa-closed-loop-live-mcp.json`](reports/osa-closed-loop-live-mcp.json) |
 | Real `tests.run` verification | `PASS` | [`capability_backing.v1.yaml`](registry/capability_backing.v1.yaml) · [`osa-closed-loop-live-mcp.json`](reports/osa-closed-loop-live-mcp.json) |
@@ -104,7 +111,33 @@ Osobno, bez upiększania: `CLAUDE_CANNOT_BYPASS_OSA` i `CLAUDE_AUTONOMOUS_OSA_US
 nigdy nie została przejechana end-to-end w sesji blind. `SOTA_CLAIM` pozostaje `UNSUPPORTED`.
 Dowód: [`blind-autonomous-proof.json`](reports/blind-autonomous-proof.json).
 
-## 📦 Quick start
+## ⚡ Quick start — podłącz OSA do swojego agenta
+
+**Wymagania:** Node.js `20+`, dostęp do OSA RuntimeV2 oraz klucz `OSA_ACTIONS_API_KEY`.
+
+### PowerShell
+
+```powershell
+$env:OSA_ACTIONS_API_KEY = "<YOUR_OSA_KEY>"
+npx @osatech/osa connect --client opencode --url https://YOUR-RUNTIME/mcp --token-env OSA_ACTIONS_API_KEY
+npx @osatech/osa status
+```
+
+### macOS / Linux / bash
+
+```bash
+export OSA_ACTIONS_API_KEY="<YOUR_OSA_KEY>"
+npx @osatech/osa connect --client opencode --url https://YOUR-RUNTIME/mcp --token-env OSA_ACTIONS_API_KEY
+npx @osatech/osa status
+```
+
+Zmień `opencode` na `claude`, `cursor`, `gemini` albo `codex`, jeśli używasz innego hosta. Możesz też użyć `--client all`.
+
+> `npx @osatech/osa` wymaga publicznie opublikowanej paczki `@osatech/osa` w npm. Sam connector i packed-NPX path są zweryfikowane w CI; status publicznego npm release należy traktować osobno od stanu kodu repozytorium.
+
+## 🧰 Local Runtime Development
+
+Jeśli rozwijasz sam RuntimeV2 lokalnie:
 
 ```bash
 git clone https://github.com/HazEOskA/osa-execution-force-skills.git
@@ -116,6 +149,22 @@ cp .env.example .env && .venv/bin/python -m alembic upgrade head
 
 Pełne komendy dla PowerShell, cała walidacja i instalator są niżej:
 [Uruchomienie na Windows](#uruchomienie-na-windows) · [Walidacja](#walidacja) · [Instalator](#instalator).
+
+## ⚡ NPX Universal Connect v0.1
+
+NPX jest cienkim connector CLI. Nie zawiera drugiego routera, registry ani executora — podpina hosta do jednego OSA RuntimeV2.
+
+```bash
+npx @osatech/osa connect --client opencode --url https://YOUR-RUNTIME/mcp --token-env OSA_ACTIONS_API_KEY
+npx @osatech/osa status
+npx @osatech/osa doctor
+npx @osatech/osa disconnect --client opencode
+```
+
+Obsługiwane powierzchnie konfiguracji: `Claude`, `Cursor`, `Gemini`, `Codex`, `OpenCode`.
+Connector zachowuje istniejącą konfigurację, zapisuje atomowo, tworzy `.osa.bak` przed zmianą i usuwa przy disconnect wyłącznie wpis OSA.
+
+**Ważne:** konfiguracja hosta to nie behavioral proof. Connector raportuje konfigurację osobno od faktycznego wykonania MCP przez hosta.
 
 ## 🔌 MCP control plane
 
@@ -155,10 +204,12 @@ Kanoniczna platforma skillsów OsaTechGPT: hierarchiczny Runtime v2, backend Fas
 - fail-closed autoryzacja planu rollbacku bez fałszywego claimu wykonania;
 - backend dystrybucji, checksumy, download, plan instalacji i aktualizacje;
 - instalator `osa-skills`, lockfile, cache offline i pięć adapterów instalacji filesystem;
+- NPX Universal Connect v0.1 z pięcioma powierzchniami hostów: Claude, Cursor, Gemini, Codex i OpenCode;
 - polski panel operatora pod `/panel`;
 - bezpieczne nagłówki, jawny CORS, rate limiting, correlation ID i limity requestu;
 - Alembic dla SQLite development i PostgreSQL production;
-- acceptance v2: odrębny rekord JUnit i artefakt dla każdego testcase;
+- acceptance v2: `1398 PASS`, `0 failures`, `0 skipped`, odrębny rekord JUnit i artefakt dla każdego testcase;
+- router eval v2: `232/232`, determinism `1.0`, false invocation rate `0.0`;
 - Docker i GitHub Actions CI z buildem, skanem, migracją i smoke.
 
 ## Old-school architecture view
@@ -193,6 +244,7 @@ Kanoniczna platforma skillsów OsaTechGPT: hierarchiczny Runtime v2, backend Fas
                │ ══ registry · 27 skills · policies · tools   │
                │ ══ FastAPI /api/v1 · /api/v2 · panel PL      │
                │ ══ osa-skills CLI · lockfile · 5 adapterow   │
+               │ ══ NPX connect · 5 host config surfaces      │
                ╰──────────────────────────────────────────────╯
                             │  │               │  │
                            ╘════╛             ╘════╛
@@ -214,6 +266,7 @@ app/distribution.py         katalog, plan instalacji i aktualizacje
 app/installer.py            CLI osa-skills, lockfile, cache i instalacja atomowa
 app/adapters.py             adaptery Codex, Claude Code, Cursor, OSA Runtime i CLI
 app/web/                    polski panel operatora korzystający z prawdziwego API
+connectors/osa-npx/         cienki NPX connector: connect/status/doctor/disconnect
 skills/                     27 przenośnych pakietów
 registry/                   kanoniczne kontrakty skillsów, narzędzi i capability tree
 policies/                   polityka autonomii i approval
@@ -249,6 +302,8 @@ OpenAPI: `http://127.0.0.1:8643/openapi.json`
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing --cov-fail-under=100
 .\.venv\Scripts\python.exe scripts/run_acceptance.py
+npm run test:npx
+npm pack --dry-run
 ```
 
 ## Instalator
@@ -268,7 +323,7 @@ Kontener sprawdza registry podczas buildu, wykonuje migrację i dopiero potem st
 
 Historyczna macierz `80/80` została unieważniona, ponieważ rozdzielała dziewięć exit code’ów kategorii na 80 claimów. `scripts/run_acceptance.py` tworzy teraz `reports/acceptance-v2.json`: każdy claim jest wynikiem konkretnego testcase JUnit i ma własny artefakt, exact execution oraz commit SHA. Lokalny scorecard v1 pozostaje osobnym, legacy mechanizmem 75/80; nie jest dowodem authority v2.
 
-Adaptery Codex, Claude Code, Cursor, OSA Runtime i CLI potwierdzają wyłącznie `FILESYSTEM_PACKAGE_INSTALLATION`. Nie deklarują `VERIFIED_BEHAVIORAL_INTEGRATION`, dopóki nie istnieje wykonany test integracyjny konkretnego host runtime’u. Osobną, węższą sprawą jest control plane MCP: dla Claude Code jako hosta MCP istnieje wykonany dowód closed loop (`reports/osa-closed-loop-live-mcp.json`) i behavioral dowód odporności na bypass (`reports/blind-autonomous-proof.json`); nie rozciąga się on na pozostałe cztery adaptery ani na instalację filesystem.
+Adaptery Codex, Claude Code, Cursor, OSA Runtime i CLI potwierdzają wyłącznie `FILESYSTEM_PACKAGE_INSTALLATION`. Nie deklarują `VERIFIED_BEHAVIORAL_INTEGRATION`, dopóki nie istnieje wykonany test integracyjny konkretnego host runtime’u. NPX connector jest osobną warstwą bootstrap/config: potwierdza poprawny zapis konfiguracji dla Claude, Cursor, Gemini, Codex i OpenCode, ale również nie promuje samej konfiguracji do behavioral proof. Osobną, węższą sprawą jest control plane MCP: dla Claude Code jako hosta MCP istnieje wykonany dowód closed loop (`reports/osa-closed-loop-live-mcp.json`) i behavioral dowód odporności na bypass (`reports/blind-autonomous-proof.json`); nie rozciąga się on automatycznie na pozostałe hosty.
 
 Pełne kontrakty operacyjne znajdują się w `docs/`, w szczególności w `DEPLOYMENT.md`, `EVIDENCE_LEDGER.md`, `RECOVERY.md` i `THREAT_MODEL.md`.
 
@@ -322,7 +377,7 @@ bez backingu** w `allowed_tools`. Skill może planować wokół brakującej zdol
 brak, ale nie może jej deklarować, bo deklaracja jest tym, co pozwoliłoby executorowi twierdzić,
 że operacja została wykonana.
 
-`SOTA_CLAIM` pozostaje `UNSUPPORTED`, a behavioral integration pięciu adapterów hostów pozostaje
+`SOTA_CLAIM` pozostaje `UNSUPPORTED`, a behavioral integration hostów poza wykonanymi dowodami pozostaje
 `UNKNOWN`. Freeze ostatniego batcha: `reports/native-runtime-v2-batch-3-freeze.json`
 (zapisuje stan `4/12` z chwili freeze'u; aktualną, wiążącą wartością jest `7/14`
 z `registry/capability_backing.v1.yaml`).

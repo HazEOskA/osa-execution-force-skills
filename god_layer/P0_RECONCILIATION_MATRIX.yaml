@@ -1,0 +1,498 @@
+version: 1
+status: reconciled_build_pending
+owner: OSA
+architecture_lock: GOD_LAYER_ARCHITECTURE_LOCK_v1
+architecture_lock_head: cfa322c96ba0e19633660704d504a98e7b54681c
+runtime_authority: RuntimeV2
+registry_authority: registry/skills.registry.yaml
+registry_blob_sha: f2416d5084736782343ba295ddbff4ddc392dbb0
+current_registry_skill_count: 27
+
+purpose: >-
+  Reconcile the locked GOD LAYER P0 control-plane design against the 27 skills that
+  actually exist in the canonical registry before changing RuntimeV2 or creating
+  new native skills. This matrix prevents duplicate capability ownership and makes
+  absence explicit instead of filling gaps with plausible assumptions.
+
+evidence_scope:
+  registry_verified:
+    - registry/skills.registry.yaml
+  p0_overlap_contracts_verified:
+    - skills/god-layer.mission-command/contract.v2.yaml
+    - skills/prompt.contract-engineering/contract.v2.yaml
+    - skills/audit.anti-shortcut/contract.v2.yaml
+    - skills/agents.orchestration/contract.v2.yaml
+    - skills/tools.capability-broker/contract.v2.yaml
+    - skills/documentation.operational-truth/contract.v2.yaml
+    - skills/professional.handover/contract.v2.yaml
+  search_result:
+    note: >-
+      Repository code search returned no direct hit for the planned names STOP,
+      session_mode, primary_mode, message_classification or active_mission.
+      This is evidence of no indexed direct match, not proof that semantically
+      equivalent logic cannot exist elsewhere in RuntimeV2.
+  rule: >-
+    Entries marked registry_only are semantic ownership mappings, not claims that
+    their complete contract behavior was independently inspected in this pass.
+
+architecture_rules:
+  - one RuntimeV2 only
+  - one canonical skill registry only
+  - anatomy is metadata, never a second router
+  - one canonical capability owner
+  - no existing skill is renamed merely to match anatomy terminology
+  - no P0 item is declared implemented from documentation alone
+  - missing behavior remains MISSING or PARTIAL until runtime code and tests prove it
+  - security and permission gates precede risky mutation
+  - validation and evidence gate completion
+
+p0_reconciliation:
+  policy.constitution:
+    target_type: system_policy
+    body_system: constitution
+    current_coverage: DOCUMENTED_NOT_RUNTIME_ENFORCED
+    existing_assets:
+      - god_layer/OPERATOR_CONSTITUTION.md
+      - god_layer/GOD_LAYER_ARCHITECTURE_LOCK_v1.md
+    canonical_owner_after_build: RuntimeV2 boot policy
+    decision: EXTEND_RUNTIME
+    required_runtime_behavior:
+      - load constitution policy before intent routing
+      - fail closed if required constitution asset cannot be loaded or validated
+    must_not_create:
+      - second router
+      - optional routed constitution skill
+
+  core.operator-intent:
+    target_type: native_skill
+    body_system:
+      primary: ears
+      secondary: [brain]
+    current_coverage: PARTIAL_SUPPORT_ONLY
+    existing_support:
+      - god-layer.mission-command
+      - prompt.contract-engineering
+    evidence: >-
+      god-layer.mission-command reads real mission state and explicitly does not route.
+      prompt.contract-engineering performs deterministic lexical requirement extraction
+      and explicitly does not infer author intent. Neither contract owns operator-message
+      intent classification.
+    canonical_owner_after_build: core.operator-intent
+    decision: NEW_NATIVE_SKILL
+    required_outputs:
+      - interpreted_intent
+      - message_classification
+    required_classifications:
+      - MISSION_INPUT
+      - MISSION_CORRECTION
+      - NEW_PRIORITY
+      - SIDE_IDEA
+      - GARAGE_ITEM
+      - STOP_COMMAND
+      - SESSION_CLOSE
+      - CONVERSATION
+
+  core.session-mode:
+    target_type: native_skill
+    body_system: brain
+    current_coverage: MISSING_EXPLICIT_OWNER
+    existing_support:
+      - god-layer.mission-command
+    canonical_owner_after_build: core.session-mode
+    decision: NEW_NATIVE_SKILL
+    required_outputs:
+      - primary_mode
+      - support_state
+    allowed_primary_modes:
+      - CONVERSATION
+      - IDEATION
+      - ARCHITECTURE
+      - MISSION
+      - BUILD
+      - DEBUG
+      - AUDIT
+      - EXECUTE
+      - EMERGENCY
+    invariant: exactly one primary_mode
+
+  core.anti-drift:
+    target_type: native_skill_plus_runtime_invariant
+    body_system:
+      primary: smell
+      secondary: [brain, constitution]
+    current_coverage: PARTIAL_SUPPORT_ONLY
+    existing_support:
+      - god-layer.mission-command
+      - audit.anti-shortcut
+    evidence: >-
+      mission-command can report goal, decisions, blockers and completed/failed skills,
+      but its contract forbids mutation of mission state. audit.anti-shortcut verifies
+      evidence and shortcut red flags but does not own operator-message drift classification.
+    canonical_owner_after_build: core.anti-drift
+    decision: NEW_NATIVE_SKILL_AND_EXTEND_RUNTIME
+    required_outputs:
+      - active_mission_projection
+      - message_classification
+      - mission_mutation_allowed
+    runtime_invariants:
+      - SIDE_IDEA must not replace active mission
+      - GARAGE_ITEM must not start execution
+      - mission mutation requires MISSION_CORRECTION or NEW_PRIORITY
+      - STOP_COMMAND preempts workflow
+
+  routing.skill-router:
+    target_type: runtime_component
+    body_system: nervous_system
+    current_coverage: EXISTING_RUNTIME_AUTHORITY
+    existing_support:
+      - RuntimeV2
+      - agents.orchestration
+      - tools.capability-broker
+    evidence: >-
+      agents.orchestration explicitly states that routing belongs to RuntimeV2 and does
+      not select or run agents. tools.capability-broker deterministically resolves tool
+      requests against the real tool registry but explicitly does not execute them.
+    canonical_owner_after_build: RuntimeV2
+    decision: EXTEND_EXISTING_RUNTIME_ONLY
+    required_additions:
+      - minimal sufficient skill-set constraint
+      - conflict/dependency closure checks for GOD LAYER P0
+      - STOP preemption before routed work
+    routing_limits:
+      max_primary_skills: 3
+      max_support_skills: 4
+      max_total_skills: 7
+    forbidden:
+      - routing.skill-router as a second independent engine
+      - second registry
+
+  policy.truth-and-evidence:
+    target_type: runtime_invariant
+    body_system:
+      primary: eyes
+      secondary: [heart, constitution]
+    current_coverage: STRONG_EXISTING_SUPPORT_NEEDS_GLOBAL_INVARIANT
+    existing_support:
+      - audit.anti-shortcut
+      - documentation.operational-truth
+      - professional.handover
+      - RuntimeV2 mechanical evidence requirements
+    evidence: >-
+      inspected contracts already require mechanically verified evidence, reject missing
+      producer outputs, surface missing documentation instead of PASS, and forbid handover
+      from creating new claims. P0 still needs these semantics enforced globally before
+      final status emission.
+    canonical_owner_after_build: RuntimeV2 truth/evidence policy
+    decision: EXTEND_RUNTIME_NO_DUPLICATE_SKILL
+    required_runtime_behavior:
+      - missing required evidence yields UNKNOWN or BLOCKED
+      - no false execution confirmation
+      - final COMPLETE requires satisfied contract evidence requirements
+
+  session.closeout:
+    target_type: workflow_skill
+    body_system:
+      primary: sleep
+      secondary: [memory, voice]
+    current_coverage: PARTIAL
+    existing_support:
+      - professional.handover
+      - documentation.operational-truth
+    evidence: >-
+      professional.handover already produces a mechanically verified handover from
+      completed_skills, evidence_refs, artifacts, decisions, blockers and open_questions
+      without adding claims. It does not own full session closeout, Garage routing or
+      external publishing.
+    canonical_owner_after_build: session.closeout
+    decision: NEW_WORKFLOW_SKILL_USING_EXISTING_HANDOVER
+    dependencies:
+      required:
+        - professional.handover
+      optional_future:
+        - memory.project-memory
+        - memory.decision-memory
+        - garage.router
+        - obsidian.publisher
+    required_outputs:
+      - session_summary
+      - decisions
+      - open_tasks
+      - garage_items
+      - risks
+      - context_handoff
+      - next_concrete_step
+    obsidian_publish_status: BLOCKED_UNTIL_VERIFIED_CONNECTOR
+
+current_skills:
+  - id: god-layer.mission-command
+    permission: GREEN
+    body_system: {primary: brain, secondary: [constitution, nervous_system]}
+    evidence_basis: contract_verified
+    p0_overlap: [core.operator-intent, core.anti-drift, core.session-mode]
+    overlap_kind: support_only
+    decision: KEEP
+    note: mission-state reader; contract explicitly leaves routing/state mutation to RuntimeV2
+
+  - id: systems.architecture
+    permission: GREEN
+    body_system: {primary: spine, secondary: [eyes]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: distributed-systems.design
+    permission: GREEN
+    body_system: {primary: spine, secondary: [sixth_sense]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: backend.platform-engineering
+    permission: GREEN
+    body_system: {primary: hands, secondary: [spine, eyes]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: frontend.system-engineering
+    permission: GREEN
+    body_system: {primary: hands, secondary: [taste, eyes]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: database.data-architecture
+    permission: YELLOW
+    body_system: {primary: blood, secondary: [spine]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: security.application-defense
+    permission: YELLOW
+    body_system: {primary: immune_system, secondary: [skin]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+    note: candidate security gate support for P1; not a P0 replacement
+
+  - id: sre.reliability-engineering
+    permission: YELLOW
+    body_system: {primary: sixth_sense, secondary: [immune_system, metabolism]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: incident.command
+    permission: RED
+    body_system: {primary: immune_system, secondary: [brain]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: git.source-of-truth
+    permission: YELLOW
+    body_system: {primary: touch, secondary: [legs, eyes]}
+    evidence_basis: registry_only
+    p0_overlap: [policy.truth-and-evidence]
+    overlap_kind: evidence_source_support
+    decision: KEEP
+
+  - id: ci.quality-gates
+    permission: GREEN
+    body_system: {primary: eyes, secondary: [taste]}
+    evidence_basis: registry_only
+    p0_overlap: [policy.truth-and-evidence]
+    overlap_kind: validation_support
+    decision: KEEP
+
+  - id: release.preview
+    permission: YELLOW
+    body_system: {primary: legs, secondary: [eyes]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: release.production
+    permission: RED
+    body_system: {primary: legs, secondary: [immune_system, eyes]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: testing.strategy
+    permission: GREEN
+    body_system: {primary: eyes, secondary: [taste, brain]}
+    evidence_basis: registry_only
+    p0_overlap: [policy.truth-and-evidence]
+    overlap_kind: validation_support
+    decision: KEEP
+
+  - id: audit.anti-shortcut
+    permission: GREEN
+    body_system: {primary: smell, secondary: [eyes, immune_system]}
+    evidence_basis: contract_verified
+    p0_overlap: [core.anti-drift, policy.truth-and-evidence]
+    overlap_kind: evidence_and_shortcut_support_not_message_drift_owner
+    decision: KEEP
+
+  - id: prompt.contract-engineering
+    permission: GREEN
+    body_system: {primary: brain, secondary: [ears]}
+    evidence_basis: contract_verified
+    p0_overlap: [core.operator-intent]
+    overlap_kind: lexical_requirement_support_only
+    decision: KEEP
+    note: contract explicitly forbids inferring author intent
+
+  - id: model.reasoning-router
+    permission: GREEN
+    body_system: {primary: brain, secondary: [metabolism, nervous_system]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+    note: model routing is not skill routing
+
+  - id: agents.orchestration
+    permission: YELLOW
+    body_system: {primary: nervous_system, secondary: [brain, eyes]}
+    evidence_basis: contract_verified
+    p0_overlap: [routing.skill-router]
+    overlap_kind: topology_validation_support_only
+    decision: KEEP
+    note: contract explicitly says RuntimeV2 remains routing authority
+
+  - id: agents.sandbox-execution
+    permission: YELLOW
+    body_system: {primary: hands, secondary: [immune_system]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: tools.capability-broker
+    permission: GREEN
+    body_system: {primary: nervous_system, secondary: [immune_system, touch]}
+    evidence_basis: contract_verified
+    p0_overlap: [routing.skill-router]
+    overlap_kind: tool_permission_broker_support_only
+    decision: KEEP
+    note: contract explicitly forbids claiming tool execution
+
+  - id: observability.execution-tracing
+    permission: GREEN
+    body_system: {primary: eyes, secondary: [nervous_system]}
+    evidence_basis: registry_only
+    p0_overlap: [policy.truth-and-evidence]
+    overlap_kind: evidence_source_support
+    decision: KEEP
+
+  - id: cost.token-governance
+    permission: GREEN
+    body_system: {primary: metabolism, secondary: [lungs]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: legacy.codebase-cartography
+    permission: GREEN
+    body_system: {primary: eyes, secondary: [spine]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: migration.zero-downtime
+    permission: RED
+    body_system: {primary: legs, secondary: [spine, blood, immune_system]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: product.execution-design
+    permission: GREEN
+    body_system: {primary: taste, secondary: [heart, brain]}
+    evidence_basis: registry_only
+    p0_overlap: []
+    decision: KEEP
+
+  - id: documentation.operational-truth
+    permission: GREEN
+    body_system: {primary: voice, secondary: [memory, eyes]}
+    evidence_basis: contract_verified
+    p0_overlap: [policy.truth-and-evidence, session.closeout]
+    overlap_kind: documentation_presence_and_closeout_support
+    decision: KEEP
+
+  - id: professional.handover
+    permission: GREEN
+    body_system: {primary: sleep, secondary: [voice, memory]}
+    evidence_basis: contract_verified
+    p0_overlap: [session.closeout, policy.truth-and-evidence]
+    overlap_kind: handover_artifact_dependency
+    decision: KEEP
+
+ownership_findings:
+  exact_duplicate_owners_detected: []
+  overlap_risks:
+    - planned core.operator-intent must not absorb prompt.contract-engineering lexical parsing ownership
+    - planned core.anti-drift must not replace audit.anti-shortcut evidence-audit ownership
+    - RuntimeV2 router must not be duplicated by agents.orchestration or a new routing skill engine
+    - session.closeout must orchestrate professional.handover rather than duplicate handover rendering
+    - truth-and-evidence must be a runtime invariant, not a second audit skill with overlapping responsibility
+
+p0_build_decisions:
+  new_native_skills:
+    - core.operator-intent
+    - core.session-mode
+    - core.anti-drift
+  new_workflow_skills:
+    - session.closeout
+  extend_runtime_invariants:
+    - constitution_boot_before_routing
+    - STOP_preemption
+    - anti_drift_mission_mutation_guard
+    - global_truth_and_evidence_gate
+    - minimal_skill_set_limit
+  reuse_without_replacement:
+    - god-layer.mission-command
+    - prompt.contract-engineering
+    - audit.anti-shortcut
+    - agents.orchestration
+    - tools.capability-broker
+    - documentation.operational-truth
+    - professional.handover
+  rename_existing_skills: []
+  deprecate_existing_skills: []
+
+required_first_build_tests:
+  - constitution_loaded_before_routing
+  - STOP_preempts_workflow
+  - operator_message_classifies_MISSION_INPUT
+  - operator_message_classifies_SIDE_IDEA_without_mission_mutation
+  - operator_message_classifies_MISSION_CORRECTION_with_explicit_scope_change
+  - session_mode_has_exactly_one_primary_mode
+  - missing_required_context_fails_closed
+  - minimal_skill_set_limit_enforced
+  - dependency_conflict_is_blocked
+  - missing_required_evidence_returns_UNKNOWN_or_BLOCKED
+  - fake_execution_claim_is_rejected
+  - session_closeout_reuses_verified_handover
+  - session_closeout_does_not_claim_obsidian_without_connector
+  - no_second_router_or_registry_exists
+
+build_order:
+  - implement RuntimeV2 constitution boot invariant
+  - implement STOP preemption at the earliest control boundary
+  - add core.operator-intent native contract and deterministic evaluator
+  - add core.session-mode native contract and deterministic evaluator
+  - add core.anti-drift native contract plus RuntimeV2 mission-mutation guard
+  - enforce minimal routed skill set limits in RuntimeV2
+  - globalize truth/evidence final-status gate
+  - add session.closeout workflow reusing professional.handover
+  - add behavioral evals and negative tests
+  - run full regression suite
+  - produce evidence-backed P0 acceptance report
+
+next_concrete_step: >-
+  Begin BUILD with RuntimeV2 constitution boot invariant and STOP preemption only.
+  Do not create the three new native skills until those two global control boundaries
+  are implemented and covered by tests.

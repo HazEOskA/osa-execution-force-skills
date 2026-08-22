@@ -1,0 +1,42 @@
+{
+  "name": "@osatech/osa",
+  "version": "0.1.0",
+  "private": false,
+  "description": "One-command connector for OSA Execution Force RuntimeV2.",
+  "type": "module",
+  "bin": {
+    "osa": "connectors/osa-npx/bin/osa.mjs"
+  },
+  "files": [
+    "connectors/osa-npx/**"
+  ],
+  "scripts": {
+    "test:npx": "node --test connectors/osa-npx/test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HazEOskA/osa-execution-force-skills.git"
+  },
+  "homepage": "https://github.com/HazEOskA/osa-execution-force-skills#readme",
+  "bugs": {
+    "url": "https://github.com/HazEOskA/osa-execution-force-skills/issues"
+  },
+  "keywords": [
+    "ai-agent",
+    "mcp",
+    "execution-governance",
+    "opencode",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "license": "UNLICENSED"
+}

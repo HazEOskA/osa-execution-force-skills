@@ -1,0 +1,45 @@
+name: NPX Connector
+
+on:
+  push:
+    branches:
+      - main
+      - 'feat/npx-universal-connect-v0.1'
+    paths:
+      - 'package.json'
+      - 'connectors/osa-npx/**'
+      - '.github/workflows/npx-connector.yml'
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'connectors/osa-npx/**'
+      - '.github/workflows/npx-connector.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Unit tests
+        run: npm run test:npx
+      - name: Package dry run
+        run: npm pack --dry-run
+      - name: Packed NPX clean-room connect status disconnect
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARBALL="$(npm pack --silent)"
+          PACKAGE="$GITHUB_WORKSPACE/$TARBALL"
+          ROOT="$(mktemp -d)"
+          mkdir -p "$ROOT/home/.codex" "$ROOT/home/.gemini" "$ROOT/home/.config/opencode" "$ROOT/project/.claude" "$ROOT/project/.cursor"
+          cd "$ROOT/project"
+          export OSA_HOME="$ROOT/home"
+          npx --yes --package "$PACKAGE" osa connect --url https://runtime.example.com --client all
+          npx --yes --package "$PACKAGE" osa status
+          npx --yes --package "$PACKAGE" osa disconnect --client all
