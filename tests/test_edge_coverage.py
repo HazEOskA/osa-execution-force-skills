@@ -50,7 +50,10 @@ def client(db: Session):
         yield db
 
     app.dependency_overrides[get_db] = override_db
-    with TestClient(app) as test_client:
+    # The production limiter is intentionally process-global.  Give every
+    # fixture instance its own synthetic client identity so requests from
+    # unrelated tests cannot consume this test's rate-limit budget.
+    with TestClient(app, client=(f"edge-coverage-{uuid4()}", 50000)) as test_client:
         yield test_client
     app.dependency_overrides.clear()
 
