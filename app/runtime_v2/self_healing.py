@@ -194,8 +194,7 @@ def plan_self_repair(
                 "Awaria należy do treści misji, nie do execution substrate RuntimeV2."
             ),
             RuntimeFailureOrigin.REPOSITORY: (
-                "Błąd repozytorium produktu wymaga zwykłej ścieżki misji, "
-                "nie self-repair RuntimeV2."
+                "Błąd repozytorium produktu wymaga zwykłej ścieżki misji, nie self-repair RuntimeV2."
             ),
             RuntimeFailureOrigin.UNKNOWN: (
                 "Brak wystarczającego evidence do bezpiecznej klasyfikacji awarii."
