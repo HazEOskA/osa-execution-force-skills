@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import process from 'node:process';
 import {
-  DEFAULT_ENV_URL, TOKEN_ENV, connectCodex, connectJson, detectClients, disconnectCodex,
-  disconnectJson, inspect, normalizeUrl, pathsFor,
+  DEFAULT_ENV_URL, TOKEN_ENV, connectCodex, connectJson, connectOpenCode, detectClients,
+  disconnectCodex, disconnectJson, disconnectOpenCode, inspect, normalizeUrl, pathsFor,
 } from '../src/core.mjs';
 
 function parse(argv) {
@@ -20,7 +20,7 @@ function parse(argv) {
 }
 
 function help() {
-  return `OSA Execution Force NPX Connector v0.1\n\nUsage:\n  npx @osatech/osa connect --url https://runtime.example.com --client all\n  npx @osatech/osa status\n  npx @osatech/osa doctor\n  npx @osatech/osa disconnect --client all\n\nOptions:\n  --client claude,cursor,gemini,codex | all\n  --url URL            albo ${DEFAULT_ENV_URL}\n  --token-env NAME     opcjonalny Bearer fallback; domyślnie OAuth MCP\n  --json               JSON-only output\n`;
+  return `OSA Execution Force NPX Connector v0.1\n\nUsage:\n  npx @osatech/osa connect --url https://runtime.example.com --client all\n  npx @osatech/osa connect --url https://runtime.example.com --client opencode\n  npx @osatech/osa status\n  npx @osatech/osa doctor\n  npx @osatech/osa disconnect --client all\n\nOptions:\n  --client claude,cursor,gemini,codex,opencode | all\n  --url URL            albo ${DEFAULT_ENV_URL}\n  --token-env NAME     opcjonalny Bearer fallback; domyślnie OAuth MCP\n  --json               JSON-only output\n`;
 }
 
 async function runtimeEvidence(url) {
@@ -36,7 +36,7 @@ async function runtimeEvidence(url) {
 }
 
 function resolveClients(args, paths) {
-  if (args.clients.includes('all')) return ['claude', 'cursor', 'gemini', 'codex'];
+  if (args.clients.includes('all')) return ['claude', 'cursor', 'gemini', 'codex', 'opencode'];
   if (args.clients.length) return [...new Set(args.clients)];
   const detected = detectClients(paths);
   if (!detected.length) throw new Error('Nie wykryto hosta. Użyj --client all albo --client <nazwa>.');
@@ -59,19 +59,21 @@ async function main() {
   }
   if (!['connect', 'disconnect'].includes(args.command)) throw new Error(`Nieobsługiwana komenda: ${args.command}`);
   const clients = resolveClients(args, paths);
-  const allowed = new Set(['claude', 'cursor', 'gemini', 'codex']);
+  const allowed = new Set(['claude', 'cursor', 'gemini', 'codex', 'opencode']);
   for (const client of clients) if (!allowed.has(client)) throw new Error(`Nieobsługiwany host: ${client}`);
   const reports = [];
   if (args.command === 'connect') {
     const url = normalizeUrl(args.url || process.env[DEFAULT_ENV_URL]);
     for (const client of clients) {
       if (client === 'codex') reports.push(connectCodex(paths.codex, url, { tokenEnv: args.tokenEnv }));
+      else if (client === 'opencode') reports.push(connectOpenCode(paths.opencode, url, { tokenEnv: args.tokenEnv }));
       else reports.push(connectJson(paths[client], url, { client, tokenEnv: args.tokenEnv }));
     }
     console.log(JSON.stringify({ result: 'PASS', action: 'connect', runtime: await runtimeEvidence(url), reports }, null, 2));
   } else {
     for (const client of clients) {
       if (client === 'codex') reports.push(disconnectCodex(paths.codex));
+      else if (client === 'opencode') reports.push(disconnectOpenCode(paths.opencode));
       else reports.push(disconnectJson(paths[client], { client }));
     }
     console.log(JSON.stringify({ result: 'PASS', action: 'disconnect', reports }, null, 2));
