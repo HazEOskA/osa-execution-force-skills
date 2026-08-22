@@ -1,0 +1,95 @@
+schema_version: "2.0"
+skill_id: session.closeout
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.release.closeout]
+positive_triggers:
+  - id: session-closeout-control
+    phrases: [session closeout, close session, end session, zamknij sesję, zakończ sesję]
+    weight: 5.0
+negative_triggers:
+  - id: browser-session
+    phrases: [browser session cookie logout]
+    weight: 4.0
+prerequisites: []
+required_context: [known_facts, garage_items, completed_skills]
+inputs:
+  - name: verified_handover
+    type: object
+    required: true
+    description: Fact professional.handover.report zapisany przez wymaganą zależność.
+outputs:
+  - name: session_summary
+    type: array
+    required: true
+    description: Ukończona praca skopiowana ze zweryfikowanego handoveru.
+  - name: decisions
+    type: array
+    required: true
+    description: Decyzje skopiowane ze zweryfikowanego handoveru.
+  - name: open_tasks
+    type: array
+    required: true
+    description: Otwarte pytania skopiowane ze zweryfikowanego handoveru.
+  - name: garage_items
+    type: array
+    required: true
+    description: Elementy persistowanego Garage.
+  - name: risks
+    type: array
+    required: true
+    description: Ryzyka skopiowane ze zweryfikowanego handoveru.
+  - name: context_handoff
+    type: object
+    required: true
+    description: Pełny zweryfikowany raport professional.handover.
+  - name: next_concrete_step
+    type: string
+    required: true
+    description: Istniejący krok lub jawne UNKNOWN.
+  - name: external_publishers
+    type: object
+    required: true
+    description: Jawny stan zewnętrznych publisherów bez fałszywego claimu wykonania.
+allowed_tools: [evidence.append]
+permission: GREEN
+dependencies: [professional.handover]
+conflicts: []
+precedence:
+  - relation: after
+    target_skill: professional.handover
+required_companion_skills: []
+optional_companion_skills: [documentation.operational-truth]
+invariants:
+  - id: reuse-professional-handover
+    description: Closeout reuseuje professional.handover zamiast duplikować rendering handoffu.
+  - id: no-new-claims
+    description: Closeout nie tworzy nowych claimów o wykonanej pracy.
+  - id: no-obsidian-without-connector
+    description: Obsidian pozostaje BLOCKED bez zweryfikowanego connectora.
+stop_conditions:
+  - id: missing-verified-handover
+    description: Brak professional.handover.report kończy się UNKNOWN/BLOCKED.
+failure_modes:
+  - code: VERIFIED_HANDOVER_MISSING
+    description: Wymagana zależność nie pozostawiła zweryfikowanego handoveru.
+    transition: ASK_USER
+    recoverable: true
+  - code: EVIDENCE_REJECTED
+    description: Mechaniczny replay closeoutu nie potwierdził outputu.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: session.closeout.complete
+    exact_assertion: RuntimeV2 mechanicznie potwierdził bounded session closeout oparty na professional.handover, bez claimu zewnętrznej publikacji.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [session_summary, context_handoff, next_concrete_step, external_publishers]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [ASK_USER, DEBUG, COMPLETE]
+completion_criteria:
+  - check_id: session.closeout.complete
+    exact_assertion: RuntimeV2 mechanicznie potwierdził bounded session closeout oparty na professional.handover, bez claimu zewnętrznej publikacji.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs: [tests/runtime_v2/test_god_layer_p0.py]
+context_write_paths: [merge_known_facts]

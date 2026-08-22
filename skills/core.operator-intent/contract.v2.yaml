@@ -1,0 +1,73 @@
+schema_version: "2.0"
+skill_id: core.operator-intent
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.control.operator-intent]
+positive_triggers:
+  - id: operator-intent-control
+    phrases: [operator intent, classify operator message, message classification, klasyfikacja wiadomości]
+    weight: 4.0
+negative_triggers:
+  - id: lexical-prompt-contract
+    phrases: [prompt contract lexical requirements]
+    weight: 4.0
+prerequisites:
+  - context_path: operator_message
+    operator: non_empty
+    reason: Bieżąca wiadomość Operatora jest wymagana.
+required_context: [operator_message, active_mission]
+inputs:
+  - name: operator_message
+    type: string
+    required: true
+    description: Bieżąca wiadomość Operatora.
+outputs:
+  - name: interpreted_intent
+    type: object
+    required: true
+    description: Wierny deterministyczny zapis wiadomości i kontekstu aktywnej misji.
+  - name: message_classification
+    type: string
+    required: true
+    description: Dokładnie jedna klasyfikacja z Konstytucji GOD LAYER.
+allowed_tools: [evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: [god-layer.mission-command, prompt.contract-engineering]
+invariants:
+  - id: exactly-one-classification
+    description: Wynik zawiera dokładnie jedną klasyfikację wiadomości.
+  - id: no-routing
+    description: Skill nie wybiera ani nie uruchamia innych skilli.
+  - id: no-mission-mutation
+    description: Skill nie mutuje aktywnej misji.
+stop_conditions:
+  - id: missing-operator-message
+    description: Brak bieżącej wiadomości zatrzymuje klasyfikację jako UNKNOWN.
+    context_path: operator_message
+failure_modes:
+  - code: MISSING_OPERATOR_MESSAGE
+    description: Brak bieżącej wiadomości Operatora.
+    transition: ASK_USER
+    recoverable: true
+  - code: EVIDENCE_REJECTED
+    description: Mechaniczny replay nie potwierdził outputu.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: core.operator-intent.complete
+    exact_assertion: RuntimeV2 mechanicznie odtworzył intencję i dokładnie jedną klasyfikację bieżącej wiadomości Operatora.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [interpreted_intent, message_classification]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [ASK_USER, DEBUG, COMPLETE]
+completion_criteria:
+  - check_id: core.operator-intent.complete
+    exact_assertion: RuntimeV2 mechanicznie odtworzył intencję i dokładnie jedną klasyfikację bieżącej wiadomości Operatora.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs: [tests/runtime_v2/test_god_layer_p0.py]
+context_write_paths: [merge_known_facts]

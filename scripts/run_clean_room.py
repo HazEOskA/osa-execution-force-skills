@@ -235,8 +235,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise RuntimeError(f"{exc}\nLog backendu:\n{backend_error}") from exc
             steps.append({"krok": "health", "wynik": "PASS", "status": health["status"]})
             skills = api(url, "/api/v1/skills", api_key)
-            if len(skills) != 27:
-                raise RuntimeError("Clean-room API nie zwróciło 27 skillsów")
+            if len(skills) != 31:
+                raise RuntimeError("Clean-room API nie zwróciło 31 skillsów")
             steps.append({"krok": "lista_skillsow", "wynik": "PASS", "liczba": len(skills)})
 
             target = temp / "installed-skills"

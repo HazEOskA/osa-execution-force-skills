@@ -82,7 +82,7 @@ def _compile(workspace: Path):
 
 def test_the_reference_workspace_compiles(workspace: Path):
     registry = _compile(workspace)
-    assert len(registry.skills) == 27
+    assert len(registry.skills) == 31
 
 
 def test_a_missing_registry_file_is_refused(workspace: Path):

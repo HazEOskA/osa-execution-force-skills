@@ -346,7 +346,7 @@ def test_catalog_has_no_legacy_descriptor_left():
         if contract.execution_mode is ExecutionMode.LEGACY_DESCRIPTOR
     )
     assert legacy == []
-    assert len(catalog) == 27
+    assert len(catalog) == 31
 
 
 # --- B. the bounded happy path reaches mechanical verification --------------

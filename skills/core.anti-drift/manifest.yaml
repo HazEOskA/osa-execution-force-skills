@@ -1,0 +1,35 @@
+schema_version: "1.0"
+id: core.anti-drift
+nazwa: "Ochrona przed driftem"
+opis: "Chroni aktywną misję przed side ideas, Garage i niejawnie zmienionym priorytetem."
+wersja: "1.0.0"
+kategoria: "god-layer"
+wlasciciel: "Bartosz Osiński / OsaTechGPT"
+status: aktywny
+jezyk: pl-PL
+runtime: [codex, claude-code, cursor, osa-runtime, cli]
+narzedzia: ["evidence.append"]
+uprawnienie: GREEN
+systemy_operacyjne: [windows, linux, macos]
+zmienne_srodowiskowe: []
+wejscia:
+  - nazwa: aktywna_misja
+    typ: tekst
+    wymagane: true
+    opis: "Aktywna misja i bieżąca wiadomość Operatora."
+wyjscia:
+  - nazwa: projekcja_misji
+    typ: json
+    wymagane: true
+    opis: "Klasyfikacja, projekcja misji oraz jawna zgoda lub odmowa mutacji."
+warunki_wstepne: ["RuntimeV2 utrzymuje aktywną misję i załadowaną Konstytucję."]
+kryteria_zakonczenia: ["Side idea nie zmienia celu, a replay potwierdza wszystkie pola."
+]
+dowody: [mechanical_postcondition, output_sha256]
+zabronione: [silent_mission_mutation, evidence_audit_duplication, deploy.production]
+rollback: [przywroc_poprzednia_aktywna_misje]
+zaleznosci: []
+testy_kontraktowe: [positive, negative, conflict, drift]
+przyklady: ["A swoją drogą zróbmy LinkedIn trafia do Garage bez startu execution."]
+checksum_pakietu: "082ea510c6528146fa6b7717a398fb488e3b5cb41aa2e6fea6901f3169c75809"
+data_aktualizacji: "2026-08-21"

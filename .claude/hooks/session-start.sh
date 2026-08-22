@@ -24,9 +24,25 @@ if [ ! -f "$BOOTSTRAP" ]; then
   exit 0
 fi
 
-# osa_bootstrap is stdlib-only precisely so it can run here, under whatever
-# python3 the host provides, before any dependency is guaranteed to exist.
-python3 - "$CLAUDE_PROJECT_DIR" <<'PY'
+# osa_bootstrap is stdlib-only precisely so it can run before any project
+# dependency is guaranteed to exist. A PATH entry can still be a broken OS
+# alias (notably WindowsApps/python3), so probe execution rather than trusting
+# command discovery alone.
+BOOTSTRAP_PYTHON=""
+for candidate in python3 python; do
+  if command -v "$candidate" >/dev/null 2>&1 \
+    && "$candidate" -c "import sys" >/dev/null 2>&1; then
+    BOOTSTRAP_PYTHON="$candidate"
+    break
+  fi
+done
+
+if [ -z "$BOOTSTRAP_PYTHON" ]; then
+  echo "OSA session-start: environment is NOT healthy: no callable bootstrap Python found."
+  exit 0
+fi
+
+"$BOOTSTRAP_PYTHON" - "$CLAUDE_PROJECT_DIR" <<'PY'
 import sys
 from pathlib import Path
 

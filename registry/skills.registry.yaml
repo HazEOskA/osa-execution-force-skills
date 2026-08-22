@@ -5,6 +5,21 @@ skills:
     tools: [evidence.append]
     forbidden: [deploy.production]
     rollback: []
+  - id: core.operator-intent
+    permission: GREEN
+    tools: [evidence.append]
+    forbidden: [deploy.production]
+    rollback: []
+  - id: core.session-mode
+    permission: GREEN
+    tools: [evidence.append]
+    forbidden: [deploy.production]
+    rollback: []
+  - id: core.anti-drift
+    permission: GREEN
+    tools: [evidence.append]
+    forbidden: [deploy.production]
+    rollback: []
   - id: systems.architecture
     permission: GREEN
     tools: [git.status, evidence.append]
@@ -134,4 +149,9 @@ skills:
     permission: GREEN
     tools: [evidence.append]
     forbidden: []
+    rollback: []
+  - id: session.closeout
+    permission: GREEN
+    tools: [evidence.append]
+    forbidden: [deploy.production]
     rollback: []

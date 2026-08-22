@@ -170,8 +170,17 @@ def test_an_unsafe_path_inside_the_archive_is_refused(tmp_path: Path, name: str)
         if not name:
             info.filename = ""
         archive.writestr(info, b"payload")
+    archive_bytes = buffer.getvalue()
+    if "\\" in name:
+        # ZipInfo normalizes the host separator to '/' on Windows. Replace the
+        # equal-length filename bytes in both ZIP headers so this case really
+        # presents a raw backslash to the extractor on every platform.
+        archive_bytes = archive_bytes.replace(
+            name.replace("\\", "/").encode(),
+            name.encode(),
+        )
     with pytest.raises(BladInstalatora, match="Niebezpieczna ścieżka w ZIP"):
-        _bezpiecznie_rozpakuj(buffer.getvalue(), tmp_path)
+        _bezpiecznie_rozpakuj(archive_bytes, tmp_path)
 
 
 def test_directory_entries_are_skipped_rather_than_written_as_files(tmp_path: Path):

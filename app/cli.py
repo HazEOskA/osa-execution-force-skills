@@ -11,6 +11,14 @@ from app.runtime_v2.contracts import MissionContext, MissionState
 from app.runtime_v2.engine import RuntimeV2, RuntimeV2Error
 
 
+def _configure_utf8_stdio() -> None:
+    """Keep machine-readable JSON valid on Windows CP1252 terminals."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            reconfigure(encoding="utf-8")
+
+
 def parser_cli() -> argparse.ArgumentParser:
     parser = PolskiParserArgumentow(
         prog="python -m app.cli",
@@ -45,6 +53,7 @@ def parser_cli() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    _configure_utf8_stdio()
     arguments = parser_cli().parse_args(argv)
     try:
         registry = compile_registry()

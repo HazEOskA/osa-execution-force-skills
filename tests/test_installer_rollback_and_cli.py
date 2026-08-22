@@ -130,6 +130,7 @@ def test_an_archive_whose_contents_do_not_match_its_own_manifest_is_refused(tmp_
             manifest_path.read_text(encoding="utf-8"),
         ),
         encoding="utf-8",
+        newline="\n",
     )
     archive, archive_sha = zbuduj_pakiet(SKILL, staging)
     # Tamper after the archive was stamped and built.

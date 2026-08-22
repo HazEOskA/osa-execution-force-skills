@@ -6,6 +6,7 @@ import math
 import os
 import re
 import subprocess
+import sys
 import time
 import unicodedata
 from collections.abc import Callable, Iterable, Mapping
@@ -34,6 +35,7 @@ from app.runtime_v2.contracts import (
     GraphNode,
     HostActionRequest,
     JsonValue,
+    MessageClassification,
     MissionContext,
     MissionMemoryPatch,
     MissionResumeCommand,
@@ -47,6 +49,7 @@ from app.runtime_v2.contracts import (
     RollbackExecutionReceipt,
     RollbackRequest,
     RoutingAction,
+    SessionMode,
     SkillContractV2,
     SkillGraph,
     SkillResult,
@@ -56,8 +59,22 @@ from app.runtime_v2.contracts import (
     TransitionIntent,
     TransitionType,
     TriggerRule,
+    TruthStatus,
     TypedField,
     VerifiedEvidence,
+)
+from app.runtime_v2.god_layer import (
+    DEFAULT_CONSTITUTION_PATH,
+    NATIVE_CONTROL_BY_CHECK,
+    NATIVE_CONTROL_SPECS,
+    ConstitutionSnapshot,
+    GodLayerBackingError,
+    NativeControlSpec,
+    build_anti_drift,
+    build_operator_intent,
+    build_session_mode,
+    is_stop_command,
+    load_locked_constitution,
 )
 from app.runtime_v2.policy import PolicyInput, RuntimePolicyEngine
 
@@ -651,15 +668,34 @@ def tests_run(
     top_level = Path(cast(str, snapshot["top_level"]))
     sanitized_env = {
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
-        "HOME": os.environ.get("HOME", "/tmp"),
+        "HOME": os.environ.get("HOME", os.environ.get("USERPROFILE", "/tmp")),
         "LANG": "C.UTF-8",
         "PYTHONDONTWRITEBYTECODE": "1",
         "CI": "1",
     }
+    if os.name == "nt":
+        # CPython and Winsock require these OS locations even for a local test
+        # process. Keep a closed platform allowlist; do not forward the caller's
+        # environment wholesale (which could leak credentials into tests).
+        for variable in ("SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP"):
+            value = os.environ.get(variable)
+            if value:
+                sanitized_env[variable] = value
+    # Console-script shims are not guaranteed to survive a deliberately
+    # sanitized PATH (Windows venvs are the common case).  A requested,
+    # allowlisted pytest invocation is therefore bound to the already-running
+    # trusted interpreter without widening the user-controlled executable
+    # surface.  Evidence retains the original argv below.
+    if executable == "pytest":
+        execution_argv = [sys.executable, "-m", "pytest", *argv[1:]]
+    elif executable in {"python", "python3"}:
+        execution_argv = [sys.executable, *argv[1:]]
+    else:
+        execution_argv = argv
     started = time.monotonic()
     try:
         completed = subprocess.run(
-            argv,
+            execution_argv,
             cwd=top_level,
             capture_output=True,
             text=True,
@@ -1130,7 +1166,10 @@ class ContractCatalog:
 
     def _check_references(self) -> None:
         skill_ids = set(self.contracts)
+        owners_by_capability: dict[str, list[str]] = {}
         for contract in self.contracts.values():
+            for capability in contract.capabilities:
+                owners_by_capability.setdefault(capability, []).append(contract.skill_id)
             references = (
                 set(contract.dependencies)
                 | set(contract.conflicts)
@@ -1149,6 +1188,13 @@ class ContractCatalog:
             invalid_paths = sorted(set(contract.context_write_paths) - PATCH_PATHS)
             if invalid_paths:
                 raise ContractError(f"Niedozwolone context_write_paths: {invalid_paths}")
+        duplicate_owners = {
+            capability: sorted(owners)
+            for capability, owners in owners_by_capability.items()
+            if len(owners) > 1
+        }
+        if duplicate_owners:
+            raise ContractError(f"DRIFT duplicate capability owners: {duplicate_owners}")
 
 
 def _matches_rule(
@@ -1627,7 +1673,7 @@ class SkillResolver:
                         decomposed_models[skill_id] = candidate
                     decomposition_evidence.append(f"decomposed:{skill_id}:{_normalise(clause)}")
         if decomposed_skills:
-            composition_pool = decomposed_skills[:4]
+            composition_pool = decomposed_skills[:3]
         elif top is not None and strong_top:
             composition_pool = [top.skill_id]
         else:
@@ -1790,6 +1836,7 @@ class SkillGraphCompiler:
         self.catalog = catalog
 
     def compile(self, selected: Iterable[str], context: MissionContext) -> SkillGraph:
+        selected_list = list(dict.fromkeys(selected))
         included: set[str] = set()
 
         def include(skill_id: str) -> None:
@@ -1802,10 +1849,25 @@ class SkillGraphCompiler:
             for dependency in (*contract.dependencies, *contract.required_companion_skills):
                 include(dependency)
 
-        for skill_id in selected:
+        for skill_id in selected_list:
             include(skill_id)
         if not included:
             raise GraphCompileError("EMPTY_GRAPH", "Resolver nie wybrał skilla")
+        selected_set = set(selected_list)
+        support_set = included - selected_set
+        routing_counts = {
+            "primary_skills": len(selected_set),
+            "support_skills": len(support_set),
+            "total_skills": len(included),
+        }
+        routing_limits = {"primary_skills": 3, "support_skills": 4, "total_skills": 7}
+        exceeded = sorted(key for key, value in routing_counts.items() if value > routing_limits[key])
+        justification = context.known_facts.get("god_layer.routing_limit_justification")
+        if exceeded and (not isinstance(justification, str) or not justification.strip()):
+            raise GraphCompileError(
+                "ROUTING_BUDGET_EXCEEDED",
+                f"limits={routing_limits}; counts={routing_counts}; exceeded={exceeded}",
+            )
         for skill_id in sorted(included):
             contract = self.catalog[skill_id]
             for other in sorted(included - {skill_id}):
@@ -1858,6 +1920,12 @@ class SkillGraphCompiler:
             edges=sorted(edges),
             topological_order=order,
             unresolved_prerequisites=sorted(unresolved),
+            routing_budget={
+                "limits": cast(JsonValue, routing_limits),
+                "counts": cast(JsonValue, routing_counts),
+                "within_default": not exceeded,
+                "justification": justification if exceeded else None,
+            },
         )
 
     def _topological_order(self, nodes: set[str], edges: set[tuple[str, str]]) -> list[str]:
@@ -1993,6 +2061,16 @@ class EvidenceVerifier:
         # MissionContext matters -- an executor only ever sees the paths its
         # contract declares, so replaying from anything wider could verify an
         # analysis the executor could not actually have produced.
+        control_spec = NATIVE_CONTROL_BY_CHECK.get(check_id)
+        if control_spec is not None:
+            if contract is None:
+                return False
+            try:
+                projection = RuntimeV2._project_context(context, contract)
+                replay = control_spec.builder(projection)
+            except (GodLayerBackingError, TypeError, ValueError):
+                return False
+            return outputs == replay
         analysis_spec = BOUNDED_ANALYSIS_BY_CHECK.get(check_id)
         if analysis_spec is not None:
             if contract is None:
@@ -2089,7 +2167,9 @@ class EvidenceVerifier:
                 expected_top_level = cast(str, _git_source_snapshot(context.repository)["top_level"])
             except (OSError, RuntimeV2Error, subprocess.SubprocessError):
                 return False
-            if cwd != expected_top_level or not isinstance(exit_code, int):
+            if Path(cwd).expanduser().resolve() != Path(
+                expected_top_level
+            ).expanduser().resolve() or not isinstance(exit_code, int):
                 return False
             return status == ("PASS" if exit_code == 0 else "FAIL")
         if check_id == "product.execution-design.complete":
@@ -4340,6 +4420,59 @@ class DocumentationOperationalTruthExecutor:
 #     assumed present.
 
 
+class GodLayerNativeExecutor:
+    """Deterministic native backing for the four routed P0 control packages."""
+
+    def __init__(self, spec: NativeControlSpec) -> None:
+        self.spec = spec
+        self.identity = f"osa-native:{spec.skill_id}:v2"
+
+    def execute(self, context: dict[str, Any], contract: SkillContractV2) -> SkillResult:
+        from app.runtime_v2.contracts import Question
+
+        try:
+            outputs = self.spec.builder(context)
+        except GodLayerBackingError as exc:
+            return SkillResult(
+                status=SkillStatus.BLOCKED,
+                questions_for_user=[
+                    Question(
+                        id=f"{self.spec.skill_id}-backing-missing",
+                        text=str(exc),
+                    )
+                ],
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ASK_USER,
+                    reason="Native backing is incomplete; status remains UNKNOWN.",
+                ),
+            )
+        assertion = next(
+            item.exact_assertion
+            for item in contract.evidence_requirements
+            if item.check_id == self.spec.check_id
+        )
+        return SkillResult(
+            status=SkillStatus.PASS,
+            outputs=outputs,
+            evidence=[
+                EvidenceSubmission(
+                    check_id=self.spec.check_id,
+                    exact_assertion=assertion,
+                    artifact="inline://outputs",
+                    artifact_sha256=_sha(outputs),
+                    command=f"runtimev2 native builder {self.spec.skill_id}",
+                    cwd="runtime://god-layer",
+                    exit_code=0,
+                )
+            ],
+            memory_patch=MissionMemoryPatch(merge_known_facts={self.spec.fact_key: cast(JsonValue, outputs)}),
+            transition_intent=TransitionIntent(
+                kind=TransitionType.COMPLETE,
+                reason=f"{self.spec.skill_id} produced mechanically replayable output.",
+            ),
+        )
+
+
 @dataclass(frozen=True)
 class BoundedAnalysisSpec:
     """Everything that differs between one bounded-analysis skill and another."""
@@ -4510,7 +4643,8 @@ BOUNDED_ANALYSIS_BY_SKILL: dict[str, BoundedAnalysisSpec] = {
 
 
 ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
-    MissionState.PLANNED: {MissionState.RESOLVING},
+    MissionState.PLANNED: {MissionState.PAUSED, MissionState.RESOLVING},
+    MissionState.PAUSED: set(),
     MissionState.RESOLVING: {
         MissionState.READY,
         MissionState.WAITING_FOR_USER,
@@ -4548,7 +4682,12 @@ ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
     MissionState.WAITING_FOR_USER: {MissionState.RESUMING},
     MissionState.WAITING_FOR_APPROVAL: {MissionState.RESUMING},
     MissionState.HOST_ACTION_REQUIRED: {MissionState.RESUMING},
-    MissionState.RESUMING: {MissionState.RESOLVING, MissionState.BLOCKED, MissionState.FAILED},
+    MissionState.RESUMING: {
+        MissionState.PAUSED,
+        MissionState.RESOLVING,
+        MissionState.BLOCKED,
+        MissionState.FAILED,
+    },
     MissionState.BLOCKED: set(),
     MissionState.FAILED: set(),
     MissionState.COMPLETED: set(),
@@ -4557,6 +4696,10 @@ ALLOWED_STATE_TRANSITIONS: dict[MissionState, set[MissionState]] = {
 # These records are immutable operational audit facts.  They do not move the
 # mission state machine, so a same-state edge is valid only for this closed set.
 STATE_PRESERVING_AUDIT_EVENTS = {
+    "CONSTITUTION_LOADED",
+    "OPERATOR_INTENT_CLASSIFIED",
+    "SESSION_MODE_CLASSIFIED",
+    "ANTI_DRIFT_ENFORCED",
     # The policy engine's decision is recorded while the mission is already in
     # TRANSITIONING: it is an audit record of who decided what, not a move.
     "TRANSITION_DECIDED",
@@ -4583,11 +4726,17 @@ class RuntimeV2:
         capability_path: Path = Path("registry/capabilities.v2.yaml"),
         resolver_profile_path: Path = Path("registry/resolver_profiles.v2.yaml"),
         skills_directory: Path = Path("skills"),
+        constitution_path: Path = DEFAULT_CONSTITUTION_PATH,
         executors: ExecutorRegistry | None = None,
         rollback_executor: (
             Callable[[RollbackRequest, MissionContext], RollbackExecutionReceipt] | None | object
         ) = DEFAULT_ROLLBACK_EXECUTOR,
     ) -> None:
+        # The Constitution is a boot invariant, not a routed skill. Loading and
+        # validating it is deliberately the first operation performed by the
+        # canonical runtime; any missing or modified policy fails closed before
+        # registry compilation, resolver construction or executor registration.
+        self.constitution: ConstitutionSnapshot = load_locked_constitution(constitution_path)
         self.registry = registry or compile_registry()
         self.capabilities = CapabilityIndex.load(capability_path, set(self.registry.skills))
         self.resolver_ontology = ResolverOntology.load(
@@ -4615,8 +4764,16 @@ class RuntimeV2:
                 "documentation.operational-truth",
                 DocumentationOperationalTruthExecutor(),
             )
-            for spec in BOUNDED_ANALYSIS_SPECS:
-                self.executors.register(spec.skill_id, BoundedAnalysisExecutor(spec))
+            for control_spec in NATIVE_CONTROL_SPECS:
+                self.executors.register(
+                    control_spec.skill_id,
+                    GodLayerNativeExecutor(control_spec),
+                )
+            for analysis_spec in BOUNDED_ANALYSIS_SPECS:
+                self.executors.register(
+                    analysis_spec.skill_id,
+                    BoundedAnalysisExecutor(analysis_spec),
+                )
         if rollback_executor is DEFAULT_ROLLBACK_EXECUTOR:
             from app.runtime_v2.rollback import TypedRollbackExecutor
 
@@ -4647,8 +4804,9 @@ class RuntimeV2:
         *,
         initial_evidence: Iterable[VerifiedEvidence] | None = None,
         resolution_task: str | None = None,
+        _initial_state: MissionState = MissionState.PLANNED,
     ) -> MissionRunResult:
-        state = MissionState.PLANNED
+        state = _initial_state
         events: list[ExecutionEvent] = []
         transitions: list[TransitionContract] = []
         evidence: list[VerifiedEvidence] = [item.model_copy(deep=True) for item in (initial_evidence or [])]
@@ -4687,6 +4845,152 @@ class RuntimeV2:
             )
 
         routing_task = resolution_task or context.original_intent
+        context.operator_message = routing_task
+        constitution_fact = self.constitution.as_fact()
+        existing_constitution = context.known_facts.get("policy.constitution")
+        if existing_constitution is not None and existing_constitution != constitution_fact:
+            raise StateTransitionError("Persisted Constitution fact conflicts with the boot policy")
+        context.known_facts["policy.constitution"] = cast(JsonValue, constitution_fact)
+        move(
+            state,
+            "CONSTITUTION_LOADED",
+            {
+                "sha256": self.constitution.sha256,
+                "version": self.constitution.version,
+                "runtime_authority": self.constitution.runtime_authority,
+            },
+        )
+        if is_stop_command(routing_task):
+            intent_result = build_operator_intent(
+                {
+                    "operator_message": routing_task,
+                    "active_mission": context.active_mission,
+                }
+            )
+            context.primary_mode = SessionMode.EMERGENCY
+            context.support_state = {
+                "mission_active": bool(context.active_mission),
+                "support_modes": [SessionMode.MISSION.value] if context.active_mission else [],
+            }
+            context.known_facts["core.operator-intent.result"] = intent_result
+            resolution = ResolveResult(
+                ranked_candidates=[],
+                selected_starting_skills=[],
+                capability_paths=[],
+                dependencies=[],
+                conflicts=[],
+                precedence=[],
+                effective_permission=Permission.GREEN,
+                routing_action=RoutingAction.ABSTAIN,
+                abstain=True,
+                reason="STOP_PREEMPTED: routing and queued execution were cancelled.",
+                routing_evidence=["constitution:STOP"],
+            )
+            transition = TransitionContract(
+                kind=TransitionType.PAUSE,
+                reason="Explicit Operator STOP preempted every workflow and queued action.",
+                source_skill=None,
+                permission_impact=Permission.GREEN,
+            )
+            transitions.append(transition)
+            move(
+                MissionState.PAUSED,
+                "STOP_PREEMPTED",
+                {
+                    "transition_id": transition.transition_id,
+                    "routing": "cancelled",
+                    "queued_execution": "blocked",
+                    "executed_skills": 0,
+                    "message_classification": MessageClassification.STOP_COMMAND.value,
+                },
+            )
+            return MissionRunResult(
+                state=state,
+                context=context,
+                resolution=resolution,
+                graph=None,
+                transitions=transitions,
+                evidence=evidence,
+                events=events,
+                completion_checks={
+                    "god_layer:constitution_loaded_before_routing": True,
+                    "god_layer:stop_preempted": True,
+                },
+            )
+        control = self._apply_god_layer_control(context, routing_task)
+        move(
+            state,
+            "OPERATOR_INTENT_CLASSIFIED",
+            {
+                "message_classification": control["intent"]["message_classification"],
+            },
+        )
+        move(
+            state,
+            "SESSION_MODE_CLASSIFIED",
+            {
+                "primary_mode": context.primary_mode.value,
+                "support_state": context.support_state,
+            },
+        )
+        move(
+            state,
+            "ANTI_DRIFT_ENFORCED",
+            {
+                "active_mission": context.active_mission,
+                "mission_mutation_allowed": control["anti_drift"]["mission_mutation_allowed"],
+                "execution_allowed": control["anti_drift"]["execution_allowed"],
+            },
+        )
+        classification_value = control["intent"]["message_classification"]
+        if not isinstance(classification_value, str):
+            raise StateTransitionError("OPERATOR_INTENT_UNKNOWN: classification is invalid")
+        classification = MessageClassification(classification_value)
+        if classification in {MessageClassification.SIDE_IDEA, MessageClassification.GARAGE_ITEM}:
+            resolution = ResolveResult(
+                ranked_candidates=[],
+                selected_starting_skills=[],
+                capability_paths=[],
+                dependencies=[],
+                conflicts=[],
+                precedence=[],
+                effective_permission=Permission.GREEN,
+                routing_action=RoutingAction.ABSTAIN,
+                abstain=True,
+                reason="ANTI_DRIFT_GARAGED: side input did not replace the active mission.",
+                routing_evidence=[f"anti-drift:{classification.value}"],
+            )
+            transition = TransitionContract(
+                kind=TransitionType.PAUSE,
+                reason="Side input was recorded in Garage without starting execution.",
+                source_skill=None,
+                permission_impact=Permission.GREEN,
+            )
+            transitions.append(transition)
+            move(
+                MissionState.PAUSED,
+                "ANTI_DRIFT_GARAGED",
+                {
+                    "transition_id": transition.transition_id,
+                    "classification": classification.value,
+                    "active_mission_changed": False,
+                    "garage_item_created": True,
+                    "executed_skills": 0,
+                },
+            )
+            return MissionRunResult(
+                state=state,
+                context=context,
+                resolution=resolution,
+                graph=None,
+                transitions=transitions,
+                evidence=evidence,
+                events=events,
+                completion_checks={
+                    "god_layer:constitution_loaded_before_routing": True,
+                    "god_layer:anti_drift_verified": True,
+                },
+            )
         move(MissionState.RESOLVING, "MISSION_RESOLVING", {"intent": routing_task})
         resolution = self.resolve(
             routing_task,
@@ -4787,7 +5091,10 @@ class RuntimeV2:
                 completion_checks = self._completion_checks(graph, evidence, context)
                 target = (
                     MissionState.COMPLETED
-                    if completion_checks and all(completion_checks.values()) and not context.blockers
+                    if completion_checks
+                    and all(completion_checks.values())
+                    and not context.blockers
+                    and self._global_truth_gate(graph, evidence, context)
                     else MissionState.BLOCKED
                 )
                 move(target, "MISSION_COMPLETION_CHECKED", completion_checks)
@@ -5152,6 +5459,7 @@ class RuntimeV2:
                     and all(completion_checks.values())
                     and not context.open_questions
                     and not context.blockers
+                    and self._global_truth_gate(graph, evidence, context)
                 ):
                     move(
                         MissionState.COMPLETED,
@@ -5182,6 +5490,7 @@ class RuntimeV2:
             evidence=evidence,
             events=events,
             completion_checks=completion_checks,
+            truth_status=self._truth_status(state, graph, evidence, context, events),
         )
 
     def prepare_resume(
@@ -5401,6 +5710,7 @@ class RuntimeV2:
             max_steps=max_steps,
             initial_evidence=initial_evidence,
             resolution_task=prepared_resume.resolution_task,
+            _initial_state=MissionState.RESUMING,
         )
         for event_item in resumed.events:
             self._append_chained_event(
@@ -5558,6 +5868,88 @@ class RuntimeV2:
                 raise EvidenceError("Evidence identity does not match snapshot")
             if evidence_item.source_evidence_id and evidence_item.source_evidence_id not in known_evidence:
                 raise EvidenceError("Evidence source reference is missing")
+
+    @staticmethod
+    def _apply_god_layer_control(
+        context: MissionContext,
+        operator_message: str,
+    ) -> dict[str, dict[str, JsonValue]]:
+        projection = {
+            "operator_message": operator_message,
+            "original_intent": context.original_intent,
+            "active_mission": context.active_mission,
+        }
+        intent = build_operator_intent(projection)
+        mode = build_session_mode(projection)
+        anti_drift = build_anti_drift(projection)
+        context.primary_mode = SessionMode(str(mode["primary_mode"]))
+        support_state = mode["support_state"]
+        if not isinstance(support_state, dict):
+            raise StateTransitionError("SESSION_MODE_UNKNOWN: support_state is invalid")
+        context.support_state = cast(dict[str, JsonValue], support_state)
+        projected_mission = anti_drift["active_mission_projection"]
+        if anti_drift["mission_mutation_allowed"]:
+            if not isinstance(projected_mission, str) or not projected_mission.strip():
+                raise StateTransitionError("ANTI_DRIFT_UNKNOWN: projected mission is invalid")
+            context.active_mission = projected_mission
+            context.goal = projected_mission
+        if anti_drift["garage_item_created"] and operator_message not in context.garage_items:
+            context.garage_items.append(operator_message)
+        context.known_facts["core.operator-intent.result"] = cast(JsonValue, intent)
+        context.known_facts["core.session-mode.result"] = cast(JsonValue, mode)
+        context.known_facts["core.anti-drift.result"] = cast(JsonValue, anti_drift)
+        return {"intent": intent, "mode": mode, "anti_drift": anti_drift}
+
+    def _global_truth_gate(
+        self,
+        graph: SkillGraph,
+        evidence: list[VerifiedEvidence],
+        context: MissionContext,
+    ) -> bool:
+        if context.known_facts.get("policy.constitution") != self.constitution.as_fact():
+            return False
+        if context.open_questions or context.blockers:
+            return False
+        for skill_id in graph.topological_order:
+            if skill_id not in context.completed_skills:
+                return False
+            contract = self.catalog[skill_id]
+            for requirement in contract.evidence_requirements:
+                if not requirement.required_for_pass:
+                    continue
+                matching = [
+                    item
+                    for item in evidence
+                    if item.skill_id == skill_id and item.check_id == requirement.check_id
+                ]
+                if not any(
+                    item.exact_assertion == requirement.exact_assertion
+                    and AUTHORITY_RANK[item.authority] >= AUTHORITY_RANK[requirement.minimum_authority]
+                    for item in matching
+                ):
+                    return False
+        return True
+
+    def _truth_status(
+        self,
+        state: MissionState,
+        graph: SkillGraph,
+        evidence: list[VerifiedEvidence],
+        context: MissionContext,
+        events: list[ExecutionEvent],
+    ) -> TruthStatus:
+        if state == MissionState.COMPLETED:
+            return (
+                TruthStatus.PASS if self._global_truth_gate(graph, evidence, context) else TruthStatus.UNKNOWN
+            )
+        rejection_reasons = [
+            str(event.payload.get("reason", "")) for event in events if event.event_type == "RESULT_REJECTED"
+        ]
+        if any("Brak evidence gates" in reason for reason in rejection_reasons):
+            return TruthStatus.UNKNOWN
+        if state == MissionState.FAILED or rejection_reasons:
+            return TruthStatus.FAIL
+        return TruthStatus.UNKNOWN
 
     @staticmethod
     def _project_context(context: MissionContext, contract: SkillContractV2) -> dict[str, Any]:

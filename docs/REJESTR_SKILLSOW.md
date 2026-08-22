@@ -1,6 +1,6 @@
 # Rejestr skillsów
 
-Kanoniczne pliki to `registry/skills.registry.yaml` oraz `registry/tools.registry.yaml`. Registry zawiera 27 skillsów i 12 narzędzi. Pakiet bez wpisu w registry albo wpis bez pakietu jest błędem.
+Kanoniczne pliki to `registry/skills.registry.yaml` oraz `registry/tools.registry.yaml`. Registry zawiera 31 skillsów i 12 narzędzi. Pakiet bez wpisu w registry albo wpis bez pakietu jest błędem.
 
 Compiler sprawdza:
 

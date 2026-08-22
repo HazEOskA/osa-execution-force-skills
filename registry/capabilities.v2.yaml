@@ -6,6 +6,18 @@ root:
     - id: command
       aliases: [dowodzenie misją, mission command, prowadzenie misji]
       skills: [god-layer.mission-command]
+    - id: control
+      aliases: [god layer control, kontrola misji, operator control]
+      children:
+        - id: operator-intent
+          aliases: [operator intent, klasyfikacja wiadomości, message classification]
+          skills: [core.operator-intent]
+        - id: session-mode
+          aliases: [session mode, tryb sesji, primary mode]
+          skills: [core.session-mode]
+        - id: anti-drift
+          aliases: [anti drift, ochrona misji, side idea garage]
+          skills: [core.anti-drift]
     - id: understand
       aliases: [zrozumienie, analiza zadania, requirements, wymagania]
       children:
@@ -108,3 +120,6 @@ root:
         - id: handover
           aliases: [handover, handoff, przekazanie, raport końcowy]
           skills: [professional.handover]
+        - id: closeout
+          aliases: [session closeout, close session, zamknięcie sesji]
+          skills: [session.closeout]

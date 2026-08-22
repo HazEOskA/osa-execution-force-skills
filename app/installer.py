@@ -233,11 +233,18 @@ def _bezpiecznie_rozpakuj(archive: bytes, destination: Path) -> None:
             if sum(info.file_size for info in infos) > MAKSYMALNY_ROZMIAR_ROZPAKOWANY:
                 raise BladInstalatora("Pakiet przekracza limit po rozpakowaniu")
             for info in infos:
+                raw_name = info.orig_filename
                 name = info.filename
                 path = PurePosixPath(name)
                 mode = info.external_attr >> 16
-                if not name or "\\" in name or path.is_absolute() or ".." in path.parts or stat.S_ISLNK(mode):
-                    raise BladInstalatora(f"Niebezpieczna ścieżka w ZIP: {name}")
+                if (
+                    not raw_name
+                    or "\\" in raw_name
+                    or path.is_absolute()
+                    or ".." in path.parts
+                    or stat.S_ISLNK(mode)
+                ):
+                    raise BladInstalatora(f"Niebezpieczna ścieżka w ZIP: {raw_name}")
                 if info.is_dir():
                     continue
                 target = destination.joinpath(*path.parts)

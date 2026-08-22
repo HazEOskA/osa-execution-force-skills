@@ -1,0 +1,70 @@
+schema_version: "2.0"
+skill_id: core.session-mode
+version: "1.0.0"
+contract_hash: AUTO
+execution_mode: NATIVE
+capabilities: [mission.control.session-mode]
+positive_triggers:
+  - id: session-mode-control
+    phrases: [session mode, classify primary mode, tryb sesji, primary session mode]
+    weight: 4.0
+negative_triggers: []
+prerequisites:
+  - context_path: operator_message
+    operator: non_empty
+    reason: Bieżąca wiadomość Operatora jest wymagana.
+required_context: [operator_message, active_mission]
+inputs:
+  - name: operator_message
+    type: string
+    required: true
+    description: Bieżąca wiadomość Operatora.
+outputs:
+  - name: primary_mode
+    type: string
+    required: true
+    description: Dokładnie jeden z dziewięciu primary modes.
+  - name: support_state
+    type: object
+    required: true
+    description: Jawny stan wspierający, w tym aktywna misja.
+allowed_tools: [evidence.append]
+permission: GREEN
+dependencies: []
+conflicts: []
+precedence: []
+required_companion_skills: []
+optional_companion_skills: [god-layer.mission-command]
+invariants:
+  - id: exactly-one-primary-mode
+    description: Wynik zawiera dokładnie jeden primary_mode.
+  - id: mission-support-is-not-second-primary
+    description: Aktywna misja w support_state nie tworzy drugiego primary mode.
+  - id: no-execution
+    description: Klasyfikacja trybu nie uruchamia tools ani skilli.
+stop_conditions:
+  - id: missing-operator-message
+    description: Brak wiadomości zatrzymuje klasyfikację jako UNKNOWN.
+    context_path: operator_message
+failure_modes:
+  - code: MISSING_OPERATOR_MESSAGE
+    description: Brak bieżącej wiadomości Operatora.
+    transition: ASK_USER
+    recoverable: true
+  - code: EVIDENCE_REJECTED
+    description: Mechaniczny replay nie potwierdził trybu.
+    transition: DEBUG
+    recoverable: true
+evidence_requirements:
+  - check_id: core.session-mode.complete
+    exact_assertion: RuntimeV2 mechanicznie potwierdził dokładnie jeden primary session mode i jawny support state.
+    minimum_authority: MECHANICALLY_VERIFIED
+    required_outputs: [primary_mode, support_state]
+    required_fields: [artifact, artifact_sha256, command, cwd, exit_code]
+allowed_transitions: [ASK_USER, DEBUG, COMPLETE]
+completion_criteria:
+  - check_id: core.session-mode.complete
+    exact_assertion: RuntimeV2 mechanicznie potwierdził dokładnie jeden primary session mode i jawny support state.
+    minimum_authority: MECHANICALLY_VERIFIED
+behavioral_eval_refs: [tests/runtime_v2/test_god_layer_p0.py]
+context_write_paths: [merge_known_facts]

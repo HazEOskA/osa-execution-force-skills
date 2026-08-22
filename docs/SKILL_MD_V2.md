@@ -55,7 +55,7 @@ Migracja z `LEGACY_DESCRIPTOR` do kontraktu natywnego wymaga jednocześnie:
 `skills/testing.strategy` i `skills/audit.anti-shortcut` są pierwszą implementacją tego kontraktu.
 
 Stan bieżący migracji (liczby wynikają z `ContractCatalog`, nie z deklaracji):
-**27 z 27 pakietów ma `execution_mode: NATIVE`; `LEGACY_DESCRIPTOR` nie występuje już nigdzie.**
+**31 z 31 pakietów ma `execution_mode: NATIVE`; `LEGACY_DESCRIPTOR` nie występuje już nigdzie.**
 
 Każdy natywny kontrakt musi dodatkowo spełniać regułę backingu: `allowed_tools` może zawierać
 wyłącznie narzędzia oznaczone `BACKED` w `registry/capability_backing.v1.yaml`. Skill, którego

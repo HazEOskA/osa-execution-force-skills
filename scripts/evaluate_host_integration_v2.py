@@ -13,8 +13,15 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
-from app.runtime_v2.contracts import MissionContext
-from app.runtime_v2.engine import RuntimeV2
+# Running this file directly makes ``scripts/`` sys.path[0]. Bind imports to
+# the checkout that owns the evaluator so an unrelated editable installation
+# cannot impersonate the runtime under test.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
+
+from app.runtime_v2.contracts import MissionContext  # noqa: E402
+from app.runtime_v2.engine import RuntimeV2  # noqa: E402
 
 TASK = "Create a test strategy for natural-language routing and verify every completion claim"
 REQUIREMENTS = [

@@ -257,7 +257,7 @@ def test_build_runtime_v2_reports_a_registry_failure_as_a_runtime_failure(monkey
 def test_build_runtime_v2_returns_a_usable_runtime():
     runtime = build_runtime_v2()
     assert isinstance(runtime, RuntimeV2)
-    assert len(runtime.catalog.contracts) == 27
+    assert len(runtime.catalog.contracts) == 31
 
 
 # --- state machine guard -----------------------------------------------------

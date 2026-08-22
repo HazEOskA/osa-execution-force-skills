@@ -10,7 +10,6 @@ blocker instead of completing on the host's word.
 
 from __future__ import annotations
 
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -168,7 +167,9 @@ def test_a_repository_that_disappeared_before_resume_aborts_with_a_named_blocker
     pending = snapshot.context.pending_host_action
     _implement(host_repo)
     result = _succeeded(pending, snapshot.context.mission_id)
-    shutil.rmtree(host_repo)
+    moved_repo = host_repo.with_name(f"{host_repo.name}-moved")
+    host_repo.rename(moved_repo)
+    assert not host_repo.exists()
 
     resumed = _resume(runtime, snapshot, result)
     assert resumed.state == MissionState.FAILED

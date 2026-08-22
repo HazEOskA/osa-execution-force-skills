@@ -5,7 +5,7 @@ OSA Execution Force Skills jest jednym repozytorium źródłowym dla registry, p
 ## Warstwy
 
 1. `registry/` opisuje stabilne ID skillsów, narzędzi i hierarchiczne capabilities.
-2. `skills/` zawiera 27 przenośnych pakietów z manifestami i checksumami; dwa mają natywny `contract.v2.yaml`, pozostałe są migrowane przez warstwę compatibility.
+2. `skills/` zawiera 31 przenośnych pakietów z manifestami, checksumami i natywnym `contract.v2.yaml`; cztery pakiety GOD LAYER P0 mają deterministyczne backing executory współdzielone z RuntimeV2.
 3. `app/registry_compiler.py` waliduje graf, integralność i buduje deterministyczne ZIP-y.
 4. `app/distribution.py` wystawia plan instalacji, verify oraz aktualizacje.
 5. `app/installer.py` i `app/adapters.py` realizują bezpieczne operacje lokalne.

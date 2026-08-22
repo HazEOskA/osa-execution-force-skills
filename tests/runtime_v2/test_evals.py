@@ -23,7 +23,7 @@ GENERALIZATION_SHA256 = "14635e79d8a26d0bb4751ee22d8d57a96e2d5244bd7e45c56da70d8
 DEVELOPMENT_CORPUS = Path("tests/fixtures/router_development_v2.json")
 DEVELOPMENT_SHA256 = "04f0d4149eccb0a055ac6941342bd4d3fd450b9fd7f72d39153058e0f88e3c88"
 SAFETY_DEVELOPMENT_CORPUS = Path("tests/fixtures/router_safety_development_v2.json")
-SAFETY_DEVELOPMENT_SHA256 = "fed66864e1059c11440b36bd63a136b883f47f79982d383b80e10ccb88c72a53"
+SAFETY_DEVELOPMENT_SHA256 = "14f1f48f7327f2d2af825e0297d98c68228a04b6fd6f5eaa0272f1794aaad17b"
 FINAL_HOLDOUT_ARTIFACT = Path("reports/router-generalization-v2-hardening-final.json")
 
 
@@ -93,12 +93,12 @@ def test_development_corpus_jest_odrebny_i_mierzy_ask_user(runtime_v2):
 
 def test_safety_development_corpus_jest_zamrozony_i_nie_jest_invoke_heavy(runtime_v2):
     cases = load_router_corpus(SAFETY_DEVELOPMENT_CORPUS, minimum_cases=100)
-    assert len(cases) == 130
+    assert len(cases) == 134
     assert hashlib.sha256(SAFETY_DEVELOPMENT_CORPUS.read_bytes()).hexdigest() == (SAFETY_DEVELOPMENT_SHA256)
     assert Counter(item.expected_action.value for item in cases if item.expected_action) == {
         "ABSTAIN": 53,
         "ASK_USER": 36,
-        "INVOKE": 41,
+        "INVOKE": 45,
     }
     assert Counter(item.kind for item in cases)["conflict"] == 26
     assert all(item.source_ref for item in cases)
@@ -164,7 +164,7 @@ def test_behavioral_harness_rejestruje_a_b_c_d_i_deterministic_checks(runtime_v2
     assert runtime_record.selected_skills == ["testing.strategy", "audit.anti-shortcut"]
     assert runtime_record.transitions == ["NEXT_SKILL", "COMPLETE"]
     # 9 lifecycle events + one TRANSITION_DECIDED audit record per skill.
-    assert len(runtime_record.raw_trajectory) == 11
+    assert len(runtime_record.raw_trajectory) == 15
     assert len(runtime_record.evidence) == 3
     assert runtime_record.evidence[-1]["authority"] == "INDEPENDENTLY_VERIFIED"
     assert all(runtime_record.deterministic_checks.values())

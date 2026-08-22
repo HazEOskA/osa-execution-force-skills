@@ -213,8 +213,8 @@ def test_runtime_vertical_slice_hash_chain_memory_transition_and_completion(runt
     assert result.evidence[-1].source_evidence_id == result.evidence[0].evidence_id
     assert result.evidence[-1].executor_identity == "osa-native:testing.strategy:v2"
     assert result.evidence[-1].verifier_identity == "osa-native:audit.anti-shortcut:v2"
-    # 9 lifecycle events + one TRANSITION_DECIDED audit record per skill.
-    assert len(result.events) == 11
+    # 4 GOD LAYER boot/control events + 9 lifecycle events + 2 policy audit records.
+    assert len(result.events) == 15
     decided = [item for item in result.events if item.event_type == "TRANSITION_DECIDED"]
     assert [item.payload["authority"] for item in decided] == [
         "RUNTIME_POLICY_ENGINE",
