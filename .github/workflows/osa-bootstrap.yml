@@ -29,3 +29,40 @@ jobs:
         run: |
           node packages/osa-bootstrap/bin/osa.mjs --dry-run --json > /tmp/osa-bootstrap-report.json
           node -e 'const fs=require("fs"); const r=JSON.parse(fs.readFileSync("/tmp/osa-bootstrap-report.json","utf8")); if(r.mode!=="DRY_RUN" || !r.fingerprint) process.exit(1);'
+      - name: Live Runtime dry-run evidence
+        env:
+          OSA_RUNTIME_URL: ${{ secrets.OSA_RUNTIME_URL }}
+          OSA_ACTIONS_API_KEY: ${{ secrets.OSA_ACTIONS_API_KEY }}
+        run: |
+          if [ -z "$OSA_RUNTIME_URL" ] || [ -z "$OSA_ACTIONS_API_KEY" ]; then
+            node - <<'NODE'
+          const fs = require('fs');
+          const report = {
+            schemaVersion: 'osa-bootstrap-live.v0.1',
+            status: 'BLOCKED',
+            reason: 'MISSING_REPOSITORY_SECRETS',
+            required: ['OSA_RUNTIME_URL', 'OSA_ACTIONS_API_KEY']
+          };
+          fs.writeFileSync('live-runtime-report.json', JSON.stringify(report, null, 2) + '\n');
+          console.log(JSON.stringify(report));
+          NODE
+            exit 0
+          fi
+
+          node packages/osa-bootstrap/bin/osa.mjs \
+            --dry-run \
+            --agent claude-code \
+            --json > live-runtime-report.json
+          cat live-runtime-report.json
+          node - <<'NODE'
+          const fs = require('fs');
+          const report = JSON.parse(fs.readFileSync('live-runtime-report.json', 'utf8'));
+          if (report.status !== 'DRY_RUN_READY') process.exit(1);
+          NODE
+      - name: Upload live Runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: osa-bootstrap-live-runtime-${{ github.sha }}
+          path: live-runtime-report.json
+          if-no-files-found: error
