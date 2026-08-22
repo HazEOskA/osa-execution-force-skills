@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-BC1BFBD095BC6AD0",
+  "exact_assertion": "Testcase JUnit 'tests.test_api_refusal_paths::test_a_worker_identity_that_does_not_parse_is_rejected[worker#hash]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "255f4348-b7c4-4c96-9535-14be388aa595",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.test_api_refusal_paths::test_a_worker_identity_that_does_not_parse_is_rejected[worker#hash]",
+    "duration_seconds": 0.122
+  },
+  "artifact": "reports/acceptance-evidence-v2/255f4348-b7c4-4c96-9535-14be388aa595/1240-bc1bfbd095bc6ad0.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "482e578f39811e67a8bcd7196a132867791507929163c56faa3cceec86ff5135",
+  "commit_sha": "ac8972ceb46ee98b1aef122c158da5d02d6d6726",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

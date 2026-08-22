@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-F524DF732C97F45D",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_legacy_codebase_cartography::test_nonexistent_repository_path_aborts_without_fabricating_a_map' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "255f4348-b7c4-4c96-9535-14be388aa595",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_legacy_codebase_cartography::test_nonexistent_repository_path_aborts_without_fabricating_a_map",
+    "duration_seconds": 0.346
+  },
+  "artifact": "reports/acceptance-evidence-v2/255f4348-b7c4-4c96-9535-14be388aa595/0830-f524df732c97f45d.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "482e578f39811e67a8bcd7196a132867791507929163c56faa3cceec86ff5135",
+  "commit_sha": "ac8972ceb46ee98b1aef122c158da5d02d6d6726",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

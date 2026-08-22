@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-70837DD0DE652324",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_catalog_resolver_graph::test_capability_tree_pokrywa_27_skillsow' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "255f4348-b7c4-4c96-9535-14be388aa595",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_catalog_resolver_graph::test_capability_tree_pokrywa_27_skillsow",
+    "duration_seconds": 0.34
+  },
+  "artifact": "reports/acceptance-evidence-v2/255f4348-b7c4-4c96-9535-14be388aa595/0596-70837dd0de652324.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "482e578f39811e67a8bcd7196a132867791507929163c56faa3cceec86ff5135",
+  "commit_sha": "ac8972ceb46ee98b1aef122c158da5d02d6d6726",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}
