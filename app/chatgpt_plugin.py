@@ -4,6 +4,9 @@ This module is deliberately thin. It registers a ChatGPT/MCP Apps presentation
 layer and delegates every RuntimeV2 operation to the canonical functions already
 exposed by ``app.mcp_server``. It owns no router, executor, mission state, approval
 semantics, or verification logic.
+
+Local stdio remains available without OAuth. Network-reachable HTTP is fail-closed:
+it only exposes MCP when the OAuth resource-server configuration is complete.
 """
 
 from __future__ import annotations
@@ -16,10 +19,12 @@ from uuid import uuid4
 import uvicorn
 from mcp.server import MCPServer
 from mcp.server.apps import Apps, ResourceCsp
+from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 
+from app.chatgpt_oauth import OidcJwtTokenVerifier, load_oauth_config, oauth_security_schemes
 from app.main import ResolveSkillV2In, ResumeMissionV2In, RunMissionV2In
 from app.mcp_server import (
-    BearerAuthMiddleware,
     MUTATING_ANNOTATIONS,
     READ_ONLY_ANNOTATIONS,
     osa_get_mission as core_get_mission,
@@ -33,6 +38,15 @@ from app.start import uruchom_migracje
 
 UI_URI = "ui://osa/runtime-v1"
 _WIDGET_PATH = Path(__file__).resolve().parent / "web" / "osa_runtime_plugin.html"
+
+_oauth_config = load_oauth_config()
+_oauth_security = oauth_security_schemes(_oauth_config)
+_server_auth: dict[str, Any] = {}
+if _oauth_config is not None:
+    _server_auth = {
+        "token_verifier": OidcJwtTokenVerifier(_oauth_config),
+        "auth": _oauth_config.auth_settings(),
+    }
 
 apps = Apps()
 mcp = MCPServer(
@@ -48,8 +62,9 @@ mcp = MCPServer(
         "When RuntimeV2 waits for approval, present TARGET, SCOPE and ACTION to the user "
         "and only resume after explicit approval. NO EVIDENCE != PASS."
     ),
-    version="1.0.0",
+    version="1.1.0",
     extensions=[apps],
+    **_server_auth,
 )
 
 apps.add_html_resource(
@@ -63,11 +78,19 @@ apps.add_html_resource(
 )
 
 
+def _tool_meta(extra: dict[str, Any] | None = None) -> dict[str, Any]:
+    meta: dict[str, Any] = {"securitySchemes": _oauth_security}
+    if extra:
+        meta.update(extra)
+    return meta
+
+
 @mcp.tool(
     name="osa_resolve_skill",
     title="Resolve OSA skill candidates",
     description="Read-only delegation to the canonical OSA RuntimeV2 skill resolver.",
     annotations=READ_ONLY_ANNOTATIONS,
+    meta=_tool_meta(),
 )
 def osa_resolve_skill(value: ResolveSkillV2In) -> dict[str, Any]:
     return core_resolve_skill(value)
@@ -81,6 +104,7 @@ def osa_resolve_skill(value: ResolveSkillV2In) -> dict[str, Any]:
         "remain authoritative; this plugin cannot bypass them."
     ),
     annotations=MUTATING_ANNOTATIONS,
+    meta=_tool_meta(),
 )
 def osa_run_mission(value: RunMissionV2In) -> dict[str, Any]:
     return core_run_mission(value)
@@ -91,6 +115,7 @@ def osa_run_mission(value: RunMissionV2In) -> dict[str, Any]:
     title="Get an OSA mission snapshot",
     description="Read-only delegation to the canonical persisted RuntimeV2 mission snapshot.",
     annotations=READ_ONLY_ANNOTATIONS,
+    meta=_tool_meta(),
 )
 def osa_get_mission(mission_id: str) -> dict[str, Any]:
     return core_get_mission(mission_id)
@@ -104,6 +129,7 @@ def osa_get_mission(mission_id: str) -> dict[str, Any]:
         "protection and mission state transitions remain owned by RuntimeV2."
     ),
     annotations=MUTATING_ANNOTATIONS,
+    meta=_tool_meta(),
 )
 def osa_resume_mission(
     mission_id: str,
@@ -118,6 +144,7 @@ def osa_resume_mission(
     title="OSA Runtime v2 status",
     description="Read-only delegation to canonical RuntimeV2 introspection.",
     annotations=READ_ONLY_ANNOTATIONS,
+    meta=_tool_meta(),
 )
 def osa_runtime_info() -> dict[str, Any]:
     return core_runtime_info()
@@ -133,11 +160,13 @@ def osa_runtime_info() -> dict[str, Any]:
         "and never starts, resumes, approves, commits or deploys anything."
     ),
     annotations=READ_ONLY_ANNOTATIONS,
-    meta={
-        "openai/outputTemplate": UI_URI,
-        "openai/toolInvocation/invoking": "Reading OSA Runtime…",
-        "openai/toolInvocation/invoked": "OSA Runtime ready.",
-    },
+    meta=_tool_meta(
+        {
+            "openai/outputTemplate": UI_URI,
+            "openai/toolInvocation/invoking": "Reading OSA Runtime…",
+            "openai/toolInvocation/invoked": "OSA Runtime ready.",
+        }
+    ),
 )
 def osa_runtime_dashboard() -> dict[str, Any]:
     info = core_runtime_info()
@@ -165,18 +194,38 @@ def osa_runtime_dashboard() -> dict[str, Any]:
     }
 
 
-def build_http_app():
-    inner = mcp.streamable_http_app(
+def build_http_app() -> ASGIApp:
+    if _oauth_config is None:
+        raise RuntimeError(
+            "ChatGPT HTTP MCP jest zablokowany bez OAuth: ustaw OSA_OAUTH_ISSUER_URL, "
+            "OSA_OAUTH_RESOURCE_URL i OSA_OAUTH_JWKS_URL"
+        )
+    return mcp.streamable_http_app(
         streamable_http_path="/mcp",
         json_response=True,
         stateless_http=True,
         transport_security=transport_security(),
         host=os.environ.get("OSA_MCP_EXPECTED_HOST", "127.0.0.1"),
     )
-    return BearerAuthMiddleware(inner)
 
 
-app = build_http_app()
+class OAuthConfigurationRequiredApp:
+    """Import-safe ASGI sentinel that never exposes MCP without OAuth."""
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            return
+        response = JSONResponse(
+            {
+                "detail": "OSA Runtime ChatGPT HTTP MCP wymaga kompletnej konfiguracji OAuth",
+                "status": "BLOCKED",
+            },
+            status_code=503,
+        )
+        await response(scope, receive, send)
+
+
+app: ASGIApp = build_http_app() if _oauth_config is not None else OAuthConfigurationRequiredApp()
 
 
 def main_stdio() -> None:
@@ -186,8 +235,9 @@ def main_stdio() -> None:
 
 def main_http() -> None:
     uruchom_migracje()
+    http_app = build_http_app()
     uvicorn.run(
-        "app.chatgpt_plugin:app",
+        http_app,
         host=os.environ.get("OSA_MCP_BIND_HOST", "0.0.0.0"),
         port=int(os.environ.get("PORT") or os.environ.get("OSA_MCP_PORT", "8080")),
         proxy_headers=True,
