@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import jwt
 import pytest
-from app import chatgpt_oauth as oauth
 
+from app import chatgpt_oauth as oauth
 
 VALID_ENV = {
     "OSA_OAUTH_ISSUER_URL": "https://idp.example.com",
