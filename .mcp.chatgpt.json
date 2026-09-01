@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "osa-runtime": {
+      "command": "python3",
+      "args": ["-m", "app.chatgpt_plugin"],
+      "env": {
+        "OSA_DATABASE_URL": "sqlite:///./.osa-chatgpt-plugin.db"
+      }
+    }
+  }
+}

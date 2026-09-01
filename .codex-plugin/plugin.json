@@ -1,0 +1,22 @@
+{
+  "name": "osa-runtime",
+  "version": "1.0.0",
+  "description": "Evidence-gated RuntimeV2 execution governance for ChatGPT and Codex.",
+  "repository": "https://github.com/HazEOskA/osa-execution-force-skills",
+  "license": "LicenseRef-Proprietary",
+  "keywords": ["runtime", "mcp", "execution", "verification", "governance"],
+  "mcpServers": "./.mcp.chatgpt.json",
+  "interface": {
+    "displayName": "OSA Runtime",
+    "shortDescription": "Evidence-gated execution runtime",
+    "longDescription": "Run OSA RuntimeV2 through a ChatGPT-native MCP surface with explicit approval gates and mechanical verification.",
+    "developerName": "OsaTech",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": [
+      "Use OSA Runtime to inspect the runtime and show its current verification state.",
+      "Use OSA Runtime to resolve the right skill for this task before running anything.",
+      "Use OSA Runtime to run this mission and stop at any approval gate."
+    ],
+    "brandColor": "#F5C400"
+  }
+}
