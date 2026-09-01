@@ -6,12 +6,28 @@ execution_mode: NATIVE
 capabilities: [mission.release.production]
 positive_triggers:
   - id: release-production-vocabulary
+    # "production" and "produkcja" alone are ambiguous: they match industrial
+    # manufacturing ("production line", "planowanie produkcji") just as well as
+    # a software production environment. Every phrase here must name the deploy
+    # sense explicitly, or this skill hijacks manufacturing missions.
     phrases:
       - Wydanie produkcyjne
+      - wdrozenie produkcyjne
+      - wdrożenie produkcyjne
+      - na produkcje
+      - na produkcję
+      - srodowisko produkcyjne
+      - środowisko produkcyjne
       - prod deploy
-      - production
-      - produkcja
+      - deploy prod
+      - deploy production
+      - deploy to production
+      - production deploy
+      - production deployment
+      - production release
+      - production environment
       - release production
+      - release to production
     weight: 1.0
 prerequisites: []
 required_context: [goal, repository, requirements]

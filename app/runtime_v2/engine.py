@@ -602,6 +602,35 @@ TESTS_RUN_DEFAULT_TIMEOUT_SECONDS = 120
 TESTS_RUN_MAX_TIMEOUT_SECONDS = 3600
 TESTS_RUN_TIMEOUT_FACT = "backend.platform-engineering.test_timeout_seconds"
 
+# An economically authorized action declares the scope it was authorized for.
+# When that declaration is present the host must never be handed anything wider,
+# so it REPLACES the scope inferred from requirement text rather than widening
+# it. Absent the fact, the inferred hints stay the only source, exactly as before.
+HOST_ACTION_ALLOWED_SCOPE_FACT = "backend.platform-engineering.allowed_scope"
+
+
+class AllowedScopeError(RuntimeV2Error):
+    pass
+
+
+def resolve_declared_allowed_scope(value: object) -> list[str] | None:
+    """Validate a declared host-action scope. Missing means "not declared" and
+    falls back to inference; a malformed declaration is rejected outright rather
+    than silently ignored, because silently ignoring it would widen the scope."""
+    if value is None:
+        return None
+    if not isinstance(value, list) or not value:
+        raise AllowedScopeError(f"declared allowed_scope must be a non-empty list: {value!r}")
+    entries: list[str] = []
+    for item in value:
+        if not isinstance(item, str) or not item.strip():
+            raise AllowedScopeError(f"declared allowed_scope entry must be a non-empty string: {item!r}")
+        entry = item.strip()
+        if entry.startswith("/") or ".." in entry:
+            raise AllowedScopeError(f"declared allowed_scope entry must stay repository-relative: {entry!r}")
+        entries.append(entry)
+    return sorted(set(entries))
+
 
 def resolve_tests_run_timeout(value: object) -> int:
     """Validate a declared tests.run timeout. Missing means the default; a
@@ -2707,8 +2736,31 @@ class BackendPlatformEngineeringExecutor:
                     reason="Nie można otworzyć host action z nieprawidłowym timeoutem tests.run.",
                 ),
             )
-        allowed_scope = sorted(
-            {hint for item in change_items for hint in _extract_path_hints(str(item["requirement"]))}
+        try:
+            declared_scope = resolve_declared_allowed_scope(known_facts.get(HOST_ACTION_ALLOWED_SCOPE_FACT))
+        except AllowedScopeError as exc:
+            blocker = Blocker(
+                id="backend-host-action-allowed-scope-invalid",
+                reason=f"Zadeklarowany allowed_scope jest nieprawidłowy: {exc}",
+                source_skill="backend.platform-engineering",
+            )
+            return SkillResult(
+                status=SkillStatus.FAILED,
+                memory_patch=MissionMemoryPatch(add_blockers=[blocker]),
+                transition_intent=TransitionIntent(
+                    kind=TransitionType.ABORT,
+                    reason="Nie można otworzyć host action z nieprawidłowym allowed_scope.",
+                ),
+            )
+        # A declared scope is the authorized ceiling: it replaces inference, it
+        # never unions with it. Widening here would hand the host more of the
+        # repository than the economic authorization covered.
+        allowed_scope = (
+            declared_scope
+            if declared_scope is not None
+            else sorted(
+                {hint for item in change_items for hint in _extract_path_hints(str(item["requirement"]))}
+            )
         )
         try:
             expected_source_commit = cast("str | None", _git_source_snapshot(repository).get("head_sha"))

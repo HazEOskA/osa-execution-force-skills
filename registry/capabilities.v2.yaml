@@ -103,7 +103,9 @@ root:
           aliases: [preview, staging, podgląd]
           skills: [release.preview]
         - id: production
-          aliases: [production, produkcja, prod deploy]
+          # Bare "production"/"produkcja" also names industrial manufacturing,
+          # so every alias must name the deploy sense explicitly.
+          aliases: [deploy production, deploy prod, production deploy, production release, production environment, prod deploy, wdrozenie produkcyjne, wdrożenie produkcyjne]
           skills: [release.production]
         - id: handover
           aliases: [handover, handoff, przekazanie, raport końcowy]

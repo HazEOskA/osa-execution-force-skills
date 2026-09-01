@@ -33,5 +33,5 @@ zaleznosci: []
 testy_kontraktowe: [manifest_poprawny, checksum_poprawny, rollback_zdefiniowany]
 przyklady:
   - "Uruchom skill na zablokowanym repozytorium i zapisz raport walidacji."
-checksum_pakietu: "6e59a5f5296ee2f5d5360ebca1b4cc6b567124a042748216e0c965e2a6fe24fb"
+checksum_pakietu: "9eb0ea26e07d9b9fce1241be026ddba5ff12c4e7518beec79814d1645fafe828"
 data_aktualizacji: "2026-08-02"
