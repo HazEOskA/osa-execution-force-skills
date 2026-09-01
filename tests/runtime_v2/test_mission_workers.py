@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import io
 import json
+import runpy
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -23,6 +25,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+import app.main as app_main
 import app.mission_resume_worker as resume_worker
 import app.mission_worker as mission_worker
 from app.main import Base
@@ -60,11 +63,18 @@ def worker_repo(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def isolated_db(monkeypatch: pytest.MonkeyPatch):
-    """Both workers reach for app.main's module-level session factory, so point
-    that at a disposable in-memory database instead of the real one."""
+    """Point the workers at a disposable in-memory database.
+
+    `app.main` is patched as well as the two worker modules: `runpy` re-executes
+    a module for the `__main__` entrypoint tests, and the fresh copy imports its
+    session factory from `app.main` again -- so patching only the already-loaded
+    worker modules would leave the re-executed one talking to the real database.
+    """
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     session_factory = sessionmaker(bind=engine, expire_on_commit=False)
     Base.metadata.create_all(bind=engine)
+    monkeypatch.setattr(app_main, "engine", engine)
+    monkeypatch.setattr(app_main, "SessionLocal", session_factory)
     for module in (mission_worker, resume_worker):
         monkeypatch.setattr(module, "engine", engine)
         monkeypatch.setattr(module, "SessionLocal", session_factory)
@@ -203,3 +213,57 @@ def test_resume_worker_main_reads_stdin_and_writes_the_snapshot(
     assert resume_worker.main() == 0
     written = json.loads(capsys.readouterr().out)
     assert written["state"] == "COMPLETED"
+
+
+def test_mission_worker_module_entrypoint_exits_with_the_worker_status(
+    worker_repo: Path, isolated_db, monkeypatch: pytest.MonkeyPatch, capsys
+):
+    """runpy re-executes the module, so the `__main__` entrypoint is driven for
+    real rather than merely imported."""
+    monkeypatch.setattr(sys, "argv", ["osa-mission-worker"])
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(_payload(worker_repo))))
+
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_module("app.mission_worker", run_name="__main__")
+
+    assert exit_info.value.code == 0
+    assert json.loads(capsys.readouterr().out)["state"] == "HOST_ACTION_REQUIRED"
+
+
+def test_resume_worker_module_entrypoint_exits_with_the_worker_status(
+    worker_repo: Path, isolated_db, monkeypatch: pytest.MonkeyPatch, capsys
+):
+    snapshot = mission_worker.execute(_payload(worker_repo))
+    pending = snapshot["context"]["pending_host_action"]
+    _implement_subtract(worker_repo)
+    capsys.readouterr()
+
+    monkeypatch.setattr(sys, "argv", ["osa-mission-resume-worker"])
+    monkeypatch.setattr(
+        "sys.stdin",
+        io.StringIO(
+            json.dumps(
+                {
+                    "mission_id": snapshot["mission_id"],
+                    "expected_mission_version": snapshot["mission_version"],
+                    "expected_execution_id": snapshot["execution_id"],
+                    "idempotency_key": f"host-{pending['action_id']}",
+                    "host_action_result": {
+                        "action_id": pending["action_id"],
+                        "status": "SUCCEEDED",
+                        "changed_files": ["server/app.py", "checks/app_checks.py"],
+                        "commands_run": ["pytest checks/app_checks.py -q"],
+                        "source_commit_before": pending["expected_source_commit"],
+                        "host_identity": "osa-tests:local-host",
+                        "attempt": 1,
+                    },
+                }
+            )
+        ),
+    )
+
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_module("app.mission_resume_worker", run_name="__main__")
+
+    assert exit_info.value.code == 0
+    assert json.loads(capsys.readouterr().out)["state"] == "COMPLETED"
