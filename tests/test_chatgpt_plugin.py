@@ -85,9 +85,7 @@ def test_oauth_config_contract_and_security_schemes() -> None:
     assert settings.required_scopes == ["osa.runtime"]
 
     assert oauth.oauth_security_schemes(None) == [{"type": "noauth"}]
-    assert oauth.oauth_security_schemes(config) == [
-        {"type": "oauth2", "scopes": ["osa.runtime"]}
-    ]
+    assert oauth.oauth_security_schemes(config) == [{"type": "oauth2", "scopes": ["osa.runtime"]}]
 
 
 def test_extract_scopes_accepts_oauth_claim_shapes() -> None:
@@ -197,8 +195,9 @@ def test_plugin_local_surface_and_fail_closed_http(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(
         plugin,
         "core_resume_mission",
-        lambda mission_id, value, worker_id: resume_calls.append((mission_id, value, worker_id))
-        or {"resumed": mission_id},
+        lambda mission_id, value, worker_id: (
+            resume_calls.append((mission_id, value, worker_id)) or {"resumed": mission_id}
+        ),
     )
     assert plugin.osa_resume_mission("mission-1", marker, "worker-1") == {"resumed": "mission-1"}
     assert resume_calls[-1] == ("mission-1", marker, "worker-1")
