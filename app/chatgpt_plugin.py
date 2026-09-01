@@ -24,16 +24,12 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.chatgpt_oauth import OidcJwtTokenVerifier, load_oauth_config, oauth_security_schemes
 from app.main import ResolveSkillV2In, ResumeMissionV2In, RunMissionV2In
-from app.mcp_server import (
-    MUTATING_ANNOTATIONS,
-    READ_ONLY_ANNOTATIONS,
-    osa_get_mission as core_get_mission,
-    osa_resolve_skill as core_resolve_skill,
-    osa_resume_mission as core_resume_mission,
-    osa_run_mission as core_run_mission,
-    osa_runtime_info as core_runtime_info,
-    transport_security,
-)
+from app.mcp_server import MUTATING_ANNOTATIONS, READ_ONLY_ANNOTATIONS, transport_security
+from app.mcp_server import osa_get_mission as core_get_mission
+from app.mcp_server import osa_resolve_skill as core_resolve_skill
+from app.mcp_server import osa_resume_mission as core_resume_mission
+from app.mcp_server import osa_run_mission as core_run_mission
+from app.mcp_server import osa_runtime_info as core_runtime_info
 from app.start import uruchom_migracje
 
 UI_URI = "ui://osa/runtime-v1"
