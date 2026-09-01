@@ -74,7 +74,7 @@ def load_oauth_config(
     *,
     required: bool = False,
 ) -> OAuthResourceConfig | None:
-    env = environ or os.environ
+    env = os.environ if environ is None else environ
     issuer = env.get("OSA_OAUTH_ISSUER_URL", "").strip()
     resource = env.get("OSA_OAUTH_RESOURCE_URL", "").strip()
     jwks = env.get("OSA_OAUTH_JWKS_URL", "").strip()
@@ -83,8 +83,7 @@ def load_oauth_config(
     if not any(present):
         if required:
             raise RuntimeError(
-                "ChatGPT HTTP MCP wymaga OSA_OAUTH_ISSUER_URL, "
-                "OSA_OAUTH_RESOURCE_URL i OSA_OAUTH_JWKS_URL"
+                "ChatGPT HTTP MCP wymaga OSA_OAUTH_ISSUER_URL, OSA_OAUTH_RESOURCE_URL i OSA_OAUTH_JWKS_URL"
             )
         return None
     if not all(present):
