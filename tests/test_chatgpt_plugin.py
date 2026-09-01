@@ -7,7 +7,6 @@ from types import SimpleNamespace
 
 import jwt
 import pytest
-from mcp.server import MCPServer
 
 from app import chatgpt_oauth as oauth
 
@@ -281,9 +280,10 @@ def test_plugin_oauth_http_build_and_entrypoint(monkeypatch: pytest.MonkeyPatch)
 def test_plugin_module_main_executes_stdio(monkeypatch: pytest.MonkeyPatch) -> None:
     _clear_oauth_env(monkeypatch)
     calls: list[str] = []
+    import app.chatgpt_plugin as plugin
     import app.start
 
     monkeypatch.setattr(app.start, "uruchom_migracje", lambda: calls.append("migrate"))
-    monkeypatch.setattr(MCPServer, "run", lambda self: calls.append("run"))
+    monkeypatch.setattr(plugin.MCPServer, "run", lambda self: calls.append("run"))
     runpy.run_module("app.chatgpt_plugin", run_name="__main__")
     assert calls == ["migrate", "run"]
