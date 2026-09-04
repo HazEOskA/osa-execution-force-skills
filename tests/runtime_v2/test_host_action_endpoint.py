@@ -2,12 +2,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import HTTPException
-import pytest
-
 import app.main as main
+import pytest
 from app.runtime_v2.contracts import SkillStatus, TransitionType
 from app.runtime_v2.engine import BackendPlatformEngineeringExecutor
+from fastapi import HTTPException
 
 
 MISSION_ID = "mission-host-boundary"
