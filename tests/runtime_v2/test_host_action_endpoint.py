@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
-import pytest
 from fastapi import HTTPException
+import pytest
 
 import app.main as main
 from app.runtime_v2.contracts import SkillStatus, TransitionType

@@ -54,6 +54,8 @@ from app.distribution import (
 )
 from app.registry_compiler import RegistryError, compile_registry
 from app.registry_compiler import zbuduj_pakiet as zbuduj_pakiet_skilla
+from app.runtime_v2.code_author import CodeAuthorError
+from app.runtime_v2.code_author_cli import run as run_code_author
 from app.runtime_v2.contracts import (
     ApprovalGrant,
     ArtifactRef,
@@ -71,8 +73,6 @@ from app.runtime_v2.contracts import (
     UserResponseInput,
     VerifiedEvidence,
 )
-from app.runtime_v2.code_author import CodeAuthorError
-from app.runtime_v2.code_author_cli import run as run_code_author
 from app.runtime_v2.engine import (
     PreparedMissionResume,
     RuntimeV2,
