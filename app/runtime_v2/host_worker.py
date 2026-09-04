@@ -76,6 +76,10 @@ def _sanitized_env(home: Path) -> dict[str, str]:
         "GIT_CONFIG_NOSYSTEM": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
         "CI": "1",
+        "GIT_AUTHOR_NAME": "OSA Execution Force",
+        "GIT_AUTHOR_EMAIL": "osa-worker@example.invalid",
+        "GIT_COMMITTER_NAME": "OSA Execution Force",
+        "GIT_COMMITTER_EMAIL": "osa-worker@example.invalid",
     }
 
 
@@ -340,8 +344,14 @@ def execute_patch_host_action(
             "timed_out": False,
         }
 
-    source_after = _git_output(repository, ["rev-parse", "HEAD"], env=env)
     succeeded = test_result.get("status") == "PASS"
+    if succeeded:
+        _run_git(
+            repository,
+            ["commit", "-m", f"osa: host action {request.action_id}"],
+            env=env,
+        )
+    source_after = _git_output(repository, ["rev-parse", "HEAD"], env=env)
     return HostActionResult(
         action_id=request.action_id,
         mission_id=request.mission_id,
@@ -351,6 +361,11 @@ def execute_patch_host_action(
             "git apply --check --whitespace=error-all -",
             "git apply --index --whitespace=error -",
             " ".join(test_argv),
+            *(
+                [f"git commit -m osa: host action {request.action_id}"]
+                if succeeded
+                else []
+            ),
         ],
         test_results=[dict(test_result)],
         source_commit_before=source_before,
@@ -362,6 +377,7 @@ def execute_patch_host_action(
             "diff_stat": apply_result["diff_stat"],
             "credential_mode": "SANITIZED_ENV_NO_REPO_TOKEN",
             "runtime_verification_required": True,
+            "result_commit_created": succeeded,
         },
         attempt=request.attempt,
     )

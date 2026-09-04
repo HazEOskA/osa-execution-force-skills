@@ -2707,13 +2707,33 @@ class BackendPlatformEngineeringExecutor:
                     reason="Nie można otworzyć host action z nieprawidłowym timeoutem tests.run.",
                 ),
             )
-        allowed_scope = sorted(
-            {hint for item in change_items for hint in _extract_path_hints(str(item["requirement"]))}
+        declared_scope = known_facts.get("backend.platform-engineering.allowed_scope")
+        if (
+            isinstance(declared_scope, list)
+            and declared_scope
+            and all(isinstance(item, str) and item.strip() for item in declared_scope)
+        ):
+            allowed_scope = sorted({str(item).strip() for item in declared_scope})
+        else:
+            allowed_scope = sorted(
+                {
+                    hint
+                    for item in change_items
+                    for hint in _extract_path_hints(str(item["requirement"]))
+                }
+            )
+        context_commit = context.get("commit_sha")
+        expected_source_commit = (
+            context_commit.strip()
+            if isinstance(context_commit, str) and context_commit.strip()
+            else None
         )
         try:
-            expected_source_commit = cast("str | None", _git_source_snapshot(repository).get("head_sha"))
+            local_head = _git_source_snapshot(repository).get("head_sha")
+            if isinstance(local_head, str) and local_head:
+                expected_source_commit = local_head
         except (OSError, RuntimeV2Error, subprocess.SubprocessError):
-            expected_source_commit = None
+            pass
         outputs: dict[str, JsonValue] = {"backend_change_specification": cast(JsonValue, spec)}
         request = HostActionRequest(
             mission_id=str(context.get("mission_id") or ""),
