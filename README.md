@@ -220,9 +220,9 @@ Kanoniczna platforma skillsów OsaTechGPT: hierarchiczny Runtime v2, backend Fas
                               \                 /
                                \               /
                            ┌───────────────────────┐
-                  \\\\\\   │  █████████▄█████████  │   //////
-                \\\\\\\\   │  ▀▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀  │   ////////
-                  \\\\\\   │     \___________/     │   //////
+                  \\\\   │  █████████▄█████████  │   //////
+                \\\\\\   │  ▀▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀  │   ////////
+                  \\\\   │     \___________/     │   //////
                            └───────────┬───────────┘
                                        │
             ┌──────────────────────────┴─────────────────────────┐
@@ -230,7 +230,7 @@ Kanoniczna platforma skillsów OsaTechGPT: hierarchiczny Runtime v2, backend Fas
   /█████\   │  │                                                 │   /█████\
  |███████|──┤  ├─ RESOLVER        rank · uzasadnienie · ABSTAIN  ├──|███████|
   \█████/   │  │                                                 │   \█████/
-   `---'    │  ├─ DAG COMPILER    deps · precedence · conflicts  │    `---'
+   `---'    │  ├─ DAG COMPILER    deps · precedence · conflicts  │
             │  │                                                 │
             │  ├─ STATE MACHINE   MissionContext · memory_patch  │
             │  │                                                 │
@@ -372,3 +372,77 @@ brak, ale nie może jej deklarować, bo deklaracja jest tym, co pozwoliłoby exe
 `UNKNOWN`. Freeze ostatniego batcha: `reports/native-runtime-v2-batch-3-freeze.json`
 (zapisuje stan `4/12` z chwili freeze'u; aktualną, wiążącą wartością jest `5/12`
 z `registry/capability_backing.v1.yaml`).
+
+---
+
+## 🧪 OSA-EXECUTE v3 — audited experimental control plane
+
+`osa-execute/` on branch `mistral/osa-execute-v3` is an **experimental control-plane prototype**. It is intentionally documented separately from the verified RuntimeV2 proof above: its existence does not promote any RuntimeV2 claim, and RuntimeV2 evidence does not automatically verify this prototype.
+
+Audit baseline: `f21a5f7b7dd0d0a33ccec1f39201ab2941207cd7`.
+
+### Audited inventory
+
+The prototype currently contains 15 files under `osa-execute/` and exposes four layers:
+
+```text
+runtime/      typed cards + matcher + response contract
+mcp/          stdio MCP adapter
+api/          Next.js API adapter
+examples/     Python HTTP client
+```
+
+The architecture is coherent as a prototype: one runtime contract is surfaced through MCP and HTTP adapters rather than duplicating decision logic in each transport.
+
+### What exists now
+
+- typed evidence ladder: `CLAIMED → ARTIFACT_PRESENT → MECHANICALLY_VERIFIED → INDEPENDENTLY_VERIFIED`;
+- risk vocabulary `R0–R3`;
+- operational-card contract with hard rules, checks, exceptions and minimum evidence;
+- runtime entry point, card lookup and card routing;
+- MCP tool surface for runtime/cards/card lookup;
+- Next.js endpoints for runtime/cards/card lookup;
+- Python client for the HTTP surface.
+
+### Audit findings
+
+The current artifact is **not yet mechanically verified** and must not be described as production-ready.
+
+| Check | Audited state |
+| --- | --- |
+| Artifact present | `YES` |
+| Runtime cards | `3` (`A01`, `A07`, `B01`) |
+| Claimed 150+ cards | `NOT PRESENT` |
+| TypeScript build | `NOT VERIFIED` |
+| Runtime smoke | `NOT VERIFIED` |
+| MCP protocol | `NOT VERIFIED` |
+| HTTP API | `NOT VERIFIED` |
+| End-to-end execution | `NOT VERIFIED` |
+| Production ready | `NO` |
+
+Known blockers found by static audit:
+
+1. API handlers import `../../../runtime` / `../../../../runtime`, which resolve inside `osa-execute/api/` rather than to `osa-execute/runtime/`.
+2. Any supplied `context` currently promotes evidence to `ARTIFACT_PRESENT` without validating provenance or artifact semantics.
+3. Anti-drift checks concatenate user input with the generated verdict, so user wording such as `czy powinno działać?` can itself trigger a violation.
+4. Risk is currently card metadata; there is no implemented `ALLOW / STOP / APPROVAL_REQUIRED` execution gate.
+5. MCP tool handlers require protocol-level verification; current implementation has no checked tool-result contract proof.
+6. Root `build` invokes `tsc`, but this prototype does not currently ship its own verified build/test harness in the audited inventory.
+7. `max_cards`, `strict` and `matched_cards` are represented in types/contracts but are not fully enforced by the runtime path.
+
+### Evidence status
+
+```text
+OSA-EXECUTE v3
+ARTIFACT_PRESENT          ✅
+STRUCTURE_AUDITED         ✅
+CODE_REVIEWED             ✅
+BUILD_VERIFIED            ❌
+RUNTIME_VERIFIED          ❌
+MCP_VERIFIED              ❌
+API_VERIFIED              ❌
+E2E_VERIFIED              ❌
+PRODUCTION_READY          ❌
+```
+
+The next valid promotion step is mechanical testing of the audited branch. Until those tests exist and pass, `CLAIM != PROOF` applies to OSA-EXECUTE v3 exactly as it applies to every other execution claim in this repository.
