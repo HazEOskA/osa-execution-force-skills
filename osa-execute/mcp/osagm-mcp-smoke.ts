@@ -1,11 +1,15 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
-function parseTextResult(result: { content?: unknown }): unknown {
-  if (!Array.isArray(result.content)) {
+function parseTextResult(result: unknown): unknown {
+  if (!result || typeof result !== 'object') {
+    throw new Error(`MCP result is not an object: ${JSON.stringify(result)}`);
+  }
+  const content = (result as { content?: unknown }).content;
+  if (!Array.isArray(content)) {
     throw new Error(`MCP result has no content array: ${JSON.stringify(result)}`);
   }
-  const textItem = result.content.find(
+  const textItem = content.find(
     (item): item is { type: 'text'; text: string } =>
       Boolean(item) && typeof item === 'object' && (item as { type?: unknown }).type === 'text' && typeof (item as { text?: unknown }).text === 'string',
   );
