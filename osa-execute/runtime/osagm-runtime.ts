@@ -4,9 +4,10 @@ import { ALL_CARDS, getCardById } from './osagm-cards';
 function normalizeText(value: string): string {
   return value
     .toLowerCase()
+    .replace(/ł/g, 'l')
     .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .replace(/[^\p{L}\p{N}§+./-]+/gu, ' ')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9§+./-]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
