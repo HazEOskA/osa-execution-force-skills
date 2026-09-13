@@ -11,8 +11,8 @@ function matchCard(query: string): { card: string; score: number }[] {
   }
   return matches.sort((a, b) => b.score - a.score);
 }
-function checkAntiDrift(query: string, verdict: string): { violation?: string; suggestion?: string } {
-  const normalized = query.toLowerCase() + verdict.toLowerCase();
+function checkAntiDrift(verdict: string): { violation?: string; suggestion?: string } {
+  const normalized = verdict.toLowerCase();
   if (/powinno\s+działać/.test(normalized)) {
     return { violation: 'Nigdy "powinno działać" (§0 Refleks 5)', suggestion: 'Użyj: "nieuruchomione" lub podaj dowód.' };
   }
@@ -42,7 +42,7 @@ export function osagmRuntime(input: OsagmQuery): OsagmResponse {
   const card = getCardById(matchedCards[0].card)!;
   const verdict = `${card.ryzyko}: ${card.twarde[0]}`;
   const evidence = `Sprawdź: ${card.sprawdz[0]}`;
-  const antiDrift = checkAntiDrift(query, verdict);
+  const antiDrift = checkAntiDrift(verdict);
   return {
     query,
     card,
