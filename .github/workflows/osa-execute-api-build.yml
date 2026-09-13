@@ -150,7 +150,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: MCP TypeScript check
-        run: npx tsc --noEmit --module commonjs --target ES2020 --moduleResolution node --esModuleInterop --skipLibCheck osagm-mcp-server.ts osagm-mcp-smoke.ts ../runtime/*.ts
+        run: npx tsc --noEmit -p tsconfig.json
 
       - name: MCP stdio startup guard
         shell: bash
@@ -171,4 +171,4 @@ jobs:
           echo 'MCP_STDIO_GUARD_PASS'
 
       - name: MCP protocol smoke
-        run: npx ts-node osagm-mcp-smoke.ts
+        run: npx ts-node -P tsconfig.json osagm-mcp-smoke.ts
