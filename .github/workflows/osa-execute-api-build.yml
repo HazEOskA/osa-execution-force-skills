@@ -9,6 +9,8 @@ on:
       - 'osa-execute/runtime/**'
       - 'osa-execute/mcp/**'
       - 'osa-execute/examples/python/**'
+      - 'osa-execute/package.json'
+      - 'osa-execute/tsconfig.json'
       - '.github/workflows/osa-execute-api-build.yml'
   workflow_dispatch:
 
@@ -16,6 +18,27 @@ permissions:
   contents: read
 
 jobs:
+  runtime-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: osa-execute
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install runtime dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build runtime
+        run: npm run build
+
   build-api:
     runs-on: ubuntu-latest
     timeout-minutes: 10
