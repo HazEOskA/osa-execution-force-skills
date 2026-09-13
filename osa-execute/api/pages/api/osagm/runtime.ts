@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { osagmRuntime, OsagmQuery } from '../../../runtime';
+import { osagmRuntime, OsagmQuery } from '../../../../runtime';
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Użyj POST.' });
   const API_KEY = process.env.NEXT_PUBLIC_API_KEY;
