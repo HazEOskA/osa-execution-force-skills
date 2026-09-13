@@ -1,0 +1,8 @@
+{
+  "name": "@osa-execute/mcp",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": { "start": "ts-node osagm-mcp-server.ts" },
+  "dependencies": { "@modelcontextprotocol/sdk": "^0.6.0" },
+  "devDependencies": { "@types/node": "^20.10.6", "ts-node": "^10.9.2", "typescript": "^5.3.3" }
+}
