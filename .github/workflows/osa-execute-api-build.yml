@@ -8,6 +8,7 @@ on:
       - 'osa-execute/api/**'
       - 'osa-execute/runtime/**'
       - 'osa-execute/mcp/**'
+      - 'osa-execute/examples/python/**'
       - '.github/workflows/osa-execute-api-build.yml'
   workflow_dispatch:
 
@@ -30,13 +31,21 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Setup Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Install API dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Install Python client dependencies
+        run: pip install -r ../examples/python/requirements.txt
 
       - name: Build Next.js API
         run: npm run build
 
-      - name: HTTP smoke test
+      - name: HTTP and Python client smoke test
         shell: bash
         run: |
           set -euo pipefail
@@ -105,6 +114,21 @@ jobs:
           console.log('HTTP_SMOKE_PASS cards=A01,A07,B01 card=A01 runtime=A01 evidence=CLAIMED anti_drift=input_safe evidence_empty=CLAIMED evidence_present=ARTIFACT_PRESENT');
           NODE
 
+          python ../examples/python/osagm_client.py --base-url http://127.0.0.1:3000 card A01 > /tmp/python-card.json
+          python ../examples/python/osagm_client.py --base-url http://127.0.0.1:3000 runtime 'start roboty na istniejącym systemie' > /tmp/python-runtime.json
+          python - <<'PY'
+          import json
+          with open('/tmp/python-card.json', encoding='utf-8') as handle:
+              card = json.load(handle)
+          if card.get('id') != 'A01':
+              raise SystemExit(f"python client card mismatch: {card}")
+          with open('/tmp/python-runtime.json', encoding='utf-8') as handle:
+              runtime = json.load(handle)
+          if runtime.get('card', {}).get('id') != 'A01':
+              raise SystemExit(f"python client runtime mismatch: {runtime}")
+          print('PYTHON_CLIENT_E2E_PASS card=A01 runtime=A01')
+          PY
+
           cat /tmp/osa-execute-api.log
 
   mcp-smoke:
@@ -126,7 +150,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: MCP TypeScript check
-        run: npx tsc --noEmit --module commonjs --target ES2020 --moduleResolution node --esModuleInterop --skipLibCheck osagm-mcp-server.ts ../runtime/*.ts
+        run: npx tsc --noEmit --module commonjs --target ES2020 --moduleResolution node --esModuleInterop --skipLibCheck osagm-mcp-server.ts osagm-mcp-smoke.ts ../runtime/*.ts
 
       - name: MCP stdio startup guard
         shell: bash
@@ -145,3 +169,6 @@ jobs:
             exit 1
           fi
           echo 'MCP_STDIO_GUARD_PASS'
+
+      - name: MCP protocol smoke
+        run: npx ts-node osagm-mcp-smoke.ts
