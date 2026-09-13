@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { ALL_CARDS, getCardsByDomain } from '../../../runtime';
+import { ALL_CARDS, getCardsByDomain } from '../../../../runtime';
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Użyj GET.' });
   const API_KEY = process.env.NEXT_PUBLIC_API_KEY;
