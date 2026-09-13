@@ -220,9 +220,9 @@ Kanoniczna platforma skillsów OsaTechGPT: hierarchiczny Runtime v2, backend Fas
                               \                 /
                                \               /
                            ┌───────────────────────┐
-                  \\\\   │  █████████▄█████████  │   //////
-                \\\\\\   │  ▀▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀  │   ////////
-                  \\\\   │     \___________/     │   //////
+                  \\\\\\   │  █████████▄█████████  │   //////
+                \\\\\\\\   │  ▀▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀  │   ////////
+                  \\\\\\   │     \___________/     │   //////
                            └───────────┬───────────┘
                                        │
             ┌──────────────────────────┴─────────────────────────┐
@@ -230,7 +230,7 @@ Kanoniczna platforma skillsów OsaTechGPT: hierarchiczny Runtime v2, backend Fas
   /█████\   │  │                                                 │   /█████\
  |███████|──┤  ├─ RESOLVER        rank · uzasadnienie · ABSTAIN  ├──|███████|
   \█████/   │  │                                                 │   \█████/
-   `---'    │  ├─ DAG COMPILER    deps · precedence · conflicts  │
+   `---'    │  ├─ DAG COMPILER    deps · precedence · conflicts  │    `---'
             │  │                                                 │
             │  ├─ STATE MACHINE   MissionContext · memory_patch  │
             │  │                                                 │
