@@ -45,13 +45,23 @@ async function main() {
     const card = parseTextResult(cardResult) as { id?: string };
     if (card.id !== 'A01') throw new Error(`expected A01, got ${JSON.stringify(card)}`);
 
+    const tailCardResult = await client.callTool({
+      name: 'osagm/card',
+      arguments: { id: 'N06' },
+    });
+    const tailCard = parseTextResult(tailCardResult) as { id?: string };
+    if (tailCard.id !== 'N06') throw new Error(`expected N06, got ${JSON.stringify(tailCard)}`);
+
     const cardsResult = await client.callTool({
       name: 'osagm/cards',
       arguments: {},
     });
-    const cards = parseTextResult(cardsResult) as Array<{ id?: string }>;
+    const cards = parseTextResult(cardsResult) as Array<{ id?: string; domena?: string }>;
+    if (cards.length !== 150) throw new Error(`expected 150 cards, got ${cards.length}`);
     const ids = cards.map((item) => item.id);
-    for (const expected of ['A01', 'A07', 'B01']) {
+    if (new Set(ids).size !== 150) throw new Error('card IDs are not unique');
+    const boundaryIds = ['A01', 'A07', 'B20', 'C10', 'D20', 'E07', 'F17', 'G15', 'H09', 'I12', 'J07', 'K06', 'L06', 'M08', 'N06'];
+    for (const expected of boundaryIds) {
       if (!ids.includes(expected)) throw new Error(`missing card ${expected}`);
     }
 
@@ -60,10 +70,17 @@ async function main() {
       arguments: { query: 'start roboty na istniejącym systemie' },
     });
     const runtime = parseTextResult(runtimeResult) as { card?: { id?: string }; drabinaDowodow?: string };
-    if (runtime.card?.id !== 'A01') throw new Error(`runtime did not route to A01: ${JSON.stringify(runtime)}`);
+    if (runtime.card?.id !== 'A01') throw new Error(`runtime did not route natural trigger to A01: ${JSON.stringify(runtime)}`);
     if (runtime.drabinaDowodow !== 'CLAIMED') throw new Error(`unexpected evidence state: ${runtime.drabinaDowodow}`);
 
-    console.log('MCP_PROTOCOL_SMOKE_PASS tools=3 card=A01 cards=A01,A07,B01 runtime=A01 evidence=CLAIMED');
+    const explicitRuntimeResult = await client.callTool({
+      name: 'osagm/runtime',
+      arguments: { query: 'N06' },
+    });
+    const explicitRuntime = parseTextResult(explicitRuntimeResult) as { card?: { id?: string } };
+    if (explicitRuntime.card?.id !== 'N06') throw new Error(`explicit ID did not route to N06: ${JSON.stringify(explicitRuntime)}`);
+
+    console.log('MCP_PROTOCOL_SMOKE_PASS tools=3 cards=150 unique=150 card=A01 tail=N06 natural=A01 explicit=N06 evidence=CLAIMED');
   } finally {
     await client.close();
   }
