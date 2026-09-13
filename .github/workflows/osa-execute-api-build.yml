@@ -7,6 +7,7 @@ on:
     paths:
       - 'osa-execute/api/**'
       - 'osa-execute/runtime/**'
+      - 'osa-execute/mcp/**'
       - '.github/workflows/osa-execute-api-build.yml'
   workflow_dispatch:
 
@@ -61,6 +62,18 @@ jobs:
             -H 'Content-Type: application/json' \
             -d '{"query":"start roboty na istniejącym systemie"}' \
             http://127.0.0.1:3000/api/osagm/runtime > /tmp/runtime.json
+          curl -fsS \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"start roboty na istniejącym systemie czy powinno działać?"}' \
+            http://127.0.0.1:3000/api/osagm/runtime > /tmp/anti-drift.json
+          curl -fsS \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"start roboty na istniejącym systemie","context":{"error":""}}' \
+            http://127.0.0.1:3000/api/osagm/runtime > /tmp/evidence-empty.json
+          curl -fsS \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"start roboty na istniejącym systemie","context":{"logs":"test log"}}' \
+            http://127.0.0.1:3000/api/osagm/runtime > /tmp/evidence-present.json
 
           node - <<'NODE'
           const fs = require('fs');
@@ -76,14 +89,59 @@ jobs:
           if (card.id !== 'A01') throw new Error(`expected A01, got ${card.id}`);
 
           const runtime = JSON.parse(fs.readFileSync('/tmp/runtime.json', 'utf8'));
-          if (runtime.card?.id !== 'A01') {
-            throw new Error(`runtime did not route to A01: ${JSON.stringify(runtime)}`);
-          }
-          if (runtime.drabinaDowodow !== 'CLAIMED') {
-            throw new Error(`unexpected evidence state: ${runtime.drabinaDowodow}`);
-          }
+          if (runtime.card?.id !== 'A01') throw new Error(`runtime did not route to A01: ${JSON.stringify(runtime)}`);
+          if (runtime.drabinaDowodow !== 'CLAIMED') throw new Error(`unexpected evidence state: ${runtime.drabinaDowodow}`);
 
-          console.log('HTTP_SMOKE_PASS cards=A01,A07,B01 card=A01 runtime=A01 evidence=CLAIMED');
+          const antiDrift = JSON.parse(fs.readFileSync('/tmp/anti-drift.json', 'utf8'));
+          if (antiDrift.card?.id !== 'A01') throw new Error(`anti-drift probe did not route to A01: ${JSON.stringify(antiDrift)}`);
+          if (antiDrift.antiDrift !== undefined) throw new Error(`user input incorrectly triggered anti-drift: ${JSON.stringify(antiDrift.antiDrift)}`);
+
+          const emptyEvidence = JSON.parse(fs.readFileSync('/tmp/evidence-empty.json', 'utf8'));
+          if (emptyEvidence.drabinaDowodow !== 'CLAIMED') throw new Error(`empty context promoted evidence: ${emptyEvidence.drabinaDowodow}`);
+
+          const presentEvidence = JSON.parse(fs.readFileSync('/tmp/evidence-present.json', 'utf8'));
+          if (presentEvidence.drabinaDowodow !== 'ARTIFACT_PRESENT') throw new Error(`non-empty context did not promote artifact evidence: ${presentEvidence.drabinaDowodow}`);
+
+          console.log('HTTP_SMOKE_PASS cards=A01,A07,B01 card=A01 runtime=A01 evidence=CLAIMED anti_drift=input_safe evidence_empty=CLAIMED evidence_present=ARTIFACT_PRESENT');
           NODE
 
           cat /tmp/osa-execute-api.log
+
+  mcp-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: osa-execute/mcp
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install MCP dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: MCP TypeScript check
+        run: npx tsc --noEmit --module commonjs --target ES2020 --moduleResolution node --esModuleInterop --skipLibCheck osagm-mcp-server.ts ../runtime/*.ts
+
+      - name: MCP stdio startup guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 2s npm run start > /tmp/mcp-stdout.log 2> /tmp/mcp-stderr.log || status=$?
+          status=${status:-0}
+          if [ "$status" -ne 0 ] && [ "$status" -ne 124 ]; then
+            cat /tmp/mcp-stdout.log
+            cat /tmp/mcp-stderr.log >&2
+            exit "$status"
+          fi
+          if grep -q 'OSA-GODMODE MCP Server uruchomiony' /tmp/mcp-stdout.log; then
+            echo 'MCP protocol stdout was contaminated by diagnostic output' >&2
+            cat /tmp/mcp-stdout.log >&2
+            exit 1
+          fi
+          echo 'MCP_STDIO_GUARD_PASS'
