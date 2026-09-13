@@ -90,10 +90,15 @@ jobs:
 
           curl -fsS http://127.0.0.1:3000/api/osagm/cards > /tmp/cards.json
           curl -fsS http://127.0.0.1:3000/api/osagm/card/A01 > /tmp/card-a01.json
+          curl -fsS http://127.0.0.1:3000/api/osagm/card/N06 > /tmp/card-n06.json
           curl -fsS \
             -H 'Content-Type: application/json' \
             -d '{"query":"start roboty na istniejącym systemie"}' \
             http://127.0.0.1:3000/api/osagm/runtime > /tmp/runtime.json
+          curl -fsS \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"N06"}' \
+            http://127.0.0.1:3000/api/osagm/runtime > /tmp/runtime-n06.json
           curl -fsS \
             -H 'Content-Type: application/json' \
             -d '{"query":"start roboty na istniejącym systemie czy powinno działać?"}' \
@@ -112,17 +117,51 @@ jobs:
 
           const cards = JSON.parse(fs.readFileSync('/tmp/cards.json', 'utf8'));
           if (!Array.isArray(cards)) throw new Error('cards endpoint did not return an array');
+          if (cards.length !== 150) throw new Error(`expected 150 cards, got ${cards.length}`);
+
           const ids = cards.map((card) => card.id);
-          for (const id of ['A01', 'A07', 'B01']) {
+          if (new Set(ids).size !== 150) throw new Error(`expected 150 unique IDs, got ${new Set(ids).size}`);
+
+          const boundaryIds = ['A01', 'A07', 'B20', 'C10', 'D20', 'E07', 'F17', 'G15', 'H09', 'I12', 'J07', 'K06', 'L06', 'M08', 'N06'];
+          for (const id of boundaryIds) {
             if (!ids.includes(id)) throw new Error(`missing card ${id}`);
           }
 
-          const card = JSON.parse(fs.readFileSync('/tmp/card-a01.json', 'utf8'));
-          if (card.id !== 'A01') throw new Error(`expected A01, got ${card.id}`);
+          const expectedDomainCounts = {
+            'Fundament': 7,
+            'Backend': 20,
+            'Dane i Bazy': 10,
+            'Frontend': 20,
+            'Mobile': 7,
+            'Chmura i Infra': 17,
+            'AI i ML': 15,
+            'Bezpieczeństwo': 9,
+            'Praktyka Inżynierska': 12,
+            'Ops i SRE': 7,
+            'Gamedev': 6,
+            'Web3': 6,
+            'Produkt': 8,
+            'Systemy Niskopoziomowe': 6,
+          };
+          const actualDomainCounts = {};
+          for (const card of cards) {
+            actualDomainCounts[card.domena] = (actualDomainCounts[card.domena] ?? 0) + 1;
+          }
+          if (JSON.stringify(actualDomainCounts) !== JSON.stringify(expectedDomainCounts)) {
+            throw new Error(`domain counts mismatch: ${JSON.stringify(actualDomainCounts)}`);
+          }
+
+          const firstCard = JSON.parse(fs.readFileSync('/tmp/card-a01.json', 'utf8'));
+          if (firstCard.id !== 'A01') throw new Error(`expected A01, got ${firstCard.id}`);
+          const lastCard = JSON.parse(fs.readFileSync('/tmp/card-n06.json', 'utf8'));
+          if (lastCard.id !== 'N06') throw new Error(`expected N06, got ${lastCard.id}`);
 
           const runtime = JSON.parse(fs.readFileSync('/tmp/runtime.json', 'utf8'));
-          if (runtime.card?.id !== 'A01') throw new Error(`runtime did not route to A01: ${JSON.stringify(runtime)}`);
+          if (runtime.card?.id !== 'A01') throw new Error(`runtime did not route natural trigger to A01: ${JSON.stringify(runtime)}`);
           if (runtime.drabinaDowodow !== 'CLAIMED') throw new Error(`unexpected evidence state: ${runtime.drabinaDowodow}`);
+
+          const explicitRuntime = JSON.parse(fs.readFileSync('/tmp/runtime-n06.json', 'utf8'));
+          if (explicitRuntime.card?.id !== 'N06') throw new Error(`explicit ID did not route to N06: ${JSON.stringify(explicitRuntime)}`);
 
           const antiDrift = JSON.parse(fs.readFileSync('/tmp/anti-drift.json', 'utf8'));
           if (antiDrift.card?.id !== 'A01') throw new Error(`anti-drift probe did not route to A01: ${JSON.stringify(antiDrift)}`);
@@ -134,22 +173,32 @@ jobs:
           const presentEvidence = JSON.parse(fs.readFileSync('/tmp/evidence-present.json', 'utf8'));
           if (presentEvidence.drabinaDowodow !== 'ARTIFACT_PRESENT') throw new Error(`non-empty context did not promote artifact evidence: ${presentEvidence.drabinaDowodow}`);
 
-          console.log('HTTP_SMOKE_PASS cards=A01,A07,B01 card=A01 runtime=A01 evidence=CLAIMED anti_drift=input_safe evidence_empty=CLAIMED evidence_present=ARTIFACT_PRESENT');
+          console.log('HTTP_SMOKE_PASS cards=150 unique=150 domains=14 first=A01 last=N06 natural=A01 explicit=N06 evidence=CLAIMED anti_drift=input_safe evidence_empty=CLAIMED evidence_present=ARTIFACT_PRESENT');
           NODE
 
           python ../examples/python/osagm_client.py --base-url http://127.0.0.1:3000 card A01 > /tmp/python-card.json
+          python ../examples/python/osagm_client.py --base-url http://127.0.0.1:3000 card N06 > /tmp/python-card-n06.json
           python ../examples/python/osagm_client.py --base-url http://127.0.0.1:3000 runtime 'start roboty na istniejącym systemie' > /tmp/python-runtime.json
+          python ../examples/python/osagm_client.py --base-url http://127.0.0.1:3000 runtime 'N06' > /tmp/python-runtime-n06.json
           python - <<'PY'
           import json
           with open('/tmp/python-card.json', encoding='utf-8') as handle:
               card = json.load(handle)
           if card.get('id') != 'A01':
               raise SystemExit(f"python client card mismatch: {card}")
+          with open('/tmp/python-card-n06.json', encoding='utf-8') as handle:
+              tail_card = json.load(handle)
+          if tail_card.get('id') != 'N06':
+              raise SystemExit(f"python client tail card mismatch: {tail_card}")
           with open('/tmp/python-runtime.json', encoding='utf-8') as handle:
               runtime = json.load(handle)
           if runtime.get('card', {}).get('id') != 'A01':
               raise SystemExit(f"python client runtime mismatch: {runtime}")
-          print('PYTHON_CLIENT_E2E_PASS card=A01 runtime=A01')
+          with open('/tmp/python-runtime-n06.json', encoding='utf-8') as handle:
+              explicit_runtime = json.load(handle)
+          if explicit_runtime.get('card', {}).get('id') != 'N06':
+              raise SystemExit(f"python client explicit runtime mismatch: {explicit_runtime}")
+          print('PYTHON_CLIENT_E2E_PASS card=A01 tail=N06 natural=A01 explicit=N06')
           PY
 
           cat /tmp/osa-execute-api.log
