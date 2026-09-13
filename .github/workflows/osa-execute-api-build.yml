@@ -34,3 +34,56 @@ jobs:
 
       - name: Build Next.js API
         run: npm run build
+
+      - name: HTTP smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          npm run start -- -H 127.0.0.1 -p 3000 > /tmp/osa-execute-api.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/osagm/cards > /tmp/cards.json; then
+              break
+            fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              cat /tmp/osa-execute-api.log
+              exit 1
+            fi
+            sleep 1
+          done
+
+          curl -fsS http://127.0.0.1:3000/api/osagm/cards > /tmp/cards.json
+          curl -fsS http://127.0.0.1:3000/api/osagm/card/A01 > /tmp/card-a01.json
+          curl -fsS \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"start roboty na istniejącym systemie"}' \
+            http://127.0.0.1:3000/api/osagm/runtime > /tmp/runtime.json
+
+          node - <<'NODE'
+          const fs = require('fs');
+
+          const cards = JSON.parse(fs.readFileSync('/tmp/cards.json', 'utf8'));
+          if (!Array.isArray(cards)) throw new Error('cards endpoint did not return an array');
+          const ids = cards.map((card) => card.id);
+          for (const id of ['A01', 'A07', 'B01']) {
+            if (!ids.includes(id)) throw new Error(`missing card ${id}`);
+          }
+
+          const card = JSON.parse(fs.readFileSync('/tmp/card-a01.json', 'utf8'));
+          if (card.id !== 'A01') throw new Error(`expected A01, got ${card.id}`);
+
+          const runtime = JSON.parse(fs.readFileSync('/tmp/runtime.json', 'utf8'));
+          if (runtime.card?.id !== 'A01') {
+            throw new Error(`runtime did not route to A01: ${JSON.stringify(runtime)}`);
+          }
+          if (runtime.drabinaDowodow !== 'CLAIMED') {
+            throw new Error(`unexpected evidence state: ${runtime.drabinaDowodow}`);
+          }
+
+          console.log('HTTP_SMOKE_PASS cards=A01,A07,B01 card=A01 runtime=A01 evidence=CLAIMED');
+          NODE
+
+          cat /tmp/osa-execute-api.log
