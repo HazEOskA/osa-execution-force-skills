@@ -18,6 +18,12 @@ function checkAntiDrift(query: string, verdict: string): { violation?: string; s
   }
   return {};
 }
+function hasArtifactContext(context: OsagmQuery['context']): boolean {
+  if (!context) return false;
+  const textArtifacts = [context.git_diff, context.logs, context.code, context.error];
+  if (textArtifacts.some((value) => typeof value === 'string' && value.trim().length > 0)) return true;
+  return Boolean(context.env && Object.keys(context.env).length > 0);
+}
 export function osagmRuntime(input: OsagmQuery): OsagmResponse {
   const { query, context } = input;
   const matchedCards = matchCard(query);
@@ -44,7 +50,7 @@ export function osagmRuntime(input: OsagmQuery): OsagmResponse {
     evidence,
     risk: card.ryzyko,
     next_step: card.minimalnyDowod,
-    drabinaDowodow: context ? 'ARTIFACT_PRESENT' : 'CLAIMED',
+    drabinaDowodow: hasArtifactContext(context) ? 'ARTIFACT_PRESENT' : 'CLAIMED',
     antiDrift: Object.keys(antiDrift).length > 0 ? antiDrift : undefined,
     context_used: context ? Object.keys(context) : [],
     timestamp: Date.now(),
