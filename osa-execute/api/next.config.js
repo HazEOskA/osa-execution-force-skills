@@ -2,6 +2,9 @@ module.exports = {
   reactStrictMode: false,
   swcMinify: true,
   compress: true,
+  experimental: {
+    externalDir: true,
+  },
   async headers() {
     return [{
       source: '/api/:path*',
