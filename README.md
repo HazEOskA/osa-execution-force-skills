@@ -375,74 +375,86 @@ z `registry/capability_backing.v1.yaml`).
 
 ---
 
-## 🧪 OSA-EXECUTE v3 — audited experimental control plane
+## 🧪 OSA-EXECUTE v3 — mechanically verified experimental control plane
 
-`osa-execute/` on branch `mistral/osa-execute-v3` is an **experimental control-plane prototype**. It is intentionally documented separately from the verified RuntimeV2 proof above: its existence does not promote any RuntimeV2 claim, and RuntimeV2 evidence does not automatically verify this prototype.
+`osa-execute/` on branch `mistral/osa-execute-v3` is an **experimental control-plane prototype**. It is documented separately from RuntimeV2: proof for one subsystem does not automatically promote claims for the other.
 
-Audit baseline: `f21a5f7b7dd0d0a33ccec1f39201ab2941207cd7`.
+Original audit baseline: `f21a5f7b7dd0d0a33ccec1f39201ab2941207cd7`.  
+Mechanically verified code/CI baseline: `4fe0fcf2914c4153528429d35c6954e5dbaeaa72`.  
+Verification run: `34732459755` (`runtime-build`, `build-api`, `mcp-smoke` all PASS).
 
-### Audited inventory
+### Current inventory and architecture
 
-The prototype currently contains 15 files under `osa-execute/` and exposes four layers:
+The prototype now contains 18 files under `osa-execute/` and keeps one runtime behind multiple transports:
 
 ```text
-runtime/      typed cards + matcher + response contract
-mcp/          stdio MCP adapter
-api/          Next.js API adapter
+runtime/      typed cards + matcher + evidence/anti-drift semantics
+mcp/          stdio MCP adapter + protocol smoke client
+api/          Next.js HTTP adapter
 examples/     Python HTTP client
+tsconfig.json standalone runtime build contract
 ```
 
-The architecture is coherent as a prototype: one runtime contract is surfaced through MCP and HTTP adapters rather than duplicating decision logic in each transport.
+### Mechanically verified surfaces
 
-### What exists now
+| Surface | State | Proof |
+| --- | --- | --- |
+| Standalone runtime TypeScript build | `PASS` | CI `runtime-build` → `npm run build` |
+| Next.js production build | `PASS` | CI `build-api` → `next build` |
+| HTTP `/cards` | `PASS` | production `next start` + response assertions |
+| HTTP `/card/A01` | `PASS` | response `id=A01` |
+| HTTP `/runtime` | `PASS` | routes the audited probe to `A01` |
+| Evidence empty-context semantics | `PASS` | empty artifact fields stay `CLAIMED` |
+| Evidence present-context semantics | `PASS` | non-empty supported artifact context becomes `ARTIFACT_PRESENT` |
+| Anti-drift input isolation | `PASS` | user text `powinno działać?` does not trigger output guard |
+| Python HTTP client E2E | `PASS` | real client → live Next API → `A01` |
+| MCP TypeScript check | `PASS` | package `tsconfig.json` |
+| MCP stdio guard | `PASS` | diagnostics remain off protocol stdout |
+| MCP client/server handshake | `PASS` | real stdio client connects to server |
+| MCP tool discovery | `PASS` | 3 tools discovered |
+| MCP `osagm/card` | `PASS` | `A01` returned through MCP result envelope |
+| MCP `osagm/cards` | `PASS` | `A01`, `A07`, `B01` returned |
+| MCP `osagm/runtime` | `PASS` | routes to `A01`, evidence=`CLAIMED` |
 
-- typed evidence ladder: `CLAIMED → ARTIFACT_PRESENT → MECHANICALLY_VERIFIED → INDEPENDENTLY_VERIFIED`;
-- risk vocabulary `R0–R3`;
-- operational-card contract with hard rules, checks, exceptions and minimum evidence;
-- runtime entry point, card lookup and card routing;
-- MCP tool surface for runtime/cards/card lookup;
-- Next.js endpoints for runtime/cards/card lookup;
-- Python client for the HTTP surface.
+The CI emits explicit proof markers:
 
-### Audit findings
-
-The current artifact is **not yet mechanically verified** and must not be described as production-ready.
-
-| Check | Audited state |
-| --- | --- |
-| Artifact present | `YES` |
-| Runtime cards | `3` (`A01`, `A07`, `B01`) |
-| Claimed 150+ cards | `NOT PRESENT` |
-| TypeScript build | `NOT VERIFIED` |
-| Runtime smoke | `NOT VERIFIED` |
-| MCP protocol | `NOT VERIFIED` |
-| HTTP API | `NOT VERIFIED` |
-| End-to-end execution | `NOT VERIFIED` |
-| Production ready | `NO` |
-
-Known blockers found by static audit:
-
-1. API handlers import `../../../runtime` / `../../../../runtime`, which resolve inside `osa-execute/api/` rather than to `osa-execute/runtime/`.
-2. Any supplied `context` currently promotes evidence to `ARTIFACT_PRESENT` without validating provenance or artifact semantics.
-3. Anti-drift checks concatenate user input with the generated verdict, so user wording such as `czy powinno działać?` can itself trigger a violation.
-4. Risk is currently card metadata; there is no implemented `ALLOW / STOP / APPROVAL_REQUIRED` execution gate.
-5. MCP tool handlers require protocol-level verification; current implementation has no checked tool-result contract proof.
-6. Root `build` invokes `tsc`, but this prototype does not currently ship its own verified build/test harness in the audited inventory.
-7. `max_cards`, `strict` and `matched_cards` are represented in types/contracts but are not fully enforced by the runtime path.
+```text
+HTTP_SMOKE_PASS cards=A01,A07,B01 card=A01 runtime=A01 evidence=CLAIMED anti_drift=input_safe evidence_empty=CLAIMED evidence_present=ARTIFACT_PRESENT
+PYTHON_CLIENT_E2E_PASS card=A01 runtime=A01
+MCP_STDIO_GUARD_PASS
+MCP_PROTOCOL_SMOKE_PASS tools=3 card=A01 cards=A01,A07,B01 runtime=A01 evidence=CLAIMED
+```
 
 ### Evidence status
 
 ```text
 OSA-EXECUTE v3
-ARTIFACT_PRESENT          ✅
-STRUCTURE_AUDITED         ✅
-CODE_REVIEWED             ✅
-BUILD_VERIFIED            ❌
-RUNTIME_VERIFIED          ❌
-MCP_VERIFIED              ❌
-API_VERIFIED              ❌
-E2E_VERIFIED              ❌
-PRODUCTION_READY          ❌
+ARTIFACT_PRESENT             ✅
+STRUCTURE_AUDITED            ✅
+CODE_REVIEWED                ✅
+RUNTIME_BUILD_VERIFIED       ✅
+API_BUILD_VERIFIED           ✅
+API_HTTP_VERIFIED            ✅
+PYTHON_CLIENT_E2E_VERIFIED   ✅
+MCP_TYPES_VERIFIED           ✅
+MCP_STDIO_VERIFIED           ✅
+MCP_PROTOCOL_VERIFIED        ✅
+CURRENT_PROTOTYPE_CI         ✅ PASS ALL
+
+PRODUCTION_READY             ❌
+SOTA_CLAIM                   ❌ UNSUPPORTED
 ```
 
-The next valid promotion step is mechanical testing of the audited branch. Until those tests exist and pass, `CLAIM != PROOF` applies to OSA-EXECUTE v3 exactly as it applies to every other execution claim in this repository.
+### Explicit limitations — still not claims
+
+Mechanical verification of the current prototype does **not** mean the originally advertised full v3 exists. Current limits remain explicit:
+
+1. Runtime card count is **3** (`A01`, `A07`, `B01`), not 150+.
+2. Routing is still a small deterministic string matcher, not a semantic/capability router.
+3. `max_cards`, `strict` and `matched_cards` exist in contracts but are not fully enforced by the runtime path.
+4. Risk remains card metadata; there is no implemented `ALLOW / STOP / APPROVAL_REQUIRED` execution gate in this prototype.
+5. The evidence ladder type contains four levels, but this runtime currently classifies only `CLAIMED` and `ARTIFACT_PRESENT`; it does not establish artifact provenance or independently promote itself to `MECHANICALLY_VERIFIED` / `INDEPENDENTLY_VERIFIED`.
+6. The MCP package remains on its current SDK line; this verification proves the checked client/server behavior of this repository, not compatibility with every external MCP host/version.
+7. HTTP authentication, CORS and broader production-hardening remain outside this prototype verification gate.
+
+**Verdict:** all currently defined prototype verification surfaces pass mechanically on the verified code SHA. That is a strong prototype result, not a production or SOTA claim. `CLAIM != PROOF` remains the governing rule.
