@@ -1,0 +1,308 @@
+name: OSA Execute API Build
+
+on:
+  push:
+    branches:
+      - main
+      - mistral/osa-execute-v3
+    paths:
+      - 'osa-execute/api/**'
+      - 'osa-execute/runtime/**'
+      - 'osa-execute/mcp/**'
+      - 'osa-execute/examples/python/**'
+      - 'osa-execute/package.json'
+      - 'osa-execute/tsconfig.json'
+      - '.github/workflows/osa-execute-api-build.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'osa-execute/api/**'
+      - 'osa-execute/runtime/**'
+      - 'osa-execute/mcp/**'
+      - 'osa-execute/examples/python/**'
+      - 'osa-execute/package.json'
+      - 'osa-execute/tsconfig.json'
+      - '.github/workflows/osa-execute-api-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: osa-execute
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install runtime dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build runtime
+        run: npm run build
+
+  build-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: osa-execute/api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install API dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Python client dependencies
+        run: pip install -r ../examples/python/requirements.txt
+
+      - name: Install RuntimeV2 bridge dependencies
+        run: pip install -e ../..
+
+      - name: Build Next.js API
+        run: npm run build
+
+      - name: HTTP, bridge and Python client smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rm -f /tmp/osa-execute-bridge.db
+          (
+            cd ../..
+            OSA_ACTIONS_API_KEY=bridge-runtime-key \
+            OSA_DATABASE_URL=sqlite:////tmp/osa-execute-bridge.db \
+            python -m uvicorn app.main:app --host 127.0.0.1 --port 8643
+          ) > /tmp/osa-runtime-v2.log 2>&1 &
+          RUNTIME_PID=$!
+
+          cleanup() {
+            kill "${SERVER_PID:-}" 2>/dev/null || true
+            kill "$RUNTIME_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          for attempt in $(seq 1 45); do
+            if curl -fsS \
+              -H 'Authorization: Bearer bridge-runtime-key' \
+              -H 'Content-Type: application/json' \
+              -d '{"task":"prepare testing strategy for this repository"}' \
+              http://127.0.0.1:8643/api/v2/skills/resolve > /tmp/runtime-v2-direct.json; then
+              break
+            fi
+            if ! kill -0 "$RUNTIME_PID" 2>/dev/null; then
+              cat /tmp/osa-runtime-v2.log
+              exit 1
+            fi
+            sleep 1
+          done
+
+          OSA_EXECUTE_API_KEY=bridge-entry-key \
+          OSA_RUNTIME_URL=http://127.0.0.1:8643 \
+          OSA_RUNTIME_API_KEY=bridge-runtime-key \
+          npm run start -- -H 127.0.0.1 -p 3000 > /tmp/osa-execute-api.log 2>&1 &
+          SERVER_PID=$!
+
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/osagm/cards > /tmp/cards.json; then
+              break
+            fi
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              cat /tmp/osa-execute-api.log
+              exit 1
+            fi
+            sleep 1
+          done
+
+          curl -fsS http://127.0.0.1:3000/api/osagm/cards > /tmp/cards.json
+          curl -fsS http://127.0.0.1:3000/api/osagm/card/A01 > /tmp/card-a01.json
+          curl -fsS http://127.0.0.1:3000/api/osagm/card/N06 > /tmp/card-n06.json
+          curl -fsS \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"start roboty na istniejącym systemie"}' \
+            http://127.0.0.1:3000/api/osagm/runtime > /tmp/runtime.json
+          curl -fsS \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"N06"}' \
+            http://127.0.0.1:3000/api/osagm/runtime > /tmp/runtime-n06.json
+          curl -fsS \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"start roboty na istniejącym systemie czy powinno działać?"}' \
+            http://127.0.0.1:3000/api/osagm/runtime > /tmp/anti-drift.json
+          curl -fsS \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"start roboty na istniejącym systemie","context":{"error":""}}' \
+            http://127.0.0.1:3000/api/osagm/runtime > /tmp/evidence-empty.json
+          curl -fsS \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"start roboty na istniejącym systemie","context":{"logs":"test log"}}' \
+            http://127.0.0.1:3000/api/osagm/runtime > /tmp/evidence-present.json
+          curl -fsS \
+            -H 'Authorization: Bearer bridge-entry-key' \
+            -H 'Content-Type: application/json' \
+            -d '{"query":"I01 prepare testing strategy for this repository","mode":"resolve"}' \
+            http://127.0.0.1:3000/api/osagm/execute > /tmp/bridge-resolve.json
+
+          node - <<'NODE'
+          const fs = require('fs');
+
+          const cards = JSON.parse(fs.readFileSync('/tmp/cards.json', 'utf8'));
+          if (!Array.isArray(cards)) throw new Error('cards endpoint did not return an array');
+          if (cards.length !== 150) throw new Error(`expected 150 cards, got ${cards.length}`);
+
+          const ids = cards.map((card) => card.id);
+          if (new Set(ids).size !== 150) throw new Error(`expected 150 unique IDs, got ${new Set(ids).size}`);
+
+          const boundaryIds = ['A01', 'A07', 'B20', 'C10', 'D20', 'E07', 'F17', 'G15', 'H09', 'I12', 'J07', 'K06', 'L06', 'M08', 'N06'];
+          for (const id of boundaryIds) {
+            if (!ids.includes(id)) throw new Error(`missing card ${id}`);
+          }
+
+          const expectedDomainCounts = {
+            'Fundament': 7,
+            'Backend': 20,
+            'Dane i Bazy': 10,
+            'Frontend': 20,
+            'Mobile': 7,
+            'Chmura i Infra': 17,
+            'AI i ML': 15,
+            'Bezpieczeństwo': 9,
+            'Praktyka Inżynierska': 12,
+            'Ops i SRE': 7,
+            'Gamedev': 6,
+            'Web3': 6,
+            'Produkt': 8,
+            'Systemy Niskopoziomowe': 6,
+          };
+          const actualDomainCounts = {};
+          for (const card of cards) {
+            actualDomainCounts[card.domena] = (actualDomainCounts[card.domena] ?? 0) + 1;
+          }
+          if (JSON.stringify(actualDomainCounts) !== JSON.stringify(expectedDomainCounts)) {
+            throw new Error(`domain counts mismatch: ${JSON.stringify(actualDomainCounts)}`);
+          }
+
+          const firstCard = JSON.parse(fs.readFileSync('/tmp/card-a01.json', 'utf8'));
+          if (firstCard.id !== 'A01') throw new Error(`expected A01, got ${firstCard.id}`);
+          const lastCard = JSON.parse(fs.readFileSync('/tmp/card-n06.json', 'utf8'));
+          if (lastCard.id !== 'N06') throw new Error(`expected N06, got ${lastCard.id}`);
+
+          const runtime = JSON.parse(fs.readFileSync('/tmp/runtime.json', 'utf8'));
+          if (runtime.card?.id !== 'A01') throw new Error(`runtime did not route natural trigger to A01: ${JSON.stringify(runtime)}`);
+          if (runtime.drabinaDowodow !== 'CLAIMED') throw new Error(`unexpected evidence state: ${runtime.drabinaDowodow}`);
+
+          const explicitRuntime = JSON.parse(fs.readFileSync('/tmp/runtime-n06.json', 'utf8'));
+          if (explicitRuntime.card?.id !== 'N06') throw new Error(`explicit ID did not route to N06: ${JSON.stringify(explicitRuntime)}`);
+
+          const antiDrift = JSON.parse(fs.readFileSync('/tmp/anti-drift.json', 'utf8'));
+          if (antiDrift.card?.id !== 'A01') throw new Error(`anti-drift probe did not route to A01: ${JSON.stringify(antiDrift)}`);
+          if (antiDrift.antiDrift !== undefined) throw new Error(`user input incorrectly triggered anti-drift: ${JSON.stringify(antiDrift.antiDrift)}`);
+
+          const emptyEvidence = JSON.parse(fs.readFileSync('/tmp/evidence-empty.json', 'utf8'));
+          if (emptyEvidence.drabinaDowodow !== 'CLAIMED') throw new Error(`empty context promoted evidence: ${emptyEvidence.drabinaDowodow}`);
+
+          const presentEvidence = JSON.parse(fs.readFileSync('/tmp/evidence-present.json', 'utf8'));
+          if (presentEvidence.drabinaDowodow !== 'ARTIFACT_PRESENT') throw new Error(`non-empty context did not promote artifact evidence: ${presentEvidence.drabinaDowodow}`);
+
+          const bridge = JSON.parse(fs.readFileSync('/tmp/bridge-resolve.json', 'utf8'));
+          if (bridge.bridge_status !== 'FORWARDED') throw new Error(`bridge was not forwarded: ${JSON.stringify(bridge)}`);
+          if (bridge.flow !== 'INTENT -> GODMODE_POLICY -> RUNTIME_V2') throw new Error(`unexpected bridge flow: ${bridge.flow}`);
+          if (bridge.mode !== 'resolve') throw new Error(`unexpected bridge mode: ${bridge.mode}`);
+          if (bridge.godmode?.card?.id !== 'I01') throw new Error(`bridge did not select I01: ${JSON.stringify(bridge.godmode)}`);
+          if (bridge.policy_injection?.card_id !== 'I01') throw new Error(`policy injection missing I01: ${JSON.stringify(bridge.policy_injection)}`);
+          if (!bridge.runtime || typeof bridge.runtime !== 'object') throw new Error(`RuntimeV2 response missing: ${JSON.stringify(bridge)}`);
+
+          console.log('HTTP_SMOKE_PASS cards=150 unique=150 domains=14 first=A01 last=N06 natural=A01 explicit=N06 evidence=CLAIMED anti_drift=input_safe evidence_empty=CLAIMED evidence_present=ARTIFACT_PRESENT');
+          console.log('GODMODE_RUNTIME_BRIDGE_PASS flow=INTENT->GODMODE_POLICY->RUNTIME_V2 card=I01 mode=resolve');
+          NODE
+
+          python ../examples/python/osagm_client.py --base-url http://127.0.0.1:3000 card A01 > /tmp/python-card.json
+          python ../examples/python/osagm_client.py --base-url http://127.0.0.1:3000 card N06 > /tmp/python-card-n06.json
+          python ../examples/python/osagm_client.py --base-url http://127.0.0.1:3000 runtime 'start roboty na istniejącym systemie' > /tmp/python-runtime.json
+          python ../examples/python/osagm_client.py --base-url http://127.0.0.1:3000 runtime 'N06' > /tmp/python-runtime-n06.json
+          python - <<'PY'
+          import json
+          with open('/tmp/python-card.json', encoding='utf-8') as handle:
+              card = json.load(handle)
+          if card.get('id') != 'A01':
+              raise SystemExit(f"python client card mismatch: {card}")
+          with open('/tmp/python-card-n06.json', encoding='utf-8') as handle:
+              tail_card = json.load(handle)
+          if tail_card.get('id') != 'N06':
+              raise SystemExit(f"python client tail card mismatch: {tail_card}")
+          with open('/tmp/python-runtime.json', encoding='utf-8') as handle:
+              runtime = json.load(handle)
+          if runtime.get('card', {}).get('id') != 'A01':
+              raise SystemExit(f"python client runtime mismatch: {runtime}")
+          with open('/tmp/python-runtime-n06.json', encoding='utf-8') as handle:
+              explicit_runtime = json.load(handle)
+          if explicit_runtime.get('card', {}).get('id') != 'N06':
+              raise SystemExit(f"python client explicit runtime mismatch: {explicit_runtime}")
+          print('PYTHON_CLIENT_E2E_PASS card=A01 tail=N06 natural=A01 explicit=N06')
+          PY
+
+          cat /tmp/osa-runtime-v2.log
+          cat /tmp/osa-execute-api.log
+
+  mcp-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: osa-execute/mcp
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install MCP dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: MCP TypeScript check
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: MCP stdio startup guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 2s npm run start > /tmp/mcp-stdout.log 2> /tmp/mcp-stderr.log || status=$?
+          status=${status:-0}
+          if [ "$status" -ne 0 ] && [ "$status" -ne 124 ]; then
+            cat /tmp/mcp-stdout.log
+            cat /tmp/mcp-stderr.log >&2
+            exit "$status"
+          fi
+          if grep -q 'OSA-GODMODE MCP Server uruchomiony' /tmp/mcp-stdout.log; then
+            echo 'MCP protocol stdout was contaminated by diagnostic output' >&2
+            cat /tmp/mcp-stdout.log >&2
+            exit 1
+          fi
+          echo 'MCP_STDIO_GUARD_PASS'
+
+      - name: MCP protocol smoke
+        run: npx ts-node -P tsconfig.json osagm-mcp-smoke.ts

@@ -1,0 +1,17 @@
+node_modules/
+.pnp
+.pnp.js
+.ds_store
+Thumbs.db
+*.log
+npm-debug.log*
+.env
+.env.local
+.env.*.local
+dist/
+.next/
+out/
+.idea/
+.vscode/
+tmp/
+temp/

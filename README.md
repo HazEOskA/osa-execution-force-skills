@@ -372,3 +372,89 @@ brak, ale nie może jej deklarować, bo deklaracja jest tym, co pozwoliłoby exe
 `UNKNOWN`. Freeze ostatniego batcha: `reports/native-runtime-v2-batch-3-freeze.json`
 (zapisuje stan `4/12` z chwili freeze'u; aktualną, wiążącą wartością jest `5/12`
 z `registry/capability_backing.v1.yaml`).
+
+---
+
+## 🧪 OSA-EXECUTE v3 — mechanically verified experimental control plane
+
+`osa-execute/` on branch `mistral/osa-execute-v3` is an **experimental control-plane prototype**. It is documented separately from RuntimeV2: proof for one subsystem does not automatically promote claims for the other.
+
+Original audit baseline: `f21a5f7b7dd0d0a33ccec1f39201ab2941207cd7`.  
+Mechanically verified code/CI baseline: `4fe0fcf2914c4153528429d35c6954e5dbaeaa72`.  
+Verification run: `34732459755` (`runtime-build`, `build-api`, `mcp-smoke` all PASS).
+
+### Current inventory and architecture
+
+The prototype now contains 18 files under `osa-execute/` and keeps one runtime behind multiple transports:
+
+```text
+runtime/      typed cards + matcher + evidence/anti-drift semantics
+mcp/          stdio MCP adapter + protocol smoke client
+api/          Next.js HTTP adapter
+examples/     Python HTTP client
+tsconfig.json standalone runtime build contract
+```
+
+### Mechanically verified surfaces
+
+| Surface | State | Proof |
+| --- | --- | --- |
+| Standalone runtime TypeScript build | `PASS` | CI `runtime-build` → `npm run build` |
+| Next.js production build | `PASS` | CI `build-api` → `next build` |
+| HTTP `/cards` | `PASS` | production `next start` + response assertions |
+| HTTP `/card/A01` | `PASS` | response `id=A01` |
+| HTTP `/runtime` | `PASS` | routes the audited probe to `A01` |
+| Evidence empty-context semantics | `PASS` | empty artifact fields stay `CLAIMED` |
+| Evidence present-context semantics | `PASS` | non-empty supported artifact context becomes `ARTIFACT_PRESENT` |
+| Anti-drift input isolation | `PASS` | user text `powinno działać?` does not trigger output guard |
+| Python HTTP client E2E | `PASS` | real client → live Next API → `A01` |
+| MCP TypeScript check | `PASS` | package `tsconfig.json` |
+| MCP stdio guard | `PASS` | diagnostics remain off protocol stdout |
+| MCP client/server handshake | `PASS` | real stdio client connects to server |
+| MCP tool discovery | `PASS` | 3 tools discovered |
+| MCP `osagm/card` | `PASS` | `A01` returned through MCP result envelope |
+| MCP `osagm/cards` | `PASS` | `A01`, `A07`, `B01` returned |
+| MCP `osagm/runtime` | `PASS` | routes to `A01`, evidence=`CLAIMED` |
+
+The CI emits explicit proof markers:
+
+```text
+HTTP_SMOKE_PASS cards=A01,A07,B01 card=A01 runtime=A01 evidence=CLAIMED anti_drift=input_safe evidence_empty=CLAIMED evidence_present=ARTIFACT_PRESENT
+PYTHON_CLIENT_E2E_PASS card=A01 runtime=A01
+MCP_STDIO_GUARD_PASS
+MCP_PROTOCOL_SMOKE_PASS tools=3 card=A01 cards=A01,A07,B01 runtime=A01 evidence=CLAIMED
+```
+
+### Evidence status
+
+```text
+OSA-EXECUTE v3
+ARTIFACT_PRESENT             ✅
+STRUCTURE_AUDITED            ✅
+CODE_REVIEWED                ✅
+RUNTIME_BUILD_VERIFIED       ✅
+API_BUILD_VERIFIED           ✅
+API_HTTP_VERIFIED            ✅
+PYTHON_CLIENT_E2E_VERIFIED   ✅
+MCP_TYPES_VERIFIED           ✅
+MCP_STDIO_VERIFIED           ✅
+MCP_PROTOCOL_VERIFIED        ✅
+CURRENT_PROTOTYPE_CI         ✅ PASS ALL
+
+PRODUCTION_READY             ❌
+SOTA_CLAIM                   ❌ UNSUPPORTED
+```
+
+### Explicit limitations — still not claims
+
+Mechanical verification of the current prototype does **not** mean the originally advertised full v3 exists. Current limits remain explicit:
+
+1. Runtime card count is **3** (`A01`, `A07`, `B01`), not 150+.
+2. Routing is still a small deterministic string matcher, not a semantic/capability router.
+3. `max_cards`, `strict` and `matched_cards` exist in contracts but are not fully enforced by the runtime path.
+4. Risk remains card metadata; there is no implemented `ALLOW / STOP / APPROVAL_REQUIRED` execution gate in this prototype.
+5. The evidence ladder type contains four levels, but this runtime currently classifies only `CLAIMED` and `ARTIFACT_PRESENT`; it does not establish artifact provenance or independently promote itself to `MECHANICALLY_VERIFIED` / `INDEPENDENTLY_VERIFIED`.
+6. The MCP package remains on its current SDK line; this verification proves the checked client/server behavior of this repository, not compatibility with every external MCP host/version.
+7. HTTP authentication, CORS and broader production-hardening remain outside this prototype verification gate.
+
+**Verdict:** all currently defined prototype verification surfaces pass mechanically on the verified code SHA. That is a strong prototype result, not a production or SOTA claim. `CLAIM != PROOF` remains the governing rule.
