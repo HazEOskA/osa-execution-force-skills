@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-import requests
 import argparse
 import json
+
+import requests
+
 
 class OsagmClient:
     def __init__(self, base_url="http://localhost:3000", api_key=None):
@@ -32,6 +34,7 @@ class OsagmClient:
         response = requests.get(f"{self.base_url}/api/osagm/card/{card_id}", headers=self.headers)
         response.raise_for_status()
         return response.json()
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="OSA-GODMODE v3.0 - Python Client")
