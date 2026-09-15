@@ -3,7 +3,19 @@ name: OSA Execute API Build
 on:
   push:
     branches:
+      - main
       - mistral/osa-execute-v3
+    paths:
+      - 'osa-execute/api/**'
+      - 'osa-execute/runtime/**'
+      - 'osa-execute/mcp/**'
+      - 'osa-execute/examples/python/**'
+      - 'osa-execute/package.json'
+      - 'osa-execute/tsconfig.json'
+      - '.github/workflows/osa-execute-api-build.yml'
+  pull_request:
+    branches:
+      - main
     paths:
       - 'osa-execute/api/**'
       - 'osa-execute/runtime/**'
