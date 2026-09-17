@@ -227,7 +227,7 @@ def _normalize_repository(value: str | None) -> str:
     raw = str(value or "").strip().replace("\\", "/").rstrip("/")
     for prefix in ("git@github.com:", "https://github.com/", "http://github.com/"):
         if raw.startswith(prefix):
-            raw = raw[len(prefix):]
+            raw = raw[len(prefix) :]
     if raw.endswith(".git"):
         raw = raw[:-4]
     return raw.lower()
@@ -250,10 +250,7 @@ def _scope_contains(authority_scope: list[str], runtime_scope: list[str]) -> boo
         candidate = runtime_item.strip().lstrip("/").rstrip("/")
         if not candidate:
             return False
-        if not any(
-            candidate == allowed or candidate.startswith(allowed + "/")
-            for allowed in normalized_authority
-        ):
+        if not any(candidate == allowed or candidate.startswith(allowed + "/") for allowed in normalized_authority):
             return False
     return True
 
@@ -293,8 +290,7 @@ def authorize_open_runtime_action(
     runtime_source_before = runtime_state.get("source_commit_before")
     if v3_source_before and runtime_source_before and v3_source_before != runtime_source_before:
         return False, (
-            "OSA GODMODE V3 authority: target source commit does not match "
-            "RuntimeV2 expected_source_commit."
+            "OSA GODMODE V3 authority: target source commit does not match RuntimeV2 expected_source_commit."
         )
 
     return True, None
