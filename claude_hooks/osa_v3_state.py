@@ -250,7 +250,9 @@ def _scope_contains(authority_scope: list[str], runtime_scope: list[str]) -> boo
         candidate = runtime_item.strip().lstrip("/").rstrip("/")
         if not candidate:
             return False
-        if not any(candidate == allowed or candidate.startswith(allowed + "/") for allowed in normalized_authority):
+        if not any(
+            candidate == allowed or candidate.startswith(allowed + "/") for allowed in normalized_authority
+        ):
             return False
     return True
 
