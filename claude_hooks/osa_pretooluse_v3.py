@@ -26,7 +26,8 @@ V3_CONTROL_PLANE = {
     "osagm/card",
 }
 RUNTIME_V2_READ_ONLY = {"osa_get_mission", "osa_runtime_info"}
-RUNTIME_V2_REQUIRES_V3 = {"osa_resolve_skill", "osa_run_mission"}
+RUNTIME_V2_REQUIRES_V3 = {"osa_resolve_skill"}
+RUNTIME_V2_REQUIRES_BOUND_PAYLOAD = {"osa_run_mission"}
 RUNTIME_V2_REQUIRES_BOUND_ACTION = {"osa_resume_mission"}
 
 
@@ -38,7 +39,12 @@ def _is_v3_control_plane(tool_name: str) -> bool:
     return _bare_tool_name(tool_name) in V3_CONTROL_PLANE
 
 
-def _runtime_v2_reason(tool_name: str, runtime_state: dict, authority_state: dict) -> str | None:
+def _runtime_v2_reason(
+    tool_name: str,
+    tool_input: dict,
+    runtime_state: dict,
+    authority_state: dict,
+) -> str | None:
     bare = _bare_tool_name(tool_name)
     if bare in RUNTIME_V2_READ_ONLY:
         return None
@@ -47,6 +53,19 @@ def _runtime_v2_reason(tool_name: str, runtime_state: dict, authority_state: dic
             return (
                 "OSA GODMODE V3 authority: RuntimeV2 execution is downstream-only. "
                 "Call mcp__osa__osagm_authorize and obtain a live V3 authorization first."
+            )
+        return None
+    if bare in RUNTIME_V2_REQUIRES_BOUND_PAYLOAD:
+        if v3_state.live_authorization(authority_state) is None:
+            return (
+                "OSA GODMODE V3 authority: RuntimeV2 execution is downstream-only. "
+                "Call mcp__osa__osagm_authorize and obtain a live V3 authorization first."
+            )
+        if not v3_state.runtime_payload_matches(authority_state, tool_input):
+            return (
+                "OSA GODMODE V3 authority: osa_run_mission payload does not match the exact "
+                "GODMODE policy payload authorized for this session. Pass the runtime_payload "
+                "returned by mcp__osa__osagm_authorize unchanged."
             )
         return None
     if bare in RUNTIME_V2_REQUIRES_BOUND_ACTION:
@@ -121,7 +140,7 @@ def main() -> int:
     authority_state = v3_state.load_state(session_id)
 
     if mcp_classify.is_osa_control_plane_tool(tool_name):
-        reason = _runtime_v2_reason(tool_name, runtime_state, authority_state)
+        reason = _runtime_v2_reason(tool_name, tool_input, runtime_state, authority_state)
         if reason is not None:
             _emit_deny(reason)
             return 0
