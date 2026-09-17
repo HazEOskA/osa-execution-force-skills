@@ -22,6 +22,9 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 DEFAULT_TTL_SECONDS = 3600
+_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+_CARD_RE = re.compile(r"^[A-N][0-9]{2}$")
+_DIGEST_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 def _state_root() -> Path:
@@ -123,9 +126,11 @@ def apply_authorization(payload: dict[str, Any], session_id: str) -> dict[str, A
 
     if not isinstance(authorization_id, str) or not authorization_id.strip():
         return None
-    if not source_commit_sha or source_commit_sha == "UNKNOWN":
+    if not _SHA_RE.fullmatch(source_commit_sha):
         return None
-    if not repository or not card_id or not task_digest:
+    if not repository or not _CARD_RE.fullmatch(card_id):
+        return None
+    if not _DIGEST_RE.fullmatch(task_digest):
         return None
     if not isinstance(allowed_scope, list) or not all(isinstance(item, str) for item in allowed_scope):
         return None
@@ -165,7 +170,13 @@ def live_authorization(state: dict[str, Any]) -> dict[str, Any] | None:
     if authorization.get("consumed"):
         return None
     source_commit_sha = str(authorization.get("source_commit_sha") or "").strip()
-    if not source_commit_sha or source_commit_sha == "UNKNOWN":
+    card_id = str(authorization.get("card_id") or "").strip()
+    task_digest = str(authorization.get("task_digest") or "").strip()
+    if not _SHA_RE.fullmatch(source_commit_sha):
+        return None
+    if not _CARD_RE.fullmatch(card_id):
+        return None
+    if not _DIGEST_RE.fullmatch(task_digest):
         return None
     expires_at = authorization.get("expires_at")
     if not isinstance(expires_at, int) or int(time.time()) >= expires_at:
