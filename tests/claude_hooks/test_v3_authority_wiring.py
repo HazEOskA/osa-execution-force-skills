@@ -36,10 +36,7 @@ def _run(script: str, payload: dict, env: dict[str, str]) -> tuple[int, dict | N
 
 
 def _denied(parsed: dict | None) -> bool:
-    return bool(
-        parsed
-        and parsed.get("hookSpecificOutput", {}).get("permissionDecision") == "deny"
-    )
+    return bool(parsed and parsed.get("hookSpecificOutput", {}).get("permissionDecision") == "deny")
 
 
 @pytest.fixture
