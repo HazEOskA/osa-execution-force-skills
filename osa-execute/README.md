@@ -1,83 +1,57 @@
 <div align="center">
 
-<img src="../assets/osa-skill-md.png" alt="OSA Execution Force" width="300">
+<img src="../assets/osa-skill-md.png" alt="OSA" width="280">
 
 <br>
 
 <img src="../assets/skills-md-godmode-hero.svg" alt="SKILLS.MD // GODMODE — 150 engineering control cards" width="100%">
 
-### Execution governance for AI agents.
+### OSA-EXECUTE V3 — technical runtime
 
-**AI agents can code. GODMODE makes them prove the work.**
+**GODMODE is the policy/authority layer. RuntimeV2 is downstream execution.**
 
-`INTENT → POLICY → EXECUTION → EVIDENCE → VERIFICATION`
-
-<p>
-  <img alt="150 cards" src="https://img.shields.io/badge/GODMODE%20cards-150%2F150-FFC400?style=for-the-badge&labelColor=101014">
-  <img alt="14 domains" src="https://img.shields.io/badge/domains-14%2F14-A855F7?style=for-the-badge&labelColor=101014">
-  <img alt="HTTP verified" src="https://img.shields.io/badge/HTTP-VERIFIED-22C55E?style=for-the-badge&labelColor=101014">
-  <img alt="MCP verified" src="https://img.shields.io/badge/MCP-VERIFIED-22C55E?style=for-the-badge&labelColor=101014">
-  <img alt="CI pass" src="https://img.shields.io/badge/CI-PASS-22C55E?style=for-the-badge&labelColor=101014">
-</p>
-
-### `CLAIM != PROOF`
+`TASK → GODMODE V3 → CARD / POLICY → RuntimeV2 → EXECUTION → EVIDENCE`
 
 </div>
 
 ---
 
-## ⚡ 3-second answer
+## Runtime contract
 
-| | Answer |
-| --- | --- |
-| **WHAT** | An executable engineering-policy layer for AI agents. |
-| **WHY** | So an agent cannot treat a claim like `DONE` as proof that the work is actually done. |
-| **FOR WHAT** | Coding agents and AI engineering workflows that need routing, evidence, verification and controlled execution. |
+OSA-EXECUTE V3 is the current experimental runtime for the committed 150-card GODMODE catalog.
 
-**SKILLS.MD // GODMODE** is the policy system.  
-**OSA-EXECUTE v3** is the experimental runtime that exposes it through TypeScript, HTTP, MCP and a Python client.
+The canonical authority boundary is intentionally asymmetric:
 
-> The goal is not to make an LLM sound smarter. The goal is to make agent execution more controlled, inspectable and falsifiable.
+```text
+TASK
+  │
+  ▼
+OSA-EXECUTE V3 / GODMODE
+  │
+  ├─ select card
+  ├─ bind policy
+  ├─ bind source_commit_sha
+  ├─ bind repository + scope
+  └─ bind exact RuntimeV2 payload
+  │
+  ▼
+RuntimeV2
+  │
+  ├─ resolve/run downstream mission
+  ├─ request host action
+  └─ verify evidence
+  │
+  ▼
+FINALIZATION
+```
+
+RuntimeV2 cannot independently authorize mutation on the V3 project-scoped Claude Code path.
 
 ---
 
-## 🧠 What GODMODE does
+## GODMODE catalog
 
-A task enters as intent. The runtime selects an applicable engineering card, returns its operational rules, carries evidence state, and exposes the same policy catalog through multiple transports.
-
-```text
-USER / AGENT
-     │
-     ▼
-SKILLS.MD // GODMODE
-150 CARDS · 14 DOMAINS
-     │
-     ▼
-OSA-EXECUTE RUNTIME
- ├─ policy routing
- ├─ card rules
- ├─ risk metadata
- ├─ evidence state
- └─ anti-drift guard
-     │
-     ├──────── HTTP / Next.js
-     ├──────── MCP / stdio
-     └──────── Python client
-```
-
-The important distinction is simple:
-
-```text
-MODEL CLAIM
-    ≠
-SYSTEM PROOF
-```
-
----
-
-## 🐝 150-card GODMODE catalog
-
-The runtime contains **150/150 cards** sourced from `SKILL-5.md` and split by engineering domain under `runtime/cards/`.
+The committed runtime registry contains **150 unique cards across 14 domains** under `runtime/cards/`.
 
 | Domain | Cards |
 | --- | ---: |
@@ -97,115 +71,233 @@ The runtime contains **150/150 cards** sourced from `SKILL-5.md` and split by en
 | N — Systemy Niskopoziomowe | 6 |
 | **TOTAL** | **150** |
 
-Each imported card carries the source fields `Gdy`, `Twarde`, `Sprawdź`, and `Nie`.
-
-`SKILL-5.md` does **not** define a source-backed `R0-R3` value per card. Imported cards therefore use the prototype's conservative `R2` fallback until an explicit risk map exists. That label is runtime metadata, not a claim about the source document.
+The live repository source of truth is the committed card registry and generated runtime catalog. Historical import material that is not committed in this repository is not treated as a live source dependency.
 
 ---
 
-## ✅ Mechanical proof
+## V3 MCP surface
 
-Verified code SHA:
-
-`62537ee27027d54ac1c347667ecd3828879555bb`
-
-GitHub Actions run:
-
-`34733679289`
-
-All three CI jobs completed successfully:
-
-- `runtime-build` — standalone TypeScript runtime build;
-- `build-api` — Next.js production build + live HTTP smoke + Python client E2E;
-- `mcp-smoke` — MCP TypeScript check + stdio guard + real client/server protocol smoke.
-
-The verification gate asserts:
-
-- exactly **150 cards**;
-- exactly **150 unique IDs**;
-- exact domain counts `7/20/10/20/7/17/15/9/12/7/6/6/8/6`;
-- boundary coverage through `N06`;
-- natural trigger `start roboty na istniejącym systemie` → `A01`;
-- explicit `N06` → `N06`;
-- empty evidence context stays `CLAIMED`;
-- non-empty supported artifact context becomes `ARTIFACT_PRESENT`;
-- user input containing `powinno działać?` does not trigger the output anti-drift guard;
-- Python client reaches the live HTTP API;
-- MCP discovers 3 tools and returns the 150-card catalog through a real stdio client/server session.
-
-CI proof markers:
+`mcp/osagm-mcp-server.ts` exposes seven tool names:
 
 ```text
-HTTP_SMOKE_PASS cards=150 unique=150 domains=14 first=A01 last=N06 natural=A01 explicit=N06 evidence=CLAIMED anti_drift=input_safe evidence_empty=CLAIMED evidence_present=ARTIFACT_PRESENT
-PYTHON_CLIENT_E2E_PASS card=A01 tail=N06 natural=A01 explicit=N06
-MCP_STDIO_GUARD_PASS
-MCP_PROTOCOL_SMOKE_PASS tools=3 cards=150 unique=150 card=A01 tail=N06 natural=A01 explicit=N06 evidence=CLAIMED
+osagm/runtime
+osagm/cards
+osagm/card
+osagm_runtime
+osagm_cards
+osagm_card
+osagm_authorize
 ```
 
----
+The slash and underscore forms preserve the existing read/query surfaces. `osagm_authorize` is the canonical mutation-authority operation.
 
-## 🔌 Surfaces
+### `osagm_authorize`
+
+Required inputs:
 
 ```text
-runtime/cards/A..N
-        │
-        ▼
-  osagm-cards.ts
-        │
-        ▼
-  osagm-runtime.ts
-     ┌──┴──┐
-     ▼     ▼
- HTTP     MCP
-  │
-  ▼
-Python
+query
+repository
 ```
 
-One catalog. One runtime. Multiple transports.
-
----
-
-## 🚧 Known limits
-
-- Routing is deterministic ID/title/trigger-phrase matching, not semantic or embedding-based routing.
-- `max_cards`, `strict`, and `matched_cards` are not yet fully enforced by the runtime path.
-- There is not yet a complete executable `ALLOW / STOP / APPROVAL_REQUIRED` policy gate in this prototype.
-- The MCP package is still pinned to the legacy `@modelcontextprotocol/sdk` line used by the prototype; the smoke proves this checked implementation, not universal host/version compatibility.
-- Per-card risk labels are not source-backed yet; imported cards use the documented `R2` fallback.
-- `PRODUCTION_READY` is **not claimed**.
-- `SOTA_CLAIM` remains **unsupported** until a separate benchmark proves it.
-
----
-
-## 📊 Evidence status
+Optional authority-binding inputs include:
 
 ```text
-CARD_COUNT                  ✅ 150/150
-CARD_IDS_UNIQUE             ✅ 150/150
-DOMAIN_COUNTS               ✅ exact
-RUNTIME_BUILD               ✅
-API_BUILD                   ✅
-API_HTTP                    ✅
-PYTHON_CLIENT_E2E           ✅
-MCP_TYPES                   ✅
-MCP_STDIO                   ✅
-MCP_PROTOCOL                ✅
-NATURAL_A01_ROUTE           ✅
-EXPLICIT_N06_ROUTE          ✅
-EVIDENCE_REGRESSION         ✅
-ANTI_DRIFT_REGRESSION       ✅
-
-PRODUCTION_READY            ❌
-SOTA_CLAIM                  ❌ UNSUPPORTED
+allowed_scope
+target_source_commit_before
+goal
+environment
+requested_operation
+context
+runtime_context
 ```
+
+A successful result contains:
+
+```text
+authority = OSA-EXECUTE-V3
+status = AUTHORIZED
+authorization_id
+source_commit_sha
+repository
+allowed_scope
+target_source_commit_before
+card_id
+risk
+task_digest
+runtime_payload_digest
+runtime_payload
+policy
+next_required_stage = RUNTIME_V2_RUN_MISSION
+```
+
+The downstream payload is canonicalized and SHA-256-bound. A host cannot authorize one policy payload and then silently run RuntimeV2 with another.
+
+If routing falls back to `§0`, V3 returns:
+
+```text
+status = STOP
+reason = NO_GODMODE_CARD
+next_required_stage = REFINE_TASK
+```
+
+No mutation authority is minted from the fallback contract.
 
 ---
 
-<div align="center">
+## Source provenance
 
-### Agents can execute. **GODMODE asks for proof.**
+The project launcher is `../claude_hooks/osagm_mcp_launch.py`.
 
-`CREATE × AUTOMATE × VERIFY`
+Before starting the V3 MCP server it resolves the checked-out Git HEAD and exports it as:
 
-</div>
+```text
+OSA_SOURCE_COMMIT_SHA=<exact 40-char sha>
+```
+
+The MCP authority path rejects missing, malformed or `UNKNOWN` provenance.
+
+This means an authorization identifies the exact runtime source snapshot that minted it.
+
+---
+
+## Project-scoped Claude Code enforcement
+
+The project configuration wires:
+
+```text
+.mcp.json
+  osa             → claude_hooks/osagm_mcp_launch.py
+  osa_runtime_v2  → claude_hooks/osa_runtime_v2_mcp_launch.py
+```
+
+and:
+
+```text
+.claude/settings.json
+  PreToolUse   → claude_hooks/osa_pretooluse_v3.py
+  PostToolUse  → claude_hooks/osa_posttooluse_v3.py
+  Stop         → claude_hooks/osa_stop_v3.py
+```
+
+`osa_v3_state.py` stores the V3 authorization state separately from the legacy RuntimeV2 state and validates:
+
+- live authorization TTL;
+- exact source SHA;
+- exact card identity;
+- task and payload digests;
+- repository binding;
+- allowed-scope containment;
+- source-commit binding;
+- downstream RuntimeV2 ordering;
+- finalization binding.
+
+---
+
+## Mechanical P0 proof
+
+Dedicated workflow:
+
+`../.github/workflows/osa-v3-authority-proof.yml`
+
+Verified run:
+
+`https://github.com/HazEOskA/osa-execution-force-skills/actions/runs/35260769175`
+
+The workflow checked out the exact PR merge snapshot and exercised the real V3 launcher. Proof marker:
+
+```text
+V3_LAUNCHER_PROVENANCE_PASS
+source_commit_sha=ad54bfd53e8880bce09a750870cc408d936e6ca4
+card=A01
+policy_payload=BOUND
+```
+
+It also ran:
+
+```text
+python -m pytest tests/claude_hooks/test_v3_authority_wiring.py -q
+```
+
+Result:
+
+```text
+11 passed
+```
+
+Those tests mechanically prove the authority-ordering invariants, including direct RuntimeV2 denial before V3, exact payload binding, scope containment, fail-closed provenance, `§0` STOP behavior and V3-bound finalization.
+
+The same implementation snapshot passed the V3 runtime/API/MCP workflow:
+
+`https://github.com/HazEOskA/osa-execution-force-skills/actions/runs/35260769049`
+
+The repository's full RuntimeV2/backend/acceptance/container validation remains a separate merge gate.
+
+---
+
+## Runtime / bridge
+
+Core paths:
+
+```text
+runtime/osagm-runtime.ts       deterministic card routing
+runtime/osagm-cards.ts         150-card catalog
+runtime/runtime-payload.ts     canonical RuntimeV2 payload builder
+api/lib/runtime-bridge.ts      GODMODE policy → RuntimeV2 transport
+mcp/osagm-mcp-server.ts        MCP query + authority control plane
+```
+
+The bridge direction is intentionally:
+
+```text
+INTENT → GODMODE_POLICY → RUNTIME_V2
+```
+
+not:
+
+```text
+HOST → RuntimeV2 → optional GODMODE
+```
+
+That ordering is the core P0 invariant.
+
+---
+
+## Evidence model
+
+```text
+CLAIMED
+   ↓
+ARTIFACT_PRESENT
+   ↓
+MECHANICALLY_VERIFIED
+   ↓
+INDEPENDENTLY_VERIFIED
+```
+
+V3 policy authorization is not equivalent to execution proof. RuntimeV2/evidence verification still determines whether the downstream action can be finalized.
+
+---
+
+## Known limits
+
+- Card routing remains deterministic ID/title/trigger-phrase matching, not semantic or embedding-based routing.
+- `max_cards`, `strict`, and `matched_cards` are not fully implemented as a richer multi-card policy engine.
+- The proven executable authority gate is the checked project-scoped Claude Code wiring; universal enforcement across every host is not claimed.
+- MCP compatibility is proven for the checked implementation and CI protocol smoke, not every MCP host/version combination.
+- Per-card risk values remain runtime metadata and are not claimed as an externally validated risk taxonomy.
+- **PRODUCTION_READY** is not claimed by P0.
+- **SOTA_CLAIM** remains unsupported without a separate benchmark.
+
+---
+
+## Verification rule
+
+```text
+CLAIM != PROOF
+NO EVIDENCE != PASS
+```
+
+P0 answers one precise question: **can the checked Claude Code project path mutate through RuntimeV2 without first obtaining bound GODMODE V3 authority?**
+
+The mechanical gate is designed to make the answer **no**.
