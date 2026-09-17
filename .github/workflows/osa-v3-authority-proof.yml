@@ -1,0 +1,56 @@
+name: OSA V3 Authority Proof
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.claude/**'
+      - '.mcp.json'
+      - 'claude_hooks/**'
+      - 'osa-execute/mcp/**'
+      - 'osa-execute/runtime/**'
+      - 'osa-execute/api/lib/runtime-bridge.ts'
+      - 'tests/claude_hooks/**'
+      - '.github/workflows/osa-v3-authority-proof.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - '.claude/**'
+      - '.mcp.json'
+      - 'claude_hooks/**'
+      - 'osa-execute/mcp/**'
+      - 'osa-execute/runtime/**'
+      - 'osa-execute/api/lib/runtime-bridge.ts'
+      - 'tests/claude_hooks/**'
+      - '.github/workflows/osa-v3-authority-proof.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  launcher-provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: osa-execute/mcp
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install MCP dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck provenance probe
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: Prove launcher source SHA and V3 authority
+        run: npx ts-node -P tsconfig.json osagm-launcher-provenance-smoke.ts
