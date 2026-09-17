@@ -34,8 +34,9 @@ def _ensure_dependencies(npm: str) -> bool:
     ts_node = MCP_DIR / "node_modules" / ".bin" / ("ts-node.cmd" if os.name == "nt" else "ts-node")
     if ts_node.is_file():
         return True
-    command = [npm, "ci" if (MCP_DIR / "package-lock.json").is_file() else "install", "--no-audit", "--no-fund"]
-    if command[1] == "ci":
+    install_mode = "ci" if (MCP_DIR / "package-lock.json").is_file() else "install"
+    command = [npm, install_mode, "--no-audit", "--no-fund"]
+    if install_mode == "ci":
         command.append("--ignore-scripts")
     try:
         completed = subprocess.run(
