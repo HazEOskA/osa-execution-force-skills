@@ -1,6 +1,8 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
+const SOURCE_SHA = '0123456789abcdef0123456789abcdef01234567';
+
 function parseTextResult(result: unknown): unknown {
   if (!result || typeof result !== 'object') {
     throw new Error(`MCP result is not an object: ${JSON.stringify(result)}`);
@@ -24,7 +26,7 @@ function childEnvironment(): Record<string, string> {
   for (const [key, value] of Object.entries(process.env)) {
     if (typeof value === 'string') env[key] = value;
   }
-  env.OSA_SOURCE_COMMIT_SHA = 'ci-mcp-smoke-sha';
+  env.OSA_SOURCE_COMMIT_SHA = SOURCE_SHA;
   return env;
 }
 
@@ -113,16 +115,57 @@ async function main() {
       source_commit_sha?: string;
       card_id?: string;
       task_digest?: string;
+      runtime_payload_digest?: string;
+      runtime_payload?: {
+        context?: { known_facts?: { godmode_policy?: { card_id?: string; source?: string } } };
+      };
+      flow?: string;
       next_required_stage?: string;
     };
     if (authorization.authority !== 'OSA-EXECUTE-V3') throw new Error(`unexpected authority: ${JSON.stringify(authorization)}`);
     if (authorization.status !== 'AUTHORIZED') throw new Error(`authorization was not minted: ${JSON.stringify(authorization)}`);
-    if (authorization.source_commit_sha !== 'ci-mcp-smoke-sha') throw new Error(`source provenance missing: ${JSON.stringify(authorization)}`);
+    if (authorization.source_commit_sha !== SOURCE_SHA) throw new Error(`source provenance missing: ${JSON.stringify(authorization)}`);
     if (authorization.card_id !== 'A01') throw new Error(`authorization did not bind A01: ${JSON.stringify(authorization)}`);
     if (authorization.task_digest?.length !== 64) throw new Error(`authorization digest invalid: ${JSON.stringify(authorization)}`);
-    if (authorization.next_required_stage !== 'RUNTIME_V2_HOST_ACTION') throw new Error(`authority chain is incomplete: ${JSON.stringify(authorization)}`);
+    if (authorization.runtime_payload_digest?.length !== 64) throw new Error(`runtime payload digest invalid: ${JSON.stringify(authorization)}`);
+    if (authorization.runtime_payload?.context?.known_facts?.godmode_policy?.card_id !== 'A01') {
+      throw new Error(`RuntimeV2 payload does not carry A01 policy: ${JSON.stringify(authorization)}`);
+    }
+    if (authorization.runtime_payload?.context?.known_facts?.godmode_policy?.source !== 'OSA-EXECUTE-v3') {
+      throw new Error(`RuntimeV2 payload source is not V3: ${JSON.stringify(authorization)}`);
+    }
+    if (authorization.flow !== 'TASK -> GODMODE_V3 -> CARD_POLICY -> RUNTIME_V2') {
+      throw new Error(`unexpected authority flow: ${JSON.stringify(authorization)}`);
+    }
+    if (authorization.next_required_stage !== 'RUNTIME_V2_RUN_MISSION') {
+      throw new Error(`authority chain is incomplete: ${JSON.stringify(authorization)}`);
+    }
 
-    console.log('MCP_PROTOCOL_SMOKE_PASS tools=7 cards=150 unique=150 card=A01 tail=N06 natural=A01 explicit=N06 evidence=CLAIMED v3_authority=AUTHORIZED source_sha=BOUND next=RUNTIME_V2_HOST_ACTION');
+    const stopResult = await client.callTool({
+      name: 'osagm_authorize',
+      arguments: {
+        query: 'zzzz-no-godmode-trigger-qqqq',
+        repository: '/tmp/osa-target',
+      },
+    });
+    const stopped = parseTextResult(stopResult) as {
+      authority?: string;
+      status?: string;
+      reason?: string;
+      card_id?: string;
+      next_required_stage?: string;
+    };
+    if (stopped.authority !== 'OSA-EXECUTE-V3' || stopped.status !== 'STOP') {
+      throw new Error(`fallback unexpectedly authorized: ${JSON.stringify(stopped)}`);
+    }
+    if (stopped.reason !== 'NO_GODMODE_CARD' || stopped.card_id !== '§0') {
+      throw new Error(`fallback STOP evidence invalid: ${JSON.stringify(stopped)}`);
+    }
+    if (stopped.next_required_stage !== 'REFINE_TASK') {
+      throw new Error(`fallback did not fail closed: ${JSON.stringify(stopped)}`);
+    }
+
+    console.log('MCP_PROTOCOL_SMOKE_PASS tools=7 cards=150 unique=150 card=A01 tail=N06 natural=A01 explicit=N06 evidence=CLAIMED v3_authority=AUTHORIZED source_sha=BOUND policy_payload=BOUND fallback=STOP next=RUNTIME_V2_RUN_MISSION');
   } finally {
     await client.close();
   }
