@@ -12,7 +12,6 @@ canonical authority for project-scoped Claude Code enforcement.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import re
@@ -124,6 +123,7 @@ def apply_authorization(payload: dict[str, Any], session_id: str) -> dict[str, A
     card_id = str(payload.get("card_id") or "").strip()
     task_digest = str(payload.get("task_digest") or "").strip()
     runtime_payload_digest = str(payload.get("runtime_payload_digest") or "").strip()
+    runtime_payload = payload.get("runtime_payload")
     allowed_scope = payload.get("allowed_scope") or []
 
     if not isinstance(authorization_id, str) or not authorization_id.strip():
@@ -135,6 +135,8 @@ def apply_authorization(payload: dict[str, Any], session_id: str) -> dict[str, A
     if not _DIGEST_RE.fullmatch(task_digest):
         return None
     if not _DIGEST_RE.fullmatch(runtime_payload_digest):
+        return None
+    if not isinstance(runtime_payload, dict):
         return None
     if not isinstance(allowed_scope, list) or not all(isinstance(item, str) for item in allowed_scope):
         return None
@@ -152,6 +154,7 @@ def apply_authorization(payload: dict[str, Any], session_id: str) -> dict[str, A
         "risk": payload.get("risk"),
         "task_digest": task_digest,
         "runtime_payload_digest": runtime_payload_digest,
+        "runtime_payload": runtime_payload,
         "authorized_at": now,
         "expires_at": now + _ttl_seconds(),
         "consumed": False,
@@ -184,6 +187,8 @@ def live_authorization(state: dict[str, Any]) -> dict[str, Any] | None:
         return None
     if not _DIGEST_RE.fullmatch(task_digest) or not _DIGEST_RE.fullmatch(runtime_payload_digest):
         return None
+    if not isinstance(authorization.get("runtime_payload"), dict):
+        return None
     expires_at = authorization.get("expires_at")
     if not isinstance(expires_at, int) or int(time.time()) >= expires_at:
         return None
@@ -199,17 +204,8 @@ def runtime_payload_matches(state: dict[str, Any], tool_input: dict[str, Any]) -
     candidate = tool_input.get("value")
     if not isinstance(candidate, dict):
         candidate = tool_input
-    try:
-        canonical = json.dumps(
-            candidate,
-            ensure_ascii=False,
-            separators=(",", ":"),
-            sort_keys=True,
-        ).encode("utf-8")
-    except (TypeError, ValueError):
-        return False
-    digest = hashlib.sha256(canonical).hexdigest()
-    return digest == authorization.get("runtime_payload_digest")
+    expected = authorization.get("runtime_payload")
+    return isinstance(expected, dict) and candidate == expected
 
 
 def consume(state: dict[str, Any]) -> dict[str, Any]:
