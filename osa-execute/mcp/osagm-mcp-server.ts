@@ -2,7 +2,15 @@ import { createHash, randomUUID } from 'node:crypto';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { osagmRuntime, ALL_CARDS, getCardById, OsagmQuery } from '../runtime/index';
+import {
+  ALL_CARDS,
+  buildRuntimePayload,
+  getCardById,
+  osagmRuntime,
+  type GodmodeRuntimeBridgeInput,
+  type OsagmQuery,
+  type RuntimeContextInput,
+} from '../runtime/index';
 
 const server = new Server(
   { name: 'osa-godmode-mcp-server', version: '3.1.0' },
@@ -36,7 +44,11 @@ const authorizeToolSchema = {
     repository: { type: 'string' },
     allowed_scope: { type: 'array', items: { type: 'string' } },
     target_source_commit_before: { type: 'string' },
+    goal: { type: 'string' },
+    environment: { type: 'string' },
+    requested_operation: { type: 'string' },
     context: { type: 'object' },
+    runtime_context: { type: 'object' },
   },
   required: ['query', 'repository'],
 } as const;
@@ -52,7 +64,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     {
       name: 'osagm_authorize',
       description:
-        'Canonical V3 authority gate. Resolve a GODMODE card and mint a short-lived, repo/scope-bound authorization that must precede RuntimeV2 host execution.',
+        'Canonical V3 authority gate. Resolve a real GODMODE card and mint a repo/scope/payload-bound authorization that must precede RuntimeV2 execution.',
       inputSchema: authorizeToolSchema,
     },
   ],
@@ -67,9 +79,9 @@ function toolResult(value: unknown) {
 }
 
 function sourceCommitSha(): string {
-  const value = process.env.OSA_SOURCE_COMMIT_SHA?.trim();
-  if (!value || value === 'UNKNOWN') {
-    throw new Error('OSA_SOURCE_COMMIT_SHA is required; V3 refuses authority without exact source provenance.');
+  const value = process.env.OSA_SOURCE_COMMIT_SHA?.trim() ?? '';
+  if (!/^[0-9a-f]{40}$/.test(value)) {
+    throw new Error('OSA_SOURCE_COMMIT_SHA must be the exact 40-character source commit SHA.');
   }
   return value;
 }
@@ -104,6 +116,26 @@ function readCard(args: Record<string, unknown>) {
   return card;
 }
 
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean' || typeof value === 'number') {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalJson(item)).join(',')}]`;
+  }
+  if (typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, item]) => item !== undefined)
+      .sort(([left], [right]) => left.localeCompare(right));
+    return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonicalJson(item)}`).join(',')}}`;
+  }
+  throw new Error(`Unsupported value in canonical payload: ${typeof value}`);
+}
+
+function digestPayload(value: unknown): string {
+  return createHash('sha256').update(canonicalJson(value)).digest('hex');
+}
+
 function authorize(args: Record<string, unknown>) {
   const input = toRuntimeInput(args);
   if (typeof args.repository !== 'string' || args.repository.trim().length === 0) {
@@ -124,6 +156,43 @@ function authorize(args: Record<string, unknown>) {
 
   const godmode = osagmRuntime(input);
   const sourceCommit = sourceCommitSha();
+
+  if (godmode.card.id === '§0') {
+    return {
+      authority: 'OSA-EXECUTE-V3',
+      status: 'STOP',
+      reason: 'NO_GODMODE_CARD',
+      source_commit_sha: sourceCommit,
+      card_id: godmode.card.id,
+      godmode,
+      next_required_stage: 'REFINE_TASK',
+    };
+  }
+
+  const suppliedRuntimeContext =
+    args.runtime_context && typeof args.runtime_context === 'object'
+      ? args.runtime_context as RuntimeContextInput
+      : {};
+  const runtimeContext: RuntimeContextInput = {
+    ...suppliedRuntimeContext,
+    repository,
+    commit_sha: targetSourceCommitBefore ?? suppliedRuntimeContext.commit_sha,
+  };
+  const bridgeInput: GodmodeRuntimeBridgeInput = {
+    query: input.query,
+    context: input.context,
+    goal: typeof args.goal === 'string' && args.goal ? args.goal : input.query,
+    runtime_context: runtimeContext,
+    environment: typeof args.environment === 'string' && args.environment ? args.environment : 'development',
+    requested_operation:
+      typeof args.requested_operation === 'string' && args.requested_operation
+        ? args.requested_operation
+        : undefined,
+    approvals: [],
+    mode: 'run',
+  };
+  const runtimePayload = buildRuntimePayload(bridgeInput, godmode);
+  const runtimePayloadDigest = digestPayload(runtimePayload);
   const taskDigest = createHash('sha256')
     .update(JSON.stringify({
       query: input.query,
@@ -132,6 +201,7 @@ function authorize(args: Record<string, unknown>) {
       target_source_commit_before: targetSourceCommitBefore ?? null,
       card_id: godmode.card.id,
       source_commit_sha: sourceCommit,
+      runtime_payload_digest: runtimePayloadDigest,
     }))
     .digest('hex');
 
@@ -146,6 +216,9 @@ function authorize(args: Record<string, unknown>) {
     card_id: godmode.card.id,
     risk: godmode.risk,
     task_digest: taskDigest,
+    runtime_payload_digest: runtimePayloadDigest,
+    runtime_payload: runtimePayload,
+    flow: 'TASK -> GODMODE_V3 -> CARD_POLICY -> RUNTIME_V2',
     policy: {
       card_id: godmode.card.id,
       domain: godmode.card.domena,
@@ -156,7 +229,7 @@ function authorize(args: Record<string, unknown>) {
       evidence_state: godmode.drabinaDowodow,
     },
     godmode,
-    next_required_stage: 'RUNTIME_V2_HOST_ACTION',
+    next_required_stage: 'RUNTIME_V2_RUN_MISSION',
   };
 }
 
