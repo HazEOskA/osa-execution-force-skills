@@ -12,6 +12,7 @@ canonical authority for project-scoped Claude Code enforcement.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -122,6 +123,7 @@ def apply_authorization(payload: dict[str, Any], session_id: str) -> dict[str, A
     repository = str(payload.get("repository") or "").strip()
     card_id = str(payload.get("card_id") or "").strip()
     task_digest = str(payload.get("task_digest") or "").strip()
+    runtime_payload_digest = str(payload.get("runtime_payload_digest") or "").strip()
     allowed_scope = payload.get("allowed_scope") or []
 
     if not isinstance(authorization_id, str) or not authorization_id.strip():
@@ -131,6 +133,8 @@ def apply_authorization(payload: dict[str, Any], session_id: str) -> dict[str, A
     if not repository or not _CARD_RE.fullmatch(card_id):
         return None
     if not _DIGEST_RE.fullmatch(task_digest):
+        return None
+    if not _DIGEST_RE.fullmatch(runtime_payload_digest):
         return None
     if not isinstance(allowed_scope, list) or not all(isinstance(item, str) for item in allowed_scope):
         return None
@@ -147,6 +151,7 @@ def apply_authorization(payload: dict[str, Any], session_id: str) -> dict[str, A
         "card_id": card_id,
         "risk": payload.get("risk"),
         "task_digest": task_digest,
+        "runtime_payload_digest": runtime_payload_digest,
         "authorized_at": now,
         "expires_at": now + _ttl_seconds(),
         "consumed": False,
@@ -172,11 +177,12 @@ def live_authorization(state: dict[str, Any]) -> dict[str, Any] | None:
     source_commit_sha = str(authorization.get("source_commit_sha") or "").strip()
     card_id = str(authorization.get("card_id") or "").strip()
     task_digest = str(authorization.get("task_digest") or "").strip()
+    runtime_payload_digest = str(authorization.get("runtime_payload_digest") or "").strip()
     if not _SHA_RE.fullmatch(source_commit_sha):
         return None
     if not _CARD_RE.fullmatch(card_id):
         return None
-    if not _DIGEST_RE.fullmatch(task_digest):
+    if not _DIGEST_RE.fullmatch(task_digest) or not _DIGEST_RE.fullmatch(runtime_payload_digest):
         return None
     expires_at = authorization.get("expires_at")
     if not isinstance(expires_at, int) or int(time.time()) >= expires_at:
@@ -184,6 +190,26 @@ def live_authorization(state: dict[str, Any]) -> dict[str, Any] | None:
     if not authorization.get("repository") or not authorization.get("authorization_id"):
         return None
     return authorization
+
+
+def runtime_payload_matches(state: dict[str, Any], tool_input: dict[str, Any]) -> bool:
+    authorization = live_authorization(state)
+    if authorization is None:
+        return False
+    candidate = tool_input.get("value")
+    if not isinstance(candidate, dict):
+        candidate = tool_input
+    try:
+        canonical = json.dumps(
+            candidate,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        ).encode("utf-8")
+    except (TypeError, ValueError):
+        return False
+    digest = hashlib.sha256(canonical).hexdigest()
+    return digest == authorization.get("runtime_payload_digest")
 
 
 def consume(state: dict[str, Any]) -> dict[str, Any]:
