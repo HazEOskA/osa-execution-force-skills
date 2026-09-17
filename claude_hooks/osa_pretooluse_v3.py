@@ -25,17 +25,34 @@ V3_CONTROL_PLANE = {
     "osagm/cards",
     "osagm/card",
 }
+RUNTIME_V2_READ_ONLY = {"osa_get_mission", "osa_runtime_info"}
+RUNTIME_V2_REQUIRES_V3 = {"osa_resolve_skill", "osa_run_mission"}
+RUNTIME_V2_REQUIRES_BOUND_ACTION = {"osa_resume_mission"}
 
 
 def _bare_tool_name(tool_name: str) -> str:
     return tool_name.rsplit("__", 1)[-1]
 
 
-def _is_control_plane(tool_name: str) -> bool:
-    return (
-        _bare_tool_name(tool_name) in V3_CONTROL_PLANE
-        or mcp_classify.is_osa_control_plane_tool(tool_name)
-    )
+def _is_v3_control_plane(tool_name: str) -> bool:
+    return _bare_tool_name(tool_name) in V3_CONTROL_PLANE
+
+
+def _runtime_v2_reason(tool_name: str, runtime_state: dict, authority_state: dict) -> str | None:
+    bare = _bare_tool_name(tool_name)
+    if bare in RUNTIME_V2_READ_ONLY:
+        return None
+    if bare in RUNTIME_V2_REQUIRES_V3:
+        if v3_state.live_authorization(authority_state) is None:
+            return (
+                "OSA GODMODE V3 authority: RuntimeV2 execution is downstream-only. "
+                "Call mcp__osa__osagm_authorize and obtain a live V3 authorization first."
+            )
+        return None
+    if bare in RUNTIME_V2_REQUIRES_BOUND_ACTION:
+        ok, reason = v3_state.authorize_open_runtime_action(authority_state, runtime_state)
+        return None if ok else reason
+    return None
 
 
 def _mutation_kind(tool_name: str, tool_input: dict) -> str | None:
@@ -50,7 +67,7 @@ def _mutation_kind(tool_name: str, tool_input: dict) -> str | None:
         return "scoped"
     if not tool_name.startswith("mcp__"):
         return None
-    if _is_control_plane(tool_name):
+    if _is_v3_control_plane(tool_name) or mcp_classify.is_osa_control_plane_tool(tool_name):
         return None
     if mcp_classify.is_github_tool(tool_name):
         category, _ = mcp_classify.classify_github_tool(tool_name)
@@ -102,6 +119,12 @@ def main() -> int:
 
     runtime_state = gate_state.load_state(session_id)
     authority_state = v3_state.load_state(session_id)
+
+    if mcp_classify.is_osa_control_plane_tool(tool_name):
+        reason = _runtime_v2_reason(tool_name, runtime_state, authority_state)
+        if reason is not None:
+            _emit_deny(reason)
+            return 0
 
     kind = _mutation_kind(tool_name, tool_input)
     if kind is not None:
