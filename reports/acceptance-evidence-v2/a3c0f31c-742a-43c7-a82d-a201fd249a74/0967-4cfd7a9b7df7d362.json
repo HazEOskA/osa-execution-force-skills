@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-4CFD7A9B7DF7D362",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_mechanical_postcondition_guards::test_bounded_analysis_never_verifies_against_a_repository_that_does_not_exist[prompt.contract-engineering.complete]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "a3c0f31c-742a-43c7-a82d-a201fd249a74",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_mechanical_postcondition_guards::test_bounded_analysis_never_verifies_against_a_repository_that_does_not_exist[prompt.contract-engineering.complete]",
+    "duration_seconds": 0.387
+  },
+  "artifact": "reports/acceptance-evidence-v2/a3c0f31c-742a-43c7-a82d-a201fd249a74/0967-4cfd7a9b7df7d362.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "c6a4763cc392cdcaa3173a700f1147b7a1ec783d5e303259cd9b8ae0f77b973f",
+  "commit_sha": "28bce864fcb4d6f9dfae13374c3eaf4f3e167f60",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

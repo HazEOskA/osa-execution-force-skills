@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-A6BABF07068F30F3",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_rollback_v2::test_typed_rollback_operation_success_without_postcondition_is_partial_failure' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "a3c0f31c-742a-43c7-a82d-a201fd249a74",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_rollback_v2::test_typed_rollback_operation_success_without_postcondition_is_partial_failure",
+    "duration_seconds": 0.008
+  },
+  "artifact": "reports/acceptance-evidence-v2/a3c0f31c-742a-43c7-a82d-a201fd249a74/1109-a6babf07068f30f3.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "c6a4763cc392cdcaa3173a700f1147b7a1ec783d5e303259cd9b8ae0f77b973f",
+  "commit_sha": "28bce864fcb4d6f9dfae13374c3eaf4f3e167f60",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-37F4C121D358C742",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_backend_platform_engineering::test_memory_manager_rejects_patch_paths_outside_contract' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "b6049063-1d8d-4d1c-aaa7-d2903e24e199",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_backend_platform_engineering::test_memory_manager_rejects_patch_paths_outside_contract",
+    "duration_seconds": 0.371
+  },
+  "artifact": "reports/acceptance-evidence-v2/b6049063-1d8d-4d1c-aaa7-d2903e24e199/0280-37f4c121d358c742.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "38d23f7ac3f577318471bc0c8d11863e54c04a4aa6af796e429e2016f66b0353",
+  "commit_sha": "48d9786f2f945064e248458903f712df6a7c53ba",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

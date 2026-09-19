@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-9341E9C8447679C6",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_host_action_executor_failure_paths::test_a_missing_ledger_entry_cannot_be_verified_and_aborts' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "255f4348-b7c4-4c96-9535-14be388aa595",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_host_action_executor_failure_paths::test_a_missing_ledger_entry_cannot_be_verified_and_aborts",
+    "duration_seconds": 0.618
+  },
+  "artifact": "reports/acceptance-evidence-v2/255f4348-b7c4-4c96-9535-14be388aa595/0823-9341e9c8447679c6.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "482e578f39811e67a8bcd7196a132867791507929163c56faa3cceec86ff5135",
+  "commit_sha": "ac8972ceb46ee98b1aef122c158da5d02d6d6726",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

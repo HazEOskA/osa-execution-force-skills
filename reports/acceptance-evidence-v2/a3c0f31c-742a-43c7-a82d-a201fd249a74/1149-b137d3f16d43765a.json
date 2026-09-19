@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-B137D3F16D43765A",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_runtime_policy_engine::test_a_proposal_outside_the_contract_still_fails_the_mission' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "a3c0f31c-742a-43c7-a82d-a201fd249a74",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_runtime_policy_engine::test_a_proposal_outside_the_contract_still_fails_the_mission",
+    "duration_seconds": 0.474
+  },
+  "artifact": "reports/acceptance-evidence-v2/a3c0f31c-742a-43c7-a82d-a201fd249a74/1149-b137d3f16d43765a.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "c6a4763cc392cdcaa3173a700f1147b7a1ec783d5e303259cd9b8ae0f77b973f",
+  "commit_sha": "28bce864fcb4d6f9dfae13374c3eaf4f3e167f60",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

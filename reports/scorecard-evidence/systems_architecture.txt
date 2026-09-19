@@ -4,13 +4,13 @@ exit_code=0
 {
   "poprawny": true,
   "liczba_skillsow": 27,
-  "liczba_narzedzi": 12,
+  "liczba_narzedzi": 14,
   "aktywne_skillsy": 27,
   "wycofywane_skillsy": 0,
   "nieznane_referencje": [],
   "konflikty": [],
   "ostrzezenia": [],
-  "checksum_registry": "cf428d202bcbebe1d95576b62578df2237d35128c9f0fd0ca5fe4aed5b511a5a",
+  "checksum_registry": "6cd07c4e2ac24db96d980c65343e53953cbc99ee3be857aae4afafd650c455cc",
   "wersja_registry": "1",
-  "czas_wygenerowania": "2026-08-02T21:24:50.672973+00:00"
+  "czas_wygenerowania": "2026-08-21T16:35:21.624449+00:00"
 }

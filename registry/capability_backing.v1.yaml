@@ -55,12 +55,29 @@ tools:
       resolved Git top-level, explicit timeout, bounded stdout/stderr and a sanitized
       environment. Runtime v2 runs the suite itself and verifies the exit code; a host
       claim of "tests passed" carries no authority on its own.
+  - id: repository.clone_public
+    backing: BACKED
+    implementation: app.runtime_v2.host_worker:clone_public_repository
+    verification: >-
+      Clones only canonical HTTPS github.com owner/repository URLs into a fresh
+      disposable workspace with credential helper disabled, terminal prompting
+      disabled and a sanitized environment. SSH, user-info, query credentials,
+      arbitrary hosts and pre-existing clone targets are rejected before execution.
+  - id: repository.patch_apply
+    backing: BACKED
+    implementation: app.runtime_v2.host_worker:apply_unified_patch
+    verification: >-
+      Applies only a standard text unified diff after `git apply --check`, requires
+      a clean Git top-level and explicit non-empty allowed_scope, rejects traversal,
+      .git paths, renames, binary patches, symlinks and submodules, then re-derives
+      the actual changed-file set from Git and rejects any scope drift.
   - id: repository.write
     backing: UNBACKED
     implementation: null
     missing_reason: >-
-      No repository-mutation executor exists. Every native skill is read-only; a
-      write claim would have no implementation behind it.
+      No general repository-mutation executor exists. The narrow
+      repository.patch_apply capability does not permit arbitrary filesystem writes,
+      so a broad repository.write claim remains unsupported.
   - id: shell.run
     backing: UNBACKED
     implementation: null

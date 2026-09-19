@@ -11,8 +11,8 @@
 <p>
   <img alt="native skills 27/27" src="https://img.shields.io/badge/native%20skills-27%2F27-FFC400?style=flat-square&labelColor=101014">
   <img alt="coverage 100%" src="https://img.shields.io/badge/coverage-100%25-FFC400?style=flat-square&labelColor=101014">
-  <img alt="python tests 1401 PASS" src="https://img.shields.io/badge/python%20tests-1401%20PASS-FFC400?style=flat-square&labelColor=101014">
-  <img alt="acceptance 1398/1398" src="https://img.shields.io/badge/acceptance-1398%2F1398%20PASS-FFC400?style=flat-square&labelColor=101014">
+  <img alt="python tests 1426 PASS" src="https://img.shields.io/badge/python%20tests-1426%20PASS-FFC400?style=flat-square&labelColor=101014">
+  <img alt="acceptance 1423/1423" src="https://img.shields.io/badge/acceptance-1423%2F1423%20PASS-FFC400?style=flat-square&labelColor=101014">
   <img alt="NPX tests 8/8" src="https://img.shields.io/badge/NPX%20tests-8%2F8%20PASS-FFC400?style=flat-square&labelColor=101014">
   <img alt="skipped 0" src="https://img.shields.io/badge/skipped-0-FFC400?style=flat-square&labelColor=101014">
   <img alt="python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-FFC400?style=flat-square&labelColor=101014">
@@ -94,10 +94,10 @@ A model saying "tests passed" is not evidence that tests passed.
 | Legacy descriptors | `0` | [`registry/skills.registry.yaml`](registry/skills.registry.yaml) |
 | MCP tools | `5/5` | [`mcp-fresh-bootstrap.json`](reports/mcp-fresh-bootstrap.json) |
 | Coverage | `100.00%` | `pytest --cov=app --cov-fail-under=100` |
-| Python tests | `1401 PASS` | `1398` core/runtime + `3` acceptance testcases on validated PR merge commit |
-| Skips | `0` | `pytest -q` on validated PR merge commit |
-| Acceptance v2 | `1398 PASS · 0 failures · 0 skipped` | `scripts/run_acceptance.py` / CI run `32581528005` |
-| Router eval v2 | `232/232 · top1 1.0 · top-k 1.0 · false invocation 0.0` | `scripts/evaluate_router_v2.py` / CI run `32581528005` |
+| Python tests | `1426 PASS` | `1423` core/runtime + `3` acceptance testcases |
+| Skips | `0` | `pytest -q` na HEAD |
+| Acceptance v2 (zapisany artefakt) | `1423 PASS · 0 failures · 0 skipped` | [`acceptance-v2.junit.xml`](reports/acceptance-v2.junit.xml) |
+| Router eval v2 | `232/232 · top1 1.0 · top-k 1.0 · false invocation 0.0` | `scripts/evaluate_router_v2.py` |
 | NPX connector tests | `8/8 PASS` | `.github/workflows/npx-connector.yml` |
 | NPX host config surfaces | `5` | Claude · Cursor · Gemini · Codex · OpenCode |
 | Closed-loop host execution | `PASS` | [`osa-closed-loop-live-mcp.json`](reports/osa-closed-loop-live-mcp.json) |
@@ -352,10 +352,19 @@ Native **nie** oznacza, że skill potrafi wykonać dowolną operację ze swojej 
 `registry/capability_backing.v1.yaml` rozdziela dwa fakty, które łatwo pomylić: że narzędzie jest
 *zadeklarowane* w katalogu, i że jest *wykonalne* w tym repozytorium.
 
-Zmierzony stan: **5 z 12 narzędzi ma implementację** (`git.status`, `git.diff`,
-`evidence.append`, `rollback.execute`, `tests.run`). Pozostałe siedem — `repository.write`,
-`shell.run`, `database.migrate`, `deploy.preview`, `deploy.production`, `metrics.read`,
-`health.check` — nie ma żadnej implementacji.
+Zmierzony stan: **7 z 14 narzędzi ma implementację** (`git.status`, `git.diff`,
+`evidence.append`, `rollback.execute`, `tests.run`, `repository.clone_public`,
+`repository.patch_apply`). Pozostałe siedem — `repository.write`, `shell.run`,
+`database.migrate`, `deploy.preview`, `deploy.production`, `metrics.read`, `health.check` —
+nie ma żadnej implementacji.
+
+`repository.clone_public` i `repository.patch_apply` są **celowo wąskie**, a szerokie
+`repository.write` i `shell.run` pozostają `UNBACKED`. Klon obsługuje wyłącznie publiczne adresy
+GitHub po HTTPS, z wyłączonymi credential helperami i sanityzowanym środowiskiem. Patch przyjmuje
+wyłącznie unified text do 1 MB przy jawnie niepustym `allowed_scope` i odrzuca traversal, `.git`,
+zmiany nazw, patche binarne, symlinki i submoduły; przed zapisem wykonuje realny `git apply
+--check`, a po zapisie **niezależnie odtwarza** listę zmienionych plików. Wynik wraca jako
+`HostActionResult` o autorytecie `CLAIMED` — Runtime v2 nadal musi go zweryfikować sam.
 
 `tests.run` jest backowane realnym, sandboksowanym wykonaniem: argv-only z allowlistą plików
 wykonywalnych, `shell=False`, odrzucenie metaznaków shella przed spawnem procesu, `cwd` zamknięte
@@ -370,7 +379,7 @@ brak, ale nie może jej deklarować, bo deklaracja jest tym, co pozwoliłoby exe
 
 `SOTA_CLAIM` pozostaje `UNSUPPORTED`, a behavioral integration hostów poza wykonanymi dowodami pozostaje
 `UNKNOWN`. Freeze ostatniego batcha: `reports/native-runtime-v2-batch-3-freeze.json`
-(zapisuje stan `4/12` z chwili freeze'u; aktualną, wiążącą wartością jest `5/12`
+(zapisuje stan `4/12` z chwili freeze'u; aktualną, wiążącą wartością jest `7/14`
 z `registry/capability_backing.v1.yaml`).
 
 ---

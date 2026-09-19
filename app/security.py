@@ -46,6 +46,16 @@ class OgranicznikRuchu:
             zdarzenia.append(teraz)
             return True
 
+    def wyczysc(self) -> None:
+        """Kasuje całe okno limitera.
+
+        Jedna instancja middleware może obsługiwać wiele niezależnych scenariuszy
+        w tym samym procesie. Bez jawnego kasowania okno przenosi się między nimi
+        i decyduje o wyniku scenariusza, który limitowania w ogóle nie dotyczy.
+        """
+        with self._blokada:
+            self._zdarzenia.clear()
+
 
 class SecurityMiddleware(BaseHTTPMiddleware):
     def __init__(

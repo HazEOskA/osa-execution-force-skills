@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-E98E0C804C5D1B9A",
+  "exact_assertion": "Testcase JUnit 'tests.runtime_v2.test_mechanical_postcondition_guards::test_tests_pass_rejects_a_status_that_contradicts_the_exit_code' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "a3c0f31c-742a-43c7-a82d-a201fd249a74",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.runtime_v2.test_mechanical_postcondition_guards::test_tests_pass_rejects_a_status_that_contradicts_the_exit_code",
+    "duration_seconds": 0.053
+  },
+  "artifact": "reports/acceptance-evidence-v2/a3c0f31c-742a-43c7-a82d-a201fd249a74/0930-e98e0c804c5d1b9a.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "c6a4763cc392cdcaa3173a700f1147b7a1ec783d5e303259cd9b8ae0f77b973f",
+  "commit_sha": "28bce864fcb4d6f9dfae13374c3eaf4f3e167f60",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

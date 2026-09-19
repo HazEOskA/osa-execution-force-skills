@@ -50,6 +50,8 @@ def test_backed_and_unbacked_sets_are_the_measured_ones():
         "evidence.append",
         "git.diff",
         "git.status",
+        "repository.clone_public",
+        "repository.patch_apply",
         "rollback.execute",
         "tests.run",
     )

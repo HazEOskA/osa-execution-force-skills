@@ -26,7 +26,7 @@ from app.registry_compiler import (
     oblicz_checksum_pakietu,
 )
 from app.runtime_v2.contracts import PrecedenceRule
-from app.security import SecurityMiddleware
+from app.security import OgranicznikRuchu, SecurityMiddleware
 
 # --- registry entry validation ----------------------------------------------
 
@@ -272,3 +272,28 @@ def test_production_mode_adds_strict_transport_security():
     assert response.headers["Strict-Transport-Security"].startswith("max-age=31536000")
     development = _app(limit_na_minute=1000, maksymalny_request=1024, produkcja=False).get("/health")
     assert "Strict-Transport-Security" not in development.headers
+
+
+def test_a_cleared_limiter_reopens_the_window_without_waiting():
+    limiter = OgranicznikRuchu(limit=2, okno_sekund=60)
+    assert limiter.zezwol("klient", teraz=100.0)
+    assert limiter.zezwol("klient", teraz=100.1)
+    assert not limiter.zezwol("klient", teraz=100.2)
+
+    limiter.wyczysc()
+
+    # Ten sam moment w czasie: gdyby wyczysc() tylko przesuwało okno, nadal byłby odmowa.
+    assert limiter.zezwol("klient", teraz=100.2)
+
+
+def test_clearing_one_limiter_drops_every_client_key():
+    limiter = OgranicznikRuchu(limit=1, okno_sekund=60)
+    assert limiter.zezwol("pierwszy", teraz=10.0)
+    assert limiter.zezwol("drugi", teraz=10.0)
+    assert not limiter.zezwol("pierwszy", teraz=10.1)
+    assert not limiter.zezwol("drugi", teraz=10.1)
+
+    limiter.wyczysc()
+
+    assert limiter.zezwol("pierwszy", teraz=10.1)
+    assert limiter.zezwol("drugi", teraz=10.1)

@@ -1,0 +1,18 @@
+{
+  "check_id": "PYTEST-B6F77388F621BA9E",
+  "exact_assertion": "Testcase JUnit 'tests.claude_hooks.test_osa_bash_classifier_adversarial::test_real_pretooluse_hook_denies_bypass_shapes[find . -name \"*.py\" -fprintf /tmp/osa-bypass \"%p\\\\n\"]' zakończył się bez failure, error ani skipped.",
+  "exact_execution": {
+    "run_id": "a3c0f31c-742a-43c7-a82d-a201fd249a74",
+    "command": "python -m pytest tests --ignore=tests/acceptance --junitxml=reports/acceptance-v2.junit.xml -q",
+    "suite_exit_code": 0,
+    "junit_testcase": "tests.claude_hooks.test_osa_bash_classifier_adversarial::test_real_pretooluse_hook_denies_bypass_shapes[find . -name \"*.py\" -fprintf /tmp/osa-bypass \"%p\\\\n\"]",
+    "duration_seconds": 0.065
+  },
+  "artifact": "reports/acceptance-evidence-v2/a3c0f31c-742a-43c7-a82d-a201fd249a74/0055-b6f77388f621ba9e.json",
+  "source_artifact": "reports/acceptance-v2.junit.xml",
+  "source_artifact_sha256": "c6a4763cc392cdcaa3173a700f1147b7a1ec783d5e303259cd9b8ae0f77b973f",
+  "commit_sha": "28bce864fcb4d6f9dfae13374c3eaf4f3e167f60",
+  "status": "PASS",
+  "verification_level": "MECHANICALLY_VERIFIED",
+  "failure_detail": null
+}

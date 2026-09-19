@@ -1,4 +1,4 @@
 $ python -m pytest tests/integration/test_alembic_migrations.py -q
 exit_code=0
 
-...                                                                      [100%]
+....                                                                     [100%]
