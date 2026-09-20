@@ -2,7 +2,15 @@
   "mcpServers": {
     "osa": {
       "command": "python3",
-      "args": ["claude_hooks/osa_mcp_launch.py"],
+      "args": [
+        "claude_hooks/osagm_mcp_launch.py"
+      ]
+    },
+    "osa_runtime_v2": {
+      "command": "python3",
+      "args": [
+        "claude_hooks/osa_runtime_v2_mcp_launch.py"
+      ],
       "env": {
         "OSA_DATABASE_URL": "sqlite:///./.osa-mcp.db"
       }

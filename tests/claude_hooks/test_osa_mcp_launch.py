@@ -129,19 +129,19 @@ def test_project_dir_points_at_the_repository_root():
     assert (osa_mcp_launch.PROJECT_DIR / "app" / "mcp_start.py").is_file()
 
 
-def test_mcp_json_actually_points_at_this_launcher():
-    """The launcher only helps if .mcp.json is wired to it.
-
-    A correct launcher plus a .mcp.json still pointing at bare `python3 -m
-    app.mcp_start` would reintroduce exactly the silent-absence failure this
-    module exists to prevent.
-    """
+def test_mcp_json_keeps_this_launcher_downstream_only():
+    """RuntimeV2 remains available, but GODMODE V3 owns the canonical host surface."""
     import json
 
     config = json.loads((osa_mcp_launch.PROJECT_DIR / ".mcp.json").read_text(encoding="utf-8"))
-    server = config["mcpServers"]["osa"]
-    assert server["args"] == ["claude_hooks/osa_mcp_launch.py"]
-    assert (osa_mcp_launch.PROJECT_DIR / server["args"][0]).is_file()
+    servers = config["mcpServers"]
+
+    assert servers["osa"]["args"] == ["claude_hooks/osagm_mcp_launch.py"]
+    assert (osa_mcp_launch.PROJECT_DIR / servers["osa"]["args"][0]).is_file()
+
+    runtime_v2 = servers["osa_runtime_v2"]
+    assert runtime_v2["args"] == ["claude_hooks/osa_runtime_v2_mcp_launch.py"]
+    assert (osa_mcp_launch.PROJECT_DIR / runtime_v2["args"][0]).is_file()
 
 
 def test_bootstrap_prefers_the_project_virtualenv(tmp_path, monkeypatch):
