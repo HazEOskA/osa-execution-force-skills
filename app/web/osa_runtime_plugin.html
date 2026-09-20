@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OSA Runtime</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #09090b; color: #f5f5f5; }
+    .shell { padding: 14px; min-height: 280px; background: linear-gradient(180deg,#111115 0,#09090b 100%); }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .brand { display:flex; align-items:center; gap:9px; font-weight:800; letter-spacing:.04em; }
+    .mark { width:12px; height:12px; border-radius:999px; background:#f5c400; box-shadow:0 0 18px rgba(245,196,0,.55); }
+    .live { font-size:12px; font-weight:700; color:#b8f7c8; border:1px solid #24492d; border-radius:999px; padding:5px 8px; }
+    .command { color:#a1a1aa; font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .card { border:1px solid #27272a; border-radius:14px; padding:12px; background:#111113; }
+    .label { color:#71717a; text-transform:uppercase; letter-spacing:.09em; font-size:10px; font-weight:800; margin-bottom:5px; }
+    .value { font-size:14px; font-weight:700; overflow-wrap:anywhere; }
+    .pipeline { display:flex; gap:6px; overflow-x:auto; padding:2px 0 3px; scrollbar-width:none; }
+    .step { flex:0 0 auto; border:1px solid #303036; border-radius:8px; padding:7px 8px; color:#d4d4d8; font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .step:nth-child(-n+3) { border-color:#51450d; color:#f5d94e; }
+    .tools { margin-top:10px; display:grid; gap:6px; }
+    .tool { display:flex; justify-content:space-between; gap:8px; padding:8px 9px; border-radius:9px; background:#18181b; font-size:11px; }
+    .tool code { overflow:hidden; text-overflow:ellipsis; }
+    .mode { white-space:nowrap; color:#a1a1aa; font-size:10px; font-weight:700; }
+    .footer { margin-top:10px; color:#71717a; font-size:10px; line-height:1.45; }
+    .unknown { color:#f6ad55; }
+    @media (max-width:520px) { .shell{padding:10px}.grid{grid-template-columns:1fr}.card{padding:10px}.top{margin-bottom:10px} }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div>
+        <div class="brand"><span class="mark"></span><span>OSA RUNTIME</span></div>
+        <div class="command">@runtime</div>
+      </div>
+      <div id="status" class="live">UNKNOWN</div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <div class="label">Source of truth</div>
+        <div id="source" class="value">UNKNOWN</div>
+      </div>
+      <div class="card">
+        <div class="label">Commit SHA</div>
+        <div id="sha" class="value">UNKNOWN</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:10px">
+      <div class="label">Pipeline</div>
+      <div id="pipeline" class="pipeline"></div>
+    </section>
+
+    <section class="card" style="margin-top:10px">
+      <div class="label">Runtime tools</div>
+      <div id="tools" class="tools"></div>
+      <div class="footer">Mutacje pozostają za bramkami RuntimeV2. Widget nie zatwierdza, nie commituje i nie deployuje samodzielnie.</div>
+    </section>
+  </main>
+
+  <script>
+    const DEFAULT_PIPELINE = ["READ","EVIDENCE","PLAN","APPROVAL","EXECUTE","VERIFY","STOP"];
+
+    function render(data = {}) {
+      const status = String(data.status || "UNKNOWN");
+      const statusEl = document.getElementById("status");
+      statusEl.textContent = status;
+      statusEl.classList.toggle("unknown", status === "UNKNOWN");
+      document.getElementById("source").textContent = data.source_of_truth || "UNKNOWN";
+      document.getElementById("sha").textContent = data.source_commit_sha || "UNKNOWN";
+
+      const pipeline = Array.isArray(data.pipeline) && data.pipeline.length ? data.pipeline : DEFAULT_PIPELINE;
+      document.getElementById("pipeline").replaceChildren(...pipeline.map((name) => {
+        const el = document.createElement("div");
+        el.className = "step";
+        el.textContent = name;
+        return el;
+      }));
+
+      const tools = Array.isArray(data.tools) ? data.tools : [];
+      document.getElementById("tools").replaceChildren(...tools.map((tool) => {
+        const row = document.createElement("div");
+        row.className = "tool";
+        const name = document.createElement("code");
+        name.textContent = tool.name || "UNKNOWN";
+        const mode = document.createElement("span");
+        mode.className = "mode";
+        mode.textContent = tool.mode || "UNKNOWN";
+        row.append(name, mode);
+        return row;
+      }));
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent) return;
+      const message = event.data;
+      if (!message || message.jsonrpc !== "2.0") return;
+      if (message.method === "ui/notifications/tool-result") {
+        render(message.params?.structuredContent || {});
+      }
+    }, { passive: true });
+
+    const initial = window.openai?.toolOutput;
+    if (initial) render(initial);
+    else render();
+  </script>
+</body>
+</html>
