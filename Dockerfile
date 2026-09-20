@@ -1,5 +1,13 @@
 FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+# Pull Debian security fixes present after the mutable slim base-image digest.
+# Trivy CI is fail-closed on HIGH/CRITICAL findings, so keep OS packages current
+# instead of suppressing fixed CVEs with an ignore file.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 RUN apt-get update \
     && apt-get upgrade -y \
