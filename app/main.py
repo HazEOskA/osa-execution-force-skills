@@ -54,6 +54,8 @@ from app.distribution import (
 )
 from app.registry_compiler import RegistryError, compile_registry
 from app.registry_compiler import zbuduj_pakiet as zbuduj_pakiet_skilla
+from app.runtime_v2.code_author import CodeAuthorError
+from app.runtime_v2.code_author_cli import run as run_code_author
 from app.runtime_v2.contracts import (
     ApprovalGrant,
     ArtifactRef,
@@ -77,6 +79,7 @@ from app.runtime_v2.engine import (
     RuntimeV2Error,
     StateTransitionError,
 )
+from app.runtime_v2.host_worker import HostWorkerError
 from app.security import SecurityMiddleware
 
 __all__ = ["RegistryError", "compile_registry"]
@@ -497,6 +500,12 @@ class ResumeMissionV2In(BaseModel):
         if sum(item is not None for item in supplied) != 1:
             raise ValueError("Resume wymaga dokładnie jednego z: user_response, approval, host_action_result")
         return self
+
+
+class ExecuteHostActionV2In(BaseModel):
+    expected_action_id: str = Field(min_length=1, max_length=128)
+    expected_mission_version: int = Field(ge=1)
+    expected_execution_id: str = Field(min_length=8, max_length=64)
 
 
 @lru_cache
@@ -2156,6 +2165,59 @@ def get_mission_v2(mission_id: str, db: Session = Depends(get_db)) -> dict[str, 
             for evidence_item in evidence
         ],
     }
+
+
+@app.post(
+    "/api/v2/missions/{mission_id}/execute-host-action",
+    operation_id="executeHostActionV2",
+    summary="Wykonaj zatwierdzony HostActionRequest i wznów Runtime v2",
+)
+def execute_host_action_v2(
+    mission_id: str,
+    value: ExecuteHostActionV2In,
+    principal: str = Depends(require_api_key),
+    worker_id: str | None = Header(default=None, alias="X-OSA-Worker-ID"),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    snapshot = get_mission_v2(mission_id, db=db)
+    if snapshot["state"] != MissionState.HOST_ACTION_REQUIRED.value:
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "HOST_ACTION_NOT_PENDING", "state": snapshot["state"]},
+        )
+    context = snapshot.get("context")
+    pending = context.get("pending_host_action") if isinstance(context, dict) else None
+    if not isinstance(pending, dict) or pending.get("action_id") != value.expected_action_id:
+        raise HTTPException(status_code=409, detail={"code": "HOST_ACTION_BINDING_MISMATCH"})
+    if (
+        snapshot["mission_version"] != value.expected_mission_version
+        or snapshot["execution_id"] != value.expected_execution_id
+    ):
+        raise HTTPException(status_code=409, detail={"code": "HOST_ACTION_SNAPSHOT_STALE"})
+
+    try:
+        result = run_code_author(snapshot)
+    except (CodeAuthorError, HostWorkerError, OSError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "HOST_WORKER_BLOCKED", "reason": str(exc)[:500]},
+        ) from exc
+    if result.get("action_id") != value.expected_action_id:
+        raise HTTPException(status_code=500, detail={"code": "HOST_WORKER_IDENTITY_DRIFT"})
+
+    resume_value = ResumeMissionV2In(
+        expected_mission_version=value.expected_mission_version,
+        expected_execution_id=value.expected_execution_id,
+        idempotency_key=f"code-author-{result['action_id']}-{result['attempt']}",
+        host_action_result=RuntimeHostActionResultV2In.model_validate(result),
+    )
+    return resume_mission_v2(
+        mission_id,
+        resume_value,
+        principal=principal,
+        worker_id=worker_id or "osa-code-author-v0.1",
+        db=db,
+    )
 
 
 @app.get(
